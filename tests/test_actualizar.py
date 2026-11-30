@@ -1122,7 +1122,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1143,7 +1143,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1164,7 +1164,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_friccion_se_aplica_a_compras_y_ventas_y_afecta_el_optimo(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
@@ -1195,7 +1195,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
@@ -1470,6 +1470,54 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
             date(2023, 11, 22), date(2023, 11, 27)
         ), 2)
 
+
+
+
+class RegresionComparativaTests(unittest.TestCase):
+    def test_funcion_compartida_de_rebalanceo_aplica_costo_sobre_compras_y_ventas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
+        fin = source.index("\\nfunction metricOpt", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + "\\nconst r=aplicarRebalanceo([.6,.4],[.5,.5],.01);"
+            + "console.log(JSON.stringify(r));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        calculo = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(calculo["turnover"], .2, rel_tol=1e-12))
+        self.assertTrue(math.isclose(calculo["volumen"], .2, rel_tol=1e-12))
+        self.assertTrue(math.isclose(calculo["costo"], .002, rel_tol=1e-12))
+        self.assertTrue(math.isclose(calculo["total"], .998, rel_tol=1e-12))
+        self.assertTrue(math.isclose(calculo["valores"][0], .499, rel_tol=1e-12))
+
+    def test_formato_argentino_usa_espacio_fino_y_punto_decimal(self):
+        self.assertEqual(app.fmt_num_es(1254.5, 1), "1\\u202f254.5")
+        self.assertEqual(app.fmt_num_es(30510, 0), "30\\u202f510")
+
+    def test_javascript_completo_de_la_interfaz_compila(self):
+        bloques = re.findall(r"<script>(.*?)</script>", app.HTML_T, flags=re.S)
+        self.assertEqual(len(bloques), 1)
+        script = bloques[0]
+        for marcador in ("__DATA__", "__META__", "__PX__", "__BRK_FIN__"):
+            script = script.replace(marcador, "null")
+        resultado = subprocess.run(
+            ["node", "--check", "-"], input=script, capture_output=True,
+            text=True, check=True
+        )
+        self.assertEqual(resultado.returncode, 0)
+
+    def test_interfaz_incluye_ranking_friccion_escala_y_residual_unificado(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('id="rebalanceRank"', source)
+        self.assertIn('id="feeRange"', source)
+        self.assertIn('id="scalePct"', source)
+        self.assertIn('id="scaleLog"', source)
+        self.assertIn("Residual BRK", source)
+        self.assertNotIn("Privados de BRK", source)
 
 
 if __name__ == "__main__":
