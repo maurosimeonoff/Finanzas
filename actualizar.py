@@ -1,6 +1,6 @@
-# actualizar.py — ÚNICA fuente del código. Genera la cartera global y la comparativa del día.
-# GitHub Actions lo ejecuta todos los días a las 18:00 (Buenos Aires) y publica docs/index.html; el cuaderno de Colab (Finanzas-GitHub.ipynb) lo descarga de GitHub
-# y lo ejecuta con sus parámetros. No hay otra copia del programa: toda modificación se hace solo acá.
+# actualizar.py — ÚNICA fuente del código. Genera la cartera global y la comparativa.
+# GitHub Actions actualiza los datos al cierre; otro workflow publica cambios de interfaz usando la última extracción validada.
+# El cuaderno de Colab (Finanzas-GitHub.ipynb) descarga y ejecuta este mismo archivo.
 # Parámetros: si el que ejecuta (Colab) los define antes, se respetan; si no, valen estos.
 Peso_SPY = globals().get("Peso_SPY", 60)
 Peso_QQQ = globals().get("Peso_QQQ", 25)
@@ -46,6 +46,7 @@ from datetime import datetime, timedelta
 from html import escape, unescape
 from zoneinfo import ZoneInfo
 from io import StringIO
+from lxml import html as lxml_html, etree
 from urllib.parse import parse_qs, urljoin, urlparse
 import numpy as np, pandas as pd, requests
 from requests.adapters import HTTPAdapter
@@ -1397,8 +1398,8 @@ $('es').onclick=function(){aviso(this,LS.set('cg_pesos_v1',w));};
 $('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
 // ---------------- comparativa cuantitativa ----------------
 const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
-const DIRECCION_DELTA={tot:1,ann:1,vol:-1,dsd:-1,mdd:1,dist:1,rr:1};
-const DIRECCION_VALOR={tot:1,ann:1,vol:-1,dsd:-1,mdd:1,dist:1,rr:1,vm:1};
+const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
+const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,vm:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY'},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[];const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
@@ -1447,26 +1448,27 @@ function stats(keys,a,b,ref){
     const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1,ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:NaN,vol=r.length>1?sd(r)*Math.sqrt(F):NaN;
     const dsd=r.length>1?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;let mdd=0,pk=-Infinity,ddb=0;for(let i=a2;i<=b;i++){const v=p[i];if(v>pk)pk=v;ddb=(v/pk-1)*100;if(ddb<mdd)mdd=ddb;}   // pico medido dentro del rango
     const mk=mean(r);let cv=0,vk=0;for(let i=0;i<r.length;i++){cv+=(r[i]-mk)*(rr[i]-mR);vk+=(r[i]-mk)*(r[i]-mk);}
-    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:ddb,rr:ann/vol,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN,vm:(PX.m[k]||{}).v};
+    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:ddb,rr:dsd>1e-12?ann/dsd:NaN,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN,vm:(PX.m[k]||{}).v};
   });
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
 const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
 function metricOpt(weights,returns,dias){
-  const n=returns[0].length;if(!n||dias<=0)return null;
-  let log=0,sum=0,sum2=0;
+  const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
+  let log=0,negativos2=0;
   for(let i=0;i<n;i++){
     let r=0;for(let k=0;k<weights.length;k++)r+=weights[k]*returns[k][i];
     if(!Number.isFinite(r)||r<=-1)return null;
-    log+=Math.log1p(r);sum+=r;sum2+=r*r;
+    log+=Math.log1p(r);
+    if(r<0)negativos2+=r*r;
   }
-  const m=sum/n,variance=n>1?Math.max(0,(sum2-n*m*m)/(n-1)):sum2/n;
-  const vol=Math.sqrt(variance*n/(dias/365.25)),cagr=Math.expm1(log*365.25/dias);
-  const score=vol>1e-12?cagr/vol:(cagr>0?Infinity:cagr<0?-Infinity:0);
-  return Number.isFinite(cagr)&&Number.isFinite(vol)?{weights:weights,cagr:cagr,vol:vol,score:score}:null;
+  const downsideVol=Math.sqrt(negativos2/n*(n/anios)),cagr=Math.expm1(log/anios);
+  const score=downsideVol>1e-12?cagr/downsideVol:(cagr>0?Infinity:cagr<0?-Infinity:0);
+  return Number.isFinite(cagr)&&Number.isFinite(downsideVol)?{weights:weights,cagr:cagr,downsideVol:downsideVol,score:score}:null;
 }
+
 function fronteraEficiente(points){
-  const ordenados=points.slice().sort((x,y)=>x.vol-y.vol||y.cagr-x.cagr),frontera=[];
+  const ordenados=points.slice().sort((x,y)=>x.downsideVol-y.downsideVol||y.cagr-x.cagr),frontera=[];
   let mayor=-Infinity;
   for(const p of ordenados)if(p.cagr>mayor+1e-9){frontera.push(p);mayor=p.cagr;}
   return frontera;
@@ -1525,18 +1527,18 @@ function drawMarkowitz(a,b){
   const result=markowitz(a,b);
   if(!result){$('optNote').textContent='Faltan datos de precios para los activos de la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
   if(result.short){$('optNote').textContent='No hay intervalos de precios suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
-  const punto=(nombre,w,color,symbol)=>{const m=metricOpt(w,result.returns,result.days);return m?{x:[m.vol*100],y:[m.cagr*100],name:nombre,showlegend:false,mode:'markers',type:'scatter',marker:{size:11,color:color,symbol:symbol,line:{color:'#0b1116',width:1}},hovertemplate:nombre+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad: %{x:.1f}%<extra></extra>'}:null;};
+  const punto=(nombre,w,color,symbol)=>{const m=metricOpt(w,result.returns,result.days);return m?{x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,mode:'markers',type:'scatter',marker:{size:11,color:color,symbol:symbol,line:{color:'#0b1116',width:1}},hovertemplate:nombre+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad negativa anual: %{x:.1f}%<extra></extra>'}:null;};
   const asignaciones=result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>');
   const traces=[
-    {x:result.basePoints.map(p=>p.vol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles (long-only)',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.42)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.vol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(w=>Math.round(w*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:3},marker:{size:6,color:'#d0dbe0'},hovertemplate:'Frontera eficiente<br>'+asignaciones+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad: %{x:.1f}%<extra></extra>',showlegend:true}
+    {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles (long-only)',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.42)'},hoverinfo:'skip',showlegend:true},
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(w=>Math.round(w*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:3},marker:{size:6,color:'#d0dbe0'},hovertemplate:'Frontera eficiente<br>'+asignaciones+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad negativa anual: %{x:.1f}%<extra></extra>',showlegend:true}
   ];
   result.keys.forEach((k,i)=>{const w=Array(result.keys.length).fill(0);w[i]=1;const p=punto(OPT_LABELS[k]||k,w,colK(k),'circle');if(p)traces.push(p);});
-  const eq=punto('Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#e5b940','diamond'),op={x:[result.best.vol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,mode:'markers',type:'scatter',marker:{size:14,color:'#ff8585',symbol:'star'},customdata:[result.best.weights.map(x=>Math.round(x*100))],hovertemplate:'Óptimo<br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad: %{x:.1f}%<extra></extra>'};
+  const eq=punto('Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#e5b940','diamond'),op={x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,mode:'markers',type:'scatter',marker:{size:14,color:'#ff8585',symbol:'star'},customdata:[result.best.weights.map(x=>Math.round(x*100))],hovertemplate:'Óptimo<br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad negativa anual: %{x:.1f}%<extra></extra>'};
   if(eq)traces.push(eq);traces.push(op);
-  Plotly.react('opt',traces,Object.assign({},L0,{height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.04,xanchor:'left',font:{size:10}},margin:{l:42,r:8,t:22,b:34},xaxis:{title:{text:'Volatilidad anual',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}},
+  Plotly.react('opt',traces,Object.assign({},L0,{height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.04,xanchor:'left',font:{size:10}},margin:{l:42,r:8,t:22,b:34},xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}},
     yaxis:{title:{text:'CAGR',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}}}),{displayModeBar:false,responsive:true});
-  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube: malla long-only 5%; frontera: carteras no dominadas, refinada localmente a 1% (mayor CAGR sin más volatilidad). Óptimo: mayor CAGR/volatilidad anualizada, refinado a 1%; rebalanceo diario.'
+  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube: malla long-only 5%; frontera: carteras no dominadas, refinada localmente a 1% (mayor CAGR sin más volatilidad). Óptimo: mayor CAGR/volatilidad negativa anualizada, refinado a 1%; rebalanceo diario.'
     +(result.n===1?' Una rueda: riesgo = retorno absoluto observado, anualizado; resultado solo orientativo.'
       :result.n<20?' Muestra corta ('+result.n+' ruedas): anualización y riesgo muy ruidosos.':'');
 }
@@ -1570,8 +1572,8 @@ function drawC(){
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
-  const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad anual','vol',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
-    ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rend./vol. anual','rr',2,'',1],
+  const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
+    ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rend./vol. negativa anual','rr',2,'',1],
     ['Correlación vs. '+nmK(ref),'cor',2,'',0],['Beta vs. '+nmK(ref),'beta',2,'',0],['Negociado, 3 meses (M USD)','vm',0,'',0]];
   const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
   let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ</th></tr>';
@@ -1742,6 +1744,117 @@ sync();render();
 </script>
 '''
 
+
+CACHE_DATOS = os.path.join("data", "ultima_publicacion.json")
+
+def _inner_html(nodo):
+    partes = [escape(nodo.text or "")]
+    for hijo in nodo:
+        partes.append(etree.tostring(hijo, encoding="unicode", method="html"))
+        if hijo.tail:
+            partes.append(escape(hijo.tail))
+    return "".join(partes)
+
+def _contenido_despues_del_titulo(nodo):
+    partes = []
+    titulo = nodo.find("h4")
+    if nodo.text:
+        partes.append(escape(nodo.text))
+    for hijo in nodo:
+        if hijo is not titulo:
+            partes.append(etree.tostring(hijo, encoding="unicode", method="html"))
+        if hijo.tail:
+            partes.append(escape(hijo.tail))
+    return "".join(partes)
+
+def extraer_cache_pagina(ruta="docs/index.html"):
+    if not os.path.exists(ruta):
+        raise RuntimeError("No existe una página publicada desde la cual iniciar el caché de datos.")
+    with open(ruta, encoding="utf-8") as archivo:
+        fuente = archivo.read()
+    decodificador = json.JSONDecoder()
+
+    def objeto(nombre, siguiente):
+        marcador = f"const {nombre}="
+        inicio = fuente.find(marcador)
+        if inicio < 0:
+            raise RuntimeError(f"No se encontró el bloque {nombre} en la página publicada.")
+        inicio += len(marcador)
+        valor, fin = decodificador.raw_decode(fuente[inicio:])
+        resto = fuente[inicio + fin:].lstrip()
+        if not resto.startswith(siguiente):
+            raise RuntimeError(f"El bloque {nombre} de la página no tiene el cierre esperado.")
+        return valor
+
+    D = objeto("D", ",M=")
+    meta = objeto("M", ",PX=")
+    PX = objeto("PX", ",BF=")
+    BRK_FIN = objeto("BF", ",$=")
+    if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
+        raise RuntimeError("La página publicada no contiene una cartera válida.")
+    if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
+        raise RuntimeError("La página publicada tiene datos embebidos incompletos.")
+
+    doc = lxml_html.fromstring(fuente)
+    p3, p4 = doc.get_element_by_id("p3"), doc.get_element_by_id("p4")
+    bloques = p3.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " mt ")]')
+
+    def bloque(prefijo):
+        for nodo in bloques:
+            titulos = nodo.xpath("./h4")
+            if titulos and titulos[0].text_content().strip().startswith(prefijo):
+                return nodo
+        raise RuntimeError(f"No se encontró en la página publicada la sección «{prefijo}».")
+
+    tabla_fechas = bloque("2 · Fuentes y fechas").xpath("./table")
+    if not tabla_fechas:
+        raise RuntimeError("La página publicada no contiene la tabla de fechas.")
+    criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
+    salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
+    comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
+    directorio = p4.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " sb ")]')
+    titulos_privados = p4.xpath('.//*[@id="privadosTitle"]')
+    if not directorio or not titulos_privados:
+        raise RuntimeError("La página publicada no contiene el directorio de subsidiarias.")
+    return {
+        "schema": 1, "D": D, "meta": meta, "PX": PX, "BRK_FIN": BRK_FIN,
+        "fechas": _inner_html(tabla_fechas[0]), "criterios": criterios,
+        "salvedades": salvedades, "comparativa": comparativa,
+        "subs": _inner_html(directorio[0]),
+        "titulo_privados": titulos_privados[0].text_content().strip(),
+    }
+
+def guardar_cache(payload):
+    os.makedirs(os.path.dirname(CACHE_DATOS), exist_ok=True)
+    temporal = CACHE_DATOS + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(payload, archivo, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temporal, CACHE_DATOS)
+
+def leer_cache():
+    if os.path.exists(CACHE_DATOS):
+        with open(CACHE_DATOS, encoding="utf-8") as archivo:
+            payload = json.load(archivo)
+        if payload.get("schema") != 1 or not all(k in payload for k in (
+            "D", "meta", "PX", "BRK_FIN", "fechas", "criterios", "salvedades", "comparativa", "subs", "titulo_privados"
+        )):
+            raise RuntimeError("El caché de datos existe pero su estructura no es válida; no se sobrescribió.")
+        return payload
+    payload = extraer_cache_pagina()
+    guardar_cache(payload)
+    return payload
+
+def renderizar_payload(payload):
+    j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(payload["meta"]))
+            .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
+            .replace("__FECHAS__", payload["fechas"]).replace("__CRITERIOS__", payload["criterios"])
+            .replace("__SALVEDADES__", payload["salvedades"]).replace("__COMPARATIVA__", payload["comparativa"])
+            .replace("__SUBS__", payload["subs"]).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
+
+def construir_desde_cache():
+    return renderizar_payload(leer_cache())
+
 async def construir():
     raw = await traer()
     loop = asyncio.get_running_loop()
@@ -1808,18 +1921,19 @@ async def construir():
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = ("<ul><li>Precios ajustados por dividendos y splits; se mide retorno total.</li>"
         "<li>La cartera global rebalancea trimestralmente (enero, abril, julio y octubre), sin costos ni impuestos.</li>"
-        "<li>Retorno anual compuesto por días corridos; volatilidad diaria anualizada. La negativa usa solo ruedas bajo cero.</li>"
-        "<li>Caída máxima y distancia al máximo se miden dentro del período elegido; rendimiento/volatilidad no resta tasa libre de riesgo.</li>"
+        "<li>Retorno anual compuesto por días corridos; volatilidad diaria anualizada. La volatilidad negativa anualizada usa solo rendimientos diarios inferiores a 0%.</li>"
+        "<li>Caída máxima y distancia al máximo se miden dentro del período elegido; el ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li>Correlación y beta usan como referencia el segundo activo de Δ; Δ = primero − segundo.</li>"
         "<li>Valor negociado (no nominal) = cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
-        "<li>Optimización: combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, frontera no dominada refinada localmente a 1% y óptimo por CAGR / volatilidad anualizada del rango. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
+        "<li>Optimización: combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, frontera no dominada refinada localmente a 1% y óptimo por CAGR / volatilidad negativa anualizada del rango. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
     meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%Y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())
-    j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    return (HTML_T.replace("__DATA__", j(D)).replace("__META__", j(meta)).replace("__PX__", j(PX)).replace("__BRK_FIN__", j(BRK_FIN)).replace("__FECHAS__", fechas).replace("__CRITERIOS__", criterios)
-            .replace("__SALVEDADES__", salvedades).replace("__COMPARATIVA__", comparativa).replace("__SUBS__", subs_h)
-            .replace("__TITULO_PRIVADOS__", titulo_privados))
+    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, fechas=fechas,
+                    criterios=criterios, salvedades=salvedades, comparativa=comparativa,
+                    subs=subs_h, titulo_privados=titulo_privados)
+    guardar_cache(payload)
+    return renderizar_payload(payload)
 
 # ---------- EJECUCIÓN ----------
 EN_COLAB = "google.colab" in sys.modules
@@ -1833,9 +1947,10 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         clear_output(wait=True); display(HTML(frag))
         display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:00): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
-        frag = await construir()
+        frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)
         open("docs/index.html", "w", encoding="utf-8").write(pagina(frag))
-        print("docs/index.html actualizado", AHORA.strftime("%d/%m/%Y %H:%M"))
+        modo = "caché validado" if "--build-from-cache" in sys.argv else "datos actualizados"
+        print("docs/index.html actualizado desde", modo, AHORA.strftime("%d/%m/%Y %H:%M"))
 
 if __name__ == "__main__": asyncio.run(principal())
