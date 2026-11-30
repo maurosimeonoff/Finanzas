@@ -1078,14 +1078,14 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias){")
-        fin = source.index("\\nfunction fronteraEficiente", inicio)
+        fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
-        fin_f = source.index("\\nfunction markowitz", inicio_f)
+        fin_f = source.index("\nfunction markowitz", inicio_f)
         frontier_fn = source[inicio_f:fin_f]
         script = (
-            metric + "\\n" + frontier_fn
-            + "\\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
+            metric + "\n" + frontier_fn
+            + "\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
             + "const f=fronteraEficiente(["
             + "{name:'A',downsideVol:.10,cagr:.08,vol:.60},"
             + "{name:'B',downsideVol:.20,cagr:.20,vol:.10},"
@@ -1114,7 +1114,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
         self.assertIn('class="delta-help"', source)
-        self.assertIn("title=\\"Δ = Cartera − SPY.\\"", source)
+        self.assertIn('title="Δ = Cartera − SPY."', source)
         self.assertIn("ayudaDelta='Δ = '+nmK(C.dA)+' − '+nmK(C.dB)+'.'", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
