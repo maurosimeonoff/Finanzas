@@ -2019,20 +2019,53 @@ function markowitz(a,b){
   return {keys:keys,basePoints:points,points:refined,frontier:fronteraEficiente(refined),
     best:best,days:days,n:n,first:first,returns:returns};
 }
+function dibujarRankingRebalanceo(){
+  const datos=Array.isArray(REBALANCE_PLAN.ranking)?REBALANCE_PLAN.ranking:[];
+  const validos=datos.filter(p=>Number.isFinite(p.score));
+  if(!validos.length){
+    Plotly.purge('rebalanceRanking');
+    $('rebalanceRanking').innerHTML='<div style="font-size:10px;color:#9fb2c1;padding:8px 4px">El ranking requiere al menos un año de historia disponible.</div>';
+    return;
+  }
+  $('rebalanceRanking').innerHTML='';
+  const activo=REBALANCE_PLAN.label||'';
+  const colores=validos.map(p=>p.label===activo?'#efbd4e':'#6f9fca');
+  const datosExtra=validos.map(p=>[
+    p.cagr*100,p.downsideVol*100,p.rebalanceCount,p.transactionCostInitialPct
+  ]);
+  const altura=Math.max(140,$('rebalanceRanking').clientHeight||154);
+  Plotly.react('rebalanceRanking',[{
+    type:'bar',orientation:'h',x:validos.map(p=>p.score),y:validos.map(p=>p.label),
+    marker:{color:colores,line:{color:'#0b151e',width:.6}},
+    customdata:datosExtra,
+    hovertemplate:'<b>%{y}</b><br>Puntaje: %{x:.3f}<br>Rendimiento anual: %{customdata[0]:.2f}%<br>'+
+      'Volatilidad negativa: %{customdata[1]:.2f}%<br>Rebalanceos: %{customdata[2]}<br>'+
+      'Costo acumulado: %{customdata[3]:.3f}% del capital inicial<extra></extra>'
+  }],{
+    ...L0,height:altura,showlegend:false,bargap:.18,margin:{l:94,r:10,t:3,b:25},
+    xaxis:{title:{text:'Puntaje',font:{size:9}},gridcolor:'#293841',zeroline:true,
+      tickformat:'.2f',tickfont:{size:8},fixedrange:true},
+    yaxis:{autorange:'reversed',automargin:true,tickfont:{size:9},fixedrange:true}
+  },{displayModeBar:false,responsive:true});
+}
 function drawMarkowitz(a,b){
+  get('CG');
+  dibujarRankingRebalanceo();
   const result=markowitz(a,b);
   if(!result){
     $('optNote').textContent='Faltan datos de precios para la optimización.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
-    const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+    const rankH=Math.max(120,$('rebalanceRanking').getBoundingClientRect().height||154);
+    const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-rankH-26)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
   if(result.short){
     $('optNote').textContent='La optimización requiere al menos 1 año de historia y 20 ruedas de datos.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
-    const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+    const rankH=Math.max(120,$('rebalanceRanking').getBoundingClientRect().height||154);
+    const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-rankH-26)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
   const costo=fmtN(REBALANCE_PLAN.transactionCostInitialPct||0,3);
@@ -2043,7 +2076,8 @@ function drawMarkowitz(a,b){
       :result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
   const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
-  const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+  const rankH=Math.max(120,$('rebalanceRanking').getBoundingClientRect().height||154);
+  const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-rankH-26)));
   $('opt').style.height=h+'px';
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first);if(!m)return null;
