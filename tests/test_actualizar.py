@@ -1075,6 +1075,50 @@ class CacheYRiesgoTests(unittest.TestCase):
         ))
         self.assertNotIn("vol:", funcion)
 
+    def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias){")
+        fin = source.index("\\nfunction fronteraEficiente", inicio)
+        metric = source[inicio:fin]
+        inicio_f = source.index("function fronteraEficiente(points){")
+        fin_f = source.index("\\nfunction markowitz", inicio_f)
+        frontier_fn = source[inicio_f:fin_f]
+        script = (
+            metric + "\\n" + frontier_fn
+            + "\\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
+            + "const f=fronteraEficiente(["
+            + "{name:'A',downsideVol:.10,cagr:.08,vol:.60},"
+            + "{name:'B',downsideVol:.20,cagr:.20,vol:.10},"
+            + "{name:'C',downsideVol:.15,cagr:.07,vol:.01},"
+            + "{name:'D',downsideVol:.25,cagr:.18,vol:.01},"
+            + "{name:'E',downsideVol:.30,cagr:.25,vol:.90}"
+            + "]);"
+            + "console.log(JSON.stringify({downsideVol:m.downsideVol,score:m.score,frontier:f.map(p=>p.name)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        calculo = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(calculo["downsideVol"], math.sqrt(.0125), rel_tol=1e-12))
+        self.assertEqual(calculo["frontier"], ["A", "B", "E"])
+
+        markowitz = source[source.index("function markowitz(a,b){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b){"))]
+        draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
+        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days)", markowitz)
+        self.assertIn("y.score>siguiente.score", markowitz)
+        self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
+        self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
+        self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
+
+    def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("#ct th:not(:first-child){text-align:center}", source)
+        self.assertIn('class="delta-help"', source)
+        self.assertIn("title=\\"Δ = Cartera − SPY.\\"", source)
+        self.assertIn("ayudaDelta='Δ = '+nmK(C.dA)+' − '+nmK(C.dB)+'.'", source)
+        self.assertNotIn('id="cd"', source)
+        self.assertNotIn("Verde: mejor, amarillo: medio", source)
+
 
 if __name__ == "__main__":
     unittest.main()
