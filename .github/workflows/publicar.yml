@@ -8,6 +8,8 @@ on:
       - actualizar.py
       - tests/**
       - README.md
+      - ESPECIFICACION.md
+      - AUDITORIA_Y_PROPUESTA.md
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
   pull_request:
@@ -35,6 +37,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Dependencias de generación y pruebas
         run: pip install -q pandas numpy requests openpyxl lxml pypdf
       - name: Pruebas
