@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml
+        run: pip install -q pandas numpy requests openpyxl lxml pypdf
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Regenerar interfaz con el último conjunto de datos validado
