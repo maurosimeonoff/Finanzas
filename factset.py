@@ -40,7 +40,7 @@ HEADERS = {
     "Accept": "application/pdf,*/*;q=0.8",
 }
 PARSER_VERSION = "v7"
-FECHA_INICIO = date(2017, 5, 1)
+FECHA_INICIO = date(2012, 1, 1)
 CSV_NAME = "sp500_forward_eps_full.csv"
 CACHE_NAME = "sp500_dias_chequeados.csv"
 COLS = [
@@ -214,6 +214,22 @@ def parsear_texto(texto: str, fecha_url_pdf: date | None = None) -> tuple[dict |
                 break
 
         # Algunos PDF separan el porcentaje y el cierre por saltos de maquetación.
+        if price is None:
+            # Respaldo acotado al párrafo del objetivo o al bloque de valuación.
+            ancla_pe = texto.lower().find("forward 12-month p/e ratio")
+            bloques = [contexto]
+            if ancla_pe >= 0:
+                bloques.append(texto[ancla_pe:ancla_pe + 1500])
+            for bloque in bloques:
+                for patron in RE_CLOSE:
+                    m_close = patron.search(bloque)
+                    if m_close:
+                        price = _numero(m_close.group(1))
+                        price_source = "cierre_contextual"
+                        break
+                if price is not None:
+                    break
+
         if target is not None and price is None:
             m_pct = re.search(
                 rf"({NUM})\s*%\s*(above|below).*?(?:closing\s+)?price",
@@ -243,6 +259,9 @@ def parsear_texto(texto: str, fecha_url_pdf: date | None = None) -> tuple[dict |
 
     if price is None:
         return None, "sin_precio_verificable"
+    if target is not None and ret12 is None:
+        ret12 = (target / price - 1) * 100
+        target_source = target_source or "objetivo_y_cierre_explicitos"
 
     crecimiento = {}
     for anio, tasa in RE_CY.findall(texto):
