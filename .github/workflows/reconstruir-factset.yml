@@ -29,9 +29,9 @@ jobs:
       - name: Reconstruir desde la primera fecha investigada
         run: |
           if [ -s data/sp500_forward_eps_full.csv ] && [ -s data/sp500_dias_chequeados.csv ]; then
-            python factset.py --data-dir data --start-date 2012-01-01 --max-minutes 70
+            python factset.py --data-dir data --start-date 2011-04-01 --max-minutes 70
           else
-            python factset.py --data-dir data --start-date 2012-01-01 --max-minutes 70 --rebuild
+            python factset.py --data-dir data --start-date 2011-04-01 --max-minutes 70 --rebuild
           fi
       - name: Regenerar HTML interactivo con los datos nuevos
         run: python actualizar.py --build-from-cache
