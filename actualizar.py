@@ -83,7 +83,7 @@ def iso(x):
 def dmy(s): return "s/d" if not s else datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%Y")
 def fmt_mil_millones(valor): return f"US$ {valor / 1e9:,.1f} mil millones"
 def fmt_variacion(porcentaje, desde):
-    return f" · {porcentaje:+.1f}% vs. {dmy(desde)}" if porcentaje is not None and desde else " · variación trimestral s/d"
+    return f" · {porcentaje:+,.1f}% vs. {dmy(desde)}" if porcentaje is not None and desde else " · variación trimestral s/d"
 def nk(x): return re.sub(r"[^a-z0-9]", "", str(x).lower())
 
 def col(df, claves):
@@ -1323,8 +1323,8 @@ HTML_T = r'''
 #ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
 #ct th:not(:first-child){text-align:center}
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
-.delta-help{width:15px;height:15px;font-size:10px;border-color:#718596;color:#dce5ec;transition:all .15s}
-.delta-help:hover{border-color:var(--ac);color:var(--ac);box-shadow:0 0 0 3px rgba(239,189,78,.10)}
+
+
 #optNote{font-size:11.5px;line-height:1.3;color:#aebfcb}
 #p2{display:flex;flex-direction:column;overflow:hidden}
 #p2>h1,#p2>.sub,#p2>.ctl,#p2>.nt{flex:0 0 auto}
@@ -1397,13 +1397,25 @@ HTML_T = r'''
 .nav-group button{padding-left:19px!important}
 .nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(142,165,182,.18)}
 .delta-note{margin:5px 2px 8px;padding:7px 9px;border-left:2px solid var(--ac);border-radius:4px;background:rgba(239,189,78,.09);color:#e8d8b5;font-size:11.5px;line-height:1.35}
-.delta-note[hidden]{display:none!important}
-.delta-help{font-family:inherit;background:transparent;cursor:pointer}
-.chart-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 7px}
-.date-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.date-controls label{display:flex;align-items:center;gap:5px;color:#aebfcb;font-size:11px;font-weight:650}
-.date-controls input{width:116px;min-width:0;padding:4px 6px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 11px Inter,system-ui,sans-serif;color-scheme:dark}
-#fee{width:72px;max-width:72px!important;padding:4px 5px}#drift{width:48px;max-width:48px!important;padding:4px 5px}#rebalance{max-width:158px!important}#cc{gap:6px;padding:6px}#cc .it{font-size:12px;gap:4px}
+
+
+.chart-tools{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap;padding:0 0 7px;min-width:0}
+.date-controls{display:flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto}
+.date-controls label{display:flex;align-items:center;gap:3px;color:#aebfcb;font-size:10px;font-weight:650}
+.date-controls input{width:94px;min-width:0;padding:4px 5px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10px Inter,system-ui,sans-serif;color-scheme:dark}
+#fee{width:64px;max-width:64px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
+#optControls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding:4px 6px;margin:0 0 4px;box-shadow:none}
+#optControls .it{font-size:10.5px!important;gap:3px}
+#optControls select{max-width:132px!important;font-size:10.5px;padding:3px 4px}
+#optControls input{font-size:10.5px}
+#optControls label{white-space:nowrap}
+.range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:2px;overflow:hidden;white-space:nowrap;padding:0;scrollbar-width:none}
+.range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:4px 5px;cursor:pointer;transition:all .14s}
+#optNote{flex:0 0 auto;min-height:30px;max-height:54px;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#aebfcb}
+.opt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.opt-head>h2{margin:2px 0 4px!important}
+@media(max-width:1180px){.chart-tools{gap:3px}.date-controls input{width:88px}.range-controls button{padding:4px 4px;font-size:10px}}
+@media(max-width:900px){.chart-tools{overflow-x:auto;justify-content:flex-start}.range-controls{flex:0 0 auto;overflow:visible}.date-controls{flex:0 0 auto}}
 #brkFlow{height:calc(100vh - 175px);min-height:420px}
 .brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
 .brk-fallback table{width:100%;border-collapse:collapse}
@@ -1454,12 +1466,13 @@ HTML_T = r'''
  <label class="it">Otro <select id="cx"></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
-  <label class="it" title="Óptimo histórico compara todas las reglas y elige la de mayor CAGR / volatilidad negativa, neta de costos. Es una selección dentro de muestra.">Rebalanceo <select id="rebalance"><option value="auto">Óptimo histórico</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Cada 2 meses</option><option value="3m">Trimestral</option><option value="4m">Cada 4 meses</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío acumulado</option></select></label>
- <label class="it" id="driftWrap" title="Dispara cuando las compras necesarias para volver al objetivo alcanzan este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
- <label class="it" title="Costo total estimado aplicado al valor bruto de compras más ventas en cada rebalanceo; incluí comisión, derechos, impuestos y spread">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815"> % del monto operado</label>
- <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
+  <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="delta-note" id="deltaHint" hidden>Δ = Cartera − SPY por defecto. Si cambiás el par, se calcula primer activo − segundo activo. Correlación y beta siempre se calculan contra Cartera.</div><h2>Optimización histórica</h2><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1 día</button><button type="button" data-period="1w">1 semana</button><button type="button" data-period="1m">1 mes</button><button type="button" data-period="3m">3 meses</button><button type="button" data-period="6m">6 meses</button><button type="button" data-period="ytd">En el año</button><button type="button" data-period="1y">1 año</button><button type="button" data-period="3y">3 años</button><button type="button" data-period="5y">5 años</button><button type="button" data-period="10y">10 años</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Optimización histórica</h2><div class="ctl opt-controls" id="optControls">
+ <label class="it" title="Óptimo histórico compara las reglas y elige la de mayor Retorno anual / volatilidad negativa después de costos; es una selección dentro de muestra.">Rebalanceo <select id="rebalance"><option value="auto">Óptimo histórico</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Bimensual</option><option value="3m">Trimestral</option><option value="4m">Cuatrimestral</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío</option></select></label>
+ <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
+ <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y spread">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
+</div></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1500,7 +1513,8 @@ const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return
 const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#111a20',PAL=['#6FA3DB','#F5973A','#6CBF6A','#E8706A','#6CC4BE','#C08BC4','#F2A7B8','#B08968','#E6C84F','#9C86D0','#8FD18F','#5CCBD8'],COL={'Efectivo':'#54cf7c','Privados BRK':'#a5b4bc','Resto':'#52636b'};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
-const p1=v=>(Math.abs(v)<5e-10?0:v).toFixed(1)+'%',p2=v=>v>1e-10?v.toFixed(2)+'%':'—';
+const fmtN=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 function ajustarAlturas(){
   const filas=window.innerWidth<=680?3:window.innerWidth<=1180?2:1;
   const factor=filas===1?.58:filas===2?.44:.34;
@@ -1565,13 +1579,16 @@ $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,sa
 $('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
 // ---------------- comparativa cuantitativa ----------------
 const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
-const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
+const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,vm:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,rebalance:'auto',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
-const colorDelta=(k,delta,d)=>{const visible=Number(delta.toFixed(d))*DIRECCION_DELTA[k];return visible>0?'#6CBF6A':visible<0?'#ff8585':'#a5b4bc';};
+const colorDelta=(k,delta,d,a,b)=>{
+  const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
+  return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#a5b4bc';
+};
 function puntajeFila(k,v){
   if(k==='cor')return-Math.abs(v);                 // menor correlación absoluta = más diversificación
   if(k==='beta')return-Math.abs(v-1);              // beta más próxima a 1
@@ -1607,9 +1624,9 @@ function planManual(){
   if(r==='daily')return {kind:'daily',label:'Diario'};
   if(r==='weekly')return {kind:'weekly',label:'Semanal'};
   if(r==='monthly')return {kind:'months',months:1,label:'Mensual'};
-  if(r==='2m')return {kind:'months',months:2,label:'Cada 2 meses'};
+  if(r==='2m')return {kind:'months',months:2,label:'Bimensual'};
   if(r==='3m')return {kind:'months',months:3,label:'Trimestral'};
-  if(r==='4m')return {kind:'months',months:4,label:'Cada 4 meses'};
+  if(r==='4m')return {kind:'months',months:4,label:'Cuatrimestral'};
   if(r==='6m')return {kind:'months',months:6,label:'Semestral'};
   if(r==='12m')return {kind:'months',months:12,label:'Anual'};
   if(r==='drift')return {kind:'drift',drift:Math.max(.5,Math.min(30,Number(C.drift)||5)),label:'Desvío '+(Number(C.drift)||5)+'%'};
@@ -1620,9 +1637,9 @@ function elegirFrecuenciaOptima(W,returns,days,first){
     {kind:'none',label:'Sin rebalanceo'},
     {kind:'months',months:12,label:'Anual'},
     {kind:'months',months:6,label:'Semestral'},
-    {kind:'months',months:4,label:'Cada 4 meses'},
+    {kind:'months',months:4,label:'Cuatrimestral'},
     {kind:'months',months:3,label:'Trimestral'},
-    {kind:'months',months:2,label:'Cada 2 meses'},
+    {kind:'months',months:2,label:'Bimensual'},
     {kind:'months',months:1,label:'Mensual'},
     {kind:'weekly',label:'Semanal'},
     {kind:'daily',label:'Diario'},
@@ -1637,7 +1654,7 @@ function elegirFrecuenciaOptima(W,returns,days,first){
   for(const plan of candidatos){
     const m=metricOpt(W,returns,days,first,plan);if(!m)continue;
     const score=m.downsideVol>1e-10?m.cagr/m.downsideVol:(m.cagr>0?Infinity:-Infinity);
-    if(!mejor||score>mejor.score+1e-12)mejor=Object.assign({},plan,{score:score,cagr:m.cagr,downsideVol:m.downsideVol});
+    if(!mejor||score>mejor.score+1e-12)mejor=Object.assign({},plan,{score:score,cagr:m.cagr,downsideVol:m.downsideVol,transactionCostInitialPct:m.transactionCostInitialPct,grossTradedInitial:m.grossTradedInitial,rebalanceCount:m.rebalanceCount});
   }
   return mejor||{kind:'none',label:'Sin rebalanceo'};
 }
@@ -1646,7 +1663,13 @@ function cart(){  // rebalanceo mensual configurable, con frecuencia histórica 
   const s=Math.max(...A.map(x=>x.s)),W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
   const returns=A.map(o=>{const r=[];for(let i=s+1;i<N;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[N-1]-TS[s])/864e5;
-  REBALANCE_PLAN=C.rebalance==='auto'?elegirFrecuenciaOptima(W,returns,days,s):planManual();
+  const planElegido=C.rebalance==='auto'?elegirFrecuenciaOptima(W,returns,days,s):planManual();
+  const metricCartera=metricOpt(W,returns,days,s,planElegido);
+  REBALANCE_PLAN=Object.assign({},planElegido,metricCartera?{
+    transactionCostInitialPct:metricCartera.transactionCostInitialPct,
+    grossTradedInitial:metricCartera.grossTradedInitial,
+    rebalanceCount:metricCartera.rebalanceCount
+  }:{});
   p[s]=100;
   for(let i=s+1;i<N;i++){
     let t=0;for(let k=0;k<3;k++){v[k]*=A[k].p[i]/A[k].p[i-1];t+=v[k];}
@@ -1668,7 +1691,7 @@ function cart(){  // rebalanceo mensual configurable, con frecuencia histórica 
 const get=k=>k==='CG'?(cache.CG||(cache.CG=cart())):ser(k);
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
-function fm(v,d,u,sg){if(v===null||v===undefined||!isFinite(v))return 'n/d';let n=Number(v.toFixed(d));if(n===0)n=0;const s=Math.abs(n).toFixed(d);return (n<0?'-':(sg&&n>0?'+':''))+s+(u||'');}
+function fm(v,d,u,sg){if(v===null||v===undefined||!isFinite(v))return 'n/d';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
   const s=new Set();OB.forEach(k=>C.chk[k]&&s.add(k));if(C.x)s.add(C.x);s.add(C.dA);s.add(C.dB);
   const o=OB.concat(C.x?[C.x]:[]);
@@ -1694,7 +1717,7 @@ function metricOpt(weights,returns,dias,first,planOverride){
   const target=weights.slice(),current=weights.slice();
   const plan=planOverride||(typeof REBALANCE_PLAN!=='undefined'&&REBALANCE_PLAN?REBALANCE_PLAN:{kind:'months',months:1,label:'Mensual'});
   const fee=first===undefined?0:Math.max(0,Math.min(5,Number(C.fee)||0))/100;
-  let log=0,negativos2=0;
+  let log=0,negativos2=0,nav=1,costoAcumulado=0,volumenOperado=0,rebalanceos=0;
   for(let i=0;i<n;i++){
     let growth=0;const drift=[];
     for(let k=0;k<weights.length;k++){
@@ -1720,17 +1743,23 @@ function metricOpt(weights,returns,dias,first,planOverride){
     }
     if(rebalancear){
       const turnover=drift.reduce((sum,value,k)=>sum+Math.abs(value-target[k]),0);
+      const volumen=nav*growth*turnover,costo=volumen*fee;
+      volumenOperado+=volumen;costoAcumulado+=costo;rebalanceos++;
       r=growth*(1-fee*turnover)-1;
       for(let k=0;k<current.length;k++)current[k]=target[k];
     }else{
       for(let k=0;k<current.length;k++)current[k]=drift[k];
     }
     if(r<=-1)return null;
-    log+=Math.log1p(r);if(r<0)negativos2+=r*r;
+    nav*=1+r;log+=Math.log1p(r);if(r<0)negativos2+=r*r;
   }
   const downsideVol=Math.sqrt(negativos2/anios),cagr=Math.expm1(log/anios);
   const score=downsideVol>1e-12?cagr/downsideVol:(cagr>0?Infinity:cagr<0?-Infinity:0);
-  return Number.isFinite(cagr)&&Number.isFinite(downsideVol)?{weights:weights,cagr:cagr,downsideVol:downsideVol,score:score}:null;
+  return Number.isFinite(cagr)&&Number.isFinite(downsideVol)?{
+    weights:weights,cagr:cagr,downsideVol:downsideVol,score:score,feeRate:fee*100,
+    rebalanceCount:rebalanceos,grossTradedInitial:volumenOperado,
+    transactionCostInitialPct:costoAcumulado*100
+  }:null;
 }
 function fronteraEficiente(points){
   const ordenados=points.slice().sort((x,y)=>x.downsideVol-y.downsideVol||y.cagr-x.cagr),frontera=[];
@@ -1789,24 +1818,57 @@ function markowitz(a,b){
 }
 function drawMarkowitz(a,b){
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
-  const h=window.innerWidth<=900?260:Math.max(120,Math.min(420,Math.floor(bottom-top-Math.max(26,$('optNote').offsetHeight)-8)));$('opt').style.height=h+'px';
+  const noteH=Math.max(30,$('optNote').offsetHeight||36);
+  const h=window.innerWidth<=900?260:Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+  $('opt').style.height=h+'px';
   const result=markowitz(a,b);
-  if(!result){$('optNote').textContent='Faltan datos de precios para los activos de la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
-  if(result.short){$('optNote').textContent='No hay intervalos de precios suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
-  const punto=(nombre,w,color,symbol)=>{const m=metricOpt(w,result.returns,result.days,result.first);return m?{x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,mode:'markers',type:'scatter',marker:{size:11,color:color,symbol:symbol,line:{color:'#0b1116',width:1}},hovertemplate:nombre+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad negativa anual: %{x:.1f}%<extra></extra>'}:null;};
+  if(!result){$('optNote').textContent='Faltan datos de precios para la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;}
+  if(result.short){$('optNote').textContent='No hay intervalos suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;}
+  const punto=(nombre,pesos,color,symbol,position)=>{
+    const m=metricOpt(pesos,result.returns,result.days,result.first);if(!m)return null;
+    return {
+      x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
+      text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#e4edf3'},
+      mode:'markers+text',type:'scatter',cliponaxis:false,
+      marker:{size:nombre==='Cartera'?13:10,color:color,symbol:symbol,line:{color:'#0b1116',width:1.2}},
+      customdata:[m.transactionCostInitialPct],
+      hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<br>Costo acumulado: %{customdata:,.3f}% del capital inicial<extra></extra>'
+    };
+  };
   const asignaciones=result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>');
-  const traces=[
-    {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles (long-only)',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.42)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(w=>Math.round(w*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:3},marker:{size:6,color:'#d0dbe0'},hovertemplate:'Frontera eficiente<br>'+asignaciones+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad negativa anual: %{x:.1f}%<extra></extra>',showlegend:true}
+  const carteraPesos=result.keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
+  const trazas=[
+    {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.38)'},hoverinfo:'skip',showlegend:true},
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:2.5},marker:{size:5,color:'#d0dbe0'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
   ];
-  result.keys.forEach((k,i)=>{const w=Array(result.keys.length).fill(0);w[i]=1;const p=punto(OPT_LABELS[k]||k,w,colK(k),'circle');if(p)traces.push(p);});
-  const eq=punto('Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#e5b940','diamond'),op={x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,mode:'markers',type:'scatter',marker:{size:14,color:'#ff8585',symbol:'star'},customdata:[result.best.weights.map(x=>Math.round(x*100))],hovertemplate:'Óptimo<br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rendimiento anual: %{y:.1f}%<br>Volatilidad negativa anual: %{x:.1f}%<extra></extra>'};
-  if(eq)traces.push(eq);traces.push(op);
-  Plotly.react('opt',traces,Object.assign({},L0,{height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.04,xanchor:'left',font:{size:10}},margin:{l:42,r:8,t:22,b:34},xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}},
-    yaxis:{title:{text:'CAGR',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}}}),{displayModeBar:false,responsive:true});
-  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Rebalanceo: '+(REBALANCE_PLAN.label||'según regla')+' · Nube long-only 5%; óptimo: mayor CAGR / volatilidad negativa.'
-    +(result.n===1?' Una rueda: riesgo negativo basado en una sola observación anualizada; resultado solo orientativo.'
-      :result.n<20?' Muestra corta ('+result.n+' ruedas): anualización y riesgo muy ruidosos.':'');
+  const posiciones={SPY:'top left',QQQ:'bottom left','BRK-A':'top right'};
+  result.keys.forEach((k,i)=>{
+    if(!['SPY','QQQ','BRK-A'].includes(k))return;
+    const pesos=Array(result.keys.length).fill(0);pesos[i]=1;
+    const p=punto(OPT_LABELS[k]||k,pesos,colK(k),'circle',posiciones[k]);if(p)trazas.push(p);
+  });
+  const eq=punto('Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED','diamond','bottom center');
+  const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
+  const mejorPesos=result.best.weights.map(x=>Math.round(x*100)).concat(result.best.transactionCostInitialPct);
+  const mejor={
+    x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
+    text:['Óptimo'],textposition:'top center',textfont:{size:10,color:'#ffb3b3'},
+    mode:'markers+text',type:'scatter',cliponaxis:false,
+    marker:{size:14,color:'#ff8585',symbol:'star',line:{color:'#0b1116',width:1.2}},
+    customdata:[mejorPesos],
+    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<br>Costo acumulado: %{customdata['+result.keys.length+']:,.3f}% del capital inicial<extra></extra>'
+  };
+  if(eq)trazas.push(eq);if(cartera)trazas.push(cartera);trazas.push(mejor);
+  Plotly.react('opt',trazas,Object.assign({},L0,{
+    height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.08,xanchor:'left',font:{size:9}},
+    margin:{l:44,r:12,t:30,b:48},
+    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}},
+    yaxis:{title:{text:'Retorno anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}}
+  }),{displayModeBar:false,responsive:true});
+  const costo=fmtN(result.best.transactionCostInitialPct||0,3);
+  $('optNote').textContent='Regla: '+(REBALANCE_PLAN.label||'sin definir')+' · Fricción: '+fmtN(C.fee,4)+'% por USD operado · Costo acumulado del óptimo: '+costo+'% del capital inicial.'
+    +(result.n===1?' Muestra de una rueda: resultado orientativo.'
+      :result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
 }
 function initC(){
   cmpOK=true;
@@ -1825,7 +1887,8 @@ function initC(){
   document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
-  $('fee').onchange=()=>{C.fee=Math.max(0,Math.min(5,Number($('fee').value)||0));$('fee').value=C.fee;delete cache.CG;drawC();};
+  const actualizarFriccion=()=>{const valor=Number($('fee').value);if(!Number.isFinite(valor))return;C.fee=Math.max(0,Math.min(5,valor));$('fee').value=C.fee;delete cache.CG;drawC();};
+  $('fee').oninput=actualizarFriccion;$('fee').onchange=actualizarFriccion;
   $('rebalance').onchange=()=>{C.rebalance=$('rebalance').value;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';delete cache.CG;drawC();};
   $('drift').onchange=()=>{C.drift=Math.max(.5,Math.min(30,Number($('drift').value)||5));$('drift').value=C.drift;delete cache.CG;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
@@ -1881,29 +1944,29 @@ function drawC(){
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';drawMarkowitz(ca,cb);return;}
-  const st=stats(keys,ca,cb,'CG');if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
+  const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
-  const R=[['Asignación','asig',1,'%',2],['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
-    ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rend./vol. negativa anual','rr',2,'',1],
-    ['Correlación vs. Cartera','cor',2,'',1],['Beta vs. Cartera','beta',2,'',1],['Negociado promedio 60 ruedas (M USD)','vm',0,'',2]];
+  const R=[['Asignación','asig',0,'%',2],['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
+    ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rendimiento/Volatilidad negativa','rr',2,'',1],
+    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1],['Negociado promedio 60 ruedas (M USD)','vm',0,'',2]];
   const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
-  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ <button type="button" class="delta-help" title="Δ = Cartera − SPY por defecto. Si cambiás el par, primer activo − segundo." aria-label="Δ = Cartera − SPY por defecto" aria-expanded="false">?</button></th></tr>';
+  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ '+nmK(C.dA)+' − '+nmK(C.dB)+'</th></tr>';
   const valorCelda=(x,k)=>k==='asig'?({CG:100,SPY:w.S,QQQ:w.Q,'BRK-A':w.B}[x]??0):res[x][k];
   for(const [l,k,d,u,dl] of R){
     const valores=keys.map(x=>valorCelda(x,k));
     const colores=(k==='asig'||(k==='vm'&&!volumenComparable))?keys.map(()=>''):coloresFila(k,valores,d);
-    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'\\u202f'):fm(v,d,u)))+'</td>';}).join('');
+    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?fmtN(Math.round(v),0):fm(v,k==='asig'?0:d,u)))+'</td>';}).join('');
     let delta=0,deltaFmt='';
     if(k==='asig'||k==='vm')delta=0;
     else if(dl)delta=res[C.dA][k]-res[C.dB][k];
-    const deltaEstilo=(k==='asig'||k==='vm')?' style="color:#a5b4bc"':(dl?' style="color:'+colorDelta(k,delta,d)+'"':'');
-    if(k==='asig'||k==='vm')deltaFmt=fm(delta,1,'%');
+    const deltaEstilo=(k==='asig'||k==='vm')?' style="color:#a5b4bc"':(dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'');
+    if(k==='asig'||k==='vm')deltaFmt=fm(delta,k==='asig'?0:1,'%');
     else if(dl)deltaFmt=fm(delta,d,u,true);
     h+='<td><b'+deltaEstilo+'>'+deltaFmt+'</b></td></tr>';
   }
     $('ct').innerHTML=h;
-  $('ct').onclick=e=>{const b=e.target.closest('.delta-help');if(!b)return;const hint=$('deltaHint');hint.hidden=!hint.hidden;b.setAttribute('aria-expanded',String(!hint.hidden));};
+
   const faltanDividendos=[...new Set(['SPY','QQQ','BRK-A',...keys.filter(k=>k!=='CG')].filter(t=>!PX.a[t]||!Array.isArray(PX.a[t].c)||!Array.isArray(PX.a[t].d)))];
   const notaDividendos=faltanDividendos.length
     ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae Close y Dividends. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
@@ -1915,25 +1978,46 @@ function drawC(){
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
   drawMarkowitz(ca,cb);
-  const ys=[],ds=[];let lo=Infinity,hi=-Infinity,mn=0;
-  keys.forEach(k=>{const o=get(k),y=new Array(N).fill(null),dd=new Array(N).fill(null),b0=o.p[a2];let pk=-Infinity;
-    for(let i=a2;i<N;i++){const v=lgx?100*o.p[i]/b0:(o.p[i]/b0-1)*100;y[i]=v;if(o.p[i]>pk)pk=o.p[i];const d=(o.p[i]/pk-1)*100;dd[i]=d;if(i<=cb){if(v<lo)lo=v;if(v>hi)hi=v;if(d<mn)mn=d;}}
-    ys.push(y);ds.push(dd);});
+  const ys=[];let lo=Infinity,hi=-Infinity;
+  keys.forEach(k=>{
+    const o=get(k),y=new Array(N).fill(null),b0=o.p[a2];
+    for(let i=a2;i<N;i++){
+      const valor=lgx?100*o.p[i]/b0:(o.p[i]/b0-1)*100;y[i]=valor;
+      if(i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
+    }
+    ys.push(y);
+  });
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(lo/1.04),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
-  const tr=[];keys.forEach((k,i)=>tr.push({x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,xaxis:'x',yaxis:'y',line:{color:colK(k),width:k==='CG'?2.6:1.6},hovertemplate:'%{fullData.name}: %{y:.1f}'+(lgx?'':'%')+'<extra></extra>'}));
-  keys.forEach((k,i)=>tr.push({x:PX.f,y:ds[i],name:nmK(k)+' · caída',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color:colK(k),width:1},hovertemplate:'%{fullData.name}: %{y:.1f}%<extra></extra>'}));
-  const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',minallowed:PX.f[0],maxallowed:PX.f[N-1]};
-  const lay=Object.assign({},L0,{dragmode:'pan',margin:{l:62,r:18,t:12,b:8},hovermode:'x unified',
-    xaxis:Object.assign({},ax,{domain:[0,1],anchor:'y',matches:'x2',showticklabels:false}),
-    xaxis2:Object.assign({},ax,{domain:[0,1],anchor:'y2',range:[PX.f[ca],PX.f[cb]]}),
-    yaxis:{domain:[.34,1],anchor:'x',type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true},
-    yaxis2:{domain:[0,.28],anchor:'x2',range:[mn*1.1-.5,.8],ticksuffix:'%',title:{text:'Caída desde el máximo del rango (%)',font:{size:12}},gridcolor:'#293841',zeroline:false,fixedrange:true}});
-  busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{busy=false;
+  const tr=keys.map((k,i)=>({
+    x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
+    line:{color:colK(k),width:k==='CG'?2.8:1.7},
+    hovertemplate:'%{fullData.name}: %{y:,.1f}'+(lgx?'':'%')+'<extra></extra>'
+  }));
+  const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
+    spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
+    minallowed:PX.f[0],maxallowed:PX.f[N-1]};
+  const lay=Object.assign({},L0,{
+    dragmode:'pan',margin:{l:62,r:18,t:12,b:44},hovermode:'x unified',
+    xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
+    yaxis:{
+      domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',
+      tickformat:',.1f',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},
+      gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
+    }
+  });
+  busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{
+    busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
       if(busy)return;let x0,x1,full=false;
-      for(const k of ['xaxis2','xaxis']){if(e[k+'.range[0]']!==undefined){x0=e[k+'.range[0]'];x1=e[k+'.range[1]'];break;}if(e[k+'.range']){x0=e[k+'.range'][0];x1=e[k+'.range'][1];break;}if(e[k+'.autorange']){full=true;break;}}
+      if(e['xaxis.range[0]']!==undefined){x0=e['xaxis.range[0]'];x1=e['xaxis.range[1]'];}
+      else if(e['xaxis.range']){x0=e['xaxis.range'][0];x1=e['xaxis.range'][1];}
+      else if(e['xaxis.autorange'])full=true;
       if(x0===undefined&&!full)return;
-      const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);if(r[1]-r[0]<1)return;ca=r[0];cb=r[1];C.period=full?'all':'custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();});}});
+      const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);
+      if(r[1]-r[0]<1)return;
+      ca=r[0];cb=r[1];C.period=full?'all':'custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
+    });}
+  });
 }
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
 function show(n){
@@ -1956,7 +2040,7 @@ function renderBrkFinanzas(){
     Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
   const [anio,mes,dia]=BF.corte.split('-');
-  $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD (G USD)';
+  $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD';
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   box.textContent=BF.puente_completo
     ?'Ingresos segmentados y resultado consolidado, conciliados con el informe oficial.'
@@ -1970,11 +2054,11 @@ function renderBrkFinanzas(){
     box.appendChild(document.createTextNode(' '));box.appendChild(link);
   }
   const compacto=window.innerWidth<900,height=Math.max(420,window.innerHeight-(compacto?210:165));
-  const fmtG=v=>(v>0?'+':v<0?'−':'')+Math.abs(v/1000).toFixed(1)+' G USD';
+  const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),1);
   const fmtPct=(c,p)=>{
     if(p===0)return 'i.a. s/d';
     const cambio=Number(((c-p)/Math.abs(p)*100).toFixed(1));
-    return (cambio>0?'+':'')+String(cambio).replace('-','−')+'% i.a.';
+    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),1)+'% i.a.';
   };
   $('brkFlow').style.height=height+'px';
   if(!BF.segmentos_no_negativos){
@@ -1999,7 +2083,7 @@ function renderBrkFinanzas(){
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'<br>'+fmtG(current)+'</b><br>'+fmtPct(current,prior));
+    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior));
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -2007,27 +2091,27 @@ function renderBrkFinanzas(){
     if(value>0){
       sources.push(from);targets.push(to);flows.push(value);
       const rgb=colors[to].match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
-      flowColors.push('rgba('+rgb.join(',')+',.34)');
+      flowColors.push('rgba('+rgb.join(',')+',.40)');
       flowComparisons.push([fmtG(value),fmtG(prior),fmtPct(value,prior)]);
     }
   };
-  const seg=BF.segmentos.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,'#568f88',.015,.045+i*.145));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#6cbf6a',.20,.48);
+  const seg=BF.segmentos.map((x,i)=>addNode(x.nombre,x.actual,x.anterior,'#2637a5',.015,.055+i*.135));
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#172a9b',.20,.48);
   BF.segmentos.forEach((x,i)=>addFlow(seg[i],revenue,x.actual,x.anterior));
   if(puedeMostrarOperacion){
-    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c45f68',.40,.22);
+    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#cc3037',.40,.22);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Ingresos menos gastos',BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'#e5b940',.40,.73);
+    const operating=addNode('Ingresos menos gastos',BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'#159b58',.40,.73);
     addFlow(revenue,operating,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
     if(BF.puente_completo){
-      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5daec2',.59,.10);
-      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#5daec2',.59,.50);
-      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#5daec2',.59,.90);
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#e5b940',.77,.50);
-      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c45f68',.91,.20);
-      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#6cbf6a',.91,.73);
-      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#a5b4bc',.985,.34);
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#6cbf6a',.985,.80);
+      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5cb77b',.59,.10);
+      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#71bd8b',.59,.50);
+      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#87c89b',.59,.90);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#149b50',.77,.50);
+      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#d31d27',.91,.20);
+      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#22a24e',.91,.73);
+      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#98a8b4',.985,.34);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#27a54f',.985,.80);
       addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
       addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion);
       addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity);
@@ -2040,11 +2124,11 @@ function renderBrkFinanzas(){
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
   Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?24:32,thickness:compacto?14:18,line:{color:'#344e5e',width:1.2},color:colors,
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?24:34,thickness:compacto?16:21,line:{color:'#344e5e',width:1.2},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:14,r:compacto?20:205,t:18,b:16},font:{size:compacto?10.5:12.5,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
+  }],{...L0,height:height,margin:{l:14,r:compacto?20:205,t:18,b:16},font:{size:compacto?11:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
@@ -2171,13 +2255,13 @@ def renderizar_payload(payload):
 
 def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza CAGR / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
+        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, Bimensual, trimestral, Cuatrimestral, semestral y anual, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza Retorno anual / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
         "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
-        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y persistente con Establecer; debe representar el costo total efectivo que se quiera modelar (comisiones, derechos, impuestos y spread).</li>"
+        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% del volumen bruto negociado (compras + ventas), editable y aplicado en cada rebalanceo; el costo monetario acumulado se mide dentro del backtest y se informa junto al óptimo. El supuesto debe representar el costo total efectivo (comisiones, derechos, impuestos y spread).</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta siempre se calculan contra Cartera; Δ compara primer activo menos segundo (por defecto, Cartera − SPY). Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta se calculan contra el segundo activo elegido en el par Δ; el nombre de referencia se actualiza dinámicamente y la selección queda guardada con Establecer. Δ compara primer activo menos segundo. Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
         "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
-        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por CAGR / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
+        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por Retorno anual / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
 
@@ -2251,13 +2335,13 @@ async def construir():
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza CAGR / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
+        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza Retorno anual / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
         "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
         "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y persistente con Establecer; debe representar el costo total efectivo que se quiera modelar (comisiones, derechos, impuestos y spread).</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta siempre se calculan contra Cartera; Δ compara primer activo menos segundo (por defecto, Cartera − SPY). Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
         "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
-        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por CAGR / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
+        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por Retorno anual / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
     meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%Y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())

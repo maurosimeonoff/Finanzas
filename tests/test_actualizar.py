@@ -1150,27 +1150,34 @@ class CacheYRiesgoTests(unittest.TestCase):
         ))
         self.assertNotIn("vol:", funcion)
 
-    def test_friccion_se_aplica_en_el_cambio_de_mes_y_reduce_el_cagr(self):
+    def test_friccion_se_aplica_a_compras_y_ventas_y_afecta_el_optimo(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
-            "const MO=[1,1,2];"
-            + "const conCosto=new Function('C','MO',"
-            + repr(metric)
-            + " + '; return metricOpt;')({fee:0.1815},MO);"
-            + "const sinCosto=new Function('C','MO',"
-            + repr(metric)
-            + " + '; return metricOpt;')({fee:0},MO);"
-            + "console.log(JSON.stringify({con:conCosto([.5,.5],[[.10,0],[0,0]],365.25,0),"
-            + "sin:sinCosto([.5,.5],[[.10,0],[0,0]],365.25,0)}));"
+            "let C={fee:0},MO=[1,1,2],YM=[24300,24300,24301],WK=[1,1,2];"
+            + metric
+            + "\nconst r=[[.10,.10],[0,0]],d=365.25;"
+            + "const sin=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
+            + "C.fee=5;"
+            + "const alta=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
+            + "const sinRebalanceo=metricOpt([.5,.5],r,d,0,{kind:'none'});"
+            + "console.log(JSON.stringify({sin:sin,alta:alta,sinRebalanceo:sinRebalanceo}));"
         )
         resultado = subprocess.run(
             ["node", "-e", script], capture_output=True, text=True, check=True
         )
         valores = json.loads(resultado.stdout)
-        self.assertLess(valores["con"]["cagr"], valores["sin"]["cagr"])
+        self.assertLess(valores["alta"]["cagr"], valores["sin"]["cagr"])
+        self.assertGreater(valores["alta"]["transactionCostInitialPct"], 0)
+        self.assertGreater(valores["alta"]["grossTradedInitial"], 0)
+        self.assertEqual(valores["sinRebalanceo"]["transactionCostInitialPct"], 0)
+        self.assertTrue(math.isclose(
+            valores["sinRebalanceo"]["cagr"],
+            valores["sin"]["cagr"],
+            rel_tol=1e-12,
+        ))
 
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
@@ -1224,10 +1231,11 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
-        self.assertIn('class="delta-help"', source)
-        self.assertIn('id="deltaHint"', source)
-        self.assertIn('aria-expanded="false"', source)
-        self.assertIn("Δ = Cartera − SPY por defecto", source)
+        self.assertNotIn('class="delta-help"', source)
+        self.assertNotIn('id="deltaHint"', source)
+        self.assertIn("Δ '+nmK(C.dA)+' − '+nmK(C.dB)", source)
+        self.assertIn("Correlación vs. '+nmK(ref)", source)
+        self.assertIn("Beta vs. '+nmK(ref)", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1249,9 +1257,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertNotIn('id="brkSummary"', source)
         self.assertNotIn('class="brk-kpi"', source)
-        self.assertIn("miles de millones de USD (G USD)", source)
+        self.assertIn("importes en miles de millones de USD", source)
         self.assertIn("fmtG(current)", source)
-        self.assertIn("toFixed(1)", source)
+        self.assertIn("fmtN(Math.abs(v/1000),1)", source)
+        self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)", source)
+        self.assertIn("rgba('+rgb.join(',')+',.40)", source)
         self.assertIn("window.innerHeight-(compacto?210:165)", source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
@@ -1271,13 +1281,23 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("animarCartera();", source)
         self.assertIn("function cart(){  // rebalanceo mensual configurable", source)
         self.assertIn("vmTeorico", source)
-        self.assertIn("stats(keys,ca,cb,'CG')", source)
+        self.assertIn("stats(keys,ca,cb,ref)", source)
+        self.assertIn("oninput=actualizarFriccion", source)
+        self.assertIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
         self.assertIn("la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
-        self.assertIn("Correlación y beta siempre se calculan contra Cartera", source)
+        self.assertIn("Correlación y beta se calculan contra el segundo activo elegido", source)
+        self.assertIn("Cartera',carteraPesos", source)
+        self.assertIn("Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
+        self.assertIn("Retorno anual", source)
+        self.assertIn("Bimensual", source)
+        self.assertIn("Cuatrimestral", source)
+        self.assertIn("Rendimiento/Volatilidad negativa", source)
+        self.assertIn('data-period="1d">1d', source)
+        self.assertNotIn("Caída desde el máximo del rango (%)", source)
 
 
 if __name__ == "__main__":
