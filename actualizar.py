@@ -11,13 +11,13 @@ Otro_activo = globals().get("Otro_activo", "")
 # CRITERIOS DE DISEÑO (leer antes de modificar; vigentes para cualquier mejora futura)
 # Objetivo: ponderación económica final de una cartera SPY + QQQ + BRK desarmando cada una en sus empresas (descomposición recursiva).
 # Forma:    una sola celda oculta (formulario) y una sola salida; la salida es una página HTML autosuficiente (datos embebidos, Plotly por CDN).
-# Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Privados BRK", "Resto", "Símbolo"); mayúscula solo inicial.
+# Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Residual BRK", "Resto", "Símbolo"); mayúscula solo inicial.
 # Números:  asignaciones SPY/QQQ/BRK en enteros (60%); todo lo demás con un decimal (x.x%); punto decimal; nunca mezclar "pp" con "%".
 # Valor:    no mostrar lo que no agrega valor ni repetir información (la fecha de consulta aparece una sola vez); sin títulos ni ejes redundantes.
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
 # Gráficos: Cartera (asignación), Ponderación (10 primeros por fuente, barras apiladas), Consolidado (10 primeros + Resto).
-#           Los 10 incluyen siempre "Efectivo" y "Privados BRK". Colores: SPY #6FA3DB, QQQ #F5973A, BRK #6CBF6A. Nada recortado en ningún ancho.
+#           Los 10 incluyen siempre "Efectivo" y "Residual BRK". Colores: SPY #6FA3DB, QQQ #F5973A, BRK #6CBF6A. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
@@ -31,7 +31,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           modo nocturno de alto contraste (azul petróleo, tipografía Inter/system-ui, acento oro y verde),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
-#           Cartera = SPY/QQQ/BRK con los pesos del selector, rebalanceo mensual y fricción sobre el monto operado. Siempre precios ajustados (retorno total).
+#           Cartera = SPY/QQQ/BRK con los pesos del selector, rebalanceo trimestral por defecto (óptimo histórico opcional) y fricción sobre el monto operado. Siempre precios ajustados (retorno total).
 #           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retornos, riesgos, correlación, beta y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. La optimización de Markowitz, sin posiciones cortas, combina SPY/QQQ/BRK y suma el activo Otro elegido;
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
@@ -1682,7 +1682,7 @@ function render(){
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Residual BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
-   '<tr><td>Efectivo / Privados BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
+   '<tr><td>Efectivo / Residual BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
   $('tableTitle').textContent='Tabla completa de la cartera global';
   $('tf').innerHTML='<tr><th>N.º</th><th>Símbolo</th><th>Empresa</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr>'+
    c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+
@@ -1763,7 +1763,7 @@ function planManual(){
   if(r==='none')return {kind:'none',label:'Sin rebalanceo'};
   if(r==='daily')return {kind:'daily',label:'Diario'};
   if(r==='weekly')return {kind:'weekly',label:'Semanal'};
-  if(r==='monthly')return {kind:'months',months:1,label:'Mensual'};
+  if(r==='monthly')return {kind:'months',months:3,label:'Trimestral'};
   if(r==='2m')return {kind:'months',months:2,label:'Cada 2 meses'};
   if(r==='3m')return {kind:'months',months:3,label:'Trimestral'};
   if(r==='4m')return {kind:'months',months:4,label:'Cada 4 meses'};
@@ -1780,7 +1780,7 @@ function elegirFrecuenciaOptima(W,returns,days,first){
     {kind:'months',months:4,label:'Cada 4 meses'},
     {kind:'months',months:3,label:'Trimestral'},
     {kind:'months',months:2,label:'Cada 2 meses'},
-    {kind:'months',months:1,label:'Mensual'},
+    {kind:'months',months:3,label:'Trimestral'},
     {kind:'weekly',label:'Semanal'},
     {kind:'daily',label:'Diario'},
     {kind:'drift',drift:20,label:'Desvío 20%'},
@@ -1881,7 +1881,7 @@ function aplicarRebalanceo(valores,objetivo,friccion){
 function metricOpt(weights,returns,dias,first,planOverride){
   const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
   const target=weights.slice(),current=weights.slice();
-  const plan=planOverride||(typeof REBALANCE_PLAN!=='undefined'&&REBALANCE_PLAN?REBALANCE_PLAN:{kind:'months',months:1,label:'Mensual'});
+  const plan=planOverride||(typeof REBALANCE_PLAN!=='undefined'&&REBALANCE_PLAN?REBALANCE_PLAN:{kind:'months',months:3,label:'Trimestral'});
   const fee=first===undefined?0:Math.max(0,Math.min(5,Number(C.fee)||0))/100;
   let log=0,negativos2=0,nav=1,costoAcumulado=0,volumenOperado=0,rebalanceos=0;
   for(let i=0;i<n;i++){
@@ -2272,9 +2272,9 @@ function renderBrkFinanzas(){
   const compacto=window.innerWidth<900,height=Math.max(420,window.innerHeight-(compacto?210:165));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),1);
   const fmtPct=(c,p)=>{
-    if(p===0)return 'i.a. s/d';
+    if(p===0)return 'interanual s/d';
     const cambio=Number(((c-p)/Math.abs(p)*100).toFixed(1));
-    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),1)+'% i.a.';
+    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),1)+'% interanual';
   };
   $('brkFlow').style.height=height+'px';
   if(!BF.segmentos_no_negativos){
@@ -2283,12 +2283,12 @@ function renderBrkFinanzas(){
       ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],['Ganancia neta atribuible a BRK','atribuible']]
       .forEach(([nombre,k])=>filas.push([nombre,BF.actual[k],BF.anterior[k]]));
     Plotly.purge('brkFlow');
-    $('brkFlow').innerHTML='<div class="brk-fallback"><table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
+    $('brkFlow').innerHTML='<div class="brk-fallback"><table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación interanual</th></tr></thead><tbody>'+
       filas.map(x=>'<tr><td><strong>'+x[0]+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPct(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
     return;
   }
   const nombresGrafico={
-    'Energía (BHE)':'BHE','Manufactura':'Manufactura','Servicios y comercio minorista':'Servicios / retail',
+    'Energía (BHE)':'Energía (BHE)','Manufactura':'Manufactura','Servicios y comercio minorista':'Servicios / retail',
     'Seguros, corporativo y otros':'Seguros y otros','Ingresos totales':'Ingresos totales',
     'Costos y gastos':'Costos y gastos','Ingresos menos gastos':'Resultado operativo',
     'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Antes de participadas',
