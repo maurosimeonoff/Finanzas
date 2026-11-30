@@ -1147,14 +1147,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('class="brk-kpi"', source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
-        self.assertIn("segments_no_negativos", source)
+        self.assertIn("segmentos_no_negativos", source)
         self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.34)')", source)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("--bg:#09131c;--sf:#111e29", source)
         self.assertIn("PORTFOLIO LAB", source)
-        for section in ("id="nav1"", "id="nav2"", "id="nav3"", "id="nav4"", "id="nav5""):
+        for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#brkSummary strong{display:block", source)
