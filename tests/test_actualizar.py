@@ -1503,6 +1503,14 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
         self.assertEqual(len(set(datos["labels"])), 15)
         self.assertGreater(datos["fee1"], datos["fee0"])
 
+    def test_enlace_compartible_y_atajos_de_navegacion_estan_conectados(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('id="shareLink"', source)
+        self.assertIn("function actualizarHash()", source)
+        self.assertIn("function restaurarHash()", source)
+        self.assertIn("document.addEventListener('keydown'", source)
+        self.assertIn("show(n);", source)
+
     def test_resultados_brk_muestran_margenes_operativo_y_neto_actual_y_anterior(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("Margen operativo actual", source)
