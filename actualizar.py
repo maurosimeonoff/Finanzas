@@ -1933,6 +1933,23 @@ function markowitz(a,b){
   return {keys:keys,basePoints:points,points:refined,frontier:fronteraEficiente(refined),
     best:best,days:days,n:n,first:first,returns:returns};
 }
+function syncScaleControls(){
+ $('scalePct').classList.toggle('active',!lgx);$('scaleLog').classList.toggle('active',lgx);
+ $('scalePct').setAttribute('aria-pressed',String(!lgx));$('scaleLog').setAttribute('aria-pressed',String(lgx));
+}
+function drawRanking(){
+ const ranking=(REBALANCE_RANKING||[]).filter(p=>Number.isFinite(p.score));
+ if(!ranking.length){Plotly.purge('rebalanceRank');return;}
+ const rows=ranking.slice().sort((a,b)=>a.score-b.score);
+ Plotly.react('rebalanceRank',[{type:'bar',orientation:'h',y:rows.map(p=>p.label),x:rows.map(p=>p.score),
+  marker:{color:rows.map(p=>p.label===REBALANCE_PLAN.label?'#efbd4e':'#617889')},
+  text:rows.map(p=>fmtN(p.score,3)),textposition:'outside',
+  customdata:rows.map(p=>[p.rebalanceCount,fmtN(p.cagr*100,2),fmtN(p.downsideVol*100,2)]),
+  hovertemplate:'%{y}<br>Puntaje: %{x:.3f}<br>Rendimiento anual: %{customdata[1]}%<br>Volatilidad negativa: %{customdata[2]}%<br>Rebalanceos: %{customdata[0]}<extra></extra>'}],
+  Object.assign({},L0,{height:145,margin:{l:95,r:42,t:4,b:24},showlegend:false,
+   xaxis:{title:{text:'Puntaje',font:{size:9}},tickformat:'.2f',gridcolor:'#293841',tickfont:{size:9}},
+   yaxis:{automargin:true,tickfont:{size:9},gridcolor:'rgba(0,0,0,0)'}}),cfg);
+}
 function drawMarkowitz(a,b){
   const result=markowitz(a,b);
   if(!result){
@@ -2005,7 +2022,7 @@ function initC(){
   cmpOK=true;
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
-  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
+  const sv=LS.get('cg_comp_v1'),escalaGuardada=!!(sv&&Object.prototype.hasOwnProperty.call(sv,'lgx'));if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   C.fee=Number.isFinite(Number(C.fee))?Math.max(0,Math.min(5,Number(C.fee))):.1815;
   C.retention=Number.isFinite(Number(C.retention))?Math.max(0,Math.min(100,Number(C.retention))):65;
   if(!['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(C.rebalance))C.rebalance='auto';
@@ -2018,9 +2035,9 @@ function initC(){
   $('da').innerHTML=opts;$('db').innerHTML=opts;
   document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
-  $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
-  const actualizarFriccion=()=>{const valor=Number($('fee').value);if(!Number.isFinite(valor))return;C.fee=Math.max(0,Math.min(5,valor));$('fee').value=C.fee;delete cache.CG;drawC();};
-  $('fee').oninput=actualizarFriccion;$('fee').onchange=actualizarFriccion;
+  $('scalePct').onclick=()=>{lgx=false;syncScaleControls();drawC();};$('scaleLog').onclick=()=>{lgx=true;syncScaleControls();drawC();};
+  const actualizarFriccion=origen=>{const valor=Number(origen==='slider'?$('feeRange').value:$('fee').value);if(!Number.isFinite(valor))return;C.fee=Math.max(0,Math.min(5,valor));$('fee').value=C.fee;$('feeRange').value=C.fee;delete cache.CG;drawC();};
+  $('fee').oninput=()=>actualizarFriccion('numero');$('fee').onchange=()=>actualizarFriccion('numero');$('feeRange').oninput=()=>actualizarFriccion('slider');
   $('retention').onchange=()=>{
     const valor=Number($('retention').value);
     if(!Number.isFinite(valor))return;
@@ -2038,6 +2055,7 @@ function initC(){
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
   if(C.period==='custom'&&C.from&&C.to){const r=idx(C.from,C.to);ca=Math.max(r[0],...k0.map(k=>get(k).s));cb=Math.min(r[1],N-1);if(cb-ca<1)C.period='all';}
   if(C.period==='custom'){C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();}else aplicarPeriodo(C.period,false);
+  if(!escalaGuardada)lgx=(TS[cb]-TS[ca])/864e5>5*365.25;syncScaleControls();$('feeRange').value=C.fee;
   drawC();
 }
 function syncPeriodControls(){
@@ -2079,11 +2097,12 @@ function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
   const keys=selK(),ref=C.dB;
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;syncScaleControls();$('feeRange').value=C.fee;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';drawMarkowitz(ca,cb);return;}
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
+  const rCG=res.CG;$('metricCards').innerHTML=rCG?[['Rendimiento anual',rCG.ann,1,'%'],['Volatilidad negativa',rCG.dsd,1,'%'],['Caída máxima',rCG.mdd,0,'%']].map(([t,v,d,u])=>'<div><small>'+t+'</small><b>'+fm(v,d,u)+'</b></div>').join(''):'<div><small>Indicadores de cartera</small><b>n/d</b></div>';
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
   const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rendimiento/Volatilidad negativa','rr',2,'',1],
@@ -2098,7 +2117,7 @@ function drawC(){
     h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+fm(v,d,u)+'</td>';}).join('');
     const delta=res[C.dA][k]-res[C.dB][k],deltaEstilo=neutral?' style="color:#a5b4bc"':
       (dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'');
-    const deltaFmt=dl?fm(delta,d,u,true):'';
+    const deltaFmt=dl?fm(delta,d,u,true)+' '+(Math.abs(delta)<1e-12?'→':delta>0?'▲':'▼'):'';
     h+='<td><b'+deltaEstilo+'>'+deltaFmt+'</b></td></tr>';
   }
     $('ct').innerHTML=h;
@@ -2113,7 +2132,7 @@ function drawC(){
     '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados. Negociado: cierre × volumen, promedio de 60 ruedas; Cartera usa el promedio ponderado teórico.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
-  drawMarkowitz(ca,cb);
+  drawMarkowitz(ca,cb);drawRanking();
   const ys=[];let lo=Infinity,hi=-Infinity;
   keys.forEach(k=>{
     const o=get(k),y=new Array(N).fill(null),b0=o.p[a2];
