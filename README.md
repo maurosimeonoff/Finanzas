@@ -16,8 +16,10 @@ La fecha de los datos corresponde al último proceso de actualización exitoso; 
 | Archivo | Uso |
 |---|---|
 | `actualizar.py` | Único programa (se edita solo acá) |
-| `.github/workflows/actualizar.yml` | Programación diaria 18:00 |
+| `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
+| `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `Finanzas-GitHub.ipynb` | Acceso desde Colab (1 celda) |
+| `data/ultima_publicacion.json` | Último conjunto de datos validado |
 | `docs/index.html` | Página publicada (se genera sola) |
 
 ## Puesta en marcha (una sola vez)
