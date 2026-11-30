@@ -1,0 +1,51 @@
+name: Publicar web desde datos validados
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - actualizar.py
+      - tests/**
+      - README.md
+      - .github/workflows/publicar.yml
+      - .github/workflows/actualizar.yml
+  pull_request:
+    paths:
+      - actualizar.py
+      - tests/**
+      - README.md
+      - .github/workflows/publicar.yml
+      - .github/workflows/actualizar.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-web
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencias de generación y pruebas
+        run: pip install -q pandas numpy requests openpyxl lxml
+      - name: Pruebas
+        run: python -m unittest discover -s tests -v
+      - name: Regenerar interfaz con el último conjunto de datos validado
+        run: python actualizar.py --build-from-cache
+      - name: Publicar cambios de interfaz
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/index.html data/ultima_publicacion.json
+          git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
+          git pull --rebase origin main
+          git push
