@@ -1108,33 +1108,9 @@ def enteros(v):  # reparte 100 en enteros (método del mayor resto)
 
 def pagina(frag):  # envoltorio para publicar como página web independiente
     return ('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Cartera: SPY + QQQ + BRK</title><style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}
-.nav-group{display:flex;flex-direction:column;gap:3px;margin-top:5px}
-.nav-heading{padding:8px 10px 3px;color:#8ea5b6;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.nav-group button{padding-left:19px!important}
-.nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(142,165,182,.18)}
-.delta-note{margin:5px 2px 8px;padding:7px 9px;border-left:2px solid var(--ac);border-radius:4px;background:rgba(239,189,78,.09);color:#e8d8b5;font-size:11.5px;line-height:1.35}
-.delta-note[hidden]{display:none!important}
-.delta-help{font-family:inherit;background:transparent;cursor:pointer}
-.chart-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 7px}
-.date-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.date-controls label{display:flex;align-items:center;gap:5px;color:#aebfcb;font-size:11px;font-weight:650}
-.date-controls input{width:116px;min-width:0;padding:4px 6px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 11px Inter,system-ui,sans-serif;color-scheme:dark}
-#fee{width:78px;max-width:78px!important;padding:4px 5px}
-#brkFlow{height:calc(100vh - 175px);min-height:420px}
-.brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
-.brk-fallback table{width:100%;border-collapse:collapse}
-.brk-fallback th,.brk-fallback td{padding:7px 9px;border-bottom:1px solid #2a3d4d;text-align:right}
-.brk-fallback th:first-child,.brk-fallback td:first-child{text-align:left}
-.brk-fallback td strong{color:#f4f7fa}
-#p3 .method-grid .mt{border-left:2px solid rgba(239,189,78,.38);position:relative}
-#p3 .method-grid .mt:hover{border-left-color:var(--ac);box-shadow:0 10px 26px rgba(0,0,0,.18)}
-.gr>div:hover{transform:none!important}
-.gr>div{transition:border-color .18s,box-shadow .18s}
-.gr .color-load{animation:cartera-color-load .72s ease-out both}
-@keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
-@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
-</style></head><body>' + frag + '</body></html>')
+            '<title>Cartera: SPY + QQQ + BRK</title>'
+            '<style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}</style></head><body>'
+            + frag + '</body></html>')
 
 BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
 ETFS_EXTRA = ["IWM", "EFA", "EEM", "TLT", "GLD", "VNQ"]
@@ -1393,6 +1369,32 @@ HTML_T = r'''
   
 }
 
+
+.nav-group{display:flex;flex-direction:column;gap:3px;margin-top:5px}
+.nav-heading{padding:8px 10px 3px;color:#8ea5b6;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.nav-group button{padding-left:19px!important}
+.nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(142,165,182,.18)}
+.delta-note{margin:5px 2px 8px;padding:7px 9px;border-left:2px solid var(--ac);border-radius:4px;background:rgba(239,189,78,.09);color:#e8d8b5;font-size:11.5px;line-height:1.35}
+.delta-note[hidden]{display:none!important}
+.delta-help{font-family:inherit;background:transparent;cursor:pointer}
+.chart-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 0 7px}
+.date-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.date-controls label{display:flex;align-items:center;gap:5px;color:#aebfcb;font-size:11px;font-weight:650}
+.date-controls input{width:116px;min-width:0;padding:4px 6px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 11px Inter,system-ui,sans-serif;color-scheme:dark}
+#fee{width:78px;max-width:78px!important;padding:4px 5px}
+#brkFlow{height:calc(100vh - 175px);min-height:420px}
+.brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
+.brk-fallback table{width:100%;border-collapse:collapse}
+.brk-fallback th,.brk-fallback td{padding:7px 9px;border-bottom:1px solid #2a3d4d;text-align:right}
+.brk-fallback th:first-child,.brk-fallback td:first-child{text-align:left}
+.brk-fallback td strong{color:#f4f7fa}
+#p3 .method-grid .mt{border-left:2px solid rgba(239,189,78,.38);position:relative}
+#p3 .method-grid .mt:hover{border-left-color:var(--ac);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.gr>div:hover{transform:none!important}
+.gr>div{transition:border-color .18s,box-shadow .18s}
+.gr .color-load{animation:cartera-color-load .72s ease-out both}
+@keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
+@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
