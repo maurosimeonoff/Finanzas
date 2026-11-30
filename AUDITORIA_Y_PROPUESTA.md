@@ -6,6 +6,24 @@
 **Rama de trabajo:** `auditoria-bloque-1`  
 **Alcance:** auditoría del código y del caché publicado; implementación del Bloque 1. Los cambios todavía no están integrados en `main`.
 
+## Estado de implementación — 30/11/2026
+
+El PR #12 mantiene el Bloque 1 y suma una implementación parcial de los bloques de interfaz, móvil y resultados:
+
+- Comparativa con escalas "%" y "Log", panel de caídas, etiquetas de último valor y exportación de imagen.
+- Ranking visible de 15 reglas, con costo acumulado y cantidad de rebalanceos; la fricción recalcula la cartera y las candidatas.
+- Rebalanceo trimestral como valor inicial; selección histórica opcional y una función común de costos para cartera y optimizador.
+- Formato de miles con espacio fino, etiqueta "Residual BRK", navegación inferior en móvil, tablas desplazables y tipografía Inter cargada desde Google Fonts.
+- Resultados BRK con márgenes operativo y neto de los dos períodos comparados.
+- Vínculo compartible con configuración y atajos de teclado 1–5.
+- README reducido, especificación madre actualizada y limpieza acotada a funciones sin uso confirmado.
+
+**Validación confirmada en GitHub Actions:** 69 pruebas aprobadas y regeneración desde el caché validado exitosa (commit `df16ea9`). Se hicieron además comprobaciones directas en JavaScript del compilado, la regla mensual, las 15 candidatas, costos crecientes al aumentar fricción y restauración del vínculo compartido.
+
+**Pendiente antes de integrar:** capturas sin errores de consola en 1600×900, 1920×1080 y 390×844; extracción en vivo de State Street, Invesco, CNBC y Yahoo Finance; prueba visual de Cartera y Privados. No se afirma que esas verificaciones se hayan ejecutado.
+
+El PR #12 sigue abierto y no modifica `main`. El PR #13 de FactSet se cerró sin fusionar por decisión del dueño.
+
 ## 1. Conclusión ejecutiva
 
 La descomposición económica SPY + QQQ + BRK y el motor de simulación tienen una base funcional, pero la revisión detectó cuestiones que podían inducir a conclusiones cuantitativas incorrectas:
