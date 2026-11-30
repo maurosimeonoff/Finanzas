@@ -1057,11 +1057,11 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias){")
-        fin = source.index("\\nfunction fronteraEficiente", inicio)
+        fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
             funcion
-            + "\\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
+            + "\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
             + "console.log(JSON.stringify(m));"
         )
         resultado = subprocess.run(
