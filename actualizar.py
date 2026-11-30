@@ -282,6 +282,98 @@ async def contexto(nav):
 
 URL_SUBS = "https://www.berkshirehathaway.com/subs/sublinks.html"
 
+def tabla_dom(html):  # respaldo: tabla de posiciones renderizada en la página de Invesco
+    candidatos = []
+    for t in pd.read_html(StringIO(html)):
+        cp, ct, cn = col(t, KP), col(t, KT), col(t, KN)
+        if not cp or not (ct or cn):
+            continue
+        d = pd.DataFrame({"Ticker": t[ct].fillna("").astype(str) if ct else t[cn].astype(str).str.extract(r"\(([A-Z0-9./-]{1,12})\)")[0].fillna(""),
+                          "Empresa": t[cn].fillna("").astype(str) if cn else "", "Tipo": "", "Weight": t[cp]})
+        d = d[d[["Ticker", "Empresa", "Tipo"]].astype(str).apply(lambda r: any(v.strip() for v in r), axis=1)].copy()
+        try:
+            _validar_tabla_qqq(d, "QQQ HTML")
+        except RuntimeError:
+            continue
+        candidatos.append((d, None))
+    if not candidatos:
+        return None
+    return _elegir_qqq(candidatos)[0]
+
+async def qqq_web(nav):
+    ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
+    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
+    async def on_resp(r):
+        try:
+            if not _es_api_qqq(r.url): return
+            if r.status != 200:
+                errores.append(f"holdings oficial: HTTP {r.status}")
+                return
+            d = await r.json()
+            hits.append(_tabla_qqq_oficial(d))
+        except Exception as e:
+            errores.append(f"holdings oficial: {type(e).__name__}: {e}")
+    pg.on("response", on_resp)
+    try:
+        await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
+        try:
+            respuesta = await pg.evaluate(
+                """async (url) => {
+                    const r = await fetch(url, {headers: {Accept: "application/json"}});
+                    return {status: r.status, url: r.url, data: await r.json()};
+                }""",
+                u,
+            )
+            if respuesta["status"] != 200:
+                raise RuntimeError(f"holdings oficial: HTTP {respuesta['status']}")
+            if not _es_api_qqq(respuesta["url"]):
+                raise RuntimeError(f"holdings oficial redirigió fuera del endpoint: {respuesta['url']}")
+            return _tabla_qqq_oficial(respuesta["data"])
+        except Exception as e:
+            errores.append(f"consulta completa: {type(e).__name__}: {e}")
+        for _ in range(40):
+            if hits: return hits[0]
+            await pg.wait_for_timeout(500)
+        detalle = "; ".join(dict.fromkeys(errores[-8:]))
+        raise RuntimeError("Invesco no entregó la tabla oficial completa de QQQ" + (f": {detalle}" if detalle else "."))
+    finally: await ctx.close()
+
+async def brk_web(nav):
+    err = None
+    espera = "() => { const t = document.body.innerText; const rows = [...document.querySelectorAll('table tr')].map(r => r.innerText); return /Berkshire Cash/i.test(t) && /Market Capitali[sz]ation/i.test(t) && rows.length > 25 && rows.some(r => /^\\s*TOTAL\\b/i.test(r)); }"
+    ctx = await contexto(nav)
+    try:
+        pg = await ctx.new_page()
+        for i in range(4):                               # carga inicial y hasta tres recargas de CNBC
+            try:
+                if i == 0:
+                    await pg.goto("https://www.cnbc.com/berkshire-hathaway-portfolio/", wait_until="domcontentloaded", timeout=45000)
+                else:
+                    await pg.reload(wait_until="domcontentloaded", timeout=45000)
+                try: await pg.locator("#onetrust-accept-btn-handler").click(timeout=3000)
+                except Exception: pass
+                await pg.wait_for_selector("table", timeout=25000, state="attached")
+                for _ in range(4): await pg.mouse.wheel(0, 1200); await pg.wait_for_timeout(600)
+                async def leer(): return await pg.locator("table").evaluate_all("t => t.map(x => x.outerHTML)"), await pg.locator("body").inner_text() + "\n" + (await pg.evaluate("document.body.textContent") or "")
+                await pg.wait_for_function(espera, timeout=30000)   # tabla completa y líneas de balance cargadas
+                tablas, cuerpo = await leer()
+                proc_brk(tablas, cuerpo)
+                return tablas, cuerpo
+            except Exception as e:
+                err = e
+                if i < 3: await pg.wait_for_timeout(2000 * (i + 1))
+    finally:
+        await ctx.close()
+    raise RuntimeError(f"CNBC no entregó la tabla de Berkshire: {err}")
+
+URL_SUBS = "https://www.berkshirehathaway.com/subs/sublinks.html"
+SUBS_MIN_ENLACES = 20
+SUBS_INTENTOS = 3
+SUBS_ENLACES_GENERICOS = {
+    "click here", "click here to find out more", "open a support ticket",
+    "privacy policy", "terms of use", "terms and conditions",
+}
+
 def extraer_subsidiarias(html, pagina=URL_SUBS):
     titulo = re.search(r"<title\b[^>]*>(.*?)</title\s*>", html, re.I | re.S)
     titulo = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", titulo.group(1)))).strip().casefold() if titulo else ""
