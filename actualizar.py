@@ -867,7 +867,7 @@ def proc_brk(htmls, cuerpo):
     m2 = re.search(r"Berkshire Market Capitali[sz]ation:?[^\$]{0,40}\$\s*([\d,]+(?:\.\d+)?)\s*(?:" + UN + r")?", cuerpo, re.I)
     if not m2: raise RuntimeError("no se pudo leer la capitalización de mercado de Berkshire en CNBC." + diag())
     cap = float(m2.group(1).replace(",", "")) * esc[(m2.group(2) or "").lower()] if m2.group(2) else float(m2.group(1).replace(",", ""))
-    if cap < pub + cash: raise RuntimeError(f"inconsistencia: capitalización {cap:,.0f} < acciones {pub:,.0f} + efectivo {cash:,.0f}")
+    if cap < pub + cash: raise RuntimeError(f"inconsistencia: capitalización {fmt_num_es(cap, 0)} < acciones {fmt_num_es(pub, 0)} + efectivo {fmt_num_es(cash, 0)}")
     # fechas de las posiciones: 13F base y excepciones con fecha propia, tal como las informa CNBC
     mh = re.search(r"Holdings are as of\s+([A-Za-z]+ \d{1,2}, \d{4}).{0,200}?13F filing on\s+([A-Za-z]+ \d{1,2}, \d{4})", cuerpo, re.I | re.S)
     f13, f13p = (iso(mh.group(1)), iso(mh.group(2))) if mh else (None, None)
@@ -985,7 +985,7 @@ def procesar_resultados_brk(texto, trimestre, anio, fuente):
             if not np.isclose(observado, esperado, atol=1.0, rtol=0):
                 raise RuntimeError(
                     f"Berkshire {periodo}: no reconcilia {nombre} "
-                    f"({observado:,.0f} frente a {esperado:,.0f} millones)."
+                    f"({fmt_num_es(observado, 0)} frente a {fmt_num_es(esperado, 0)} millones)."
                 )
 
     reconciliar(actuales, actual_segmentos, total_segmentos, f"Q{trimestre} {anio}")
@@ -2028,7 +2028,7 @@ function drawMarkowitz(a,b){
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:14,color:'#ff8585',symbol:'star',line:{color:'#0b1116',width:1.2}},
     customdata:[mejorPesos],
-    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:.2f}%<br>Volatilidad negativa anual: %{x:.2f}%<br>Costo acumulado: %{customdata['+result.keys.length+']:,.3f}% del capital inicial<extra></extra>'
+    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:.2f}%<br>Volatilidad negativa anual: %{x:.2f}%<br>Costo acumulado: %{customdata['+result.keys.length+']:.3f}% del capital inicial<extra></extra>'
   };
   if(eq)trazas.push(eq);if(cartera)trazas.push(cartera);trazas.push(mejor);
   Plotly.react('opt',trazas,Object.assign({},L0,{
