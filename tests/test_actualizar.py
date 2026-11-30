@@ -1238,9 +1238,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("function initC", inicio)
         draw = source[inicio:fin]
         self.assertIn("panel.getBoundingClientRect().bottom", draw)
-        self.assertIn("bottom-top-noteH-20", draw)
+        self.assertIn("bottom-top-noteH-rankH-26", draw)
+        self.assertIn("function dibujarRankingRebalanceo()", draw)
         self.assertIn("scrollHeight", draw)
         self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
+        self.assertIn('id="ddChart"', source)
+        self.assertIn("const trDD=keys.map", source)
+        self.assertIn("boundDD", source)
 
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1490,7 +1494,7 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
         valores = json.loads(resultado.stdout)
         self.assertEqual(valores["n0"], 15)
         self.assertEqual(valores["n1"], 15)
-        self.assertGreater(valores["costo0"], 0)
+        self.assertEqual(valores["costo0"], 0)
         self.assertGreater(valores["costo1"], valores["costo0"])
         self.assertLess(valores["score1"], valores["score0"])
         self.assertEqual(valores["costoNinguna"], 0)
