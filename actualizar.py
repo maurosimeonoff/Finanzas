@@ -1748,10 +1748,10 @@ function elegirFrecuenciaOptima(W,returns,days,first){
 function cart(){
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
   const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice();
-  const s=Math.max(ca,...A.map(x=>x.s)),fin=Math.min(cb,N-1);
-  if(fin-s<1)return null;
-  const returns=A.map(o=>{const r=[];for(let i=s+1;i<=fin;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
-  const days=(TS[fin]-TS[s])/864e5;
+  const s=Math.max(ca,...A.map(x=>x.s)),hasta=Math.min(cb,N-1);
+  if(hasta-s<1){MUESTRA_OPTIMA=false;return null;}
+  const returns=A.map(o=>{const r=[];for(let i=s+1;i<=hasta;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
+  const days=(TS[hasta]-TS[s])/864e5;
   MUESTRA_OPTIMA=true;
   REBALANCE_PLAN=elegirFrecuenciaOptima(W,returns,days,s);
   p[s]=100;
@@ -2028,12 +2028,15 @@ function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
   const keys=selK(),ref=C.dB;
+  ca=Math.max(ca,inicioComun(keys));
+  if(ca>=cb){$('cs').innerHTML='<span class="w">No hay un período común suficiente para los activos elegidos.</span>';$('rebalanceInfo').textContent='';return;}
+  delete cache.CG;MUESTRA_OPTIMA=true;PLANES_EVALUADOS=[];
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;$('retencion').value=C.retencion;
+  C.from=PX.f[ca];C.to=PX.f[cb];
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';$('rebalanceInfo').textContent='';drawMarkowitz(ca,cb);return;}
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';$('rebalanceInfo').textContent='';drawMarkowitz(ca,cb);return;}
-  const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
-  delete cache.CG;
+  const a2=st.a2,res=st.res;ca=a2;C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();
   const cartera=get('CG');
   $('rebalanceInfo').textContent=cartera?(MUESTRA_OPTIMA?'Óptimo para este rango: '+REBALANCE_PLAN.label:'Muestra insuficiente: no se informa una frecuencia óptima'):'No se pudo calcular la frecuencia óptima.';
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
