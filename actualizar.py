@@ -1733,7 +1733,7 @@ function planManual(){
   if(r==='none')return {kind:'none',label:'Sin rebalanceo'};
   if(r==='daily')return {kind:'daily',label:'Diario'};
   if(r==='weekly')return {kind:'weekly',label:'Semanal'};
-  if(r==='monthly')return {kind:'months',months:3,label:'Trimestral'};
+  if(r==='monthly')return {kind:'months',months:1,label:'Mensual'};
   if(r==='2m')return {kind:'months',months:2,label:'Cada 2 meses'};
   if(r==='3m')return {kind:'months',months:3,label:'Trimestral'};
   if(r==='4m')return {kind:'months',months:4,label:'Cada 4 meses'};
@@ -2223,10 +2223,18 @@ function renderBrkFinanzas(){
   if(!BF||BF.err){
     $('brkFinSub').textContent='Datos trimestrales no disponibles.';
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
-    Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
+    $('brkSummary').innerHTML='';Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
   const [anio,mes,dia]=BF.corte.split('-');
   $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD';
+const margen=(resultado,ingresos)=>ingresos>0&&Number.isFinite(resultado)?fmtN(resultado/ingresos*100,1)+'%':'n/d';
+  $('brkSummary').innerHTML=[
+    ['Margen operativo actual',margen(BF.operativo,BF.actual.ingresos)],
+    ['Margen operativo anterior',margen(BF.anterior.ingresos-BF.anterior.gastos,BF.anterior.ingresos)],
+    ['Margen neto actual',margen(BF.actual.neto,BF.actual.ingresos)],
+    ['Margen neto anterior',margen(BF.anterior.neto,BF.anterior.ingresos)]
+  ].map(([nombre,valor])=>'<div><b>'+nombre+'</b>'+valor+'</div>').join('');
+
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   box.textContent=BF.puente_completo
     ?'Ingresos segmentados y resultado consolidado, conciliados con el informe oficial.'
