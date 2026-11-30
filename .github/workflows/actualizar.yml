@@ -26,12 +26,12 @@ jobs:
           pip install -q pandas numpy requests openpyxl lxml pypdf selenium playwright yfinance
           python -m playwright install --with-deps chromium
       - name: Generar página
-        run: python actualizar.py
+        run: python actualizar.py --refresh
       - name: Publicar cambios
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
-          git add docs/index.html
+          git add docs/index.html data/ultima_publicacion.json
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
           for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
