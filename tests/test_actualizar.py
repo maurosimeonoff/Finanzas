@@ -1439,6 +1439,63 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
         self.assertEqual(elegido["label"], "Diario")
         self.assertEqual(elegido["rebalanceCount"], 200)
 
+    def test_metric_opt_rechaza_muestras_inferiores_a_un_ano(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        fin = source.index("\nfunction fronteraEficiente", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const C={fee:.1815},MO=[1,1],YM=[24300,24300],WK=[1,1];"
+            + funcion
+            + "\nconst corto=metricOpt([1],[[.01,-.01]],364.99,0,{kind:'none'});"
+            + "const anual=metricOpt([1],[[.01,-.01]],365.25,0,{kind:'none'});"
+            + "console.log(JSON.stringify({corto:corto,anual:anual!==null}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertIsNone(valores["corto"])
+        self.assertTrue(valores["anual"])
+
+    def test_ranking_de_15_reglas_cambia_con_la_friccion_activa(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        fin = source.index("\nfunction fronteraEficiente", inicio)
+        metric = source[inicio:fin]
+        inicio_e = source.index("function evaluarFrecuencias(W,returns,days,first){")
+        fin_e = source.index("\nfunction cart(){", inicio_e)
+        reglas = source[inicio_e:fin_e]
+        script = (
+            "const n=252,MO=Array.from({length:n+1},(_,i)=>Math.floor(i/21)+1),"
+            "YM=Array.from({length:n+1},(_,i)=>2020*12+Math.floor(i/21)),"
+            "WK=Array.from({length:n+1},(_,i)=>Math.floor(i/5));"
+            "const r1=Array.from({length:n},(_,i)=>i%2===0?.004:-.003),"
+            "r2=Array.from({length:n},(_,i)=>i%3===0?-.002:.0015),"
+            "r3=Array.from({length:n},(_,i)=>i%4<2?.001:-.0015);"
+            "const returns=[r1,r2,r3],W=[.6,.25,.15],days=365.25,first=0;"
+            "let C={fee:0};"
+            + metric + "\n" + reglas
+            + "\nconst sin=evaluarFrecuencias(W,returns,days,first);"
+            + "C.fee=1;"
+            + "const con=evaluarFrecuencias(W,returns,days,first);"
+            + "const diaria0=sin.find(x=>x.kind==='daily'),diaria1=con.find(x=>x.kind==='daily');"
+            + "const ninguna=con.find(x=>x.kind==='none');"
+            + "console.log(JSON.stringify({n0:sin.length,n1:con.length,costo0:diaria0.transactionCostInitialPct,"
+            + "costo1:diaria1.transactionCostInitialPct,score0:diaria0.score,score1:diaria1.score,costoNinguna:ninguna.transactionCostInitialPct}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["n0"], 15)
+        self.assertEqual(valores["n1"], 15)
+        self.assertGreater(valores["costo0"], 0)
+        self.assertGreater(valores["costo1"], valores["costo0"])
+        self.assertLess(valores["score1"], valores["score0"])
+        self.assertEqual(valores["costoNinguna"], 0)
+
+
     def test_muestra_larga_calcula_rendimiento_anual_y_riesgo(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function stats(keys,a,b,ref){")
