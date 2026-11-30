@@ -1078,7 +1078,9 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_javascript_de_la_pagina_generada_compila_completo(self):
         payload = app.leer_cache()
         html = app.renderizar_payload(payload)
-        script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+        scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+        self.assertTrue(scripts, "La página debe contener el JavaScript de inicialización")
+        script = scripts[-1]
         runner = (
             "let source='';process.stdin.setEncoding('utf8');"
             "process.stdin.on('data',chunk=>source+=chunk);"
