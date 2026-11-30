@@ -1,4 +1,5 @@
 import json
+import re
 import math
 import asyncio
 import shutil
@@ -1276,7 +1277,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
         self.assertIn("la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
-        self.assertIn("Correlación y beta se calculan siempre contra Cartera", source)
+        self.assertIn("Correlación y beta siempre se calculan contra Cartera", source)
 
 
 if __name__ == "__main__":
