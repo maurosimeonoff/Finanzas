@@ -1,0 +1,126 @@
+# Especificación madre — proyecto Finanzas
+
+Documento de referencia para cualquier persona o IA que trabaje en el repositorio. Si algo de acá contradice una instrucción puntual del dueño, gana la instrucción y se actualiza este archivo. Última revisión: 30/11/2026.
+
+## 1. Objetivo
+
+Herramienta de análisis bursátil, confiable y reproducible, que:
+
+1. Descompone económicamente una cartera de **SPY + QQQ + BRK** (sin doble conteo) en las empresas que contiene.
+2. Compara activos y la cartera con series históricas y estadísticos, y optimiza ponderaciones por **rendimiento anual / volatilidad negativa**.
+3. Se publica sola todos los días en GitHub Pages y también corre en Google Colab.
+
+Prioridades, en orden: exactitud financiera, integridad de datos, corrección matemática, ausencia de sesgo de anticipación, robustez operativa, eficiencia y diseño. Es también una pieza de portafolio profesional: la estética y la novedad importan, pero nunca prevalecen sobre la calidad de los datos y los cálculos.
+
+## 2. Arquitectura
+
+| Archivo | Función |
+|---|---|
+| `actualizar.py` | **Único programa.** Extrae, valida, calcula y genera la página. Modos: `--refresh` (consulta fuentes) y `--build-from-cache` (solo regenera la interfaz) |
+| `.github/workflows/actualizar.yml` | Actualización diaria 18:00 (Buenos Aires) |
+| `.github/workflows/publicar.yml` | Corre pruebas y regenera la interfaz al cambiar código |
+| `tests/test_actualizar.py` | Pruebas automáticas |
+| `data/ultima_publicacion.json` | Último conjunto de datos validado |
+| `docs/index.html` | Página publicada (generada; no se edita a mano) |
+| `Finanzas-GitHub.ipynb` | Acceso desde Colab: descarga y ejecuta `actualizar.py` |
+
+Regla: **una sola copia del código**. La página es estática: no consulta ninguna fuente desde el navegador; todo cálculo interactivo corre en JavaScript con los datos embebidos.
+
+## 3. Fuentes y datos
+
+- **SPY:** archivo diario de posiciones de State Street. **QQQ:** Invesco (CSV directo, Chrome con lectura de red o Playwright). **BRK (acciones y capitalización):** CNBC. **BRK (resultados trimestrales):** PDF oficial en berkshirehathaway.com. **Negocios de BRK:** berkshirehathaway.com/subs/sublinks.html. **Precios y dividendos:** Yahoo Finance (`yfinance`, `auto_adjust=False`, `actions=True`).
+- Sin respaldos estáticos ni datos inventados: si una fuente falla, se informa cuál y el sistema conserva la publicación y el caché anteriores.
+- Cada fuente muestra su fecha de dato y antigüedad. La antigüedad se expresa en **ruedas regulares de NYSE**, excluyendo fines de semana y feriados ordinarios contemplados por el calendario. No se modelan cierres extraordinarios ni horarios de cierre anticipado.
+- Los nombres internos de campos de proveedores (por ejemplo, `Adj Close`) pueden conservarse en el código cuando son identificadores exigidos por su interfaz; no deben aparecer como texto explicativo para el usuario.
+
+## 4. Metodología de la cartera
+
+- Aporte de un activo = peso dentro de su fuente × asignación de esa fuente. Cada fuente se reescala a 100% y se informa la brecha de origen (tolerancia 1.0%).
+- **BRK dentro de SPY** se reemplaza por la composición de BRK y se suma a la asignación directa (sin doble conteo). Doble clase por símbolo canónico (Alphabet, Lennar, Fox, News Corp).
+- **Berkshire se abre en:** acciones públicas informadas (13F + excepciones de fecha de CNBC, valuadas al último cierre hábil), **efectivo bruto** (incluye ferroviario/BNSF; el neto es informativo) y **Residual BRK** = capitalización − acciones públicas − efectivo bruto. El residual es implícito de mercado: absorbe el desfase entre el balance trimestral y el precio vigente; **no es una valuación de los negocios privados**.
+- QQQ: solo el efectivo identificado va a "Efectivo"; futuros, garantías, colaterales, dividendos pendientes y divisas quedan separados.
+- Control de cierre: la cartera debe sumar 100% (`assert`) y las posiciones de BRK deben coincidir con el TOTAL de CNBC dentro de 1.0%.
+- Clases de BRK: 1 acción A = 1.500 acciones B (la A se convierte en B, no al revés); la B tiene 1/1.500 de los derechos económicos y 1/10.000 del voto (fuente: berkshirehathaway.com/compab.pdf). La cartera consolida por valor económico; la comparativa usa **BRK-A** (más historia) y su rendimiento porcentual representa el de la B. El volumen de BRK suma A + B.
+
+## 5. Comparativa cuantitativa: fórmulas y supuestos
+
+- **Activos:** Cartera (pesos del selector), SPY, QQQ, BRK-A y uno más a elección (catálogo descargado a diario: 20 principales posiciones y ETF de referencia; cualquier otro, desde Colab con `Otro_activo`).
+- **Series con dividendos:** índice de rendimiento neto = producto diario de `(cierre ajustado por divisiones de acciones + porcentaje reinvertido del dividendo) / cierre anterior`. El porcentaje reinvertido por defecto es **65%**, editable en la Comparativa y persistente mediante "Establecer"; el 35% restante es una retención efectiva supuesta, no una afirmación sobre la carga fiscal individual.
+- **Caché nuevo:** cada activo conserva el cierre ajustado por divisiones de acciones (`c`) y dividendos en formato disperso: pares `[índice relativo, importe]` (`d`). Se evita guardar una serie densa de ceros de dividendos y se elimina el precio ajustado redundante cuando existen ambos datos.
+- **Compatibilidad histórica:** los cachés anteriores que solo contienen `v` siguen funcionando mediante la serie ajustada por dividendos de Yahoo Finance. Esa alternativa es un rendimiento total bruto; la interfaz debe advertirlo y nunca presentarlo como neto. El nuevo índice neto se activará cuando la próxima extracción produzca `c` y `d`.
+- **Rendimiento anual compuesto:** `(1 + retorno total)^(365.25 / días corridos) − 1`. **Solo se muestra con un rango de al menos 365.25 días**; por debajo, "n/d".
+- **Volatilidad negativa anual:** raíz de (suma de cuadrados de retornos diarios inferiores a 0 / años del rango). Umbral 0%; sin tasa libre de riesgo. Se muestra solo con **20 o más intervalos de rendimiento**.
+- **Rendimiento / volatilidad negativa** = rendimiento anual ÷ volatilidad negativa anual. Es el criterio de optimización y selección de rebalanceo; si alguno de sus componentes no está disponible, se muestra "n/d".
+- **Correlación y beta:** retornos del rango contra el segundo activo del Δ. Requieren 20 o más intervalos de rendimiento. Se muestran en neutro: no hay un valor universalmente mejor.
+- **Caída máxima y distancia al máximo:** medidas dentro del rango elegido; el pico es el máximo del propio rango.
+- **Rango común:** con "Todo", todos los activos se comparan desde la fecha del activo más joven (cuello de botella).
+- **Cartera:** rebalanceo configurable: sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 o 12 meses, o por desvío acumulado. El umbral mide la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio. **No es una banda individual de ±5 puntos porcentuales por activo.**
+- **Selección de frecuencia histórica:** compara 15 candidatas. Maximiza rendimiento anual / volatilidad negativa después de costos. Las reglas cuyo puntaje quede a menos de **0.02 unidades del máximo** forman el grupo comparable; dentro de ese grupo se elige la de menos rebalanceos y, si también empatan en cantidad, la de mayor puntaje. El rótulo visible es "Mejor resultado histórico". Es selección dentro de muestra, no predice el futuro y puede sobreajustarse; no debe describirse como frecuencia óptima universal.
+- **Fricción:** **0.1815% sobre el monto bruto operado** (compras + ventas), editable y aplicada en cada rebalanceo. Es un supuesto integral del modelo, no una tarifa verificada; debe representar comisiones, derechos, impuestos y diferencial de compra y venta.
+- **Optimización de ponderaciones:** nube factible en malla de 5% (refinamiento local a 1%), frontera no dominada en (volatilidad negativa, rendimiento anual), mejor resultado por el puntaje. Sin posiciones cortas. Combina SPY, QQQ, BRK y el activo de "Otro"; excluye Cartera. Requiere al menos un año de historia y 20 ruedas.
+- La cartera de referencia no incluye costo de entrada inicial y no se aplica fricción a SPY/QQQ/BRK individuales: comparación simplificada, documentada.
+- El período "1 día" significa el último intervalo entre dos observaciones disponibles del mercado; no se resta simplemente un día calendario.
+
+## 6. Interfaz y estilo
+
+- **Estructura:** barra de navegación de una palabra: Cartera, Comparativa, Privados, Resultados, Metodología. Una pantalla por solapa, sin barra de desplazamiento vertical en escritorio; el contenido aprovecha ancho y alto según resolución. En celular: barra inferior.
+- **Modo nocturno** con identidad propia (fondo azul petróleo, acento ámbar `#e5b940`, verde activo `#80e28e`). Colores de series fijos: SPY `#6FA3DB`, QQQ `#F5973A`, BRK `#6CBF6A`, Cartera ámbar.
+- **Gráficos estilo TradingView:** eje de precios a la derecha, cruz de seguimiento con fecha y valores, etiqueta con el último valor, panel inferior de caídas, botones "%" y "Log", rango "Desde/Hasta" y períodos 1s, 1m, 3m, 6m, YTD, 1a, 3a, 5a, 10a, Todo agrupados arriba a la derecha. Escala logarítmica por defecto en rangos > 5 años.
+- **Tipografía:** Inter embebida, cifras tabulares; el mismo tipo en gráficos. Cuerpo ≥ 14 px; títulos en peso 650–700.
+- **Números:** decimal con punto; miles con espacio fino (U+202F); menos tipográfico "−"; asignaciones en enteros; el resto con un decimal; retorno total y caída máxima sin decimales. Nunca mezclar "pp" con "%".
+- **Colores condicionales:** verde = mejor, ámbar = medio, rojo = peor en retorno total, rendimiento anual y rendimiento/volatilidad (más es mejor) y volatilidad negativa, caída máxima y distancia al máximo (menor pérdida es mejor). Correlación y beta van en neutro. El Δ sigue la misma regla de la fila. Acompañar con ▲/▼; nunca solo color.
+- **Columna Δ:** encabezado solo "Δ" con ícono "?" que explica "Δ = A − B" con los nombres elegidos. Por defecto Cartera − SPY; se puede elegir cualquier par. Las filas "Asignación" y "Negociado" no se incluyen como diferencias porque no tienen una comparación homogénea válida.
+- **Controles:** "Establecer" guarda el estado en el navegador (clave `cg_comp_v1` y las de Cartera): pesos, activos, Δ, período, rebalanceo, fricción, reinversión de dividendos y escala. "Portafolio" = SPY, QQQ, BRK y Cartera con Δ vs SPY; "Vacío" = solo el par del Δ. "Equiponderar" deja 34/33/33 (enteros).
+- Todo botón o parámetro visible debe afectar al cálculo; si no puede (por rango insuficiente), se deshabilita o explica la limitación.
+- Notas al pie, "?" y Metodología deben reflejar siempre las premisas reales del código. La metodología cuantitativa se genera desde el código al regenerar desde caché.
+
+## 7. Idioma y glosario
+
+| No usar | Usar |
+|---|---|
+| Long only / long-only | sin posiciones cortas |
+| CAGR | rendimiento anual compuesto |
+| ratio | cociente (o "rendimiento / volatilidad negativa") |
+| spread | diferencial de compra y venta |
+| Rail | ferroviario (BNSF) |
+| T-Bills | letras del Tesoro de EE.UU. |
+| Sankey | diagrama de flujo (Sankey, solo en el nombre técnico) |
+| cache | caché |
+| top / ticker / cash | principales / símbolo / efectivo |
+| Privados de BRK (residual) | **Residual BRK** |
+| i.a. | interanual |
+
+Se aceptan: ETF, beta, SPY, QQQ, BRK, YTD (con "?" que lo explique), nombres propios de empresas y nombres de campos internos requeridos por proveedores si no se muestran al usuario.
+
+## 8. Decisiones cerradas (no reabrir sin pedido expreso)
+
+- Efectivo de BRK = bruto de CNBC; el neto es informativo.
+- Residual BRK = capitalización − acciones − efectivo bruto; nunca se lo llama valuación.
+- BRK-A en la comparativa; 1 A = 1.500 B.
+- Criterio de riesgo y optimización = volatilidad negativa (no la convencional); la volatilidad anual convencional no se muestra.
+- Fricción inicial 0.1815% sobre compras + ventas; reinversión inicial de dividendos 65%, editable.
+- No hay respaldo estático de datos; el caché validado es la última publicación de datos, no un dato de respaldo inventado.
+
+## 9. Reglas de trabajo con IA
+
+- Inspeccionar archivos reales del repositorio antes de actuar; no suponer que un adjunto o resumen representa la última versión.
+- Un bloque por vez; no avanzar sin autorización. No reescribir lo que funciona ni reimprimir archivos sin cambios.
+- Comentar finalidad, entradas, salidas y supuestos de cada función o grupo lógico (no instrucciones triviales). Fórmulas y supuestos documentados.
+- No declarar pruebas no ejecutadas. Informar archivos modificados, pruebas efectivamente ejecutadas y pendientes.
+- Mantener los cambios en rama y solicitar revisión antes de integrar en `main`.
+- Si un cambio obliga a tocar otro bloque, explicarlo antes de ampliar el alcance.
+- No alterar fuentes, pesos, costos, fechas o definiciones financieras sin documentar el motivo y el efecto.
+
+## 10. Pruebas mínimas
+
+`python -m unittest discover -s tests -v` · compilación del JavaScript completo · regeneración con `--build-from-cache` · réplica independiente del rendimiento anual, volatilidad negativa y puntaje de la Cartera (tolerancia 0.05 pp) · renderizado sin errores de consola en 1600×900, 1920×1080 y 390×844 · suma de la cartera = 100% · cierre del diagrama de resultados de BRK.
+
+Las pruebas de extracción en vivo y navegador real son distintas de las pruebas desde caché y deben identificarse por separado.
+
+## 11. Bitácora y pendientes
+
+- **30/11/2026:** auditoría y cambios del Bloque 1 preparados en la rama `auditoria-bloque-1`. Pendientes de validar mediante GitHub Actions y revisión del PR; todavía no integrados en `main`.
+- **Bloque 1:** mínimos de muestra, regla histórica con desempate, control de reinversión editable, compresión dispersa de dividendos, período de una rueda, edad de datos por sesiones NYSE y limpieza de tabla Δ.
+- **Pendiente de activación:** el caché vigente al iniciar la auditoría no contenía cierres y dividendos (`c`/`d)); la serie neta y el almacenamiento disperso entran en uso después de una nueva extracción exitosa. Hasta entonces sigue funcionando la serie histórica y su advertencia.
+- **Bloques siguientes:** comparativa estilo TradingView y tipografía/formato; móvil y Cartera; diagrama de flujo y resultados; limpieza de código, idioma integral y README.
+- Pendientes funcionales conocidos: ampliar catálogo "Otro" sin degradar el peso de la página; validar el selector de frecuencia fuera de muestra; revisar fuentes/extracción en vivo; completar pruebas de navegador y accesibilidad.
