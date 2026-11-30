@@ -283,9 +283,6 @@ def _elegir_qqq(candidatos):
         raise RuntimeError("QQQ: hay más de una tabla completa igualmente plausible; fuente ambigua.")
     return validos[0][0], validos[0][1]
 
-def fasof(txt):  # fechas precedidas por 'as of' en un texto
-    return [d for d in (iso(m) for m in re.findall(r"as of[:\s]+" + FMT_ASOF, txt or "", re.I)) if d]
-
 # ---------- descargas (única parte con red) ----------
 def spy_bytes():
     H = {"User-Agent": UA, "Accept": "*/*", "Referer": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"}
@@ -312,24 +309,6 @@ async def contexto(nav):
         await route.continue_()
     await c.route("**/*", bloquear)
     return c
-
-def tabla_dom(html):  # respaldo: tabla de posiciones renderizada en la página de Invesco
-    candidatos = []
-    for t in pd.read_html(StringIO(html)):
-        cp, ct, cn = col(t, KP), col(t, KT), col(t, KN)
-        if not cp or not (ct or cn):
-            continue
-        d = pd.DataFrame({"Ticker": t[ct].fillna("").astype(str) if ct else t[cn].astype(str).str.extract(r"\(([A-Z0-9./-]{1,12})\)")[0].fillna(""),
-                          "Empresa": t[cn].fillna("").astype(str) if cn else "", "Tipo": "", "Weight": t[cp]})
-        d = d[d[["Ticker", "Empresa", "Tipo"]].astype(str).apply(lambda r: any(v.strip() for v in r), axis=1)].copy()
-        try:
-            _validar_tabla_qqq(d, "QQQ HTML")
-        except RuntimeError:
-            continue
-        candidatos.append((d, None))
-    if not candidatos:
-        return None
-    return _elegir_qqq(candidatos)[0]
 
 async def qqq_web(nav):
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
