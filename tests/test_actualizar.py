@@ -1110,6 +1110,19 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
         self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
 
+    def test_comparativa_cabe_sin_scroll_vertical_interno(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn(".cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}", source)
+        self.assertNotIn(".cmp>div:first-child{overflow-y:auto", source)
+        self.assertIn("#w .cmp th:not(:first-child){text-align:center}", source)
+        self.assertIn("#w td{text-align:right", source)
+        inicio = source.index("function drawMarkowitz(a,b){")
+        fin = source.index("\\nfunction initC", inicio)
+        draw = source[inicio:fin]
+        self.assertIn("panel.getBoundingClientRect().bottom", draw)
+        self.assertIn("bottom-top-Math.max(26,$('optNote').offsetHeight)-8", draw)
+        self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
+
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
