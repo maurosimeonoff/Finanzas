@@ -1424,6 +1424,33 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
         self.assertEqual(elegido["label"], "Diario")
         self.assertEqual(elegido["rebalanceCount"], 200)
 
+
+    def test_muestra_larga_calcula_rendimiento_anual_y_riesgo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const TS=[];let d=new Date(Date.UTC(2024,0,2));"
+            "while(TS.length<282){const wd=d.getUTCDay();if(wd!==0&&wd!==6)TS.push(d.getTime());d.setUTCDate(d.getUTCDate()+1);}"
+            "const price={A:[100],B:[100]};"
+            "for(let i=1;i<TS.length;i++){"
+            "const ra=[-.01,.012,.004,-.006][i%4],rb=[-.002,.008,-.006,.003][i%4];"
+            "price.A.push(price.A[i-1]*(1+ra));price.B.push(price.B[i-1]*(1+rb));}"
+            "const w={S:60,Q:25,B:15},PX={m:{A:{v:1},B:{v:1}}};"
+            "const get=k=>({s:0,p:price[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + "\\nconst r=stats(['A','B'],0,TS.length-1,'B').res.A;"
+            + "console.log(JSON.stringify({ann:Number.isFinite(r.ann),dsd:Number.isFinite(r.dsd),rr:Number.isFinite(r.rr),cor:Number.isFinite(r.cor),beta:Number.isFinite(r.beta)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(all(valores.values()))
+
     def test_edad_de_datos_cuenta_sesiones_nyse_y_excluye_feriados(self):
         self.assertEqual(app.dias_habiles_eeuu(
             date(2023, 6, 30), date(2023, 7, 5)
