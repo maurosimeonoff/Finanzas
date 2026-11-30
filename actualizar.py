@@ -1567,7 +1567,7 @@ HTML_T = r'''
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
  <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">% <input id="feeRange" type="range" min="0" max="5" step="0.0001" value="0.1815" aria-label="Ajustar fricción"></label>
  <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
-</div></div><div id="opt"></div><div id="rebalanceRank" aria-label="Puntajes de las 15 reglas de rebalanceo"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><button type="button" id="downloadChart" class="chart-action" title="Descargar gráfico como imagen">Imagen</button><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+</div></div><div id="opt"></div><div id="rebalanceRank" aria-label="Puntajes de las 15 reglas de rebalanceo"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><button type="button" id="downloadChart" class="chart-action" title="Descargar gráfico como imagen">Imagen</button><button type="button" id="shareLink" class="chart-action" title="Copiar vínculo con esta configuración">Compartir</button><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -2042,7 +2042,7 @@ function initC(){
   cmpOK=true;
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
-  const sv=LS.get('cg_comp_v1'),escalaGuardada=!!(sv&&Object.prototype.hasOwnProperty.call(sv,'lgx'));if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
+  const sv=LS.get('cg_comp_v1'),escalaGuardada=!!(sv&&Object.prototype.hasOwnProperty.call(sv,'lgx'));if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}restaurarHash();
   C.fee=Number.isFinite(Number(C.fee))?Math.max(0,Math.min(5,Number(C.fee))):.1815;
   C.retention=Number.isFinite(Number(C.retention))?Math.max(0,Math.min(100,Number(C.retention))):65;
   if(!['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(C.rebalance))C.rebalance='3m';
@@ -2206,6 +2206,43 @@ function drawC(){
   });
 }
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
+function actualizarHash(){
+  const campos=['x','dA','dB','period','fee','retention','rebalance','drift','from','to'];
+  const comparativa={};campos.forEach(k=>comparativa[k]=C[k]);
+  comparativa.chk={};OB.forEach(k=>comparativa.chk[k]=C.chk[k]?1:0);
+  const estado={w:{S:w.S,Q:w.Q,B:w.B},C:comparativa,lgx:!!lgx,tab:2};
+  history.replaceState(null,'',location.pathname+location.search+'#'+encodeURIComponent(JSON.stringify(estado)));
+}
+function restaurarHash(){
+  try{
+    if(!location.hash||location.hash.length<2)return;
+    const estado=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    const pesos=estado.w;
+    if(pesos&&[pesos.S,pesos.Q,pesos.B].every(Number.isInteger)&&
+       pesos.S>=0&&pesos.Q>=0&&pesos.B>=0&&pesos.S+pesos.Q+pesos.B===100)
+      w={S:pesos.S,Q:pesos.Q,B:pesos.B};
+    const c=estado.C;
+    if(c&&typeof c==='object'){
+      const patch={};
+      if(typeof c.x==='string'&&c.x.length<=40)patch.x=c.x;
+      if(typeof c.dA==='string'&&Object.keys(PX.a).includes(c.dA))patch.dA=c.dA;
+      if(typeof c.dB==='string'&&Object.keys(PX.a).includes(c.dB))patch.dB=c.dB;
+      if(['all','1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','custom'].includes(c.period))patch.period=c.period;
+      if(Number.isFinite(c.fee)&&c.fee>=0&&c.fee<=5)patch.fee=c.fee;
+      if(Number.isFinite(c.retention)&&c.retention>=0&&c.retention<=100)patch.retention=c.retention;
+      if(['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(c.rebalance))patch.rebalance=c.rebalance;
+      if(Number.isFinite(c.drift)&&c.drift>=.5&&c.drift<=30)patch.drift=c.drift;
+      if(typeof c.from==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(c.from))patch.from=c.from;
+      if(typeof c.to==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(c.to))patch.to=c.to;
+      if(c.chk&&typeof c.chk==='object'){
+        patch.chk={};OB.forEach(k=>patch.chk[k]=c.chk[k]?1:0);
+      }
+      C=Object.assign(C,patch);
+      if(C.x&&!Object.keys(PX.a).includes(C.x))C.x='';
+    }
+    if(typeof estado.lgx==='boolean')lgx=estado.lgx;
+  }catch(e){}
+}
 function show(n){
   tab=n;for(let i=1;i<=5;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
@@ -2325,6 +2362,16 @@ const margen=(resultado,ingresos)=>ingresos>0&&Number.isFinite(resultado)?fmtN(r
   }],{...L0,height:height,margin:{l:14,r:compacto?20:205,t:18,b:16},font:{family:'Inter,system-ui,sans-serif',size:compacto?11:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
+$('shareLink').onclick=()=>{
+  actualizarHash();
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(location.href).then(()=>aviso($('shareLink'),true),()=>aviso($('shareLink'),false));
+  else aviso($('shareLink'),false);
+};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target?.closest('input,select,textarea,button,[contenteditable="true"]'))return;
+  const n=Number(e.key);if(Number.isInteger(n)&&n>=1&&n<=5){e.preventDefault();show(n);}
+});
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   ajustarAlturas();
@@ -2332,7 +2379,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
-sync();render();animarCartera();
+restaurarHash();sync();render();animarCartera();if(tab!==1)show(tab);
 })();
 </script>
 '''
