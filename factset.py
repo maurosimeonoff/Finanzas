@@ -665,6 +665,7 @@ def cargar_payload(ruta: str | Path = Path("data") / CSV_NAME) -> dict:
             "eps": _numero_json(r["eps_limpio"]),
             "t": _numero_json(r["target_price_12m"]),
             "r": _numero_json(r["retorno_objetivo"]),
+            "gap": _numero_json(r["target_return_gap_pp"]),
             "g0": _numero_json(r["g_cy0"]),
             "g1": _numero_json(r["g_cy1"]),
             "ok": bool(r["verificado"]),
