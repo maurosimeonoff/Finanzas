@@ -1,26 +1,39 @@
-# Cartera global: SPY + QQQ + BRK
+# Finanzas
 
-Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berkshire Hathaway en las empresas que contiene (sin doble conteo, con el efectivo y el residual de mercado de BRK identificados) y la compara con SPY, QQQ y BRK-A.
+Tablero interactivo para analizar la cartera **SPY + QQQ + Berkshire Hathaway**, comparar activos y estudiar las ganancias futuras del S&P 500 con datos históricos de **FactSet Earnings Insight**.
 
-**Tablero actualizado:** https://maurosimeonoff.github.io/Finanzas/ &nbsp;·&nbsp; [Abrir en Colab](https://colab.research.google.com/github/maurosimeonoff/Finanzas/blob/main/Finanzas-GitHub.ipynb)
+**Aplicación:** https://maurosimeonoff.github.io/Finanzas/  
+**Cuaderno Colab:** https://colab.research.google.com/github/maurosimeonoff/Finanzas/blob/main/Finanzas-GitHub.ipynb
 
-## Cómo funciona
-Hay dos procesos independientes de GitHub Actions:
+## Secciones
+- **Cartera:** descomposición económica de SPY, QQQ y BRK sin doble conteo.
+- **Comparativa:** rendimiento, riesgo, dividendos, fricción y optimización histórica de rebalanceo.
+- **Metodología:** fuentes, fechas, fórmulas y controles.
+- **Privados / Resultados:** subsidiarias y resultados trimestrales de Berkshire.
+- **Ganancias futuras:** Forward P/E, EPS forward, estimaciones CY, objetivos a 12 meses, auditoría de pronósticos y gráficos interactivos de FactSet.
 
-- **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:00 (Buenos Aires). Si todas las fuentes requeridas pasan sus controles, genera la página y guarda el último conjunto válido en `data/ultima_publicacion.json`. Si una fuente falla, conserva la publicación y el caché anteriores.
-- **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
+## Actualización automática
+GitHub Actions ejecuta el proceso de cartera y la actualización incremental de FactSet todos los días a las **18:00 de Buenos Aires**. FactSet se procesa de manera independiente: una falla de ese proveedor no bloquea la cartera base.
 
-La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El cuaderno de Colab descarga y ejecuta el mismo `actualizar.py`: no hay dos copias del programa.
+La base histórica y la caché de consultas se guardan en el repositorio, dentro de `data/`. No se usa Google Drive. La reconstrucción inicial comienza el 01/01/2012 para identificar la primera publicación que responda; el proceso conserva checkpoints y puede continuar en ejecuciones siguientes.
 
-## Archivos
-| Archivo | Uso |
+## Arquitectura
+| Archivo | Función |
 |---|---|
-| `actualizar.py` | Único programa (se edita solo acá) |
-| `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
-| `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
-| `Finanzas-GitHub.ipynb` | Acceso desde Colab (1 celda) |
-| `data/ultima_publicacion.json` | Último conjunto de datos validado |
-| `docs/index.html` | Página publicada (se genera sola) |
+| `actualizar.py` | Programa madre del tablero y generación del HTML |
+| `factset.py` | Descarga, parseo, auditoría y persistencia del histórico FactSet |
+| `.github/workflows/actualizar.yml` | Actualización diaria de cartera y FactSet |
+| `.github/workflows/reconstruir-factset.yml` | Reconstrucción inicial del histórico en la rama de integración |
+| `.github/workflows/publicar.yml` | Pruebas y publicación del HTML desde el caché |
+| `data/ultima_publicacion.json` | Últimos datos validados de la cartera |
+| `data/sp500_forward_eps_full.csv` | Histórico de informes FactSet |
+| `data/sp500_dias_chequeados.csv` | Fechas y estados ya consultados |
+| `ESPECIFICACION.md` | Especificación madre y metodología detallada |
+| `AUDITORIA_Y_PROPUESTA.md` | Auditoría cuantitativa, cambios y pendientes |
 
-## Puesta en marcha (una sola vez)
-Settings → Pages → *Deploy from a branch* → `main`, carpeta `/docs`. Settings → Actions → General → *Read and write permissions*. Luego Actions → *Actualizar cartera global* → **Run workflow**.
+## Validación
+Ejecutar pruebas con:
+
+`python -m unittest discover -s tests -v`
+
+La reconstrucción histórica y la revisión visual en navegador son validaciones separadas. No se considera una extracción terminada hasta comprobar el CSV, el caché, el HTML generado y el estado de GitHub Actions.
