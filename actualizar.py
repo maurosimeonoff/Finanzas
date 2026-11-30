@@ -1100,6 +1100,10 @@ def feriados_bolsa_eeuu(anio):
         primero = datetime(anio, mes, 1).date()
         return primero + timedelta(days=(7 - primero.weekday()) % 7 + 7 * (n - 1))
 
+    def jueves_n(anio, mes, n):
+        primero = datetime(anio, mes, 1).date()
+        return primero + timedelta(days=(3 - primero.weekday()) % 7 + 7 * (n - 1))
+
     def ultimo_lunes(anio, mes):
         siguiente = datetime(anio + (mes == 12), (mes % 12) + 1, 1).date()
         ultimo = siguiente - timedelta(days=1)
@@ -1124,7 +1128,7 @@ def feriados_bolsa_eeuu(anio):
         ultimo_lunes(anio, 5),                      # Memorial Day
         observado(datetime(anio, 7, 4).date()),
         lunes_n(anio, 9, 1),                         # Labor Day
-        lunes_n(anio, 11, 4) + timedelta(days=3),   # Acción de Gracias: cuarto jueves
+        jueves_n(anio, 11, 4),                      # Acción de Gracias: cuarto jueves
         observado(datetime(anio, 12, 25).date()),
     }
     if anio >= 1998:
@@ -1144,7 +1148,8 @@ def dias_habiles_eeuu(desde, hasta):
     if hasta <= desde:
         return 0
     feriados = [f.isoformat() for f in feriados_entre(desde, hasta)]
-    return int(np.busday_count(desde.isoformat(), (hasta + timedelta(days=1)).isoformat(), holidays=feriados))
+    inicio = desde + timedelta(days=1)  # la fecha del dato no se cuenta como antigüedad
+    return int(np.busday_count(inicio.isoformat(), (hasta + timedelta(days=1)).isoformat(), holidays=feriados))
 
 
 def ult_cierre():
@@ -1871,7 +1876,7 @@ function markowitz(a,b){
   const first=Math.max(a,...series.map(x=>x.s)),n=b-first;if(n<1)return {short:true,first:first};
   const returns=series.map(x=>{const r=[];for(let i=first+1;i<=b;i++)r.push(x.p[i]/x.p[i-1]-1);return r;});
   const days=(TS[b]-TS[first])/864e5;
-  if(days<=0||days<365.25||n<20)return {short:true,first:first,n:n,days:days};
+  if(days<=0||days<365.25||n<20)return {short:true,first:first,n:n,days:days,keys:keys};
   const points=[],units=20;
   function explorar(pesos,restantes,indice){
     if(indice===keys.length-1){
@@ -2385,6 +2390,10 @@ def metodologia_comparativa():
 def construir_desde_cache():
     payload = leer_cache()
     payload["comparativa"] = metodologia_comparativa()
+    payload["salvedades"] = payload["salvedades"].replace(
+        "<li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li>",
+        "<li>La antigüedad de las fuentes se calcula en ruedas regulares de NYSE e incluye sus feriados ordinarios; no contempla cierres extraordinarios ni sesiones abreviadas.</li>",
+    )
     return renderizar_payload(payload)
 
 async def construir():
@@ -2448,19 +2457,10 @@ async def construir():
     if gap["sin_tna_Q"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['sin_tna_Q']:.4f}% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     salvedades = ("<ul><li><b>Efectivo BRK:</b> el desglose usa el bruto consolidado (incluye Rail); el neto sin Rail y menos T-Bills a pagar es informativo.</li>"
         "<li><b>Fechas BRK:</b> efectivo del último balance y acciones al último cierre; el residual absorbe el desfase.</li>"
-        "<li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li>"
+        "<li>La antigüedad de las fuentes se calcula en ruedas regulares de NYSE e incluye sus feriados ordinarios; no contempla cierres extraordinarios ni sesiones abreviadas.</li>"
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
-    comparativa = ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene cierre y dividendos, la vista conserva el rendimiento total bruto de la serie ajustada por dividendos y lo advierte expresamente.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza Retorno anual / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
-        "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
-        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y persistente con Establecer; debe representar el costo total efectivo que se quiera modelar (comisiones, derechos, impuestos y diferencial de compra y venta).</li>"
-        "<li><b>Riesgo y rendimiento:</b> rendimiento anual compuesto por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El cociente es rendimiento anual / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta siempre se calculan contra Cartera; Δ compara primer activo menos segundo (por defecto, Cartera − SPY). Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
-        "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
-        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube sin posiciones cortas en malla 5%, refinamiento local a 1% y óptimo por Retorno anual / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
-        "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
-        "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
+    comparativa = metodologia_comparativa()
     meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%Y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
