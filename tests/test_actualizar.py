@@ -1465,6 +1465,52 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
 
 
 
+    def test_frecuencia_mensual_manual_es_mensual_y_no_trimestral(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function planManual(){")
+        fin = source.index("\\nfunction elegirFrecuenciaOptima", inicio)
+        funcion = source[inicio:fin]
+        script = "let C={rebalance:'monthly'};" + funcion + ";console.log(JSON.stringify(planManual()));"
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        plan = json.loads(resultado.stdout)
+        self.assertEqual(plan["kind"], "months")
+        self.assertEqual(plan["months"], 1)
+        self.assertEqual(plan["label"], "Mensual")
+
+    def test_ranking_histórico_conserva_las_quince_reglas_y_la_fricción(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function planManual(){")
+        fin = source.index("\\nfunction cart(){", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "let C={fee:.1815},MO=[],YM=[],WK=[];"
+            "for(let i=0;i<=100;i++){MO[i]=i%12+1;YM[i]=Math.floor(i/21);WK[i]=Math.floor(i/5);}"
+            + funciones
+            + "const n=100,r=Array.from({length:n},(_,i)=>i%5===0?-.01:.003);"
+            + "const x=elegirFrecuenciaOptima([.6,.25,.15],[r,r,r],500,0);"
+            + "C.fee=1;const y=elegirFrecuenciaOptima([.6,.25,.15],[r,r,r],500,0);"
+            + "console.log(JSON.stringify({n:x.ranking.length,labels:x.ranking.map(p=>p.label),"
+            + "fee0:x.ranking.reduce((a,p)=>a+p.transactionCostInitialPct,0),"
+            + "fee1:y.ranking.reduce((a,p)=>a+p.transactionCostInitialPct,0)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        datos = json.loads(resultado.stdout)
+        self.assertEqual(datos["n"], 15)
+        self.assertEqual(len(set(datos["labels"])), 15)
+        self.assertGreater(datos["fee1"], datos["fee0"])
+
+    def test_resultados_brk_muestran_margenes_operativo_y_neto_actual_y_anterior(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("Margen operativo actual", source)
+        self.assertIn("Margen operativo anterior", source)
+        self.assertIn("Margen neto actual", source)
+        self.assertIn("Margen neto anterior", source)
+        self.assertIn("BF.anterior.ingresos-BF.anterior.gastos", source)
+
 class RegresionComparativaTests(unittest.TestCase):
     def test_funcion_compartida_de_rebalanceo_aplica_costo_sobre_compras_y_ventas(self):
         source = open(app.__file__, encoding="utf-8").read()
