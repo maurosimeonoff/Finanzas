@@ -124,7 +124,7 @@ Las pruebas de extracción en vivo y navegador real son distintas de las pruebas
 ## 12. Ganancias futuras del S&P 500 — FactSet
 
 ### Fuente, persistencia y actualización
-- Proveedor: **FactSet Earnings Insight**, PDF semanal. El sondeo histórico empieza el 01/04/2011 para localizar la primera fecha que realmente responda; no se presume que el archivo más antiguo sea el de 2012.
+- Proveedor: **FactSet Earnings Insight**, PDF semanal. El sondeo histórico empieza el 01/04/2011 para localizar la primera fecha que realmente responda; no se presume que exista un informe descargable exactamente desde la fecha de lanzamiento.
 - URL principal: `https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_MMDDYY.pdf`. El parser reconoce también revisiones con sufijos A/B si aparecen en una URL histórica.
 - No se usa Google Drive. La base (`data/sp500_forward_eps_full.csv`) y la caché (`data/sp500_dias_chequeados.csv`) se guardan en el repositorio. Las filas sin precio verificable no entran en los cálculos de EPS/precio.
 - GitHub Actions ejecuta el proceso incremental a diario. Se guardan checkpoints; los estados transitorios quedan elegibles para la próxima corrida. Se reconsultan los últimos 21 días para capturar reimpresiones y correcciones. Un fallo externo de FactSet no debe impedir la publicación de la cartera global.
