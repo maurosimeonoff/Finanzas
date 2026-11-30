@@ -19,7 +19,7 @@ La descomposición económica SPY + QQQ + BRK y el motor de simulación tienen u
 7. La tabla Δ incluía diferencias de asignación y negociado que no eran comparaciones homogéneas.
 8. La etiqueta de costos del optimizador podía mostrar el costo de una cartera distinta de la regla de rebalanceo realmente aplicada.
 
-El Bloque 1 incorpora correcciones para esos puntos, comprime el almacenamiento de dividendos y añade pruebas. **Falta que GitHub Actions ejecute la batería completa y que se revise el resultado antes de integrar.**
+El Bloque 1 incorpora correcciones para esos puntos, comprime el almacenamiento de dividendos y añade pruebas. **GitHub Actions ejecutó 62 pruebas, todas aprobadas, y regeneró la interfaz desde el caché validado.** La solicitud sigue abierta y no fue integrada en `main`.
 
 ## 2. Frecuencia de rebalanceo: qué dice realmente la evidencia
 
@@ -126,7 +126,7 @@ Los siete primeros puntos de la lista del apartado 1, además de la compresión 
 ### Pendientes de auditoría y verificaciones
 
 - **Extracción en vivo:** no se verificó en esta tarea que State Street, Invesco, CNBC, Berkshire y Yahoo Finance estén respondiendo hoy con los formatos esperados. Debe comprobarse en la próxima ejecución de `actualizar.yml`.
-- **GitHub Actions:** la batería completa aún debe ejecutarse en el flujo de integración continua de la solicitud de cambios.
+- **GitHub Actions:** validación realizada el 30/11/2026: 62 pruebas aprobadas en 5.96 segundos y regeneración desde el caché validado completada. No se ejecutó extracción en vivo.
 - **Navegadores:** no se realizaron capturas ni pruebas manuales en Chromium, Safari y Firefox a 1600×900, 1920×1080 y 390×844. El problema móvil sigue pendiente.
 - **Cartera y Privados:** no se completó en esta etapa una auditoría visual exhaustiva de esas dos solapas.
 - **Crecimiento del repositorio:** todavía no se midió la reducción real del JSON después de una extracción con dividendos. Medir antes/después cuando haya un nuevo caché con `c`/`d`.
