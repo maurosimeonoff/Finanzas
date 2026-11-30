@@ -41,4 +41,4 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv docs/index.html
           git commit -m "Reconstrucción histórica FactSet" || echo "Sin cambios"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
