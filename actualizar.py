@@ -2426,7 +2426,7 @@ function renderGanancias(){
   for(const r of pDatos){if(fsFecha(r.d)>=fsFecha(ultimaEPS.d))break;const z=Math.abs(fsFecha(r.d)-objetivo)/864e5;if(z<diff){diff=z;previo=r;}}
   if(previo&&diff<=14&&previo.eps>0)epsYoY=(ultimaEPS.eps/previo.eps-1)*100;
  }
- const ultimoObjetivo=filas.slice().reverse().find(r=>r.p!==null&&r.t!==null);
+ const ultimoObjetivo=filas.slice().reverse().find(r=>r.p!==null&&r.eps!==null&&r.t!==null);
  const retornoActual=ultimoObjetivo?(ultimoObjetivo.t/ultimoObjetivo.p-1)*100:null;
  const g0=filas.slice().reverse().find(r=>r.g0!==null);
  const g1=filas.slice().reverse().find(r=>r.g1!==null&&fsFecha(r.d).getUTCFullYear()===fin.getUTCFullYear());
@@ -2439,11 +2439,13 @@ function renderGanancias(){
  const nAnios=pares.length>1?(fsFecha(pares[pares.length-1].fechaReal)-fsFecha(pares[0].d))/864e5/365.25:NaN;
  let tasaCY1=g1?g1.g1:null,fuenteTasa=g1?'FactSet CY siguiente ('+g1.d+')':'';
  if(tasaCY1===null&&epsYoY!==null){tasaCY1=epsYoY;fuenteTasa='variación interanual del EPS forward';}
- const finAnio=Date.UTC(fin.getUTCFullYear(),11,31),pesoAnio=Math.max(0,Math.min(1,(finAnio-fin.getTime())/(365.25*864e5)));
+ const fechaBaseEPS=fsFecha(ultimoObjetivo?ultimoObjetivo.d:(ultimaEPS?ultimaEPS.d:ultimo.d));
+ const finAnio=Date.UTC(fechaBaseEPS.getUTCFullYear(),11,31),pesoAnio=Math.max(0,Math.min(1,(finAnio-fechaBaseEPS.getTime())/(365.25*864e5)));
  const factorEPS=tasaCY1!==null&&tasaCY1>-100
    ?(1+tasaCY1/100)*(pesoAnio+(1-pesoAnio)*(1+tasaCY1/100))/(pesoAnio+(1-pesoAnio)*(1+tasaCY1/100))
    :NaN;
- const eps12m=ultimaEPS&&Number.isFinite(factorEPS)?ultimaEPS.eps*factorEPS:null;
+ const epsBase=ultimoObjetivo?ultimoObjetivo.eps:(ultimaEPS?ultimaEPS.eps:null);
+ const eps12m=epsBase!==null&&Number.isFinite(factorEPS)?epsBase*factorEPS:null;
  const pe12m=ultimoObjetivo&&eps12m>0?ultimoObjetivo.t/eps12m:null;
  const fechaReporte=fsFecha(ultimo.d);
  $('fsSub').textContent='FactSet Earnings Insight · '+F.count+' informes únicos · '+filas[0].d+' a '+ultimo.d+' · última observación '+ultimo.d;
@@ -2468,8 +2470,8 @@ function renderGanancias(){
   {x:fechas,y:pDatos.map(r=>r.eps),name:'EPS forward 12m',mode:'lines',type:'scatter',line:{color:'#d6aa4c',width:2},yaxis:'y2',hovertemplate:'EPS: %{y:,.2f}<extra></extra>'}
  ];
  let fechasProy=[],precioProy=[],epsProy=[],peProy=[];
- if(ultimaEPS&&ultimoObjetivo&&eps12m!==null&&eps12m>0&&ultimaEPS.eps>0&&ultimoObjetivo.p>0&&ultimoObjetivo.t>0){
-  const baseFecha=fsFecha(ultimo.d),basePrecio=ultimoObjetivo.p,objetivoPrecio=ultimoObjetivo.t,baseEPS=ultimaEPS.eps;
+ if(ultimoObjetivo&&eps12m!==null&&eps12m>0&&ultimoObjetivo.eps>0&&ultimoObjetivo.p>0&&ultimoObjetivo.t>0){
+  const baseFecha=fsFecha(ultimoObjetivo.d),basePrecio=ultimoObjetivo.p,objetivoPrecio=ultimoObjetivo.t,baseEPS=ultimoObjetivo.eps;
   for(let k=0;k<=12;k++){
    const d=new Date(baseFecha);d.setUTCMonth(d.getUTCMonth()+k);
    const f=k/12,pv=Math.exp(Math.log(basePrecio)+f*Math.log(objetivoPrecio/basePrecio));
