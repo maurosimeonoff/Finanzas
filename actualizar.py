@@ -2397,7 +2397,8 @@ function renderGanancias(){
  }
  const ultimoObjetivo=filas.slice().reverse().find(r=>r.p!==null&&r.t!==null);
  const retornoActual=ultimoObjetivo?(ultimoObjetivo.t/ultimoObjetivo.p-1)*100:null;
- const g0=filas.slice().reverse().find(r=>r.g0!==null),g1=filas.slice().reverse().find(r=>r.g1!==null);
+ const g0=filas.slice().reverse().find(r=>r.g0!==null);
+ const g1=filas.slice().reverse().find(r=>r.g1!==null&&fsFecha(r.d).getUTCFullYear()===fin.getUTCFullYear());
  const pares=fsForecastPairs(filas).filter(x=>fsFecha(x.d)>=inicio);
  const bias=pares.length?fsMedia(pares.map(x=>x.a-x.f)):NaN;
  const mae=pares.length?fsMedia(pares.map(x=>Math.abs(x.a-x.f))):NaN;
@@ -2405,6 +2406,14 @@ function renderGanancias(){
  const maePlano=pares.length?fsMedia(pares.map(x=>Math.abs(x.a-fsMedia(pares.map(y=>y.f))))):NaN;
  const r2=fsR2NoSolapado(filas,5);
  const nAnios=pares.length>1?(fsFecha(pares[pares.length-1].fechaReal)-fsFecha(pares[0].d))/864e5/365.25:NaN;
+ let tasaCY1=g1?g1.g1:null,fuenteTasa=g1?'FactSet CY siguiente ('+g1.d+')':'';
+ if(tasaCY1===null&&epsYoY!==null){tasaCY1=epsYoY;fuenteTasa='variación interanual del EPS forward';}
+ const finAnio=Date.UTC(fin.getUTCFullYear(),11,31),pesoAnio=Math.max(0,Math.min(1,(finAnio-fin.getTime())/(365.25*864e5)));
+ const factorEPS=tasaCY1!==null&&tasaCY1>-100
+   ?(1+tasaCY1/100)*(pesoAnio+(1-pesoAnio)*(1+tasaCY1/100))/(pesoAnio+(1-pesoAnio)*(1+tasaCY1/100))
+   :NaN;
+ const eps12m=ultimaEPS&&Number.isFinite(factorEPS)?ultimaEPS.eps*factorEPS:null;
+ const pe12m=ultimoObjetivo&&eps12m>0?ultimoObjetivo.t/eps12m:null;
  const fechaReporte=fsFecha(ultimo.d);
  $('fsSub').textContent='FactSet Earnings Insight · '+F.count+' informes únicos · '+filas[0].d+' a '+ultimo.d+' · última observación '+ultimo.d;
  $('fsStatus').textContent='Vista: '+(fsRango==='all'?'historia completa':fsRango.replace('y',' años'))+' · '+datos.length+' informes';
@@ -2412,10 +2421,13 @@ function renderGanancias(){
   fsKpi('Forward P/E',actualPE===null?'n/d':fsNum(actualPE,1)+'x','Percentil '+fsNum(ranking,0)+' · mediana '+fsNum(p50,1)+'x'),
   fsKpi('Forward EPS',ultimaEPS?fsNum(ultimaEPS.eps,2):'n/d','Variación interanual '+fsPct(epsYoY)),
   fsKpi('Objetivo a 12 meses',ultimoObjetivo?fsNum(ultimoObjetivo.t,0):'n/d',ultimoObjetivo?fsPct(retornoActual)+' implícito · informe '+ultimoObjetivo.d:'Sin objetivo válido'),
+  fsKpi('EPS forward proyectado',eps12m===null?'n/d':fsNum(eps12m,2),'Escenario a 12m · '+(fuenteTasa||'crecimiento no disponible')+' · supuesto CY siguiente = CY+2'),
+  fsKpi('P/E implícito a 12m',pe12m===null?'n/d':fsNum(pe12m,1)+'x','Objetivo FactSet / EPS forward proyectado'),
   fsKpi('Crecimiento CY',g0?fsPct(g0.g0)+' / '+(g1?fsPct(g1.g1):'n/d'):'n/d','CY actual / siguiente · último dato disponible'),
   fsKpi('Forward P/E · rango',fsNum(p10,1)+'–'+fsNum(p90,1)+'x','P10–P90 del período elegido'),
   fsKpi('Sesgo del objetivo',fsPct(bias),'Realizado − pronosticado · '+pares.length+' pares'),
-  fsKpi('Error absoluto medio',fsNum(mae,1)+' pp','Comparación con pronóstico plano: '+fsNum(maePlano,1)+' pp'),
+  fsKpi('Error absoluto medio',fsNum(mae,1)+' pp','Pronóstico plano: '+fsNum(maePlano,1)+' pp'),
+  fsKpi('Correlación pronóstico/real',fsNum(corr,2),'Pares de objetivos y retornos realizados'),
   fsKpi('R² precio vs. EPS',fsNum(r2.actual,2),'Cambios logarítmicos no solapados a 12 meses · '+r2.n+' ventanas')
  ].join('');
  const leyenda={font:{size:10,color:'#cbd7e1'},bgcolor:'rgba(0,0,0,0)'};
