@@ -16,15 +16,19 @@ Prioridades, en orden: exactitud financiera, integridad de datos, corrección ma
 
 | Archivo | Función |
 |---|---|
-| `actualizar.py` | **Único programa.** Extrae, valida, calcula y genera la página. Modos: `--refresh` (consulta fuentes) y `--build-from-cache` (solo regenera la interfaz) |
-| `.github/workflows/actualizar.yml` | Actualización diaria 18:00 (Buenos Aires) |
-| `.github/workflows/publicar.yml` | Corre pruebas y regenera la interfaz al cambiar código |
-| `tests/test_actualizar.py` | Pruebas automáticas |
-| `data/ultima_publicacion.json` | Último conjunto de datos validado |
-| `docs/index.html` | Página publicada (generada; no se edita a mano) |
-| `Finanzas-GitHub.ipynb` | Acceso desde Colab: descarga y ejecuta `actualizar.py` |
+| `actualizar.py` | Programa madre de la cartera: extrae SPY/QQQ/BRK, calcula y genera la interfaz. Modos: `--refresh` y `--build-from-cache`. También integra el histórico FactSet al HTML. |
+| `factset.py` | Módulo único de extracción, auditoría, deduplicación y persistencia histórica de FactSet Earnings Insight. No depende de Google Drive. |
+| `.github/workflows/actualizar.yml` | Actualiza cartera y FactSet todos los días a las 18:00 (Buenos Aires); la falla de FactSet no bloquea la cartera base. |
+| `.github/workflows/reconstruir-factset.yml` | Reconstrucción inicial de la serie histórica en una rama de trabajo; la tarea incremental queda en el flujo diario. |
+| `.github/workflows/publicar.yml` | Corre pruebas y regenera la interfaz al cambiar código o documentación. |
+| `tests/test_actualizar.py`, `tests/test_factset.py` | Pruebas automáticas de cartera, interfaz y FactSet. |
+| `data/ultima_publicacion.json` | Último conjunto de datos de cartera validado. |
+| `data/sp500_forward_eps_full.csv` | Serie histórica de informes FactSet, una observación única por fecha. |
+| `data/sp500_dias_chequeados.csv` | Caché persistente de fechas consultadas, estado y versión del parser. |
+| `docs/index.html` | Página publicada (generada; no se edita a mano). |
+| `Finanzas-GitHub.ipynb` | Acceso desde Colab: descarga y ejecuta `actualizar.py`. |
 
-Regla: **una sola copia del código**. La página es estática: no consulta ninguna fuente desde el navegador; todo cálculo interactivo corre en JavaScript con los datos embebidos.
+Regla: **una sola fuente de código por dominio**. `actualizar.py` es la fuente madre del tablero y `factset.py` el motor especializado de FactSet. La página no consulta proveedores desde el navegador: los datos se descargan en Actions, se guardan en Git y se embeben en el HTML; los gráficos y filtros son interactivos en JavaScript.
 
 ## 3. Fuentes y datos
 
@@ -117,10 +121,49 @@ Se aceptan: ETF, beta, SPY, QQQ, BRK, YTD (con "?" que lo explique), nombres pro
 
 Las pruebas de extracción en vivo y navegador real son distintas de las pruebas desde caché y deben identificarse por separado.
 
+## 12. Ganancias futuras del S&P 500 — FactSet
+
+### Fuente, persistencia y actualización
+- Proveedor: **FactSet Earnings Insight**, PDF semanal. El sondeo histórico empieza el 01/01/2012 para localizar la primera fecha que realmente responda; no se presume que el archivo más antiguo sea el de 2012.
+- URL principal: `https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_MMDDYY.pdf`. El parser reconoce también revisiones con sufijos A/B si aparecen en una URL histórica.
+- No se usa Google Drive. La base (`data/sp500_forward_eps_full.csv`) y la caché (`data/sp500_dias_chequeados.csv`) se guardan en el repositorio. Las filas sin precio verificable no entran en los cálculos de EPS/precio.
+- GitHub Actions ejecuta el proceso incremental a diario. Se guardan checkpoints; los estados transitorios quedan elegibles para la próxima corrida. Se reconsultan los últimos 21 días para capturar reimpresiones y correcciones. Un fallo externo de FactSet no debe impedir la publicación de la cartera global.
+- Parser versionado. Al cambiar la versión, los fallos de parseo previos vuelven a ser elegibles. Una fecha con PDF válido o 404 no se repite indefinidamente, salvo la ventana reciente.
+
+### Esquema de datos
+`fecha, sp500_price, forward_pe, sp500_fwd_eps, target_price_12m, ret_12m_price_pct, g_cy0, g_cy1, price_source, target_source, target_return_gap_pp, deep_parse, url`.
+- `sp500_fwd_eps = precio del S&P 500 / Forward P/E`; no se interpola ni se extrapola.
+- `g_cy0` y `g_cy1` son los crecimientos CY del año calendario de publicación y del siguiente, extraídos del texto de FactSet. Un faltante es n/d, nunca cero.
+- `target_return_gap_pp` audita el retorno implícito del objetivo contra el porcentaje declarado por FactSet.
+- La deduplicación por fecha prioriza: consistencia objetivo/precio/retorno, completitud de campos, extracción profunda y revisión más reciente.
+- Error antiguo conocido: si el precio quedó igual al objetivo y existe un retorno explícito, se reconstruye como `objetivo / (1 + retorno)`; si no hay porcentaje explícito, no se fuerza la reconstrucción.
+
+### Auditoría de calidad
+- Precio verificado: `(objetivo / precio - 1) × 100` coincide con el retorno declarado dentro de 0.35 puntos porcentuales.
+- Un crash genuino verificado nunca se elimina por ser extremo.
+- Un precio sin verificación se contrasta mediante el EPS forward implícito (`precio / P/E`) con la mediana de hasta tres observaciones verificadas anteriores y tres posteriores. Si el desvío logarítmico supera 12%, se excluye del análisis, pero se conserva el registro bruto y la marca de auditoría.
+- Las observaciones con P/E inválido o precio no verificable no alimentan los indicadores que dependen de esas cifras. Los faltantes siguen siendo n/d.
+
+### Indicadores de la solapa interactiva
+- Forward P/E actual, percentil histórico del período elegido, mediana y bandas P10–P90.
+- EPS forward actual, cambio interanual si existe un par temporal válido y crecimientos CY actual/siguiente.
+- Objetivo FactSet a 12 meses y retorno implícito.
+- Escenario EPS a 12 meses: usa el crecimiento CY siguiente de FactSet y asume el mismo crecimiento para CY+2 porque FactSet no publica esa tasa en el dato extraído. Si falta CY siguiente, utiliza el cambio interanual de EPS forward como respaldo claramente rotulado. No se presenta como pronóstico oficial.
+- P/E implícito al objetivo = precio objetivo / EPS forward proyectado a 12 meses.
+- Auditoría histórica del objetivo: empareja el informe inicial con el primer informe disponible dentro de ±10 días de la fecha de vencimiento a 12 meses. Bias = realizado − pronosticado; MAE en puntos porcentuales; también correlación y error de un pronóstico plano.
+- R² precio/EPS: se calcula sobre variaciones logarítmicas interanuales encadenadas en tramos de 12 meses no solapados. No se presenta R² de niveles como evidencia de relación porque la tendencia común domina esa medida.
+- Los controles de período recalculan estadísticas y distribuciones sobre la muestra elegida. No se incorporan semanas interpoladas a métricas.
+
+### Presentación y límites
+- La solapa es interactiva (Plotly): series temporales, bandas, histogramas, zoom, desplazamiento, selección de período y tabla histórica. No genera PNG ni figura estática.
+- Fuente, fecha de informe y enlace PDF quedan visibles en la tabla.
+- La fecha de cada punto es la del informe. La ausencia de publicaciones semanales no se rellena para los cálculos.
+- Los CSV del repositorio son la fuente persistente; el HTML solo contiene una copia embebida para visualización.
+
 ## 11. Bitácora y pendientes
 
-- **30/11/2026:** Bloque 1 validado en GitHub Actions (62 pruebas aprobadas; regeneración desde el caché validado exitosa). PR #12 abierto para revisión; todavía no integrado en `main`.
+- **30/11/2026:** Bloque 1 validado en GitHub Actions (62 pruebas aprobadas; regeneración desde caché exitosa). La rama de integración incorpora el motor FactSet, la nueva solapa y su reconstrucción histórica; la validación del nuevo conjunto se registra solo después de que GitHub Actions la ejecute.
 - **Bloque 1:** mínimos de muestra, regla histórica con desempate, control de reinversión editable, compresión dispersa de dividendos, período de una rueda, edad de datos por sesiones NYSE y limpieza de tabla Δ.
 - **Pendiente de activación:** el caché vigente al iniciar la auditoría no contenía cierres y dividendos (`c`/`d`); la serie neta y el almacenamiento disperso entran en uso después de una nueva extracción exitosa. Hasta entonces sigue funcionando la serie histórica y su advertencia.
-- **Bloques siguientes:** comparativa estilo TradingView y tipografía/formato; móvil y Cartera; diagrama de flujo y resultados; limpieza de código, idioma integral y README.
+- **Pendientes de verificación:** ejecución completa de la reconstrucción FactSet, revisión visual real en 1600×900, 1920×1080 y 390×844, revisión de consola y validación fuera de muestra de la frecuencia de rebalanceo.
 - Pendientes funcionales conocidos: ampliar catálogo "Otro" sin degradar el peso de la página; validar el selector de frecuencia fuera de muestra; revisar fuentes/extracción en vivo; completar pruebas de navegador y accesibilidad.
