@@ -325,14 +325,19 @@ def descargar(dia: date, sufijo: str = "") -> tuple[str, dict | None]:
                 _inc("200_sin_pdf")
                 return "sin_match", None
             try:
-                row, status = parsear_pdf(respuesta.content, dia)
+                row, motivo = parsear_pdf(respuesta.content, dia)
             except Exception as exc:
                 _inc("error_parser")
                 return f"error_parser:{type(exc).__name__}", None
-            _inc(status)
             if row:
+                _inc("ok")
                 row["url"] = url
-            return status, row
+                return "ok", row
+            # Un PDF válido sin campos reconocibles es un miss definitivo para esta versión.
+            # El motivo detallado queda en el diagnóstico; la caché evita volver a descargarlo mañana.
+            _inc("sin_match")
+            _inc(f"parser_{motivo}")
+            return "sin_match", None
         if respuesta.status_code in (429, 503):
             _inc(f"http_{respuesta.status_code}")
             espera = respuesta.headers.get("Retry-After", "").strip()
