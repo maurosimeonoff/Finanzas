@@ -1,0 +1,44 @@
+name: Reconstruir histórico FactSet
+
+on:
+  push:
+    branches:
+      - integracion-factset-ganancias-futuras
+    paths:
+      - .github/workflows/reconstruir-factset.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reconstruccion-factset
+  cancel-in-progress: false
+
+jobs:
+  reconstruir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencias
+        run: pip install -q pandas numpy requests pdfplumber lxml
+      - name: Reconstruir desde la primera fecha investigada
+        run: |
+          if [ -s data/sp500_forward_eps_full.csv ] && [ -s data/sp500_dias_chequeados.csv ]; then
+            python factset.py --data-dir data --start-date 2012-01-01 --max-minutes 70
+          else
+            python factset.py --data-dir data --start-date 2012-01-01 --max-minutes 70 --rebuild
+          fi
+      - name: Regenerar HTML interactivo con los datos nuevos
+        run: python actualizar.py --build-from-cache
+      - name: Guardar base y página en esta rama
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv docs/index.html
+          git commit -m "Reconstrucción histórica FactSet" || echo "Sin cambios"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
