@@ -2343,9 +2343,9 @@ function renderBrkFinanzas(){
   const compacto=window.innerWidth<900,height=Math.max(420,window.innerHeight-(compacto?210:165));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),1);
   const fmtPct=(c,p)=>{
-    if(p===0)return 'i.a. s/d';
+    if(p===0)return 'interanual s/d';
     const cambio=Number(((c-p)/Math.abs(p)*100).toFixed(1));
-    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),1)+'% i.a.';
+    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),1)+'% interanual';
   };
   $('brkFlow').style.height=height+'px';
   if(!BF.segmentos_no_negativos){
@@ -2354,7 +2354,7 @@ function renderBrkFinanzas(){
       ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],['Ganancia neta atribuible a BRK','atribuible']]
       .forEach(([nombre,k])=>filas.push([nombre,BF.actual[k],BF.anterior[k]]));
     Plotly.purge('brkFlow');
-    $('brkFlow').innerHTML='<div class="brk-fallback"><table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
+    $('brkFlow').innerHTML='<div class="brk-fallback"><table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación interanual</th></tr></thead><tbody>'+
       filas.map(x=>'<tr><td><strong>'+x[0]+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPct(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
     return;
   }
