@@ -81,9 +81,14 @@ def iso(x):
     return None if pd.isna(t) else t.strftime("%Y-%m-%d")
 
 def dmy(s): return "s/d" if not s else datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%Y")
-def fmt_mil_millones(valor): return f"US$ {valor / 1e9:,.1f} mil millones"
+def fmt_num_es(valor, decimales=1):
+    # Miles con espacio fino y punto decimal.
+    return f"{valor:,.{decimales}f}".replace(",", "\u202f")
+
+def fmt_mil_millones(valor): return f"US$ {fmt_num_es(valor / 1e9, 1)} mil millones"
 def fmt_variacion(porcentaje, desde):
-    return f" · {porcentaje:+,.1f}% vs. {dmy(desde)}" if porcentaje is not None and desde else " · variación trimestral s/d"
+    signo = "+" if porcentaje > 0 else ""
+    return f" · {signo}{fmt_num_es(porcentaje, 1)}% vs. {dmy(desde)}" if porcentaje is not None and desde else " · variación trimestral s/d"
 def nk(x): return re.sub(r"[^a-z0-9]", "", str(x).lower())
 
 def col(df, claves):
@@ -1260,7 +1265,7 @@ def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividen
 # ---------- salida ----------
 HTML_T = r'''
 <style>
-#w{--bg:#0b1116;--sf:#111a20;--bd:#293841;--tx:#f3f7f8;--t2:#d0dbe0;--t3:#a5b4bc;--ac:#e5b940;--active:#80e28e;color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);padding:8px;box-sizing:border-box;width:100%;height:100vh;min-height:0;overflow:hidden;margin:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px}
+#w{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);padding:8px;box-sizing:border-box;width:100%;height:100vh;min-height:0;overflow:hidden;margin:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px}
 #w *{box-sizing:border-box}
 #w .nav{position:sticky;top:8px;align-self:start;height:calc(100vh - 16px);display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--sf);border:1px solid var(--bd);border-radius:12px}
 #w .brand{font:600 20px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:5px 8px 14px;color:var(--tx)}
@@ -1534,15 +1539,15 @@ HTML_T = r'''
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
- <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
+ <span class="scale-controls" aria-label="Escala del gráfico"><button type="button" id="scalePct" aria-pressed="true">%</button><button type="button" id="scaleLog" aria-pressed="false">Log</button></span>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Optimización histórica</h2><div class="ctl opt-controls" id="optControls">
- <label class="it" title="El sistema compara reglas históricas y elige la de mejor resultado dentro de la muestra; no predice la frecuencia futura.">Rebalanceo <select id="rebalance"><option value="auto">Mejor resultado histórico</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Cada 2 meses</option><option value="3m">Trimestral</option><option value="4m">Cada 4 meses</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío</option></select></label>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><div id="metricCards" class="metric-cards"></div><div class="stats-table-scroll"><table id="ct"></table></div><div class="opt-head"><h2>Optimización histórica</h2><div class="ctl opt-controls" id="optControls">
+ <label class="it" title="El sistema compara reglas históricas y elige la de mejor resultado dentro de la muestra; no predice la frecuencia futura.">Rebalanceo <select id="rebalance"><option value="3m">Trimestral · inicial</option><option value="auto">Óptimo histórico (elegido dentro de la muestra)</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Cada 2 meses</option><option value="3m">Trimestral</option><option value="4m">Cada 4 meses</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío</option></select></label>
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
- <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
+ <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">% <input id="feeRange" type="range" min="0" max="5" step="0.0001" value="0.1815" aria-label="Ajustar fricción"></label>
  <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
-</div></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+</div></div><div id="opt"></div><div id="rebalanceRank" aria-label="Puntajes de las 15 reglas de rebalanceo"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1564,7 +1569,7 @@ HTML_T = r'''
 <section id="p5" class="view" style="display:none">
 <h1 id="brkFinTitle">Resultados BRK</h1>
 <div class="sub" id="brkFinSub"></div>
-<div class="flow-note" id="brkFinNote"></div>
+<div class="flow-note" id="brkFinNote"></div><div id="brkSummary"></div>
 <div id="brkFlow"></div>
 
 </section>
@@ -1580,10 +1585,10 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#111a20',PAL=['#6FA3DB','#F5973A','#6CBF6A','#E8706A','#6CC4BE','#C08BC4','#F2A7B8','#B08968','#E6C84F','#9C86D0','#8FD18F','#5CCBD8'],COL={'Efectivo':'#54cf7c','Privados BRK':'#a5b4bc','Resto':'#52636b'};
+const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#111a20',PAL=['#6FA3DB','#F5973A','#6CBF6A','#E8706A','#6CC4BE','#C08BC4','#F2A7B8','#B08968','#E6C84F','#9C86D0','#8FD18F','#5CCBD8'],COL={'Efectivo':'#54cf7c','Residual BRK':'#a5b4bc','Resto':'#52636b'};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
-const fmtN=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtN=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/,/g,' ');
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 function ajustarAlturas(){
   const filas=window.innerWidth<=680?3:window.innerWidth<=1180?2:1;
@@ -1595,7 +1600,7 @@ ajustarAlturas();
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
   for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual de mercado implícito de Berkshire: capitalización − acciones − efectivo (no es una valuación de negocios)',S:0,Q:0,B:pb*D.bp/100};
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Residual BRK',l:'Residual BRK',n:'Residual de mercado implícito de Berkshire: capitalización − acciones − efectivo (no es una valuación de negocios)',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -1603,7 +1608,7 @@ function calc(){
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
-const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false},L0={margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{size:14,color:'#d0dbe0'},hoverlabel:{bgcolor:'#111a20',bordercolor:'#e5b940',font:{color:'#f3f7f8',size:13}}};
+const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false},L0={margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif',size:14,color:'#d0dbe0'},hoverlabel:{bgcolor:'#111a20',bordercolor:'#e5b940',font:{color:'#f3f7f8',size:13}}};
 const pie=(lb,vl,cl,t,rot,dom)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'%{label}: %{value:.1f}%<extra></extra>'});
 function render(){
@@ -1615,7 +1620,7 @@ function render(){
   $('s3').textContent=c.nres?c.sel.length+' primeros y '+c.nres+' en resto':'todos los activos';
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,{x:[.04,.96],y:[.04,.96]})],L0,cfg);
-  const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
+  const ys=c.sel.map(r=>r.l==='Residual BRK'?'Residual BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
     hovertemplate:'%{customdata}<br>'+{S:'Vía SPY',Q:'Vía QQQ',B:'Vía BRK'}[k]+': %{x:.1f}%<extra></extra>'});
   tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#d0dbe0',size:13},showlegend:false,hoverinfo:'skip',cliponaxis:false});
@@ -1624,7 +1629,7 @@ function render(){
     yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);
   const lb=c.sel.map(r=>r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
   Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]})],L0,cfg);
-  const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
+  const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Residual BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / Privados BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
@@ -1652,7 +1657,7 @@ const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Ca
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,vm:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
-let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,retention:65,rebalance:'auto',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
+let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,retention:65,rebalance:'3m',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:3,label:'Trimestral'},REBALANCE_RANKING=[];const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
@@ -1715,7 +1720,7 @@ function planManual(){
   if(r==='6m')return {kind:'months',months:6,label:'Semestral'};
   if(r==='12m')return {kind:'months',months:12,label:'Anual'};
   if(r==='drift')return {kind:'drift',drift:Math.max(.5,Math.min(30,Number(C.drift)||5)),label:'Desvío '+(Number(C.drift)||5)+'%'};
-  return {kind:'months',months:1,label:'Mensual'};
+  return {kind:'months',months:3,label:'Trimestral'};
 }
 function elegirFrecuenciaOptima(W,returns,days,first){
   const candidatos=[
