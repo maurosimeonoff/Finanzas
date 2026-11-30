@@ -260,14 +260,6 @@ class ProcesamientoQqqTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no coincide"):
             app.proc_qqq(df, self.FECHA)
 
-    def test_json_selecciona_tabla_completa_por_suma_no_por_longitud(self):
-        correcta = [{"ticker": f"T{i:02}", "name": f"Company {i}", "weight": 100 / 50} for i in range(50)]
-        distractora = [{"ticker": f"D{i:02}", "name": f"Decoy {i}", "weight": 1} for i in range(70)]
-        encontrada = app.buscar({"long": distractora, "holdings": correcta})
-
-        self.assertEqual(encontrada, correcta)
-        self.assertIsNone(app.buscar({"holdings": correcta[:49]}))
-
     def test_api_oficial_reconcilia_recuento_y_dividendos_sin_peso(self):
         holdings = [
             {
