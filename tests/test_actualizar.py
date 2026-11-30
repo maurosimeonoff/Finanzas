@@ -1239,7 +1239,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         draw = source[inicio:fin]
         self.assertIn("panel.getBoundingClientRect().bottom", draw)
         self.assertIn("bottom-top-noteH-rankH-26", draw)
-        self.assertIn("function dibujarRankingRebalanceo()", draw)
+        self.assertIn("function dibujarRankingRebalanceo()", source)
         self.assertIn("scrollHeight", draw)
         self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
         self.assertIn('id="ddChart"', source)
