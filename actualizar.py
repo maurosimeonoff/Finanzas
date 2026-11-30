@@ -1237,12 +1237,15 @@ HTML_T = r'''
 .chip input{accent-color:var(--ac)}
 .cmp{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.45fr);gap:8px;margin-top:8px;height:calc(100vh - 245px);min-height:0}
 .cmp>div{min-width:0;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:6px 7px;overflow:hidden}
-.cmp>div:first-child{overflow-y:auto;scrollbar-color:#52636b #111a20}
+.cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
+#ct{flex:0 0 auto}
+.cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
 .delta-help{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:3px;border:1px solid var(--t3);border-radius:50%;font-size:9px;line-height:1;font-weight:700;color:var(--t2);vertical-align:1px;cursor:help}
 #w .cmp th,#w .cmp td{white-space:nowrap;padding:1px 2px;font-size:10.5px;line-height:1.2}#w .cmp td:first-child,#w .cmp th:first-child{white-space:normal}
 #w .cmp h2{margin-bottom:4px}#w #cd{font-size:11px;line-height:1.25;color:var(--t2)}
-#opt{width:100%;height:340px;min-height:260px}
+#opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
+#optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
 #optNote{font-size:10.5px;line-height:1.25;margin:2px 0 0;color:var(--t2)}
 #cch{width:100%}
 .method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1523,7 +1526,8 @@ function markowitz(a,b){
     best:best,days:days,n:n,first:first,returns:returns};
 }
 function drawMarkowitz(a,b){
-  const h=Math.max(260,Math.min(420,Math.round((window.innerHeight-360)*.65)));$('opt').style.height=h+'px';
+  const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
+  const h=Math.max(120,Math.min(420,Math.floor(bottom-top-Math.max(26,$('optNote').offsetHeight)-8)));$('opt').style.height=h+'px';
   const result=markowitz(a,b);
   if(!result){$('optNote').textContent='Faltan datos de precios para los activos de la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
   if(result.short){$('optNote').textContent='No hay intervalos de precios suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
@@ -1538,7 +1542,7 @@ function drawMarkowitz(a,b){
   if(eq)traces.push(eq);traces.push(op);
   Plotly.react('opt',traces,Object.assign({},L0,{height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.04,xanchor:'left',font:{size:10}},margin:{l:42,r:8,t:22,b:34},xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}},
     yaxis:{title:{text:'CAGR',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}}}),{displayModeBar:false,responsive:true});
-  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube: malla long-only 5%; frontera: carteras no dominadas, refinada localmente a 1% (mayor CAGR sin más volatilidad). Óptimo: mayor CAGR/volatilidad negativa anualizada, refinado a 1%; rebalanceo diario.'
+  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube long-only 5%; frontera no dominada; óptimo: mayor CAGR / volatilidad negativa; rebalanceo diario.'
     +(result.n===1?' Una rueda: riesgo negativo basado en una sola observación anualizada; resultado solo orientativo.'
       :result.n<20?' Muestra corta ('+result.n+' ruedas): anualización y riesgo muy ruidosos.':'');
 }
