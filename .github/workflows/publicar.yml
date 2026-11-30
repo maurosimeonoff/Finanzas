@@ -51,6 +51,14 @@ jobs:
         run: python actualizar.py --build-from-cache
       - name: Pruebas de cálculo, parser y JavaScript
         run: python -m unittest discover -s tests -v
+      - name: Adjuntar capturas de escritorio y móvil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-responsive-${{ github.sha }}
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Publicar cambios de interfaz
         if: github.event_name == 'push'
         run: |
