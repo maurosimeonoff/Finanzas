@@ -187,3 +187,36 @@ Objetivo: profesionalizar el gráfico y la lectura de la tabla sin tocar fórmul
 
 Trabajar exclusivamente sobre una rama, leer primero `ESPECIFICACION.md` y esta auditoría, inspeccionar el código real antes de editar y ejecutar un solo bloque por vez. No modificar `main` ni integrar la solicitud de cambios sin autorización del dueño. No cambiar premisas financieras cerradas sin explicar el efecto y pedir autorización. Al terminar cada bloque, informar archivos modificados, pruebas ejecutadas, pruebas no ejecutadas y pendientes. No afirmar que una interfaz se ve bien en un tamaño de pantalla sin haberla renderizado y revisado.
 
+
+
+---
+
+## 7. Integración de ganancias futuras — FactSet
+
+**Rama de implementación:** `integracion-factset-ganancias-futuras`.
+
+### Alcance incorporado
+- Motor independiente `factset.py` para descubrir informes, descargar PDF, extraer fecha, precio, Forward P/E, EPS, objetivo, retorno y crecimiento CY; mantiene el histórico y la caché en el repositorio, sin Google Drive.
+- Reconstrucción inicial desde el 01/01/2012. Se conserva el avance por lotes y cada corrida incremental continúa las fechas pendientes.
+- Reconsulta de los últimos 21 días para capturar revisiones. La versión del parser permite invalidar resultados de parseo previos.
+- Deduplicación por fecha con prioridad a consistencia, completitud y revisión.
+- Auditoría que conserva movimientos extremos verificados y excluye precios no verificables o incompatibles con el EPS forward de vecinos verificados.
+- Nueva solapa interactiva de FactSet, con Forward P/E, EPS, crecimiento CY, target 12m, escenario EPS/P/E implícito, sesgo, MAE, correlación, R² de cambios no solapados y tabla histórica.
+- Gráficos Plotly y tabla navegable; no se genera imagen estática.
+- Actualización diaria independiente, con tolerancia a fallas externas de FactSet.
+
+### Archivos nuevos o ampliados
+`factset.py`, `tests/test_factset.py`, `.github/workflows/reconstruir-factset.yml`, `actualizar.py`, `.github/workflows/actualizar.yml`, `.github/workflows/publicar.yml`, `ESPECIFICACION.md` y `README.md`.
+
+### Criterios de aceptación pendientes de resultado
+1. El primer workflow debe reconstruir y guardar `data/sp500_forward_eps_full.csv` y `data/sp500_dias_chequeados.csv`.
+2. El número de observaciones, fechas inicial/final, errores de parseo y días comprobados se deben leer de los archivos generados; no se supone que coincidan con los 508 informes y 9.402 chequeos del extracto compartido.
+3. Las pruebas nuevas de parser, deduplicación y auditoría deben pasar junto con la batería de cartera.
+4. `actualizar.py --build-from-cache` debe generar el HTML con la solapa y sus datos embebidos.
+5. Falta la inspección visual real del tablero y de la nueva solapa en escritorio y móvil; no se declara aprobada antes de ejecutarla.
+
+### Limitaciones metodológicas
+- La reconstrucción comienza en 2012 porque existen documentos FactSet de 2012; la primera fecha que responda en el archivo se determina con el sondeo, no se fija por supuesto.
+- El Forward EPS es precio del índice / Forward P/E, no un EPS reportado independiente.
+- El escenario a 12 meses iguala el crecimiento CY+2 al CY+1 cuando no hay una tasa CY+2 disponible. Es una hipótesis transparente, no una proyección publicada por FactSet.
+- La auditoría de pronósticos usa vencimientos aproximados de 12 meses con tolerancia de ±10 días. Las ventanas emparejadas se solapan en el histórico semanal; por ello el tamaño efectivo de muestra es sustancialmente menor que el número de informes.
