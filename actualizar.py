@@ -1997,8 +1997,8 @@ function drawRanking(){
  Plotly.react('rebalanceRank',[{type:'bar',orientation:'h',y:rows.map(p=>p.label),x:rows.map(p=>p.score),
   marker:{color:rows.map(p=>p.label===REBALANCE_PLAN.label?'#efbd4e':'#617889')},
   text:rows.map(p=>fmtN(p.score,3)),textposition:'outside',
-  customdata:rows.map(p=>[p.rebalanceCount,fmtN(p.cagr*100,2),fmtN(p.downsideVol*100,2)]),
-  hovertemplate:'%{y}<br>Puntaje: %{x:.3f}<br>Rendimiento anual: %{customdata[1]}%<br>Volatilidad negativa: %{customdata[2]}%<br>Rebalanceos: %{customdata[0]}<extra></extra>'}],
+  customdata:rows.map(p=>[p.rebalanceCount,fmtN(p.cagr*100,2),fmtN(p.downsideVol*100,2),fmtN(p.transactionCostInitialPct,3)]),
+  hovertemplate:'%{y}<br>Puntaje: %{x:.3f}<br>Rendimiento anual: %{customdata[1]}%<br>Volatilidad negativa: %{customdata[2]}%<br>Rebalanceos: %{customdata[0]}<br>Costo acumulado: %{customdata[3]}%<extra></extra>'}],
   Object.assign({},L0,{height:145,margin:{l:95,r:42,t:4,b:24},showlegend:false,
    xaxis:{title:{text:'Puntaje',font:{size:9}},tickformat:'.2f',gridcolor:'#293841',tickfont:{size:9}},
    yaxis:{automargin:true,tickfont:{size:9},gridcolor:'rgba(0,0,0,0)'}}),cfg);
@@ -2037,14 +2037,14 @@ function drawMarkowitz(a,b){
       mode:'markers+text',type:'scatter',cliponaxis:false,
       marker:{size:nombre==='Cartera'?13:10,color:color,symbol:symbol,line:{color:'#0b1116',width:1.2}},
       customdata:[m.transactionCostInitialPct],
-      hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<br>Costo acumulado: %{customdata:,.3f}% del capital inicial<extra></extra>'
+      hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:.2f}%<br>Volatilidad negativa anual: %{x:.2f}%<br>Costo acumulado: %{customdata:.3f}% del capital inicial<extra></extra>'
     };
   };
   const asignaciones=result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>');
   const carteraPesos=result.keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
   const trazas=[
     {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.38)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:2.5},marker:{size:5,color:'#d0dbe0'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:2.5},marker:{size:5,color:'#d0dbe0'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Retorno anual: %{y:.2f}%<br>Volatilidad negativa anual: %{x:.2f}%<extra></extra>',showlegend:true}
   ];
   const posiciones={SPY:'top left',QQQ:'bottom left','BRK-A':'top right'};
   result.keys.forEach((k,i)=>{
@@ -2061,14 +2061,14 @@ function drawMarkowitz(a,b){
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:14,color:'#ff8585',symbol:'star',line:{color:'#0b1116',width:1.2}},
     customdata:[mejorPesos],
-    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<br>Costo acumulado: %{customdata['+result.keys.length+']:,.3f}% del capital inicial<extra></extra>'
+    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:.2f}%<br>Volatilidad negativa anual: %{x:.2f}%<br>Costo acumulado: %{customdata['+result.keys.length+']:,.3f}% del capital inicial<extra></extra>'
   };
   if(eq)trazas.push(eq);if(cartera)trazas.push(cartera);trazas.push(mejor);
   Plotly.react('opt',trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.08,xanchor:'left',font:{size:9}},
     margin:{l:44,r:12,t:30,b:48},
-    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}},
-    yaxis:{title:{text:'Retorno anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}}
+    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:'.1f',gridcolor:'#293841',tickfont:{size:10}},
+    yaxis:{title:{text:'Retorno anual',font:{size:11}},ticksuffix:'%',tickformat:'.1f',gridcolor:'#293841',tickfont:{size:10}}
   }),{displayModeBar:false,responsive:true});
 }
 function initC(){
@@ -2078,7 +2078,7 @@ function initC(){
   const sv=LS.get('cg_comp_v1'),escalaGuardada=!!(sv&&Object.prototype.hasOwnProperty.call(sv,'lgx'));if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   C.fee=Number.isFinite(Number(C.fee))?Math.max(0,Math.min(5,Number(C.fee))):.1815;
   C.retention=Number.isFinite(Number(C.retention))?Math.max(0,Math.min(100,Number(C.retention))):65;
-  if(!['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(C.rebalance))C.rebalance='auto';
+  if(!['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(C.rebalance))C.rebalance='3m';
   C.drift=Number.isFinite(Number(C.drift))?Math.max(.5,Math.min(30,Number(C.drift))):5;
   C.period=C.period||'all';$('fee').value=C.fee;$('retention').value=C.retention;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
   if(C.x&&!PX.a[C.x])C.x='';
@@ -2150,11 +2150,11 @@ function aplicarFechas(){
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
-  const keys=selK(),ref=C.dB;
+  const keys=selK(),ref=C.dB;REBALANCE_RANKING=[];get('CG');
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;syncScaleControls();$('feeRange').value=C.fee;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
-  if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';drawMarkowitz(ca,cb);return;}
-  const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
+  if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';drawMarkowitz(ca,cb);drawRanking();return;}
+  const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);drawRanking();return;}
   const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
   const rCG=res.CG;$('metricCards').innerHTML=rCG?[['Rendimiento anual',rCG.ann,1,'%'],['Volatilidad negativa',rCG.dsd,1,'%'],['Caída máxima',rCG.mdd,0,'%']].map(([t,v,d,u])=>'<div><small>'+t+'</small><b>'+fm(v,d,u)+'</b></div>').join(''):'<div><small>Indicadores de cartera</small><b>n/d</b></div>';
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
@@ -2347,7 +2347,7 @@ function renderBrkFinanzas(){
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:14,r:compacto?20:205,t:18,b:16},font:{size:compacto?11:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
+  }],{...L0,height:height,margin:{l:14,r:compacto?20:205,t:18,b:16},font:{family:'Inter,system-ui,sans-serif',size:compacto?11:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
