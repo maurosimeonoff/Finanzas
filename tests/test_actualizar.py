@@ -1392,49 +1392,52 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
 
     def test_selector_de_frecuencia_aplica_tolerancia_y_desempata_por_menos_rebalanceos(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function elegirFrecuenciaOptima(W,returns,days,first){")
+        inicio = source.index("function evaluarFrecuencias(W,returns,days,first){")
         fin = source.index("\nfunction cart(){", inicio)
-        funcion = source[inicio:fin]
+        funciones = source[inicio:fin]
         script = (
             "const C={fee:.1815};"
             "const metricOpt=(w,r,d,f,p)=>{"
             "const score=p.kind==='daily'?.75:p.kind==='none'?.74:.60;"
             "const count=p.kind==='daily'?200:p.kind==='none'?0:30;"
             "return {cagr:score,downsideVol:1,transactionCostInitialPct:0,grossTradedInitial:0,rebalanceCount:count};};"
-            + funcion
-            + "\nconst elegido=elegirFrecuenciaOptima([.6,.25,.15],[[0],[0],[0]],365.25,0);"
-            + "console.log(JSON.stringify(elegido));"
+            + funciones
+            + "\nconst ranking=evaluarFrecuencias([.6,.25,.15],[[0],[0],[0]],365.25,0);"
+            + "const elegido=elegirFrecuenciaOptima([.6,.25,.15],[[0],[0],[0]],365.25,0,ranking);"
+            + "console.log(JSON.stringify({elegido:elegido,ranking:ranking}));"
         )
         resultado = subprocess.run(
             ["node", "-e", script], capture_output=True, text=True, check=True
         )
-        elegido = json.loads(resultado.stdout)
+        valores = json.loads(resultado.stdout)
+        elegido, ranking = valores["elegido"], valores["ranking"]
+        self.assertEqual(len(ranking), 15)
         self.assertEqual(elegido["label"], "Sin rebalanceo")
         self.assertEqual(elegido["rebalanceCount"], 0)
-        self.assertEqual(len(elegido["ranking"]), 15)
 
     def test_selector_no_prioriza_menos_rebalanceos_fuera_de_la_tolerancia(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function elegirFrecuenciaOptima(W,returns,days,first){")
+        inicio = source.index("function evaluarFrecuencias(W,returns,days,first){")
         fin = source.index("\nfunction cart(){", inicio)
-        funcion = source[inicio:fin]
+        funciones = source[inicio:fin]
         script = (
             "const C={fee:.1815};"
             "const metricOpt=(w,r,d,f,p)=>{"
             "const score=p.kind==='daily'?.75:p.kind==='none'?.70:.60;"
             "const count=p.kind==='daily'?200:p.kind==='none'?0:30;"
             "return {cagr:score,downsideVol:1,transactionCostInitialPct:0,grossTradedInitial:0,rebalanceCount:count};};"
-            + funcion
-            + "\nconst elegido=elegirFrecuenciaOptima([.6,.25,.15],[[0],[0],[0]],365.25,0);"
-            + "console.log(JSON.stringify(elegido));"
+            + funciones
+            + "\nconst ranking=evaluarFrecuencias([.6,.25,.15],[[0],[0],[0]],365.25,0);"
+            + "const elegido=elegirFrecuenciaOptima([.6,.25,.15],[[0],[0],[0]],365.25,0,ranking);"
+            + "console.log(JSON.stringify({elegido:elegido,ranking:ranking}));"
         )
         resultado = subprocess.run(
             ["node", "-e", script], capture_output=True, text=True, check=True
         )
-        elegido = json.loads(resultado.stdout)
+        valores = json.loads(resultado.stdout)
+        elegido = valores["elegido"]
         self.assertEqual(elegido["label"], "Diario")
         self.assertEqual(elegido["rebalanceCount"], 200)
-
 
     def test_muestra_larga_calcula_rendimiento_anual_y_riesgo(self):
         source = open(app.__file__, encoding="utf-8").read()
