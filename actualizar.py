@@ -1656,7 +1656,7 @@ function elegirFrecuenciaOptima(W,returns,days,first){
     {kind:'months',months:4,label:'Cada 4 meses'},
     {kind:'months',months:3,label:'Trimestral'},
     {kind:'months',months:2,label:'Cada 2 meses'},
-    {kind:'months',months:3,label:'Trimestral'},
+    {kind:'months',months:1,label:'Mensual'},
     {kind:'weekly',label:'Semanal'},
     {kind:'daily',label:'Diario'},
     {kind:'drift',drift:20,label:'Desvío 20%'},
