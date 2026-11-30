@@ -1407,7 +1407,8 @@ HTML_T = r'''
 .range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 11.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:5px 7px;cursor:pointer;transition:all .14s}
 .range-controls button:hover{border-color:#6c8192;color:#f1f5f8;transform:translateY(-1px)}
 .range-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.12);box-shadow:0 0 0 1px rgba(239,189,78,.08)}
-#cch{width:100%;height:0;min-height:0;flex:1 1 auto}
+#cch{width:100%;height:0;min-height:0;flex:2 1 0}
+#ddChart{width:100%;height:165px;min-height:145px;flex:0 0 165px;border-top:1px solid #2b4050;margin-top:3px}
 #opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
 #optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
 #brkFinSub{font-size:14px;color:#c4d2dd}
@@ -1432,7 +1433,8 @@ HTML_T = r'''
   #p2 .cmp{flex:0 0 auto;height:auto}
   #p2 .cmp>div:first-child{overflow:visible}
   #p2 .cmp>div:last-child{min-height:470px}
-  #p2 #cch{height:420px;min-height:420px;flex:0 0 auto}
+  #p2 #cch{height:340px;min-height:340px;flex:0 0 auto}
+  #p2 #ddChart{height:185px;min-height:185px;flex:0 0 185px}
   #opt{height:260px;min-height:260px;flex:0 0 auto}
   #p2>.nt{max-height:none}
   #brkFlow{height:420px;min-height:360px}
@@ -1604,7 +1606,7 @@ HTML_T = r'''
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
  <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
  <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
-</div></div><div id="opt"></div><div class="rebalance-ranking-title">Ranking histórico de las 15 reglas <span>· dorado = regla aplicada</span></div><div id="rebalanceRanking"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+</div></div><div id="opt"></div><div class="rebalance-ranking-title">Ranking histórico de las 15 reglas <span>· dorado = regla aplicada</span></div><div id="rebalanceRanking"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div><div id="ddChart"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1743,7 +1745,7 @@ const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Ca
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,vm:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
-let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,retention:65,rebalance:'auto',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
+let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,retention:65,rebalance:'auto',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,boundDD=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
@@ -2249,6 +2251,23 @@ function drawC(){
     line:{color:colK(k),width:k==='CG'?2.8:1.7},
     hovertemplate:'%{fullData.name}: %{y:,.1f}'+(lgx?'':'%')+'<extra></extra>'
   }));
+  // Marca del último valor dentro del rango: además del cursor unificado, permite leer cada cierre de un vistazo.
+  keys.forEach((k,i)=>{
+    const v=ys[i][cb];
+    if(v===null||v===undefined||!Number.isFinite(v))return;
+    tr.push({x:[PX.f[cb]],y:[v],name:nmK(k)+' · último',type:'scatter',mode:'markers+text',
+      text:[fmtN(v,1)+(lgx?'':'%')],textposition:'middle right',showlegend:false,
+      marker:{size:6,color:colK(k),line:{color:'#09131c',width:1}},
+      textfont:{size:9,color:colK(k)},hovertemplate:'<b>'+nmK(k)+'</b><br>Último: %{y:,.2f}'+(lgx?'':'%')+'<extra></extra>'});
+  });
+  // Caída desde máximo, reiniciada en el mismo comienzo del rango analizado.
+  const trDD=keys.map(k=>{
+    const serie=get(k).p,dd=new Array(N).fill(null);let pico=-Infinity;
+    for(let i=a2;i<N;i++){if(!Number.isFinite(serie[i]))continue;pico=Math.max(pico,serie[i]);dd[i]=(serie[i]/pico-1)*100;}
+    return {x:PX.f,y:dd,name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
+      line:{color:colK(k),width:k==='CG'?2.4:1.5},
+      hovertemplate:'%{fullData.name}: %{y:.1f}%<extra></extra>'};
+  });
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
@@ -2261,9 +2280,18 @@ function drawC(){
       gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
     }
   });
-  busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{
+  const drawLayout={...L0,height:Math.max(145,$('ddChart').clientHeight||165),margin:{l:62,r:18,t:4,b:34},
+    hovermode:'x unified',showlegend:false,
+    xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,showticklabels:true}),
+    yaxis:{title:{text:'Caída desde máximo',font:{size:10}},ticksuffix:'%',tickformat:',.1f',
+      gridcolor:'#293841',zeroline:true,zerolinecolor:'#52636b',fixedrange:true,automargin:true}};
+  busy=true;
+  Promise.all([
+    Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}),
+    Plotly.react('ddChart',trDD,drawLayout,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false})
+  ]).then(()=>{
     busy=false;
-    if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
+    const syncRange=e=>{
       if(busy)return;let x0,x1,full=false;
       if(e['xaxis.range[0]']!==undefined){x0=e['xaxis.range[0]'];x1=e['xaxis.range[1]'];}
       else if(e['xaxis.range']){x0=e['xaxis.range'][0];x1=e['xaxis.range'][1];}
@@ -2272,13 +2300,15 @@ function drawC(){
       const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);
       if(r[1]-r[0]<1)return;
       ca=r[0];cb=r[1];C.period=full?'all':'custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
-    });}
+    };
+    if(!bound){bound=true;$('cch').on('plotly_relayout',syncRange);}
+    if(!boundDD){boundDD=true;$('ddChart').on('plotly_relayout',syncRange);}
   });
 }
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
 function show(n){
   tab=n;for(let i=1;i<=6;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
-  if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
+  if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch');Plotly.Plots.resize('ddChart')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
