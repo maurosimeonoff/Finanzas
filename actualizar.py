@@ -66,7 +66,6 @@ KP = ["percentageoftotalnetassets", "weight", "weightpct", "percentoffund", "per
 KN = ["issuername", "securityname", "companyname", "name", "company"]
 KY = ["securitytypename", "securitytype", "assettype", "type"]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-INVESCO_UA = "finanzas-portfolio-updater/1.0 (+https://github.com/maurosimeonoff/Finanzas)"
 BLOQ = ["doubleclick", "googlesyndication", "google-analytics", "googletagmanager", "adsafeprotected", "moatads", "scorecardresearch", "facebook.net", "adnxs", "amazon-adsystem", "criteo", "taboola", "outbrain", "chartbeat", "permutive"]
 AHORA = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
 FMT_ASOF = r"(\d{1,2}[ -][A-Za-z]{3,9}[ -]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2})"
@@ -334,10 +333,10 @@ def tabla_dom(html):  # respaldo: tabla de posiciones renderizada en la página 
 
 async def qqq_web(nav):
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
-    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&productType=ETF"
+    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
     async def on_resp(r):
         try:
-            if not _es_api_qqq_vigente(r.url): return
+            if not _es_api_qqq(r.url): return
             if r.status != 200:
                 errores.append(f"holdings oficial: HTTP {r.status}")
                 return
@@ -503,16 +502,6 @@ def _es_api_qqq(url):
             and p.path == "/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund"
             and q.get("idType") == ["cusip"] and q.get("productType") == ["ETF"])
 
-def _es_api_qqq_vigente(url):
-    p = urlparse(url); q = parse_qs(p.query)
-    endpoint = "/cache/v1/accounts/en_US/shareclasses/{}/holdings/fund"
-    return (
-        p.scheme == "https" and p.hostname == "dng-api.invesco.com"
-        and p.path in (endpoint.format("QQQ"), endpoint.format("46090E103"))
-        and q.get("idType") == (["ticker"] if p.path == endpoint.format("QQQ") else ["cusip"])
-        and q.get("productType") == ["ETF"]
-    )
-
 def _tabla_qqq_oficial(data):
     if not isinstance(data, dict) or not isinstance(data.get("holdings"), list):
         raise RuntimeError("QQQ Invesco: la respuesta oficial no contiene la lista holdings.")
@@ -538,17 +527,16 @@ def _tabla_qqq_oficial(data):
     return tabla, fecha
 
 def qqq_api():
-    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund?idType=ticker&productType=ETF"
+    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
     r = requests.get(
         u,
-        headers={"User-Agent": INVESCO_UA,
-                 "Accept": "application/json,text/html;q=0.9,application/xml;q=0.8,*/*;q=0.5",
+        headers={"User-Agent": UA, "Accept": "application/json", "Origin": "https://www.invesco.com",
                  "Referer": LANDINGS[0]},
         timeout=30,
     )
     if r.status_code != 200:
         raise RuntimeError(f"API oficial de Invesco: HTTP {r.status_code}")
-    if not _es_api_qqq_vigente(r.url):
+    if not _es_api_qqq(r.url):
         raise RuntimeError(f"API oficial de Invesco redirigió fuera de holdings/fund: {r.url}")
     return _tabla_qqq_oficial(r.json())
 
@@ -558,7 +546,7 @@ def qqq_csv():  # respaldo: descarga directa del CSV oficial de posiciones
     for intento, espera in enumerate((0, 2, 5), start=1):
         if espera: time.sleep(espera)
         try:
-            r = requests.get(u, headers={"User-Agent": INVESCO_UA, "Accept": "text/csv,application/octet-stream,*/*", "Referer": LANDINGS[0]}, timeout=20)
+            r = requests.get(u, headers={"User-Agent": UA, "Referer": LANDINGS[0]}, timeout=20)
             if r.status_code != 200 or len(r.content) < 2000:
                 raise RuntimeError(f"HTTP {r.status_code} ({len(r.content)} bytes)")
             if not re.match(r"^https?://www\.invesco\.com/.*/holdings/", r.url, re.I):
@@ -607,7 +595,7 @@ def qqq_selenium():  # último respaldo: Chrome real + respuestas JSON de red
                     except Exception: continue
                     if m.get("method") != "Network.responseReceived": continue
                     p = m["params"]; r = p.get("response", {}); u = r.get("url", "")
-                    if not _es_api_qqq_vigente(u): continue
+                    if not _es_api_qqq(u): continue
                     if r.get("status") != 200:
                         errs.append(f"{url}: holdings oficial HTTP {r.get('status')}")
                         continue
@@ -623,11 +611,10 @@ def qqq_selenium():  # último respaldo: Chrome real + respuestas JSON de red
 
 async def qqq_total(nav, loop):
     errs = []
-    # Preferir la API oficial directa: Invesco puede bloquear agentes de usuario de navegador con HTTP 406.
-    try: return await loop.run_in_executor(None, qqq_api)
-    except Exception as e: errs.append(f"API oficial directa: {e}")
     try: return await qqq_web(nav)
     except Exception as e: errs.append(f"API oficial en navegador: {e}")
+    try: return await loop.run_in_executor(None, qqq_api)
+    except Exception as e: errs.append(f"API oficial directa: {e}")
     try: return await loop.run_in_executor(None, qqq_csv)
     except Exception as e: errs.append(f"descarga directa: {e}")
     for nombre, fn in (("Chrome", qqq_selenium),):
