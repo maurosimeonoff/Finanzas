@@ -1091,15 +1091,78 @@ def contar_negocios(subs):
 GITHUB_OWNER, GITHUB_REPO = "maurosimeonoff", "Finanzas"
 URL_WEB = f"https://{GITHUB_OWNER}.github.io/{GITHUB_REPO}/"
 
-def ult_cierre():  # último día hábil (sin considerar feriados de EE.UU.): hoy si es lunes a viernes, si no el viernes anterior
+def feriados_bolsa_eeuu(anio):
+    """Feriados regulares de NYSE; fechas observadas cuando caen sábado o domingo."""
+    def observado(fecha):
+        return fecha - timedelta(days=1) if fecha.weekday() == 5 else fecha + timedelta(days=1) if fecha.weekday() == 6 else fecha
+
+    def lunes_n(anio, mes, n):
+        primero = datetime(anio, mes, 1).date()
+        return primero + timedelta(days=(7 - primero.weekday()) % 7 + 7 * (n - 1))
+
+    def ultimo_lunes(anio, mes):
+        siguiente = datetime(anio + (mes == 12), (mes % 12) + 1, 1).date()
+        ultimo = siguiente - timedelta(days=1)
+        return ultimo - timedelta(days=ultimo.weekday())
+
+    # Domingo de Pascua: algoritmo gregoriano de Meeus/Jones/Butcher.
+    a, b, c = anio % 19, anio // 100, anio % 100
+    d, e = b // 4, b % 4
+    f, g = (b + 8) // 25, (b - (b + 8) // 25 + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes = (h + l - 7 * m + 114) // 31
+    dia = (h + l - 7 * m + 114) % 31 + 1
+    pascua = datetime(anio, mes, dia).date()
+
+    feriados = {
+        observado(datetime(anio, 1, 1).date()),
+        lunes_n(anio, 2, 3),                         # Día de los Presidentes
+        pascua - timedelta(days=2),                 # Viernes Santo
+        ultimo_lunes(anio, 5),                      # Memorial Day
+        observado(datetime(anio, 7, 4).date()),
+        lunes_n(anio, 9, 1),                         # Labor Day
+        lunes_n(anio, 11, 4) + timedelta(days=3),   # Acción de Gracias: cuarto jueves
+        observado(datetime(anio, 12, 25).date()),
+    }
+    if anio >= 1998:
+        feriados.add(lunes_n(anio, 1, 3))             # Martin Luther King Jr. Day
+    if anio >= 2022:
+        feriados.add(observado(datetime(anio, 6, 19).date()))  # Juneteenth
+    return feriados
+
+
+def feriados_entre(desde, hasta):
+    return sorted({f for anio in range(desde.year - 1, hasta.year + 2) for f in feriados_bolsa_eeuu(anio)
+                   if desde <= f <= hasta})
+
+
+def dias_habiles_eeuu(desde, hasta):
+    """Cuenta ruedas regulares posteriores a desde y hasta inclusive, sin fines de semana ni feriados NYSE."""
+    if hasta <= desde:
+        return 0
+    feriados = [f.isoformat() for f in feriados_entre(desde, hasta)]
+    return int(np.busday_count(desde.isoformat(), (hasta + timedelta(days=1)).isoformat(), holidays=feriados))
+
+
+def ult_cierre():
+    """Última fecha de rueda regular de NYSE, sin contar cierres de fin de semana ni feriados."""
     d = AHORA.date()
-    while d.weekday() >= 5: d -= timedelta(days=1)
+    while d.weekday() >= 5 or d in feriados_entre(d, d):
+        d -= timedelta(days=1)
     return d.strftime("%Y-%m-%d")
 
+
 def ant(dato, umbral=None):
-    if not dato: return ""
-    n = (AHORA.date() - datetime.strptime(dato, "%Y-%m-%d").date()).days
-    return f' <span class="w">· {n} d: verificar</span>' if umbral and n > umbral else f" · {n} d"
+    if not dato:
+        return ""
+    desde = datetime.strptime(dato, "%Y-%m-%d").date()
+    hasta = datetime.strptime(ult_cierre(), "%Y-%m-%d").date()
+    n = dias_habiles_eeuu(desde, hasta)
+    alerta = f' <span class="w">· {n} ruedas hábiles: verificar</span>' if umbral and n > umbral else f" · {n} ruedas hábiles"
+    return alerta
 
 def enteros(v):  # reparte 100 en enteros (método del mayor resto)
     v = np.array(v, float); v = v / v.sum() * 100; f = np.floor(v)
@@ -1177,11 +1240,11 @@ def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividen
                 tk = yf.Ticker(t); mon = tk.fast_info["currency"] or "s/d"; nom = nom or tk.info.get("longName") or tk.info.get("shortName")
             except Exception: mon = "s/d"
         if t != "BRK-B" or t in extras:                           # BRK-B puede ser auxiliar para sumar el volumen de BRK-A
+            dividendos_disp = [[int(i), round(float(valor), 8)] for i, valor in enumerate(dividendos) if float(valor) != 0]
             A[t] = {
                 "s": i0,
-                "v": np.round(v, 3).tolist(),                     # Adj Close: respaldo bruto para cachés y fuentes sin acciones
-                "c": np.round(cierre, 6).tolist(),                # Close, con ajustes por splits
-                "d": np.round(dividendos, 8).tolist(),            # distribución por acción en fecha ex-dividendo
+                "c": np.round(cierre, 4).tolist(),                # Cierre ajustado por splits; no incluye dividendos
+                "d": dividendos_disp,                             # Pares [índice relativo, distribución] en fecha ex-dividendo
             }
         M[t] = {"n": nom or t, "c": mon, "v": None if not np.isfinite(dv) else round(float(dv), 0), "w": "índice de precios: no incluye dividendos" if t.startswith("^") else ""}
     if "BRK-A" in M:
@@ -1240,6 +1303,7 @@ HTML_T = r'''
 #ct{flex:0 0 auto}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
+.delta-help{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:3px;border:1px solid #718596;border-radius:50%;font-size:9px;line-height:1;font-weight:750;color:#dce5ec;vertical-align:1px;cursor:help}
 
 #w .cmp th,#w .cmp td{white-space:nowrap;padding:2px 3px;font-size:11.5px;line-height:1.22}#w .cmp td:first-child,#w .cmp th:first-child{white-space:normal}
 #w .cmp h2{margin-bottom:4px}#w #cd{font-size:11px;line-height:1.25;color:var(--t2)}
@@ -1403,7 +1467,7 @@ HTML_T = r'''
 .date-controls{display:flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto}
 .date-controls label{display:flex;align-items:center;gap:3px;color:#aebfcb;font-size:10px;font-weight:650}
 .date-controls input{width:94px;min-width:0;padding:4px 5px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10px Inter,system-ui,sans-serif;color-scheme:dark}
-#fee{width:64px;max-width:64px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
+#fee{width:64px;max-width:64px!important;padding:3px 4px}#retention{width:48px;max-width:48px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
 #optControls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding:4px 6px;margin:0 0 4px;box-shadow:none}
 #optControls .it{font-size:10.5px!important;gap:3px}
 #optControls select{max-width:132px!important;font-size:10.5px;padding:3px 4px}
@@ -1472,6 +1536,7 @@ HTML_T = r'''
  <label class="it" title="Óptimo histórico compara las reglas y elige la de mayor Retorno anual / volatilidad negativa después de costos; es una selección dentro de muestra.">Rebalanceo <select id="rebalance"><option value="auto">Óptimo histórico</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Bimensual</option><option value="3m">Trimestral</option><option value="4m">Cuatrimestral</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío</option></select></label>
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
  <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y spread">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
+ <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
 </div></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
@@ -1579,14 +1644,15 @@ $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,sa
 $('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
 // ---------------- comparativa cuantitativa ----------------
 const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
-const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,cor:-1,beta:-1};
+const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1,vm:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
-let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,rebalance:'auto',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
+let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,retention:65,rebalance:'auto',drift:5,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
-  const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
+  if(k==='cor'||k==='beta')return '#a5b4bc';
+  const visible=Number(delta.toFixed(d))*DIRECCION_DELTA[k];
   return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#a5b4bc';
 };
 function puntajeFila(k,v){
@@ -1602,10 +1668,23 @@ function coloresFila(k,valores,d){
 }
 function fin(o){return o;}
 function indiceNeto(close,dividendos,retencion=.65){
-  if(!Array.isArray(close)||!Array.isArray(dividendos)||close.length!==dividendos.length||close.length<1)return null;
+  if(!Array.isArray(close)||!Array.isArray(dividendos)||close.length<1)return null;
+  const dispersos=dividendos.length===0||Array.isArray(dividendos[0]);
+  if(!dispersos&&close.length!==dividendos.length)return null;
+  const mapa=dispersos?new Map():null;
+  if(dispersos){
+    let ultimo=-1;
+    for(const par of dividendos){
+      if(!Array.isArray(par)||par.length!==2)return null;
+      const indice=Number(par[0]),importe=Number(par[1]);
+      if(!Number.isInteger(indice)||indice<=ultimo||indice<0||indice>=close.length||!Number.isFinite(importe))return null;
+      mapa.set(indice,importe);ultimo=indice;
+    }
+  }
   const p=new Float64Array(close.length);p[0]=100;
   for(let i=1;i<close.length;i++){
-    const previo=Number(close[i-1]),cierre=Number(close[i]),dividendo=Number(dividendos[i]||0);
+    const previo=Number(close[i-1]),cierre=Number(close[i]);
+    const dividendo=dispersos?(mapa.get(i)||0):Number(dividendos[i]||0);
     const factor=(cierre+dividendo*retencion)/previo;
     if(!(previo>0&&cierre>0&&Number.isFinite(dividendo)&&factor>0&&Number.isFinite(factor)))return null;
     p[i]=p[i-1]*factor;
@@ -1614,7 +1693,10 @@ function indiceNeto(close,dividendos,retencion=.65){
 }
 function ser(k){
   if(cache[k])return cache[k];const o=PX.a[k];if(!o)return null;
-  const neto=indiceNeto(o.c,o.d,.65),valores=neto||o.v,p=new Float64Array(N).fill(NaN);
+  const retencion=Number.isFinite(Number(C.retention))?Math.max(0,Math.min(100,Number(C.retention)))/100:.65;
+  const neto=Array.isArray(o.c)&&Array.isArray(o.d)?indiceNeto(o.c,o.d,retencion):null;
+  const valores=neto||o.v;if(!Array.isArray(valores))return null;
+  const p=new Float64Array(N).fill(NaN);
   for(let i=0;i<valores.length;i++)p[o.s+i]=valores[i];
   return cache[k]=fin({s:o.s,p:p,netDividend:!!neto});
 }
@@ -1650,13 +1732,24 @@ function elegirFrecuenciaOptima(W,returns,days,first){
     {kind:'drift',drift:5,label:'Desvío 5%'},
     {kind:'drift',drift:2,label:'Desvío 2%'}
   ];
-  let mejor=null;
+  const evaluados=[];
   for(const plan of candidatos){
     const m=metricOpt(W,returns,days,first,plan);if(!m)continue;
     const score=m.downsideVol>1e-10?m.cagr/m.downsideVol:(m.cagr>0?Infinity:-Infinity);
-    if(!mejor||score>mejor.score+1e-12)mejor=Object.assign({},plan,{score:score,cagr:m.cagr,downsideVol:m.downsideVol,transactionCostInitialPct:m.transactionCostInitialPct,grossTradedInitial:m.grossTradedInitial,rebalanceCount:m.rebalanceCount});
+    evaluados.push(Object.assign({},plan,{score:score,cagr:m.cagr,downsideVol:m.downsideVol,
+      transactionCostInitialPct:m.transactionCostInitialPct,grossTradedInitial:m.grossTradedInitial,
+      rebalanceCount:m.rebalanceCount}));
   }
-  return mejor||{kind:'none',label:'Sin rebalanceo'};
+  if(!evaluados.length)return {kind:'none',label:'Sin rebalanceo'};
+  const mejorPuntaje=Math.max(...evaluados.map(p=>p.score));
+  const comparables=evaluados.filter(p=>Number.isFinite(mejorPuntaje)
+    ?mejorPuntaje-p.score<=.02:p.score===mejorPuntaje);
+  comparables.sort((a,b)=>a.rebalanceCount-b.rebalanceCount||b.score-a.score);
+  const mejor=comparables[0];
+  const ranking=evaluados.slice().sort((a,b)=>b.score-a.score||a.rebalanceCount-b.rebalanceCount)
+    .map(p=>({label:p.label,score:p.score,cagr:p.cagr,downsideVol:p.downsideVol,
+      rebalanceCount:p.rebalanceCount,transactionCostInitialPct:p.transactionCostInitialPct}));
+  return Object.assign({},mejor,{ranking:ranking});
 }
 function cart(){  // rebalanceo mensual configurable, con frecuencia histórica y costo proporcional al monto operado
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
@@ -1703,11 +1796,18 @@ function stats(keys,a,b,ref){
   const R=k=>{const p=get(k).p,r=[];for(let i=a2+1;i<=b;i++)r.push(p[i]/p[i-1]-1);return r;};
   const dias=(TS[b]-TS[a2])/864e5,rr=R(ref),mR=mean(rr),res={};let vR=0;rr.forEach(x=>vR+=(x-mR)*(x-mR));
   keys.forEach(k=>{
-    const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1,ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:NaN,vol=r.length>1?sd(r)*Math.sqrt(F):NaN;
-    const dsd=r.length>1?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;let mdd=0,pk=-Infinity,ddb=0;for(let i=a2;i<=b;i++){const v=p[i];if(v>pk)pk=v;ddb=(v/pk-1)*100;if(ddb<mdd)mdd=ddb;}   // pico medido dentro del rango
+    const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1;
+    const ann=dias>=365.25?Math.pow(1+tot,365.25/dias)-1:NaN,vol=r.length>1?sd(r)*Math.sqrt(F):NaN;
+    const riesgoDisponible=r.length>=20;
+    const dsd=riesgoDisponible?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;
+    let mdd=0,pk=-Infinity,ddb=0;for(let i=a2;i<=b;i++){const v=p[i];if(v>pk)pk=v;ddb=(v/pk-1)*100;if(ddb<mdd)mdd=ddb;}
     const mk=mean(r);let cv=0,vk=0;for(let i=0;i<r.length;i++){cv+=(r[i]-mk)*(rr[i]-mR);vk+=(r[i]-mk)*(r[i]-mk);}
     const vmAssets=[['SPY',w.S],['QQQ',w.Q],['BRK-A',w.B]],vmTeorico=vmAssets.every(([ticker,peso])=>peso===0||Number.isFinite((PX.m[ticker]||{}).v))?vmAssets.reduce((sum,[ticker,peso])=>sum+peso*((PX.m[ticker]||{}).v||0)/100,0):null;
-    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:ddb,rr:dsd>1e-12?ann/dsd:NaN,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN,vm:k==='CG'?vmTeorico:(PX.m[k]||{}).v};
+    const correlacion=riesgoDisponible&&vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN;
+    const beta=riesgoDisponible&&vR>0?cv/vR:NaN;
+    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:ddb,
+      rr:Number.isFinite(ann)&&Number.isFinite(dsd)&&dsd>1e-12?ann/dsd:NaN,
+      cor:correlacion,beta:beta,vm:k==='CG'?vmTeorico:(PX.m[k]||{}).v};
   });
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
@@ -1772,7 +1872,8 @@ function markowitz(a,b){
   const series=keys.map(get);if(series.some(x=>!x))return null;
   const first=Math.max(a,...series.map(x=>x.s)),n=b-first;if(n<1)return {short:true,first:first};
   const returns=series.map(x=>{const r=[];for(let i=first+1;i<=b;i++)r.push(x.p[i]/x.p[i-1]-1);return r;});
-  const days=(TS[b]-TS[first])/864e5;if(days<=0)return {short:true,first:first};
+  const days=(TS[b]-TS[first])/864e5;
+  if(days<=0||days<365.25||n<20)return {short:true,first:first,n:n,days:days};
   const points=[],units=20;
   function explorar(pesos,restantes,indice){
     if(indice===keys.length-1){
@@ -1826,14 +1927,16 @@ function drawMarkowitz(a,b){
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
   if(result.short){
-    $('optNote').textContent='No hay intervalos suficientes en el rango elegido.';
+    $('optNote').textContent='La optimización requiere al menos 1 año de historia y 20 ruedas de datos.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
     const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
-  const costo=fmtN(result.best.transactionCostInitialPct||0,3);
-  $('optNote').textContent='Regla: '+(REBALANCE_PLAN.label||'sin definir')+' · Fricción: '+fmtN(C.fee,4)+'% por USD operado · Costo acumulado del óptimo: '+costo+'% del capital inicial.'
+  const costo=fmtN(REBALANCE_PLAN.transactionCostInitialPct||0,3);
+  const eventos=Number(REBALANCE_PLAN.rebalanceCount)||0;
+  $('optNote').textContent='Regla: '+(REBALANCE_PLAN.label||'sin definir')+' · Rebalanceos: '+eventos+
+    ' · Fricción: '+fmtN(C.fee,4)+'% por USD operado · Costo acumulado de la regla: '+costo+'% del capital inicial.'
     +(result.n===1?' Muestra de una rueda: resultado orientativo.'
       :result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
@@ -1888,9 +1991,10 @@ function initC(){
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   C.fee=Number.isFinite(Number(C.fee))?Math.max(0,Math.min(5,Number(C.fee))):.1815;
+  C.retention=Number.isFinite(Number(C.retention))?Math.max(0,Math.min(100,Number(C.retention))):65;
   if(!['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(C.rebalance))C.rebalance='auto';
   C.drift=Number.isFinite(Number(C.drift))?Math.max(.5,Math.min(30,Number(C.drift))):5;
-  C.period=C.period||'all';$('fee').value=C.fee;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
+  C.period=C.period||'all';$('fee').value=C.fee;$('retention').value=C.retention;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
   if(C.x&&!PX.a[C.x])C.x='';
   const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),opts=OB.concat(ex).map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
   $('chips').innerHTML=OB.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
@@ -1901,12 +2005,18 @@ function initC(){
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
   const actualizarFriccion=()=>{const valor=Number($('fee').value);if(!Number.isFinite(valor))return;C.fee=Math.max(0,Math.min(5,valor));$('fee').value=C.fee;delete cache.CG;drawC();};
   $('fee').oninput=actualizarFriccion;$('fee').onchange=actualizarFriccion;
+  $('retention').onchange=()=>{
+    const valor=Number($('retention').value);
+    if(!Number.isFinite(valor))return;
+    C.retention=Math.max(0,Math.min(100,valor));$('retention').value=C.retention;
+    Object.keys(cache).forEach(k=>delete cache[k]);drawC();
+  };
   $('rebalance').onchange=()=>{C.rebalance=$('rebalance').value;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';delete cache.CG;drawC();};
   $('drift').onchange=()=>{C.drift=Math.max(.5,Math.min(30,Number($('drift').value)||5));$('drift').value=C.drift;delete cache.CG;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
   $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',Object.assign({},C,{lgx:lgx,fee:C.fee})));};
-  $('cp').onclick=()=>{const keep={fee:C.fee,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
-  $('cv').onclick=()=>{const keep={fee:C.fee,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
+  $('cp').onclick=()=>{const keep={fee:C.fee,retention:C.retention,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
+  $('cv').onclick=()=>{const keep={fee:C.fee,retention:C.retention,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   $('cch').style.height='0px';
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
@@ -1925,10 +2035,10 @@ function syncPeriodControls(){
 function aplicarPeriodo(periodo,redraw=true){
   const activos=selK();if(!activos.length)return;
   if(periodo==='all')ca=Math.max(0,...activos.map(k=>get(k).s));
+  else if(periodo==='1d')ca=Math.max(cb-1,...activos.map(k=>get(k).s));
   else{
     const fin=new Date(PX.f[cb]+'T00:00:00Z'),inicio=new Date(fin);
-    if(periodo==='1d')inicio.setUTCDate(inicio.getUTCDate()-1);
-    else if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
+    if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
     else if(periodo==='ytd')inicio.setUTCMonth(0,1);
     else{
       const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];if(!meses)return;
@@ -1959,22 +2069,20 @@ function drawC(){
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
-  const R=[['Asignación','asig',0,'%',2],['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
+  const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rendimiento/Volatilidad negativa','rr',2,'',1],
-    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1],['Negociado promedio 60 ruedas (M USD)','vm',0,'',2]];
-  const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
-  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ '+nmK(C.dA)+' − '+nmK(C.dB)+'</th></tr>';
-  const valorCelda=(x,k)=>k==='asig'?({CG:100,SPY:w.S,QQQ:w.Q,'BRK-A':w.B}[x]??0):res[x][k];
+    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1]];
+  const ayudaDelta='Δ = '+nmK(C.dA)+' − '+nmK(C.dB);
+  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+
+    '<th title="'+ayudaDelta+'" aria-label="'+ayudaDelta+'">Δ <span class="delta-help" aria-hidden="true">?</span></th></tr>';
   for(const [l,k,d,u,dl] of R){
-    const valores=keys.map(x=>valorCelda(x,k));
-    const colores=(k==='asig'||(k==='vm'&&!volumenComparable))?keys.map(()=>''):coloresFila(k,valores,d);
-    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?fmtN(Math.round(v),0):fm(v,k==='asig'?0:d,u)))+'</td>';}).join('');
-    let delta=0,deltaFmt='';
-    if(k==='asig'||k==='vm')delta=0;
-    else if(dl)delta=res[C.dA][k]-res[C.dB][k];
-    const deltaEstilo=(k==='asig'||k==='vm')?' style="color:#a5b4bc"':(dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'');
-    if(k==='asig'||k==='vm')deltaFmt=fm(delta,k==='asig'?0:1,'%');
-    else if(dl)deltaFmt=fm(delta,d,u,true);
+    const valores=keys.map(x=>res[x][k]);
+    const neutral=k==='cor'||k==='beta';
+    const colores=neutral?keys.map(()=>''):coloresFila(k,valores,d);
+    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+fm(v,d,u)+'</td>';}).join('');
+    const delta=res[C.dA][k]-res[C.dB][k],deltaEstilo=neutral?' style="color:#a5b4bc"':
+      (dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'');
+    const deltaFmt=dl?fm(delta,d,u,true):'';
     h+='<td><b'+deltaEstilo+'>'+deltaFmt+'</b></td></tr>';
   }
     $('ct').innerHTML=h;
@@ -1982,7 +2090,7 @@ function drawC(){
   const faltanDividendos=[...new Set(['SPY','QQQ','BRK-A',...keys.filter(k=>k!=='CG')].filter(t=>!PX.a[t]||!Array.isArray(PX.a[t].c)||!Array.isArray(PX.a[t].d)))];
   const notaDividendos=faltanDividendos.length
     ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae Close y Dividends. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
-    :'<div>Dividendos: se reinvierte el 65% neto de cada distribución; 35% es la retención efectiva asumida.</div>';
+    :'<div>Dividendos: se reinvierte el '+fmtN(C.retention,1)+'% de cada distribución; '+fmtN(100-C.retention,1)+'% es la retención efectiva asumida.</div>';
   $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo '+(REBALANCE_PLAN.label||'según regla')+' · fricción '+Number(C.fee).toFixed(4)+'% sobre compras + ventas':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
     '<div>Frecuencia aplicada: '+(REBALANCE_PLAN.label||'sin definir')+'. Fricción total sobre el monto bruto operado (compras y ventas): '+Number(C.fee).toFixed(4)+'% por cada USD negociado. Fuente de precios: Yahoo Finance.</div>'+
     notaDividendos+
@@ -2267,7 +2375,7 @@ def renderizar_payload(payload):
 
 def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, Bimensual, trimestral, Cuatrimestral, semestral y anual, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza Retorno anual / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
+        "<li><b>Rebalanceo:</b> se comparan 15 reglas históricas. La selección elige la mayor relación rendimiento anual / volatilidad negativa anualizada; si otra regla queda a menos de 0.02 puntos de ese puntaje, se prioriza la que realiza menos rebalanceos. Se evalúa dentro de la misma muestra y no predice la frecuencia futura; puede sobreajustarse. También puede fijarse manualmente una frecuencia o umbral.</li>"
         "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
         "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% del volumen bruto negociado (compras + ventas), editable y aplicado en cada rebalanceo; el costo monetario acumulado se mide dentro del backtest y se informa junto al óptimo. El supuesto debe representar el costo total efectivo (comisiones, derechos, impuestos y spread).</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
