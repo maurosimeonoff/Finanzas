@@ -1075,6 +1075,90 @@ class CacheYRiesgoTests(unittest.TestCase):
         ))
         self.assertNotIn("vol:", funcion)
 
+    def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias){")
+        fin = source.index("\nfunction fronteraEficiente", inicio)
+        metric = source[inicio:fin]
+        inicio_f = source.index("function fronteraEficiente(points){")
+        fin_f = source.index("\nfunction markowitz", inicio_f)
+        frontier_fn = source[inicio_f:fin_f]
+        script = (
+            metric + "\n" + frontier_fn
+            + "\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
+            + "const f=fronteraEficiente(["
+            + "{name:'A',downsideVol:.10,cagr:.08,vol:.60},"
+            + "{name:'B',downsideVol:.20,cagr:.20,vol:.10},"
+            + "{name:'C',downsideVol:.15,cagr:.07,vol:.01},"
+            + "{name:'D',downsideVol:.25,cagr:.18,vol:.01},"
+            + "{name:'E',downsideVol:.30,cagr:.25,vol:.90}"
+            + "]);"
+            + "console.log(JSON.stringify({downsideVol:m.downsideVol,score:m.score,frontier:f.map(p=>p.name)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        calculo = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(calculo["downsideVol"], math.sqrt(.0125), rel_tol=1e-12))
+        self.assertEqual(calculo["frontier"], ["A", "B", "E"])
+
+        markowitz = source[source.index("function markowitz(a,b){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b){"))]
+        draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
+        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days)", markowitz)
+        self.assertIn("m.score>siguiente.score", markowitz)
+        self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
+        self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
+        self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
+
+    def test_comparativa_cabe_sin_scroll_vertical_interno(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn(".cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}", source)
+        self.assertNotIn(".cmp>div:first-child{overflow-y:auto", source)
+        self.assertIn("#ct th:not(:first-child){text-align:center}", source)
+        self.assertIn("#w td{text-align:right", source)
+        inicio = source.index("function drawMarkowitz(a,b){")
+        fin = source.index("function initC", inicio)
+        draw = source[inicio:fin]
+        self.assertIn("panel.getBoundingClientRect().bottom", draw)
+        self.assertIn("bottom-top-Math.max(26,$('optNote').offsetHeight)-8", draw)
+        self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
+
+    def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("#ct th:not(:first-child){text-align:center}", source)
+        self.assertIn('class="delta-help"', source)
+        self.assertIn('title="Δ = Cartera − SPY."', source)
+        self.assertNotIn('id="cd"', source)
+        self.assertNotIn("Verde: mejor, amarillo: medio", source)
+
+    def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
+            self.assertIn('data-period="'+periodo+'"', source)
+        self.assertIn("function aplicarPeriodo(periodo){", source)
+        self.assertIn("if(periodo==='all')", source)
+        self.assertIn("lgx=!!sv.lgx", source)
+        self.assertIn("Object.assign({},C,{lgx:lgx})", source)
+        self.assertNotIn("rangeselector:{", source)
+
+    def test_sankey_de_resultados_tiene_columnas_fijas_y_tarjetas_de_resumen(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("summary.style.display='grid'", source)
+        self.assertIn('class="brk-kpi"', source)
+        self.assertIn("arrangement:'fixed'", source)
+        self.assertIn("x:nodeX,y:nodeY", source)
+        self.assertIn("segmentos_no_negativos", source)
+        self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.34)')", source)
+
+    def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("--bg:#09131c;--sf:#111e29", source)
+        self.assertIn("PORTFOLIO LAB", source)
+        for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
+            self.assertIn(section, source)
+        self.assertIn(".mt{min-width:0;border:1px solid", source)
+        self.assertIn("#brkSummary strong{display:block", source)
+
 
 if __name__ == "__main__":
     unittest.main()

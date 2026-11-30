@@ -1237,11 +1237,15 @@ HTML_T = r'''
 .chip input{accent-color:var(--ac)}
 .cmp{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.45fr);gap:8px;margin-top:8px;height:calc(100vh - 245px);min-height:0}
 .cmp>div{min-width:0;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:6px 7px;overflow:hidden}
-.cmp>div:first-child{overflow-y:auto;scrollbar-color:#52636b #111a20}
-#ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
+#ct{flex:0 0 auto}
+.cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
+#ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
+.delta-help{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:3px;border:1px solid var(--t3);border-radius:50%;font-size:9px;line-height:1;font-weight:700;color:var(--t2);vertical-align:1px;cursor:help}
 #w .cmp th,#w .cmp td{white-space:nowrap;padding:1px 2px;font-size:10.5px;line-height:1.2}#w .cmp td:first-child,#w .cmp th:first-child{white-space:normal}
 #w .cmp h2{margin-bottom:4px}#w #cd{font-size:11px;line-height:1.25;color:var(--t2)}
-#opt{width:100%;height:340px;min-height:260px}
+#opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
+#optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
 #optNote{font-size:10.5px;line-height:1.25;margin:2px 0 0;color:var(--t2)}
 #cch{width:100%}
 .method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1260,10 +1264,143 @@ HTML_T = r'''
 @media(max-width:900px){#w{grid-template-columns:120px minmax(0,1fr);gap:6px;padding:6px}.method-grid{grid-template-columns:1fr}}
 @media(max-width:680px){#w{grid-template-columns:104px minmax(0,1fr);gap:6px;padding:6px}#w .nav{padding:6px;gap:4px}#w .brand{font-size:17px;padding:5px 4px 10px}#w .nav button{font-size:12px;padding:8px 6px}.gr{grid-template-columns:1fr}.gr>div:nth-child(3){grid-column:auto}.ctl{gap:7px;padding:8px}.ctl input[type=range]{width:90px}}
 @media(max-width:680px){#w #p1>.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px}#w #p1>.ctl .it{min-width:0;gap:3px;font-size:12px}#w #p1>.ctl input[type=range]{width:55px}#w #p1>.ctl input[type=number]{width:42px;padding:3px 4px}#w #p1>.ctl>button{font-size:11px;padding:4px 6px}}
+
+/* Identidad visual: terminal financiero independiente, con jerarquía y contraste más claros */
+#w{
+  --bg:#09131c;--sf:#111e29;--bd:#2a3d4d;--tx:#f4f7fa;--t2:#cbd7e1;--t3:#94a8b8;
+  --ac:#efbd4e;--active:#b7e58c;--glow:rgba(239,189,78,.10);
+  font-size:15px;grid-template-columns:168px minmax(0,1fr);gap:10px;padding:10px;
+  background:radial-gradient(ellipse at 85% 0%,rgba(47,81,104,.18),transparent 38%),var(--bg)
+}
+#w .nav{
+  top:10px;height:calc(100vh - 20px);padding:10px 8px;gap:6px;border-radius:14px;
+  background:linear-gradient(180deg,#142431 0%,#101c26 100%);
+  border-color:#2c4252;box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)
+}
+#w .brand{display:flex;align-items:center;gap:9px;padding:7px 7px 17px;font-size:19px;letter-spacing:-.3px}
+#w .brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#f2c861,#c08b2a);color:#101923;font:800 17px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(239,189,78,.18)}
+#w .brand small{display:block;margin-top:3px;color:var(--t3);font:700 9px/1.1 Inter,system-ui,sans-serif;letter-spacing:.16em}
+#w .nav button{position:relative;padding:11px 10px 11px 13px;border:1px solid transparent;border-radius:9px;font-size:14px;letter-spacing:.01em;transition:background .16s,border-color .16s,color .16s,transform .16s}
+#w .nav button:hover{background:rgba(255,255,255,.035);border-color:#344b5c;transform:translateX(2px)}
+#w .nav button.on{color:#fff;background:linear-gradient(90deg,rgba(239,189,78,.17),rgba(239,189,78,.045));border-color:rgba(239,189,78,.36);box-shadow:inset 3px 0 var(--ac)}
+#w .nav button.on::after{content:"";position:absolute;right:10px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--ac);transform:translateY(-50%);box-shadow:0 0 10px rgba(239,189,78,.7)}
+#w .pages{height:calc(100vh - 20px)}
+#w .view{scrollbar-color:#3d5364 #0b151e;scrollbar-width:thin}
+#w .view::-webkit-scrollbar{width:8px}
+#w .view::-webkit-scrollbar-thumb{background:#344b5b;border:2px solid #0b151e;border-radius:8px}
+#w h1{font-size:31px;line-height:1.12;font-weight:620;letter-spacing:-.6px;margin:2px 0 5px}
+#w h2{font-size:15px;letter-spacing:.055em;margin:13px 0 7px;color:#b8c7d2!important}
+#w .sub{font-size:14px;line-height:1.4;color:#b9c8d4;margin-bottom:9px}
+.ctl{gap:9px;padding:8px 10px;border-radius:11px;background:linear-gradient(135deg,rgba(24,40,52,.98),rgba(16,29,39,.98));border-color:#2a4051;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.ctl .it{font-size:14px}
+.ctl input[type=number],.ctl select{font-size:14px;border-radius:8px}
+.ctl button{font-size:13px;font-weight:650;border-radius:8px;padding:6px 12px;transition:all .15s}
+.ctl button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.gr{display:grid;grid-template-columns:minmax(170px,.82fr) minmax(300px,1.45fr) minmax(230px,1fr);gap:9px;margin-top:10px;background:transparent;border:0;padding:0}
+.gr>div{min-width:0;padding:10px 10px 6px;border:1px solid #2b4152;border-radius:13px;background:linear-gradient(150deg,rgba(22,38,50,.98),rgba(14,26,36,.98));box-shadow:0 10px 26px rgba(0,0,0,.15);transition:border-color .18s,transform .18s,box-shadow .18s}
+.gr>div:hover{border-color:#476174;transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.gr h3{font-size:16px;font-weight:700;letter-spacing:.01em}
+.gr p{font-size:13px;color:#aebfcb;margin:4px 0 0}
+#w table{font-size:14px}
+#w th{font-size:13px;padding:7px 8px;background:#13212c;border-bottom-color:var(--ac)}
+#w td{font-size:13.5px;padding:6px 8px}
+#w .tf tbody tr:hover td{background:rgba(255,255,255,.025)}
+.sc{border-color:#2d4354;border-radius:11px;background:rgba(13,25,35,.55)}
+.sb{font-size:14px;line-height:1.55;column-gap:26px}
+.sb div{padding:3px 7px;border-bottom:1px solid rgba(47,68,84,.55);border-radius:4px;transition:background .14s}
+.sb div:hover{background:rgba(255,255,255,.035)}
+.sb a{font-weight:550}
+.nt{font-size:12px;line-height:1.4;color:#9eafbd}
+.method-grid{gap:10px}
+.mt{padding:12px 14px;border-color:#2b4050;border-radius:12px;background:linear-gradient(150deg,#152430,#111d27);font-size:14px;line-height:1.48;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.mt h4{font-size:13px;letter-spacing:.07em;margin-bottom:7px}
+.mt li{margin:4px 0}
+.mt b{color:#f0f4f7}
+#p3 h1,#p4 h1,#p5 h1{margin-bottom:8px}
+#p3 .method-grid{padding-bottom:10px}
+.cmp{grid-template-columns:minmax(345px,.92fr) minmax(0,1.4fr);gap:10px;margin-top:8px}
+.cmp>div{padding:9px 10px;border-radius:12px;border-color:#2c4354;background:linear-gradient(150deg,#14232e,#101c26);box-shadow:0 9px 24px rgba(0,0,0,.16)}
+.cmp>div:first-child>h2{font-size:14px;letter-spacing:.07em;color:#d2dde5!important}
+#ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
+#ct th:not(:first-child){text-align:center}
+#w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
+.delta-help{width:15px;height:15px;font-size:10px;border-color:#718596;color:#dce5ec;transition:all .15s}
+.delta-help:hover{border-color:var(--ac);color:var(--ac);box-shadow:0 0 0 3px rgba(239,189,78,.10)}
+#optNote{font-size:11.5px;line-height:1.3;color:#aebfcb}
+#p2{display:flex;flex-direction:column;overflow:hidden}
+#p2>h1,#p2>.sub,#p2>.ctl,#p2>.nt{flex:0 0 auto}
+#p2>.sub{margin-bottom:6px}
+#p2>.ctl{padding:6px 8px;gap:7px}
+#p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
+#p2>.nt{margin-top:5px;padding-top:4px;max-height:38px;overflow:hidden;font-size:11.5px}
+.cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
+.range-controls{display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;padding:0 0 7px;scrollbar-width:none}
+.range-controls::-webkit-scrollbar{display:none}
+.range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 11.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:5px 7px;cursor:pointer;transition:all .14s}
+.range-controls button:hover{border-color:#6c8192;color:#f1f5f8;transform:translateY(-1px)}
+.range-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.12);box-shadow:0 0 0 1px rgba(239,189,78,.08)}
+#cch{width:100%;height:0;min-height:0;flex:1 1 auto}
+#opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
+#optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
+#brkFinSub{font-size:14px;color:#c4d2dd}
+#brkFinNote{font-size:13px;line-height:1.45;color:#aebfcb;margin:5px 0 9px}
+#brkSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0 10px}
+#brkSummary>div{background:linear-gradient(145deg,#172a37,#12212c);border:1px solid #2d4658;border-radius:11px;padding:10px 12px;color:#cbd7e1;font-size:13px;line-height:1.35;box-shadow:0 7px 18px rgba(0,0,0,.14)}
+#brkSummary b{display:block;color:#91a8b9;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+#brkSummary strong{display:block;color:#f4f7fa;font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+#brkSummary em{display:block;color:#8ed69c;font-size:11.5px;font-style:normal;margin-top:2px}
+#brkFlow{width:100%;height:calc(100vh - 410px);min-height:320px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
+#p5{padding-bottom:14px}
+#p5 .flow-note a{color:var(--ac);font-weight:650}
+@keyframes finanzas-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#w .view[style*="display:"]{animation:finanzas-enter .22s ease-out}
+@media(max-width:1180px){
+  #w{grid-template-columns:150px minmax(0,1fr);gap:8px}
+  .gr{grid-template-columns:minmax(150px,.8fr) minmax(260px,1.4fr)}
+  .gr>div:nth-child(3){grid-column:1/-1}
+  .range-controls{justify-content:flex-start}
+  .range-controls button{padding:5px 6px}
+}
+@media(max-width:900px){
+  #w{grid-template-columns:132px minmax(0,1fr);gap:7px}
+  #w h1{font-size:27px}
+  .cmp{grid-template-columns:1fr;height:auto}
+  #p2{overflow-y:auto}
+  #p2 .cmp{flex:0 0 auto;height:auto}
+  #p2 .cmp>div:first-child{overflow:visible}
+  #p2 .cmp>div:last-child{min-height:470px}
+  #p2 #cch{height:420px;min-height:420px;flex:0 0 auto}
+  #opt{height:260px;min-height:260px;flex:0 0 auto}
+  #p2>.nt{max-height:none}
+  #brkFlow{height:420px;min-height:360px}
+}
+@media(max-width:680px){
+  #w{grid-template-columns:105px minmax(0,1fr);gap:6px;padding:6px}
+  #w .nav{height:calc(100vh - 12px);top:6px;padding:6px 4px;gap:4px}
+  #w .brand{font-size:14px;gap:5px;padding:5px 2px 12px}
+  #w .brand-mark{width:25px;height:25px;font-size:14px}
+  #w .brand small{font-size:7px;letter-spacing:.1em}
+  #w .nav button{font-size:11px;padding:9px 6px}
+  #w .nav button.on::after{right:5px}
+  #w .pages{height:calc(100vh - 12px)}
+  #w h1{font-size:24px}
+  #w .sub{font-size:12.5px}
+  .gr{grid-template-columns:1fr}
+  .gr>div:nth-child(3){grid-column:auto}
+  .ctl{gap:6px;padding:7px}
+  .ctl input[type=range]{width:75px}
+  #ct th,#ct td{font-size:11.5px}
+  .range-controls{justify-content:flex-start}
+  .range-controls button{font-size:10.5px;padding:5px 6px}
+  #brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #brkSummary>div{padding:8px}
+  #brkSummary strong{font-size:16px}
+}
+
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
- <div class="brand">Finanzas</div>
+ <div class="brand"><span class="brand-mark">F</span><span>Finanzas<small>PORTFOLIO LAB</small></span></div>
  <button id="nav1" class="on" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada">Cartera</button>
  <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas">Comparativa</button>
  <button id="nav3" data-purpose="consultar fuentes, fechas, cálculos y controles">Metodología</button>
@@ -1295,7 +1432,7 @@ HTML_T = r'''
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
  <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2 style="margin-top:2px">Estadísticos</h2><table id="ct"></table><div class="sub" id="cd" style="margin-top:5px"></div><h2 style="margin:5px 0 0">Optimización histórica</h2><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><h2>Optimización histórica</h2><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1 día</button><button type="button" data-period="1w">1 semana</button><button type="button" data-period="1m">1 mes</button><button type="button" data-period="3m">3 meses</button><button type="button" data-period="6m">6 meses</button><button type="button" data-period="ytd">En el año</button><button type="button" data-period="1y">1 año</button><button type="button" data-period="3y">3 años</button><button type="button" data-period="5y">5 años</button><button type="button" data-period="10y">10 años</button><button type="button" data-period="all">Todo</button></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1461,7 +1598,7 @@ function metricOpt(weights,returns,dias){
     log+=Math.log1p(r);
     if(r<0)negativos2+=r*r;
   }
-  const downsideVol=Math.sqrt(negativos2/n*(n/anios)),cagr=Math.expm1(log/anios);
+  const downsideVol=Math.sqrt(negativos2/anios),cagr=Math.expm1(log/anios);
   const score=downsideVol>1e-12?cagr/downsideVol:(cagr>0?Infinity:cagr<0?-Infinity:0);
   return Number.isFinite(cagr)&&Number.isFinite(downsideVol)?{weights:weights,cagr:cagr,downsideVol:downsideVol,score:score}:null;
 }
@@ -1522,7 +1659,8 @@ function markowitz(a,b){
     best:best,days:days,n:n,first:first,returns:returns};
 }
 function drawMarkowitz(a,b){
-  const h=Math.max(260,Math.min(420,Math.round((window.innerHeight-360)*.65)));$('opt').style.height=h+'px';
+  const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
+  const h=window.innerWidth<=900?260:Math.max(120,Math.min(420,Math.floor(bottom-top-Math.max(26,$('optNote').offsetHeight)-8)));$('opt').style.height=h+'px';
   const result=markowitz(a,b);
   if(!result){$('optNote').textContent='Faltan datos de precios para los activos de la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
   if(result.short){$('optNote').textContent='No hay intervalos de precios suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
@@ -1537,7 +1675,7 @@ function drawMarkowitz(a,b){
   if(eq)traces.push(eq);traces.push(op);
   Plotly.react('opt',traces,Object.assign({},L0,{height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.04,xanchor:'left',font:{size:10}},margin:{l:42,r:8,t:22,b:34},xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}},
     yaxis:{title:{text:'CAGR',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}}}),{displayModeBar:false,responsive:true});
-  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube: malla long-only 5%; frontera: carteras no dominadas, refinada localmente a 1% (mayor CAGR sin más volatilidad). Óptimo: mayor CAGR/volatilidad negativa anualizada, refinado a 1%; rebalanceo diario.'
+  $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube long-only 5%; frontera no dominada; óptimo: mayor CAGR / volatilidad negativa; rebalanceo diario.'
     +(result.n===1?' Una rueda: riesgo negativo basado en una sola observación anualizada; resultado solo orientativo.'
       :result.n<20?' Muestra corta ('+result.n+' ruedas): anualización y riesgo muy ruidosos.':'');
 }
@@ -1545,7 +1683,7 @@ function initC(){
   cmpOK=true;
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));
-  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB)C=Object.assign(C,sv);
+  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   if(C.x&&!PX.a[C.x])C.x='';
   const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),opts=OB.concat(ex).map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
   $('chips').innerHTML=OB.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
@@ -1554,11 +1692,34 @@ function initC(){
   document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
-  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',C));};
+  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',Object.assign({},C,{lgx:lgx})));};
   $('cp').onclick=()=>{C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'};drawC();};
   $('cv').onclick=()=>{C={chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'};drawC();};
-  const hc=Math.max(180,Math.min(620,window.innerHeight-290));$('cch').style.height=hc+'px';
+  $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
+  $('cch').style.height='0px';
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
+  drawC();
+}
+function aplicarPeriodo(periodo){
+  const activos=selK();
+  if(!activos.length)return;
+  if(periodo==='all')ca=Math.max(0,...activos.map(k=>get(k).s));
+  else{
+    const fin=new Date(PX.f[cb]+'T00:00:00Z'),inicio=new Date(fin);
+    if(periodo==='1d')inicio.setUTCDate(inicio.getUTCDate()-1);
+    else if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
+    else if(periodo==='ytd')inicio.setUTCMonth(0,1);
+    else{
+      const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];
+      if(!meses)return;
+      const dia=inicio.getUTCDate();inicio.setUTCDate(1);inicio.setUTCMonth(inicio.getUTCMonth()-meses);
+      const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
+      inicio.setUTCDate(Math.min(dia,ultimo));
+    }
+    ca=Math.max(idx(inicio.toISOString().slice(0,10),PX.f[cb])[0],...activos.map(k=>get(k).s));
+  }
+  if(cb-ca<1)return;
+  document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===periodo));
   drawC();
 }
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
@@ -1575,14 +1736,14 @@ function drawC(){
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rend./vol. negativa anual','rr',2,'',1],
     ['Correlación vs. '+nmK(ref),'cor',2,'',0],['Beta vs. '+nmK(ref),'beta',2,'',0],['Negociado, 3 meses (M USD)','vm',0,'',0]];
   const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
-  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ</th></tr>';
+  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ <span class="delta-help" title="Δ = Cartera − SPY." aria-label="Δ = Cartera − SPY." role="img">?</span></th></tr>';
   for(const [l,k,d,u,dl] of R){
     const colores=k==='vm'&&!volumenComparable?keys.map(()=>''):coloresFila(k,keys.map(x=>res[x][k]),d);
     h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=res[x][k],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):fm(v,d,u)))+'</td>';}).join('');
     const delta=dl?res[C.dA][k]-res[C.dB][k]:0,estilo=dl?' style="color:'+colorDelta(k,delta,d)+'"':'';
     h+='<td><b'+estilo+'>'+(dl?fm(delta,d,u,true):'')+'</b></td></tr>';
   }
-  $('ct').innerHTML=h;$('cd').textContent='Δ = '+nmK(C.dA)+' − '+nmK(C.dB)+' · Verde: mejor, amarillo: medio, rojo: peor. Correlación: menor |r|; beta: más cerca de 1; negociado: mayor si coincide la moneda.';
+  $('ct').innerHTML=h;
   $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo trimestral sin fricciones':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
     '<div>Precios ajustados por dividendos y splits. Fuente: Yahoo Finance, actualizada a las 18:00. Valor negociado (no nominal): cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y BRK suma A + B.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
@@ -1596,20 +1757,15 @@ function drawC(){
   const tr=[];keys.forEach((k,i)=>tr.push({x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,xaxis:'x',yaxis:'y',line:{color:colK(k),width:k==='CG'?2.6:1.6},hovertemplate:'%{fullData.name}: %{y:.1f}'+(lgx?'':'%')+'<extra></extra>'}));
   keys.forEach((k,i)=>tr.push({x:PX.f,y:ds[i],name:nmK(k)+' · caída',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color:colK(k),width:1},hovertemplate:'%{fullData.name}: %{y:.1f}%<extra></extra>'}));
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',minallowed:PX.f[0],maxallowed:PX.f[N-1]};
-  const lay=Object.assign({},L0,{dragmode:'pan',margin:{l:60,r:14,t:40,b:8},hovermode:'x unified',
+  const lay=Object.assign({},L0,{dragmode:'pan',margin:{l:62,r:18,t:12,b:8},hovermode:'x unified',
     xaxis:Object.assign({},ax,{domain:[0,1],anchor:'y',matches:'x2',showticklabels:false}),
     xaxis2:Object.assign({},ax,{domain:[0,1],anchor:'y2',range:[PX.f[ca],PX.f[cb]],rangeslider:{visible:true,thickness:.08,bgcolor:'#111a20',bordercolor:'#293841'},
-      rangeselector:{x:0,y:1.0,yanchor:'bottom',bgcolor:'#111a20',activecolor:'#293841',bordercolor:'#293841',font:{size:11,color:'#d0dbe0'},buttons:[
-        {count:1,label:'1 día',step:'day',stepmode:'backward'},{count:7,label:'1 semana',step:'day',stepmode:'backward'},
-        {count:1,label:'1 mes',step:'month',stepmode:'backward'},{count:3,label:'3 meses',step:'month',stepmode:'backward'},{count:6,label:'6 meses',step:'month',stepmode:'backward'},
-        {count:1,label:'En el año',step:'year',stepmode:'todate'},
-        {count:1,label:'1 año',step:'year',stepmode:'backward'},{count:3,label:'3 años',step:'year',stepmode:'backward'},{count:5,label:'5 años',step:'year',stepmode:'backward'},
-        {count:10,label:'10 años',step:'year',stepmode:'backward'},{step:'all',label:'Todo'}]}}),
+      }),
     yaxis:{domain:[.34,1],anchor:'x',type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true},
     yaxis2:{domain:[0,.28],anchor:'x2',range:[mn*1.1-.5,.8],ticksuffix:'%',title:{text:'Caída desde el máximo del rango (%)',font:{size:12}},gridcolor:'#293841',zeroline:false,fixedrange:true}});
   busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
-      if(busy)return;let x0,x1,full=false;
+      if(busy)return;document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.remove('active'));let x0,x1,full=false;
       for(const k of ['xaxis2','xaxis']){if(e[k+'.range[0]']!==undefined){x0=e[k+'.range[0]'];x1=e[k+'.range[1]'];break;}if(e[k+'.range']){x0=e[k+'.range'][0];x1=e[k+'.range'][1];break;}if(e[k+'.autorange']){full=true;break;}}
       if(x0===undefined&&!full)return;
       const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);if(r[1]-r[0]<1)return;ca=r[0];cb=r[1];drawC();});}});
@@ -1655,14 +1811,14 @@ function renderBrkFinanzas(){
     ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],
     ['Ganancia neta atribuible a BRK','atribuible']
   ];
-  const filasResumen=metrics.map(([label,key])=>'<div><b>'+label+'</b>'+f(BF.actual[key])+' · '+pct(BF.actual[key],BF.anterior[key])+'<br>Anterior: '+f(BF.anterior[key])+'</div>');
+  const filasResumen=metrics.map(([label,key])=>'<div class="brk-kpi"><b>'+label+'</b><strong>'+f(BF.actual[key])+'</strong><em>'+pct(BF.actual[key],BF.anterior[key])+' · anterior '+f(BF.anterior[key])+'</em></div>');
   if(!BF.segmentos_no_negativos)BF.segmentos.forEach(s=>filasResumen.push(
-    '<div><b>Ingresos · '+s.nombre+'</b>'+f(s.actual)+' · '+pct(s.actual,s.anterior)+'<br>Anterior: '+f(s.anterior)+'</div>'
+    '<div class="brk-kpi"><b>Ingresos · '+s.nombre+'</b><strong>'+f(s.actual)+'</strong><em>'+pct(s.actual,s.anterior)+' · anterior '+f(s.anterior)+'</em></div>'
   ));
   summary.innerHTML=filasResumen.join('');
-  summary.style.display=BF.puente_completo?'none':'grid';
+  summary.style.display='grid';
   const compact=window.innerWidth<900;
-  const height=Math.max(320,Math.min(650,window.innerHeight-(compact?230:220)));
+  const height=Math.max(320,Math.min(560,window.innerHeight-(compact?500:405)));
   if(!BF.segmentos_no_negativos){
     Plotly.react('brkFlow',[],{...L0,height:Math.min(height,260),annotations:[{
       text:'Sankey omitido: hay ingresos por segmento negativos.',
@@ -1676,42 +1832,42 @@ function renderBrkFinanzas(){
     'Resultado antes de participadas':'Ant. partic.','Método de participación':'Participadas',
     'Resultado antes de impuestos':'Ant. imp.','Impuestos':'Impuestos','Ganancia neta':'Neta',
     'No controlantes':'No controlantes','Atribuible a accionistas BRK':'BRK'};
-  const labels=[],fullLabels=[],values=[],previous=[],colors=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
-  const addNode=(label,current,prior,color)=>{
+  const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
+  const addNode=(label,current,prior,color,x,y)=>{
     const change=prior===0?null:(current-prior)/Math.abs(prior)*100;
     const yoy=change===null?'i.a. s/d':(change>0?'+':'')+change.toFixed(1)+'% i.a.';
     const i=labels.length;
     labels.push(compact?(nombresMovil[label]||label):label+'\n'+f(current)+'\n'+yoy);
     fullLabels.push(label);
-    values.push(current);previous.push(prior);colors.push(color);
+    values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
   const addFlow=(from,to,value,prior)=>{
     if(value>0){
       sources.push(from);targets.push(to);flows.push(value);
       const rgb=colors[to].match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
-      flowColors.push('rgba('+rgb.join(',')+',.25)');
+      flowColors.push('rgba('+rgb.join(',')+',.34)');
       const cambio=prior===0?null:(value-prior)/Math.abs(prior)*100;
       flowComparisons.push([prior,cambio===null?'s/d':(cambio>0?'+':'')+cambio.toFixed(1)+'%']);
     }
   };
-  const seg=BF.segmentos.map(s=>addNode(s.nombre,s.actual,s.anterior,'#538d78'));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#6cbf6a');
+  const seg=BF.segmentos.map((s,i)=>addNode(s.nombre,s.actual,s.anterior,'#568f88',.02,.06+(i+.5)*.88/BF.segmentos.length));
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#6cbf6a',.22,.48);
   BF.segmentos.forEach((s,i)=>addFlow(seg[i],revenue,s.actual,s.anterior));
   if(puedeMostrarOperacion){
-    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c45f68');
+    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c45f68',.44,.20);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Ingresos menos gastos',BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'#e5b940');
+    const operating=addNode('Ingresos menos gastos',BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'#e5b940',.44,.74);
     addFlow(revenue,operating,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
     if(BF.puente_completo){
-      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5daec2');
-      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#5daec2');
-      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#5daec2');
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#e5b940');
-      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c45f68');
-      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#6cbf6a');
-      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#a5b4bc');
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#6cbf6a');
+      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5daec2',.62,.12);
+      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#5daec2',.62,.50);
+      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#5daec2',.62,.88);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#e5b940',.79,.50);
+      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c45f68',.94,.20);
+      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#6cbf6a',.94,.72);
+      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#a5b4bc',.99,.35);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#6cbf6a',.99,.80);
       addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
       addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion);
       addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity);
@@ -1723,18 +1879,18 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],v,previous[i],previous[i]===0?null:(v-previous[i])/Math.abs(previous[i])*100]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'snap',
-    node:{label:labels,customdata:cd,pad:compact?8:13,thickness:compact?12:15,line:{color:'#293841',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compact?14:20,thickness:compact?15:20,line:{color:'#344e5e',width:1.2},color:colors,
       hovertemplate:'%{customdata[0]}<br>Actual: %{customdata[1]:,.0f} US$ M<br>Anterior: %{customdata[2]:,.0f} US$ M<br>Variación: %{customdata[3]:+.1f}%<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{value:,.0f} US$ M<br>Comparación ('+BF.comparacion+'): %{customdata[0]:,.0f} US$ M<br>Variación interanual: %{customdata[1]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:8,r:compact?8:130,t:8,b:8},font:{size:compact?10:11,color:'#d0dbe0'}},cfg);
+  }],{...L0,height:height,margin:{l:14,r:compact?20:110,t:14,b:14},font:{size:compact?11.5:13,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   ajustarAlturas();
-  if(cmpOK){$('cch').style.height=Math.max(180,Math.min(620,window.innerHeight-290))+'px';if(tab===2)drawC();}
+  if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
