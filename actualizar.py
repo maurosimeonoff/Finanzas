@@ -2511,12 +2511,12 @@ function renderGanancias(){
  ],{...histLayout,barmode:'overlay',showlegend:true,legend:{orientation:'h',y:1.15,x:0,font:{size:9}},xaxis:{...histLayout.xaxis,title:'Retorno a 12 meses (%)'}},{responsive:true,displayModeBar:true});
  const filasTabla=datos.slice().reverse();
  const escURL=u=>/^https:\/\/(?:advantage|insight)\.factset\.com\//i.test(String(u||''))?String(u):'';
- $('fsTable').innerHTML='<thead><tr><th>Fecha</th><th>Precio</th><th>EPS forward</th><th>Forward P/E</th><th>Objetivo 12m</th><th>Retorno implícito</th><th>CY actual</th><th>CY siguiente</th><th>Control</th><th>Informe</th></tr></thead><tbody>'+
+ $('fsTable').innerHTML='<thead><tr><th>Fecha</th><th>Precio</th><th>EPS forward</th><th>Forward P/E</th><th>Objetivo 12m</th><th>Retorno implícito</th><th>Brecha vs. informe (pp)</th><th>CY actual</th><th>CY siguiente</th><th>Control</th><th>Informe</th></tr></thead><tbody>'+
   filasTabla.map(r=>{
    const retorno=r.p!==null&&r.t!==null?(r.t/r.p-1)*100:r.r;
    const control=r.flag?'Excluido: precio inconsistente':r.ok?'Consistente con objetivo':'Sin contraste directo';
    const u=escURL(r.u);
-   return '<tr><td>'+r.d+'</td><td>'+(r.p===null?'—':fmtN(r.p,2))+'</td><td>'+(r.eps===null?'—':fmtN(r.eps,2))+'</td><td>'+(r.pe===null?'—':fmtN(r.pe,1)+'x')+'</td><td>'+(r.t===null?'—':fmtN(r.t,0))+'</td><td>'+(retorno===null?'—':fsPct(retorno))+'</td><td>'+(r.g0===null?'—':fsPct(r.g0))+'</td><td>'+(r.g1===null?'—':fsPct(r.g1))+'</td><td>'+control+'</td><td>'+(u?'<a href="'+fsEsc(u)+'" target="_blank" rel="noopener">PDF</a>':'—')+'</td></tr>';
+   return '<tr><td>'+r.d+'</td><td>'+(r.p===null?'—':fmtN(r.p,2))+'</td><td>'+(r.eps===null?'—':fmtN(r.eps,2))+'</td><td>'+(r.pe===null?'—':fmtN(r.pe,1)+'x')+'</td><td>'+(r.t===null?'—':fmtN(r.t,0))+'</td><td>'+(retorno===null?'—':fsPct(retorno))+'</td><td>'+(r.gap===null?'—':fsNum(r.gap,2))+'</td><td>'+(r.g0===null?'—':fsPct(r.g0))+'</td><td>'+(r.g1===null?'—':fsPct(r.g1))+'</td><td>'+control+'</td><td>'+(u?'<a href="'+fsEsc(u)+'" target="_blank" rel="noopener">PDF</a>':'—')+'</td></tr>';
   }).join('')+'</tbody>';
  $('fsMethod').textContent='Fuente: FactSet Earnings Insight. '+F.count+' informes únicos desde '+F.from+'. Las métricas de valuación usan solamente el período elegido. Los percentiles P10/P50/P90 describen la distribución histórica; no son pronósticos. La auditoría a 12 meses compara cada objetivo con el primer informe disponible dentro de ±10 días de la fecha objetivo. Bias = retorno realizado − retorno pronosticado; un valor negativo implica sobreestimación promedio. MAE en puntos porcentuales. R² se calcula sobre cambios logarítmicos interanuales encadenados en tramos no solapados; no se informa R² en niveles porque la tendencia común domina esa relación. Los huecos de informes no se interpolan.';
 }
