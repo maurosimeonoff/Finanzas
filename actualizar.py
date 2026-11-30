@@ -1498,6 +1498,30 @@ HTML_T = r'''
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
 @media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
+
+/* Ganancias futuras: paneles interactivos */
+#p6{padding-bottom:14px}
+#p6 .fs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:9px 0}
+#p6 .fs-kpi{min-width:0;border:1px solid #2b4050;border-radius:11px;padding:10px 12px;background:linear-gradient(150deg,#152430,#111d27)}
+#p6 .fs-kpi .k{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#9fb2c1;font-weight:750}
+#p6 .fs-kpi .v{font-size:22px;line-height:1.2;font-weight:750;color:#f3f7fa;font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}
+#p6 .fs-kpi .d{font-size:11px;color:#aebfcb;line-height:1.3;margin-top:3px}
+#p6 .fs-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0}
+#p6 .fs-controls select{background:#0b151e;color:#eaf0f4;border:1px solid #304657;border-radius:7px;padding:6px 8px}
+#p6 .fs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#p6 .fs-panel{min-width:0;border:1px solid #2b4050;border-radius:12px;padding:9px;background:linear-gradient(150deg,#14232e,#101c26)}
+#p6 .fs-panel h2{margin:2px 0 5px!important;font-size:12px!important;color:#cbd7e1!important}
+#p6 .fs-chart{width:100%;height:310px;min-width:0}
+#p6 .fs-table-wrap{max-height:480px;overflow:auto;border:1px solid #2b4050;border-radius:10px;margin-top:7px}
+#p6 .fs-table{min-width:850px}
+#p6 .fs-table th{position:sticky;top:0;z-index:2;background:#13212c;text-align:right;white-space:nowrap}
+#p6 .fs-table td{white-space:nowrap}
+#p6 .fs-table td:first-child,#p6 .fs-table th:first-child{text-align:left}
+#p6 .fs-table a{color:#efbd4e;text-decoration:none}
+#p6 .fs-table a:hover{text-decoration:underline}
+#p6 .fs-note{font-size:11.5px;color:#9fb2c1;line-height:1.45;margin-top:7px}
+@media(max-width:900px){#p6 .fs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#p6 .fs-grid{grid-template-columns:1fr}#p6 .fs-chart{height:285px}}
+@media(max-width:680px){#p6 .fs-kpi{padding:8px}#p6 .fs-kpi .v{font-size:18px}#p6 .fs-chart{height:260px}#p6 .fs-panel{padding:6px}}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
@@ -1509,6 +1533,9 @@ HTML_T = r'''
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
   <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
   <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire">Resultados</button>
+ </div>
+ <div class="nav-group"><div class="nav-heading">S&P 500</div>
+  <button id="nav6" data-purpose="analizar ganancias futuras, valuación y pronósticos de FactSet para el S&amp;P 500">Ganancias futuras</button>
  </div>
  <div class="nav-bottom"><button id="nav3" data-purpose="consultar fuentes, fechas, cálculos y controles">Metodología</button></div>
 </aside>
@@ -1566,7 +1593,30 @@ HTML_T = r'''
 <div class="sub" id="brkFinSub"></div>
 <div class="flow-note" id="brkFinNote"></div>
 <div id="brkFlow"></div>
-
+</section>
+<section id="p6" class="view" style="display:none">
+<h1>Ganancias futuras del S&amp;P 500</h1>
+<div class="sub" id="fsSub">Histórico semanal de FactSet Earnings Insight. La serie se reconstruye desde el primer archivo disponible en el repositorio.</div>
+<div class="ctl fs-controls">
+ <label class="it">Período
+  <select id="fsRange">
+   <option value="1y">1 año</option><option value="3y">3 años</option>
+   <option value="5y">5 años</option><option value="10y">10 años</option>
+   <option value="all" selected>Todo el histórico</option>
+  </select>
+ </label>
+ <span class="sub" id="fsStatus" style="margin:0"></span>
+</div>
+<div class="fs-kpis" id="fsKpis"></div>
+<div class="fs-grid">
+ <div class="fs-panel"><h2>Precio del índice y EPS forward a 12 meses</h2><div id="fsPriceEps" class="fs-chart"></div></div>
+ <div class="fs-panel"><h2>Valuación: Forward P/E</h2><div id="fsPe" class="fs-chart"></div></div>
+ <div class="fs-panel"><h2>Precio objetivo y retorno implícito a 12 meses</h2><div id="fsTarget" class="fs-chart"></div></div>
+ <div class="fs-panel"><h2>Pronóstico vs. retorno realizado a 12 meses</h2><div id="fsForecast" class="fs-chart"></div></div>
+</div>
+<h2>Histórico extraído de los informes</h2>
+<div class="fs-table-wrap"><table id="fsTable" class="fs-table"></table></div>
+<div class="fs-note" id="fsMethod">Fuente: FactSet Earnings Insight. Los puntos se muestran con su fecha de publicación real; no se rellenan huecos para los cálculos. Los precios no verificables se excluyen de las métricas de EPS y retornos. El retorno realizado se calcula únicamente cuando existen informes genuinos a ambos lados de una ventana aproximada de 12 meses.</div>
 </section>
 </main>
 </div>
@@ -1574,7 +1624,7 @@ HTML_T = r'''
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
 (function(){
-const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,$=id=>document.getElementById(id);
+const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,F=__FACTSET__||{rows:[]},$=id=>document.getElementById(id);
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
@@ -2144,11 +2194,12 @@ function drawC(){
 }
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
 function show(n){
-  tab=n;for(let i=1;i<=5;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
+  tab=n;for(let i=1;i<=6;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
+  else if(n===6)renderGanancias();
 }
 function renderObjetivo(){
   const areas=[...document.querySelectorAll('.nav button[data-purpose]')]
@@ -2253,13 +2304,167 @@ function renderBrkFinanzas(){
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
   }],{...L0,height:height,margin:{l:14,r:compacto?20:205,t:18,b:16},font:{size:compacto?11:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
 }
-$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
+
+let fsRango='all';
+const fsEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fsFecha=s=>new Date(String(s)+'T00:00:00Z');
+const fsNum=(v,d=1,suf='')=>v===null||v===undefined||!Number.isFinite(Number(v))?'n/d':fmtN(Number(v),d)+suf;
+const fsPct=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'n/d':(Number(v)>0?'+':'')+fmtN(Number(v),d)+'%';
+const fsCuantil=(a,q)=>{if(!a.length)return NaN;const x=a.slice().sort((u,v)=>u-v),z=(x.length-1)*q,i=Math.floor(z),f=z-i;return x[i]*(1-f)+(x[Math.min(i+1,x.length-1)]||0)*f;};
+const fsMedia=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+const fsCorr=(a,b)=>{
+ if(a.length<4||a.length!==b.length)return NaN;
+ const ma=fsMedia(a),mb=fsMedia(b);let xy=0,xx=0,yy=0;
+ for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;xy+=x*y;xx+=x*x;yy+=y*y;}
+ return xx>0&&yy>0?xy/Math.sqrt(xx*yy):NaN;
+};
+function fsForecastPairs(rows){
+ const pares=[];
+ for(let i=0;i<rows.length;i++){
+  const a=rows[i];if(a.p===null||a.r===null)continue;
+  const objetivo=new Date(fsFecha(a.d));objetivo.setUTCDate(objetivo.getUTCDate()+365);
+  let mejor=-1,diff=Infinity;
+  for(let j=i+1;j<rows.length;j++){
+   const b=rows[j];if(b.p===null)continue;
+   const delta=Math.abs(fsFecha(b.d)-objetivo)/864e5;
+   if(delta<diff){diff=delta;mejor=j;}
+   if(fsFecha(b.d)>objetivo&&delta>diff)break;
+  }
+  if(mejor>=0&&diff<=10){
+   const b=rows[mejor],real=(b.p/a.p-1)*100;
+   if(Number.isFinite(real))pares.push({d:a.d,f:a.r,a:real,fechaReal:b.d});
+  }
+ }
+ return pares;
+}
+function fsR2NoSolapado(rows,ventana=5){
+ const idx=rows.map(r=>r.d),bp=new Array(rows.length).fill(-1),dp=new Array(rows.length).fill(NaN),de=new Array(rows.length).fill(NaN);
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i];if(r.p===null||r.eps===null)continue;
+  const objetivo=new Date(fsFecha(r.d));objetivo.setUTCDate(objetivo.getUTCDate()-365);
+  let mejor=-1,diff=Infinity;
+  for(let j=i-1;j>=0;j--){
+   const p=rows[j];if(p.p===null||p.eps===null)continue;
+   const delta=Math.abs(fsFecha(p.d)-objetivo)/864e5;
+   if(delta<diff){diff=delta;mejor=j;}
+   if(fsFecha(p.d)<objetivo&&delta>diff)break;
+  }
+  if(mejor>=0&&diff<=10){
+   bp[i]=mejor;dp[i]=Math.log(r.p/rows[mejor].p);de[i]=Math.log(r.eps/rows[mejor].eps);
+  }
+ }
+ const valores=[];
+ const desde=Math.max(0,rows.length-52);
+ for(let i=desde;i<rows.length;i++){
+  const x=[],y=[];let j=i;
+  while(j>=0&&x.length<ventana&&bp[j]>=0&&Number.isFinite(dp[j])&&Number.isFinite(de[j])){
+   x.push(dp[j]);y.push(de[j]);j=bp[j];
+  }
+  if(x.length>=4){const c=fsCorr(x,y);if(Number.isFinite(c))valores.push(c*c);}
+ }
+ return {actual:valores.length?valores[valores.length-1]:NaN,mediana:fsCuantil(valores,.5),n:valores.length};
+}
+function fsKpi(etiqueta,valor,detalle){
+ return '<div class="fs-kpi"><div class="k">'+etiqueta+'</div><div class="v">'+valor+'</div><div class="d">'+(detalle||'')+'</div></div>';
+}
+function renderGanancias(){
+ const filas=Array.isArray(F.rows)?F.rows:[];
+ if(!filas.length){
+  $('fsSub').textContent='No hay una base histórica de FactSet disponible todavía.';
+  $('fsStatus').textContent='La extracción se genera desde factset.py y se persiste en data/.';
+  $('fsKpis').innerHTML=fsKpi('Estado','Sin datos','La base se completa en las corridas diarias de GitHub Actions.');
+  ['fsPriceEps','fsPe','fsTarget','fsForecast'].forEach(id=>Plotly.react(id,[],Object.assign({},L0,{height:260}),{responsive:true,displayModeBar:false}));
+  $('fsTable').innerHTML='<tr><td>La serie todavía no está disponible.</td></tr>';return;
+ }
+ const ultimo=filas[filas.length-1],fin=fsFecha(ultimo.d);
+ const meses={'1y':12,'3y':36,'5y':60,'10y':120};
+ let inicio=new Date(fin);
+ if(fsRango!=='all')inicio.setUTCMonth(inicio.getUTCMonth()-meses[fsRango]);
+ const datos=filas.filter(r=>fsFecha(r.d)>=inicio);
+ const peDatos=datos.filter(r=>r.pe!==null&&r.pe>0);
+ const pDatos=datos.filter(r=>r.p!==null&&r.eps!==null);
+ const actualPE=peDatos.length?peDatos[peDatos.length-1].pe:null;
+ const peValores=peDatos.map(r=>r.pe);
+ const p10=fsCuantil(peValores,.10),p50=fsCuantil(peValores,.50),p90=fsCuantil(peValores,.90);
+ const ranking=actualPE===null||!peValores.length?NaN:100*peValores.filter(x=>x<=actualPE).length/peValores.length;
+ const ultimaEPS=pDatos.length?pDatos[pDatos.length-1]:null;
+ let epsYoY=null;
+ if(ultimaEPS){
+  const objetivo=new Date(fsFecha(ultimaEPS.d));objetivo.setUTCDate(objetivo.getUTCDate()-365);
+  let previo=null,diff=Infinity;
+  for(const r of pDatos){if(fsFecha(r.d)>=fsFecha(ultimaEPS.d))break;const z=Math.abs(fsFecha(r.d)-objetivo)/864e5;if(z<diff){diff=z;previo=r;}}
+  if(previo&&diff<=14&&previo.eps>0)epsYoY=(ultimaEPS.eps/previo.eps-1)*100;
+ }
+ const ultimoObjetivo=filas.slice().reverse().find(r=>r.p!==null&&r.t!==null);
+ const retornoActual=ultimoObjetivo?(ultimoObjetivo.t/ultimoObjetivo.p-1)*100:null;
+ const g0=filas.slice().reverse().find(r=>r.g0!==null),g1=filas.slice().reverse().find(r=>r.g1!==null);
+ const pares=fsForecastPairs(filas).filter(x=>fsFecha(x.d)>=inicio);
+ const bias=pares.length?fsMedia(pares.map(x=>x.a-x.f)):NaN;
+ const mae=pares.length?fsMedia(pares.map(x=>Math.abs(x.a-x.f))):NaN;
+ const corr=fsCorr(pares.map(x=>x.f),pares.map(x=>x.a));
+ const maePlano=pares.length?fsMedia(pares.map(x=>Math.abs(x.a-fsMedia(pares.map(y=>y.f))))):NaN;
+ const r2=fsR2NoSolapado(filas,5);
+ const nAnios=pares.length>1?(fsFecha(pares[pares.length-1].fechaReal)-fsFecha(pares[0].d))/864e5/365.25:NaN;
+ const fechaReporte=fsFecha(ultimo.d);
+ $('fsSub').textContent='FactSet Earnings Insight · '+F.count+' informes únicos · '+filas[0].d+' a '+ultimo.d+' · última observación '+ultimo.d;
+ $('fsStatus').textContent='Vista: '+(fsRango==='all'?'historia completa':fsRango.replace('y',' años'))+' · '+datos.length+' informes';
+ $('fsKpis').innerHTML=[
+  fsKpi('Forward P/E',actualPE===null?'n/d':fsNum(actualPE,1)+'x','Percentil '+fsNum(ranking,0)+' · mediana '+fsNum(p50,1)+'x'),
+  fsKpi('Forward EPS',ultimaEPS?fsNum(ultimaEPS.eps,2):'n/d','Variación interanual '+fsPct(epsYoY)),
+  fsKpi('Objetivo a 12 meses',ultimoObjetivo?fsNum(ultimoObjetivo.t,0):'n/d',ultimoObjetivo?fsPct(retornoActual)+' implícito · informe '+ultimoObjetivo.d:'Sin objetivo válido'),
+  fsKpi('Crecimiento CY',g0?fsPct(g0.g0)+' / '+(g1?fsPct(g1.g1):'n/d'):'n/d','CY actual / siguiente · último dato disponible'),
+  fsKpi('Forward P/E · rango',fsNum(p10,1)+'–'+fsNum(p90,1)+'x','P10–P90 del período elegido'),
+  fsKpi('Sesgo del objetivo',fsPct(bias),'Realizado − pronosticado · '+pares.length+' pares'),
+  fsKpi('Error absoluto medio',fsNum(mae,1)+' pp','Comparación con pronóstico plano: '+fsNum(maePlano,1)+' pp'),
+  fsKpi('R² precio vs. EPS',fsNum(r2.actual,2),'Cambios logarítmicos no solapados a 12 meses · '+r2.n+' ventanas')
+ ].join('');
+ const leyenda={font:{size:10,color:'#cbd7e1'},bgcolor:'rgba(0,0,0,0)'};
+ const baseLayout={...L0,margin:{l:55,r:55,t:12,b:45},legend:{orientation:'h',y:1.12,x:0,font:{size:10}},hovermode:'x unified',xaxis:{type:'date',gridcolor:'#293841',linecolor:'#293841',hoverformat:'%d/%m/%Y'},font:leyenda};
+ const fechas=pDatos.map(r=>r.d);
+ Plotly.react('fsPriceEps',[
+  {x:fechas,y:pDatos.map(r=>r.p),name:'Cierre S&P 500',mode:'lines',type:'scatter',line:{color:'#36b9e9',width:2},yaxis:'y',hovertemplate:'Precio: %{y:,.2f}<extra></extra>'},
+  {x:fechas,y:pDatos.map(r=>r.eps),name:'EPS forward 12m',mode:'lines',type:'scatter',line:{color:'#d6aa4c',width:2},yaxis:'y2',hovertemplate:'EPS: %{y:,.2f}<extra></extra>'}
+ ],{...baseLayout,yaxis:{title:'Puntos del índice',gridcolor:'#293841',tickformat:',.0f'},yaxis2:{title:'EPS (USD)',overlaying:'y',side:'right',showgrid:false,tickformat:',.1f'}},{responsive:true,displayModeBar:true,scrollZoom:true});
+ const xPE=peDatos.map(r=>r.d);
+ const bandas=peDatos.map(()=>p10);
+ const alto=peDatos.map(()=>p90);
+ const trazasPE=[
+  {x:xPE,y:alto,name:'P90',mode:'lines',line:{width:0,color:'rgba(0,0,0,0)'},hoverinfo:'skip',showlegend:false},
+  {x:xPE,y:bandas,name:'P10–P90',mode:'lines',line:{width:0,color:'rgba(0,0,0,0)'},fill:'tonexty',fillcolor:'rgba(239,189,78,.11)',hoverinfo:'skip'},
+  {x:xPE,y:peValores,name:'Forward P/E',mode:'lines',line:{color:'#bba0ef',width:1.8},hovertemplate:'Forward P/E: %{y:.1f}x<extra></extra>'},
+  {x:xPE,y:peDatos.map(()=>p50),name:'Mediana',mode:'lines',line:{color:'#cbd7e1',width:1,dash:'dash'},hoverinfo:'skip'}
+ ];
+ Plotly.react('fsPe',trazasPE,{...baseLayout,margin:{l:45,r:12,t:12,b:45},yaxis:{title:'Múltiplo',ticksuffix:'x',gridcolor:'#293841',tickformat:'.1f'}},{responsive:true,displayModeBar:true,scrollZoom:true});
+ const objetivos=datos.filter(r=>r.p!==null&&r.t!==null);
+ Plotly.react('fsTarget',[
+  {x:objetivos.map(r=>r.d),y:objetivos.map(r=>r.t),name:'Objetivo 12m',mode:'lines+markers',type:'scatter',line:{color:'#efbd4e',width:1.6},marker:{size:4},hovertemplate:'Objetivo: %{y:,.0f}<extra></extra>',yaxis:'y'},
+  {x:objetivos.map(r=>r.d),y:objetivos.map(r=>(r.t/r.p-1)*100),name:'Retorno implícito',mode:'lines',type:'scatter',line:{color:'#75c99b',width:1.6},hovertemplate:'Retorno: %{y:.1f}%<extra></extra>',yaxis:'y2'}
+ ],{...baseLayout,yaxis:{title:'Puntos objetivo',gridcolor:'#293841',tickformat:',.0f'},yaxis2:{title:'Retorno implícito',overlaying:'y',side:'right',showgrid:false,ticksuffix:'%'}},{responsive:true,displayModeBar:true,scrollZoom:true});
+ Plotly.react('fsForecast',[
+  {x:pares.map(x=>x.d),y:pares.map(x=>x.f),name:'Pronóstico FactSet',mode:'lines+markers',type:'scatter',line:{color:'#36b9e9',width:1.5,dash:'dash'},marker:{size:4},hovertemplate:'Pronóstico: %{y:.1f}%<extra></extra>'},
+  {x:pares.map(x=>x.d),y:pares.map(x=>x.a),name:'Retorno realizado',mode:'lines+markers',type:'scatter',line:{color:'#d6aa4c',width:1.7},marker:{size:4},hovertemplate:'Realizado: %{y:.1f}%<extra></extra>'}
+ ],{...baseLayout,margin:{l:55,r:12,t:12,b:45},yaxis:{title:'Retorno de precio a 12 meses',ticksuffix:'%',gridcolor:'#293841',zeroline:true,zerolinecolor:'#7e8c97'}},{responsive:true,displayModeBar:true,scrollZoom:true});
+ const filasTabla=datos.slice().reverse();
+ const escURL=u=>/^https:\/\/(?:advantage|insight)\.factset\.com\//i.test(String(u||''))?String(u):'';
+ $('fsTable').innerHTML='<thead><tr><th>Fecha</th><th>Precio</th><th>EPS forward</th><th>Forward P/E</th><th>Objetivo 12m</th><th>Retorno implícito</th><th>CY actual</th><th>CY siguiente</th><th>Control</th><th>Informe</th></tr></thead><tbody>'+
+  filasTabla.map(r=>{
+   const retorno=r.p!==null&&r.t!==null?(r.t/r.p-1)*100:r.r;
+   const control=r.flag?'Excluido: precio inconsistente':r.ok?'Consistente con objetivo':'Sin contraste directo';
+   const u=escURL(r.u);
+   return '<tr><td>'+r.d+'</td><td>'+(r.p===null?'—':fmtN(r.p,2))+'</td><td>'+(r.eps===null?'—':fmtN(r.eps,2))+'</td><td>'+(r.pe===null?'—':fmtN(r.pe,1)+'x')+'</td><td>'+(r.t===null?'—':fmtN(r.t,0))+'</td><td>'+(retorno===null?'—':fsPct(retorno))+'</td><td>'+(r.g0===null?'—':fsPct(r.g0))+'</td><td>'+(r.g1===null?'—':fsPct(r.g1))+'</td><td>'+control+'</td><td>'+(u?'<a href="'+fsEsc(u)+'" target="_blank" rel="noopener">PDF</a>':'—')+'</td></tr>';
+  }).join('')+'</tbody>';
+ $('fsMethod').textContent='Fuente: FactSet Earnings Insight. '+F.count+' informes únicos desde '+F.from+'. Las métricas de valuación usan solamente el período elegido. Los percentiles P10/P50/P90 describen la distribución histórica; no son pronósticos. La auditoría a 12 meses compara cada objetivo con el primer informe disponible dentro de ±10 días de la fecha objetivo. Bias = retorno realizado − retorno pronosticado; un valor negativo implica sobreestimación promedio. MAE en puntos porcentuales. R² se calcula sobre cambios logarítmicos interanuales encadenados en tramos no solapados; no se informa R² en niveles porque la tendencia común domina esa relación. Los huecos de informes no se interpolan.';
+}
+
+$('fsRange').onchange=e=>{fsRango=e.target.value;renderGanancias();};
+$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   ajustarAlturas();
   if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
+  if(tab===6&&F.rows&&F.rows.length)renderGanancias();
 });});
 sync();render();animarCartera();
 })();
@@ -2370,8 +2575,14 @@ def leer_cache():
 
 def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    try:
+        from factset import cargar_payload
+        factset_payload = cargar_payload()
+    except Exception as exc:
+        factset_payload = {"rows": [], "count": 0, "status": "error", "error": str(exc)[:180]}
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(payload["meta"]))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
+            .replace("__FACTSET__", j(factset_payload))
             .replace("__FECHAS__", payload["fechas"]).replace("__CRITERIOS__", payload["criterios"])
             .replace("__SALVEDADES__", payload["salvedades"]).replace("__COMPARATIVA__", payload["comparativa"])
             .replace("__SUBS__", payload["subs"]).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
