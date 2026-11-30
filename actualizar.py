@@ -2232,15 +2232,15 @@ function restaurarHash(){
       if(Number.isFinite(c.retention)&&c.retention>=0&&c.retention<=100)patch.retention=c.retention;
       if(['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(c.rebalance))patch.rebalance=c.rebalance;
       if(Number.isFinite(c.drift)&&c.drift>=.5&&c.drift<=30)patch.drift=c.drift;
-      if(typeof c.from==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(c.from))patch.from=c.from;
-      if(typeof c.to==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(c.to))patch.to=c.to;
+      if(typeof c.from==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(c.from))patch.from=c.from;
+      if(typeof c.to==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(c.to))patch.to=c.to;
       if(c.chk&&typeof c.chk==='object'){
         patch.chk={};OB.forEach(k=>patch.chk[k]=c.chk[k]?1:0);
       }
       C=Object.assign(C,patch);
       if(C.x&&!Object.keys(PX.a).includes(C.x))C.x='';
     }
-    if(typeof estado.lgx==='boolean')lgx=estado.lgx;
+    if(typeof estado.lgx==='boolean')lgx=estado.lgx;if(estado.tab===2)tab=2;
   }catch(e){}
 }
 function show(n){
