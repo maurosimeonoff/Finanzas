@@ -1764,7 +1764,8 @@ function cart(){  // aplica la regla manual o histórica elegida y su costo sobr
   const s=Math.max(...A.map(x=>x.s)),W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
   const returns=A.map(o=>{const r=[];for(let i=s+1;i<N;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[N-1]-TS[s])/864e5;
-  const planElegido=C.rebalance==='auto'?elegirFrecuenciaOptima(W,returns,days,s):planManual();
+  const evaluacion=elegirFrecuenciaOptima(W,returns,days,s);REBALANCE_RANKING=evaluacion.ranking||[];
+   const planElegido=C.rebalance==='auto'?evaluacion:planManual();
   const metricCartera=metricOpt(W,returns,days,s,planElegido);
   REBALANCE_PLAN=Object.assign({},planElegido,metricCartera?{
     transactionCostInitialPct:metricCartera.transactionCostInitialPct,
@@ -1784,7 +1785,7 @@ function cart(){  // aplica la regla manual o histórica elegida y su costo sobr
       const desvio=drift.reduce((sum,value,k)=>sum+Math.abs(value-W[k]),0)/2;
       rebalancear=desvio+1e-12>=Math.max(.5,Number(plan.drift)||5)/100;
     }
-    if(rebalancear){const turnover=v.reduce((sum,value,k)=>sum+Math.abs(value/t-W[k]),0);t*=Math.max(0,1-fee*turnover);for(let k=0;k<3;k++)v[k]=t*W[k];}
+    if(rebalancear){const ajuste=aplicarRebalanceo(v,W,fee);v=ajuste.valores;t=ajuste.total;}
     p[i]=100*t;
   }
   return fin({s:s,p:p,rebalance:REBALANCE_PLAN,netDividends:A.every(x=>x.netDividend)});
@@ -1820,6 +1821,13 @@ function stats(keys,a,b,ref){
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
 const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
+function aplicarRebalanceo(valores,objetivo,friccion){
+  const total=valores.reduce((s,v)=>s+v,0);
+  if(!(total>0)||!Number.isFinite(total))return {valores:valores.slice(),total:total,turnover:0,volumen:0,costo:0};
+  const pesos=valores.map(v=>v/total),turnover=pesos.reduce((s,v,i)=>s+Math.abs(v-objetivo[i]),0);
+  const volumen=total*turnover,costo=volumen*friccion,totalNeto=Math.max(0,total-costo);
+  return {valores:objetivo.map(w=>totalNeto*w),total:totalNeto,turnover:turnover,volumen:volumen,costo:costo};
+}
 function metricOpt(weights,returns,dias,first,planOverride){
   const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
   const target=weights.slice(),current=weights.slice();
@@ -1850,11 +1858,11 @@ function metricOpt(weights,returns,dias,first,planOverride){
       }
     }
     if(rebalancear){
-      const turnover=drift.reduce((sum,value,k)=>sum+Math.abs(value-target[k]),0);
-      const volumen=nav*growth*turnover,costo=volumen*fee;
-      volumenOperado+=volumen;costoAcumulado+=costo;rebalanceos++;
-      r=growth*(1-fee*turnover)-1;
-      for(let k=0;k<current.length;k++)current[k]=target[k];
+      const ajuste=aplicarRebalanceo(drift.map(x=>x*nav*growth),target,fee);
+      volumenOperado+=ajuste.volumen;costoAcumulado+=ajuste.costo;rebalanceos++;
+      r=ajuste.total/nav-1;
+      if(!(ajuste.total>0))return null;
+      for(let k=0;k<current.length;k++)current[k]=ajuste.valores[k]/ajuste.total;
     }else{
       for(let k=0;k<current.length;k++)current[k]=drift[k];
     }
