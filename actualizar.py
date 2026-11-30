@@ -1798,7 +1798,8 @@ function planManual(){
   if(r==='drift')return {kind:'drift',drift:Math.max(.5,Math.min(30,Number(C.drift)||5)),label:'Desvío '+(Number(C.drift)||5)+'%'};
   return {kind:'months',months:1,label:'Mensual'};
 }
-function elegirFrecuenciaOptima(W,returns,days,first){
+function evaluarFrecuencias(W,returns,days,first){
+  if(days<365.25)return [];
   const candidatos=[
     {kind:'none',label:'Sin rebalanceo'},
     {kind:'months',months:12,label:'Anual'},
@@ -1824,15 +1825,18 @@ function elegirFrecuenciaOptima(W,returns,days,first){
       transactionCostInitialPct:m.transactionCostInitialPct,grossTradedInitial:m.grossTradedInitial,
       rebalanceCount:m.rebalanceCount}));
   }
-  if(!evaluados.length)return {kind:'none',label:'Sin rebalanceo'};
-  const mejorPuntaje=Math.max(...evaluados.map(p=>p.score));
+  return evaluados.sort((a,b)=>b.score-a.score||a.rebalanceCount-b.rebalanceCount);
+}
+function elegirFrecuenciaOptima(W,returns,days,first,evaluados){
+  evaluados=evaluados||evaluarFrecuencias(W,returns,days,first);
+  if(!evaluados.length)return {kind:'none',label:'Sin rebalanceo',ranking:[]};
+  const mejorPuntaje=evaluados[0].score;
   const comparables=evaluados.filter(p=>Number.isFinite(mejorPuntaje)
     ?mejorPuntaje-p.score<=.02:p.score===mejorPuntaje);
   comparables.sort((a,b)=>a.rebalanceCount-b.rebalanceCount||b.score-a.score);
   const mejor=comparables[0];
-  const ranking=evaluados.slice().sort((a,b)=>b.score-a.score||a.rebalanceCount-b.rebalanceCount)
-    .map(p=>({label:p.label,score:p.score,cagr:p.cagr,downsideVol:p.downsideVol,
-      rebalanceCount:p.rebalanceCount,transactionCostInitialPct:p.transactionCostInitialPct}));
+  const ranking=evaluados.map(p=>({label:p.label,score:p.score,cagr:p.cagr,downsideVol:p.downsideVol,
+    rebalanceCount:p.rebalanceCount,transactionCostInitialPct:p.transactionCostInitialPct}));
   return Object.assign({},mejor,{ranking:ranking});
 }
 function cart(){  // aplica la regla manual o histórica elegida y su costo sobre compras y ventas
@@ -1840,9 +1844,13 @@ function cart(){  // aplica la regla manual o histórica elegida y su costo sobr
   const s=Math.max(...A.map(x=>x.s)),W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
   const returns=A.map(o=>{const r=[];for(let i=s+1;i<N;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[N-1]-TS[s])/864e5;
-  const planElegido=C.rebalance==='auto'?elegirFrecuenciaOptima(W,returns,days,s):planManual();
+  const ranking=evaluarFrecuencias(W,returns,days,s);
+  const planElegido=C.rebalance==='auto'?elegirFrecuenciaOptima(W,returns,days,s,ranking):planManual();
   const metricCartera=metricOpt(W,returns,days,s,planElegido);
-  REBALANCE_PLAN=Object.assign({},planElegido,metricCartera?{
+  REBALANCE_PLAN=Object.assign({},planElegido,{ranking:ranking.map(p=>({
+    label:p.label,score:p.score,cagr:p.cagr,downsideVol:p.downsideVol,
+    rebalanceCount:p.rebalanceCount,transactionCostInitialPct:p.transactionCostInitialPct
+  }))},metricCartera?{
     transactionCostInitialPct:metricCartera.transactionCostInitialPct,
     grossTradedInitial:metricCartera.grossTradedInitial,
     rebalanceCount:metricCartera.rebalanceCount
@@ -1897,7 +1905,7 @@ function stats(keys,a,b,ref){
 }
 const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
 function metricOpt(weights,returns,dias,first,planOverride){
-  const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
+  const n=returns[0].length,anios=dias/365.25;if(!n||anios<1)return null;
   const target=weights.slice(),current=weights.slice();
   const plan=planOverride||(typeof REBALANCE_PLAN!=='undefined'&&REBALANCE_PLAN?REBALANCE_PLAN:{kind:'months',months:1,label:'Mensual'});
   const fee=first===undefined?0:Math.max(0,Math.min(5,Number(C.fee)||0))/100;
