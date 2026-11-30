@@ -1049,61 +1049,14 @@ def enteros(v):  # reparte 100 en enteros (método del mayor resto)
     for i in np.argsort(-(v - f))[:int(round(100 - f.sum()))]: f[i] += 1
     return [int(x) for x in f]
 
-def pagina(frag):  # envoltorio para publicar como página web independiente
-    return ('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Cartera: SPY + QQQ + BRK</title>'
-            '<style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}
-.scale-controls{display:inline-flex;gap:3px;align-items:center}
-.scale-controls button,.chart-action{border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 11px Inter,system-ui,sans-serif;padding:5px 8px;cursor:pointer}
-.scale-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.13)}
-#feeRange{width:76px;accent-color:var(--ac);vertical-align:middle}
-#rebalanceRank{height:145px;min-height:135px;flex:0 0 145px;width:100%;margin-top:3px}
-.metric-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 5px}
-.metric-cards>div{min-width:0;border:1px solid #2b4152;border-radius:7px;padding:5px 7px;background:rgba(9,19,28,.55)}
-.metric-cards small{display:block;color:#9eb1bf;font-size:10px;white-space:nowrap}
-.metric-cards b{display:block;color:#f4f7fa;font-size:15px;font-variant-numeric:tabular-nums}
-.stats-table-scroll{min-width:0;overflow:auto}
-#w table td,#w table th{font-variant-numeric:tabular-nums}
-#brkSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 9px}
-#brkSummary>div{background:linear-gradient(150deg,#152430,#111d27);border:1px solid #2b4050;border-radius:9px;padding:9px 11px;color:#aebfcb;font-size:12px}
-#brkSummary b{display:block;color:#f4f7fa;font-size:11px;margin-bottom:5px}
-@media(max-width:700px){
- #w{display:block;height:100dvh;min-height:0;padding:0;overflow:hidden}
- #w .nav{position:fixed;z-index:20;inset:auto 0 0;height:66px;width:100%;top:auto;bottom:0;display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;gap:0;padding:5px 3px calc(5px + env(safe-area-inset-bottom));border:0;border-top:1px solid #344b5c;border-radius:0;background:#101c26}
- #w .brand,#w .nav-heading{display:none}
- #w .nav-group,#w .nav-bottom{display:contents}
- #w .nav button{flex:1 1 20%;width:auto;min-width:0;padding:5px 1px;border:0;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:10px;line-height:1.1;white-space:nowrap;transform:none!important}
- #w .nav button::before{font-size:18px;line-height:1;color:#aebfcb}
- #nav1::before{content:"◉"}#nav2::before{content:"⌁"}#nav3::before{content:"ⓘ"}#nav4::before{content:"▤"}#nav5::before{content:"▥"}
- #w .nav button.on{background:rgba(239,189,78,.12);color:#ffe4a3;box-shadow:inset 0 2px var(--ac)}
- #w .nav button.on::before{color:var(--ac)}#w .nav button.on::after{display:none}
- #w .pages{height:calc(100dvh - 66px);width:100%;overflow:hidden;padding:6px}
- #w .view{height:100%;overflow:auto;overscroll-behavior:contain}
- #w #p1{overflow-y:auto}
- #w .gr{grid-template-columns:1fr}
- #w .gr>div{min-height:260px}
- #w .gr>div:nth-child(3){grid-column:auto}
- #w #p1>.sc{flex:0 0 auto;max-height:65vh;overflow:auto}
- #w #tf{min-width:720px}
- #w #p2{overflow-y:auto}
- #w .cmp{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
- #w .cmp>div{min-width:0;overflow-x:auto}
- #w #ct{min-width:560px}
- #w #cch{height:420px;min-height:360px;flex:0 0 420px}
- #w #opt{height:270px;min-height:250px;flex:0 0 270px}
- #w #rebalanceRank{height:150px;min-height:145px;flex:0 0 150px}
- #w .chart-tools{flex-wrap:wrap;overflow:visible}
- #w .date-controls{width:auto}#w .date-controls input{width:110px}
- #w .range-controls{flex:1 1 100%;overflow-x:auto}
- #w .metric-cards b{font-size:13px}
- #w #brkFlow{height:480px;min-height:420px}
- #w #brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(prefers-reduced-motion:reduce){
- #w *,#w *::before,#w *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
-}
-</style></head><body>'
-            + frag + '</body></html>')
+def pagina(frag):  # Envoltorio mínimo; los estilos de la aplicación viven en HTML_T
+    return (
+        '<!doctype html><html lang="es"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>Finanzas: SPY + QQQ + BRK</title>'
+        '<style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}</style>'
+        '</head><body>' + frag + '</body></html>'
+    )
 
 BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
 ETFS_EXTRA = ["IWM", "EFA", "EEM", "TLT", "GLD", "VNQ"]
@@ -1426,6 +1379,56 @@ HTML_T = r'''
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
 @media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
+
+.scale-controls{display:inline-flex;gap:3px;align-items:center}
+.scale-controls button,.chart-action{border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 11px Inter,system-ui,sans-serif;padding:5px 8px;cursor:pointer}
+.scale-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.13)}
+#feeRange{width:76px;accent-color:var(--ac);vertical-align:middle}
+#rebalanceRank{height:145px;min-height:135px;flex:0 0 145px;width:100%;margin-top:3px}
+.metric-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 5px}
+.metric-cards>div{min-width:0;border:1px solid #2b4152;border-radius:7px;padding:5px 7px;background:rgba(9,19,28,.55)}
+.metric-cards small{display:block;color:#9eb1bf;font-size:10px;white-space:nowrap}
+.metric-cards b{display:block;color:#f4f7fa;font-size:15px;font-variant-numeric:tabular-nums}
+.stats-table-scroll{min-width:0;overflow:auto}
+#w table td,#w table th{font-variant-numeric:tabular-nums}
+#brkSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 9px}
+#brkSummary>div{background:linear-gradient(150deg,#152430,#111d27);border:1px solid #2b4050;border-radius:9px;padding:9px 11px;color:#aebfcb;font-size:12px}
+#brkSummary b{display:block;color:#f4f7fa;font-size:11px;margin-bottom:5px}
+@media(max-width:700px){
+ #w{display:block;height:100dvh;min-height:0;padding:0;overflow:hidden}
+ #w .nav{position:fixed;z-index:20;inset:auto 0 0;height:66px;width:100%;top:auto;bottom:0;display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;gap:0;padding:5px 3px calc(5px + env(safe-area-inset-bottom));border:0;border-top:1px solid #344b5c;border-radius:0;background:#101c26}
+ #w .brand,#w .nav-heading{display:none}
+ #w .nav-group,#w .nav-bottom{display:contents}
+ #w .nav button{flex:1 1 20%;width:auto;min-width:0;padding:5px 1px;border:0;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:10px;line-height:1.1;white-space:nowrap;transform:none!important}
+ #w .nav button::before{font-size:18px;line-height:1;color:#aebfcb}
+ #nav1::before{content:"◉"}#nav2::before{content:"⌁"}#nav3::before{content:"ⓘ"}#nav4::before{content:"▤"}#nav5::before{content:"▥"}
+ #w .nav button.on{background:rgba(239,189,78,.12);color:#ffe4a3;box-shadow:inset 0 2px var(--ac)}
+ #w .nav button.on::before{color:var(--ac)}#w .nav button.on::after{display:none}
+ #w .pages{height:calc(100dvh - 66px);width:100%;overflow:hidden;padding:6px}
+ #w .view{height:100%;overflow:auto;overscroll-behavior:contain}
+ #w #p1{overflow-y:auto}
+ #w .gr{grid-template-columns:1fr}
+ #w .gr>div{min-height:260px}
+ #w .gr>div:nth-child(3){grid-column:auto}
+ #w #p1>.sc{flex:0 0 auto;max-height:65vh;overflow:auto}
+ #w #tf{min-width:720px}
+ #w #p2{overflow-y:auto}
+ #w .cmp{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+ #w .cmp>div{min-width:0;overflow-x:auto}
+ #w #ct{min-width:560px}
+ #w #cch{height:420px;min-height:360px;flex:0 0 420px}
+ #w #opt{height:270px;min-height:250px;flex:0 0 270px}
+ #w #rebalanceRank{height:150px;min-height:145px;flex:0 0 150px}
+ #w .chart-tools{flex-wrap:wrap;overflow:visible}
+ #w .date-controls{width:auto}#w .date-controls input{width:110px}
+ #w .range-controls{flex:1 1 100%;overflow-x:auto}
+ #w .metric-cards b{font-size:13px}
+ #w #brkFlow{height:480px;min-height:420px}
+ #w #brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ #w *,#w *::before,#w *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
