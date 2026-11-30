@@ -1522,6 +1522,31 @@ HTML_T = r'''
 #p6 .fs-note{font-size:11.5px;color:#9fb2c1;line-height:1.45;margin-top:7px}
 @media(max-width:900px){#p6 .fs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#p6 .fs-grid{grid-template-columns:1fr}#p6 .fs-chart{height:285px}}
 @media(max-width:680px){#p6 .fs-kpi{padding:8px}#p6 .fs-kpi .v{font-size:18px}#p6 .fs-chart{height:260px}#p6 .fs-panel{padding:6px}}
+
+/* Navegación inferior y distribuciones para pantallas móviles */
+#p6 .fs-dist-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+#p6 .fs-dist-panel{min-width:0;border:1px solid #2b4050;border-radius:11px;padding:8px;background:linear-gradient(150deg,#14232e,#101c26)}
+#p6 .fs-dist-panel h2{margin:1px 0 4px!important;font-size:11px!important}
+#p6 .fs-dist-chart{height:220px;width:100%}
+@media(max-width:900px){#p6 .fs-dist-grid{grid-template-columns:1fr 1fr}#p6 .fs-dist-panel:last-child{grid-column:1/-1}}
+@media(max-width:680px){
+ #w{display:block!important;position:relative;height:100vh;height:100dvh;padding:6px!important;overflow:hidden}
+ #w .nav{position:fixed!important;left:6px!important;right:6px!important;top:auto!important;bottom:6px!important;width:auto!important;height:56px!important;
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-around!important;gap:1px!important;
+  padding:4px!important;z-index:50;background:rgba(16,29,39,.98)!important;backdrop-filter:blur(12px);border-color:#40586a!important}
+ #w .brand{display:none!important}
+ #w .nav-group,#w .nav-bottom{display:contents!important}
+ #w .nav-heading{display:none!important}
+ #w .nav button{flex:1 1 0!important;min-width:0!important;width:auto!important;height:100%!important;padding:4px 2px!important;
+  font-size:9px!important;line-height:1.12!important;text-align:center!important;white-space:normal!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;overflow-wrap:anywhere}
+ #w .nav button.on::after{display:none!important}
+ #w .pages{height:calc(100dvh - 68px)!important;height:calc(100vh - 68px)!important;padding:0!important;overflow:hidden!important}
+ #w .view{height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;padding-bottom:8px}
+ #p6 .fs-dist-grid{grid-template-columns:1fr}
+ #p6 .fs-dist-panel:last-child{grid-column:auto}
+ #p6 .fs-dist-chart{height:210px}
+}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
@@ -1613,6 +1638,12 @@ HTML_T = r'''
  <div class="fs-panel"><h2>Valuación: Forward P/E</h2><div id="fsPe" class="fs-chart"></div></div>
  <div class="fs-panel"><h2>Precio objetivo y retorno implícito a 12 meses</h2><div id="fsTarget" class="fs-chart"></div></div>
  <div class="fs-panel"><h2>Pronóstico vs. retorno realizado a 12 meses</h2><div id="fsForecast" class="fs-chart"></div></div>
+</div>
+<h2>Distribuciones históricas</h2>
+<div class="fs-dist-grid">
+ <div class="fs-dist-panel"><h2>R² precio / EPS</h2><div id="fsR2Hist" class="fs-dist-chart"></div></div>
+ <div class="fs-dist-panel"><h2>Forward P/E</h2><div id="fsPEHist" class="fs-dist-chart"></div></div>
+ <div class="fs-dist-panel"><h2>Retorno a 12 meses: realizado vs. pronosticado</h2><div id="fsReturnHist" class="fs-dist-chart"></div></div>
 </div>
 <h2>Histórico extraído de los informes</h2>
 <div class="fs-table-wrap"><table id="fsTable" class="fs-table"></table></div>
@@ -2362,7 +2393,7 @@ function fsR2NoSolapado(rows,ventana=5){
   }
   if(x.length>=4){const c=fsCorr(x,y);if(Number.isFinite(c))valores.push(c*c);}
  }
- return {actual:valores.length?valores[valores.length-1]:NaN,mediana:fsCuantil(valores,.5),n:valores.length};
+ return {actual:valores.length?valores[valores.length-1]:NaN,mediana:fsCuantil(valores,.5),n:valores.length,serie:valores};
 }
 function fsKpi(etiqueta,valor,detalle){
  return '<div class="fs-kpi"><div class="k">'+etiqueta+'</div><div class="v">'+valor+'</div><div class="d">'+(detalle||'')+'</div></div>';
@@ -2373,7 +2404,7 @@ function renderGanancias(){
   $('fsSub').textContent='No hay una base histórica de FactSet disponible todavía.';
   $('fsStatus').textContent='La extracción se genera desde factset.py y se persiste en data/.';
   $('fsKpis').innerHTML=fsKpi('Estado','Sin datos','La base se completa en las corridas diarias de GitHub Actions.');
-  ['fsPriceEps','fsPe','fsTarget','fsForecast'].forEach(id=>Plotly.react(id,[],Object.assign({},L0,{height:260}),{responsive:true,displayModeBar:false}));
+  ['fsPriceEps','fsPe','fsTarget','fsForecast','fsR2Hist','fsPEHist','fsReturnHist'].forEach(id=>Plotly.react(id,[],Object.assign({},L0,{height:260}),{responsive:true,displayModeBar:false}));
   $('fsTable').innerHTML='<tr><td>La serie todavía no está disponible.</td></tr>';return;
  }
  const ultimo=filas[filas.length-1],fin=fsFecha(ultimo.d);
@@ -2432,11 +2463,23 @@ function renderGanancias(){
  ].join('');
  const leyenda={font:{size:10,color:'#cbd7e1'},bgcolor:'rgba(0,0,0,0)'};
  const baseLayout={...L0,margin:{l:55,r:55,t:12,b:45},legend:{orientation:'h',y:1.12,x:0,font:{size:10}},hovermode:'x unified',xaxis:{type:'date',gridcolor:'#293841',linecolor:'#293841',hoverformat:'%d/%m/%Y'},font:leyenda};
- const fechas=pDatos.map(r=>r.d);
- Plotly.react('fsPriceEps',[
+ const fechas=pDatos.map(r=>r.d),trPrecio=[
   {x:fechas,y:pDatos.map(r=>r.p),name:'Cierre S&P 500',mode:'lines',type:'scatter',line:{color:'#36b9e9',width:2},yaxis:'y',hovertemplate:'Precio: %{y:,.2f}<extra></extra>'},
   {x:fechas,y:pDatos.map(r=>r.eps),name:'EPS forward 12m',mode:'lines',type:'scatter',line:{color:'#d6aa4c',width:2},yaxis:'y2',hovertemplate:'EPS: %{y:,.2f}<extra></extra>'}
- ],{...baseLayout,yaxis:{title:'Puntos del índice',gridcolor:'#293841',tickformat:',.0f'},yaxis2:{title:'EPS (USD)',overlaying:'y',side:'right',showgrid:false,tickformat:',.1f'}},{responsive:true,displayModeBar:true,scrollZoom:true});
+ ];
+ let fechasProy=[],precioProy=[],epsProy=[],peProy=[];
+ if(ultimaEPS&&ultimoObjetivo&&eps12m!==null&&eps12m>0&&ultimaEPS.eps>0&&ultimoObjetivo.p>0&&ultimoObjetivo.t>0){
+  const baseFecha=fsFecha(ultimo.d),basePrecio=ultimoObjetivo.p,objetivoPrecio=ultimoObjetivo.t,baseEPS=ultimaEPS.eps;
+  for(let k=0;k<=12;k++){
+   const d=new Date(baseFecha);d.setUTCMonth(d.getUTCMonth()+k);
+   const f=k/12,pv=Math.exp(Math.log(basePrecio)+f*Math.log(objetivoPrecio/basePrecio));
+   const ev=Math.exp(Math.log(baseEPS)+f*Math.log(eps12m/baseEPS));
+   fechasProy.push(d.toISOString().slice(0,10));precioProy.push(pv);epsProy.push(ev);peProy.push(pv/ev);
+  }
+  trPrecio.push({x:fechasProy,y:precioProy,name:'Escenario: objetivo FactSet',mode:'lines',type:'scatter',line:{color:'#36b9e9',width:2,dash:'dot'},yaxis:'y',hovertemplate:'Objetivo: %{y:,.0f}<extra></extra>'});
+  trPrecio.push({x:fechasProy,y:epsProy,name:'Escenario: EPS forward',mode:'lines',type:'scatter',line:{color:'#d6aa4c',width:2,dash:'dot'},yaxis:'y2',hovertemplate:'EPS proyectado: %{y:,.2f}<extra></extra>'});
+ }
+ Plotly.react('fsPriceEps',trPrecio,{...baseLayout,yaxis:{title:'Puntos del índice',gridcolor:'#293841',tickformat:',.0f'},yaxis2:{title:'EPS (USD)',overlaying:'y',side:'right',showgrid:false,tickformat:',.1f'}},{responsive:true,displayModeBar:true,scrollZoom:true});
  const xPE=peDatos.map(r=>r.d);
  const bandas=peDatos.map(()=>p10);
  const alto=peDatos.map(()=>p90);
@@ -2446,6 +2489,7 @@ function renderGanancias(){
   {x:xPE,y:peValores,name:'Forward P/E',mode:'lines',line:{color:'#bba0ef',width:1.8},hovertemplate:'Forward P/E: %{y:.1f}x<extra></extra>'},
   {x:xPE,y:peDatos.map(()=>p50),name:'Mediana',mode:'lines',line:{color:'#cbd7e1',width:1,dash:'dash'},hoverinfo:'skip'}
  ];
+ if(peProy.length)trazasPE.push({x:fechasProy,y:peProy,name:'P/E implícito al objetivo',mode:'lines',line:{color:'#efbd4e',width:2,dash:'dot'},hovertemplate:'P/E proyectado: %{y:.1f}x<extra></extra>'});
  Plotly.react('fsPe',trazasPE,{...baseLayout,margin:{l:45,r:12,t:12,b:45},yaxis:{title:'Múltiplo',ticksuffix:'x',gridcolor:'#293841',tickformat:'.1f'}},{responsive:true,displayModeBar:true,scrollZoom:true});
  const objetivos=datos.filter(r=>r.p!==null&&r.t!==null);
  Plotly.react('fsTarget',[
@@ -2456,6 +2500,13 @@ function renderGanancias(){
   {x:pares.map(x=>x.d),y:pares.map(x=>x.f),name:'Pronóstico FactSet',mode:'lines+markers',type:'scatter',line:{color:'#36b9e9',width:1.5,dash:'dash'},marker:{size:4},hovertemplate:'Pronóstico: %{y:.1f}%<extra></extra>'},
   {x:pares.map(x=>x.d),y:pares.map(x=>x.a),name:'Retorno realizado',mode:'lines+markers',type:'scatter',line:{color:'#d6aa4c',width:1.7},marker:{size:4},hovertemplate:'Realizado: %{y:.1f}%<extra></extra>'}
  ],{...baseLayout,margin:{l:55,r:12,t:12,b:45},yaxis:{title:'Retorno de precio a 12 meses',ticksuffix:'%',gridcolor:'#293841',zeroline:true,zerolinecolor:'#7e8c97'}},{responsive:true,displayModeBar:true,scrollZoom:true});
+ const histLayout={...baseLayout,margin:{l:38,r:8,t:8,b:40},showlegend:false,xaxis:{gridcolor:'#293841'},yaxis:{title:'Frecuencia',gridcolor:'#293841'},bargap:.06};
+ Plotly.react('fsR2Hist',[{x:r2.serie,type:'histogram',name:'R² móvil',nbinsx:14,marker:{color:'#8e83c5'},hovertemplate:'R²: %{x:.2f}<br>Frecuencia: %{y}<extra></extra>'}],{...histLayout,xaxis:{...histLayout.xaxis,title:'R²',range:[0,1]}},{responsive:true,displayModeBar:true});
+ Plotly.react('fsPEHist',[{x:peValores,type:'histogram',name:'Forward P/E',nbinsx:18,marker:{color:'#bba0ef'},hovertemplate:'Forward P/E: %{x:.1f}x<br>Frecuencia: %{y}<extra></extra>'}],{...histLayout,xaxis:{...histLayout.xaxis,title:'Forward P/E'}},{responsive:true,displayModeBar:true});
+ Plotly.react('fsReturnHist',[
+  {x:pares.map(x=>x.f),type:'histogram',name:'Pronosticado',nbinsx:16,opacity:.55,marker:{color:'#36b9e9'}},
+  {x:pares.map(x=>x.a),type:'histogram',name:'Realizado',nbinsx:16,opacity:.55,marker:{color:'#d6aa4c'}}
+ ],{...histLayout,barmode:'overlay',showlegend:true,legend:{orientation:'h',y:1.15,x:0,font:{size:9}},xaxis:{...histLayout.xaxis,title:'Retorno a 12 meses (%)'}},{responsive:true,displayModeBar:true});
  const filasTabla=datos.slice().reverse();
  const escURL=u=>/^https:\/\/(?:advantage|insight)\.factset\.com\//i.test(String(u||''))?String(u):'';
  $('fsTable').innerHTML='<thead><tr><th>Fecha</th><th>Precio</th><th>EPS forward</th><th>Forward P/E</th><th>Objetivo 12m</th><th>Retorno implícito</th><th>CY actual</th><th>CY siguiente</th><th>Control</th><th>Informe</th></tr></thead><tbody>'+
@@ -2476,7 +2527,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
-  if(tab===6&&F.rows&&F.rows.length)renderGanancias();
+  if(tab===6&&F.rows&&F.rows.length)['fsPriceEps','fsPe','fsTarget','fsForecast','fsR2Hist','fsPEHist','fsReturnHist'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});
 });});
 sync();render();animarCartera();
 })();
