@@ -77,9 +77,9 @@ class PreciosTests(unittest.TestCase):
 
         self.assertTrue(fake.kwargs["actions"])
         self.assertEqual(len(precios["a"]["SPY"]["c"]), 60)
-        self.assertEqual(len(precios["a"]["SPY"]["d"]), 60)
+        self.assertEqual(precios["a"]["SPY"]["d"], [[40, 1.25]])
+        self.assertNotIn("v", precios["a"]["SPY"])
         self.assertAlmostEqual(precios["a"]["SPY"]["c"][40], 100)
-        self.assertAlmostEqual(precios["a"]["SPY"]["d"][40], 1.25)
 
 
 class ProcesamientoSpyTests(unittest.TestCase):
@@ -1233,13 +1233,13 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
-        self.assertNotIn('class="delta-help"', source)
-        self.assertNotIn('id="deltaHint"', source)
-        self.assertNotIn(".delta-help", source)
-        self.assertNotIn(".delta-note", source)
-        self.assertIn("Δ '+nmK(C.dA)+' − '+nmK(C.dB)", source)
+        self.assertIn(".delta-help{", source)
+        self.assertIn("const ayudaDelta='Δ = '+nmK(C.dA)+' − '+nmK(C.dB)", source)
+        self.assertIn('">Δ <span class="delta-help"', source)
         self.assertIn("Correlación vs. '+nmK(ref)", source)
         self.assertIn("Beta vs. '+nmK(ref)", source)
+        self.assertNotIn("['Asignación','asig'", source)
+        self.assertNotIn("['Negociado promedio", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1249,11 +1249,15 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertIn('data-period="'+periodo+'"', source)
         self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
+        self.assertIn("else if(periodo==='1d')ca=Math.max(cb-1", source)
         self.assertIn("lgx=!!sv.lgx", source)
         self.assertIn("Object.assign({},C,{lgx:lgx,fee:C.fee})", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
         self.assertIn("fee:.1815", source)
+        self.assertIn("retention:65", source)
+        self.assertIn("$('retention').onchange", source)
+        self.assertIn("Object.keys(cache).forEach(k=>delete cache[k])", source)
         self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
 
@@ -1306,3 +1310,128 @@ class CacheYRiesgoTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
+    def test_indice_neto_acepta_dividendos_en_formato_disperso(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function indiceNeto(close,dividendos,retencion=.65){")
+        fin = source.index("\\nfunction ser(k)", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + "\\nconst denso=indiceNeto([100,100,110],[0,10,0],.65);"
+            + "const disperso=indiceNeto([100,100,110],[[1,10]],.65);"
+            + "console.log(JSON.stringify({d:Array.from(denso),s:Array.from(disperso)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["d"], valores["s"])
+        self.assertTrue(math.isclose(valores["s"][1], 106.5, rel_tol=1e-12))
+        self.assertTrue(math.isclose(valores["s"][2], 117.15, rel_tol=1e-12))
+
+    def test_retencion_editable_modifica_la_serie_neta(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function indiceNeto(close,dividendos,retencion=.65){")
+        fin = source.index("\\nfunction planManual()", inicio)
+        funciones = source[inicio:fin]
+        inicio_ser = funciones.index("function ser(k){")
+        script = (
+            "const N=3, C={retention:65}, PX={a:{SPY:{s:0,c:[100,100,110],d:[[1,10]]}}};"
+            "const cache={};const fin=o=>o;"
+            + funciones[:inicio_ser + 0].replace("function fin(o){return o;}","")
+            + funciones[inicio_ser:]
+            + "\\nconst a=Array.from(ser('SPY').p);"
+            + "C.retention=50;delete cache.SPY;const b=Array.from(ser('SPY').p);"
+            + "console.log(JSON.stringify({a:a,b:b}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(valores["a"][1], 106.5, rel_tol=1e-12))
+        self.assertTrue(math.isclose(valores["b"][1], 105, rel_tol=1e-12))
+        self.assertNotEqual(valores["a"][2], valores["b"][2])
+
+    def test_rendimiento_anual_y_riesgo_no_se_muestran_en_muestras_cortas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const TS=[Date.UTC(2026,0,1),Date.UTC(2026,0,2),Date.UTC(2026,0,3),Date.UTC(2026,0,4),Date.UTC(2026,0,5),Date.UTC(2026,0,6)];"
+            "const w={S:60,Q:25,B:15};"
+            "const PX={m:{A:{v:1},B:{v:1}}};"
+            "const price={A:[100,101,99,102,101,103],B:[100,100,101,100,102,101]};"
+            "const get=k=>({s:0,p:price[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + "\\nconst r=stats(['A','B'],0,5,'B').res.A;"
+            + "console.log(JSON.stringify(r));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(math.isnan(valores["ann"]))
+        self.assertTrue(math.isnan(valores["dsd"]))
+        self.assertTrue(math.isnan(valores["rr"]))
+        self.assertTrue(math.isnan(valores["cor"]))
+        self.assertTrue(math.isnan(valores["beta"]))
+
+    def test_selector_de_frecuencia_aplica_tolerancia_y_desempata_por_menos_rebalanceos(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function elegirFrecuenciaOptima(W,returns,days,first){")
+        fin = source.index("\\nfunction cart(){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const C={fee:.1815};"
+            "const metricOpt=(w,r,d,f,p)=>{"
+            "const score=p.kind==='daily'?.75:p.kind==='none'?.74:.60;"
+            "const count=p.kind==='daily'?200:p.kind==='none'?0:30;"
+            "return {cagr:score,downsideVol:1,transactionCostInitialPct:0,grossTradedInitial:0,rebalanceCount:count};};"
+            + funcion
+            + "\\nconst elegido=elegirFrecuenciaOptima([.6,.25,.15],[[0],[0],[0]],365.25,0);"
+            + "console.log(JSON.stringify(elegido));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        elegido = json.loads(resultado.stdout)
+        self.assertEqual(elegido["label"], "Sin rebalanceo")
+        self.assertEqual(elegido["rebalanceCount"], 0)
+        self.assertEqual(len(elegido["ranking"]), 15)
+
+    def test_selector_no_prioriza_menos_rebalanceos_fuera_de_la_tolerancia(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function elegirFrecuenciaOptima(W,returns,days,first){")
+        fin = source.index("\\nfunction cart(){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const C={fee:.1815};"
+            "const metricOpt=(w,r,d,f,p)=>{"
+            "const score=p.kind==='daily'?.75:p.kind==='none'?.70:.60;"
+            "const count=p.kind==='daily'?200:p.kind==='none'?0:30;"
+            "return {cagr:score,downsideVol:1,transactionCostInitialPct:0,grossTradedInitial:0,rebalanceCount:count};};"
+            + funcion
+            + "\\nconst elegido=elegirFrecuenciaOptima([.6,.25,.15],[[0],[0],[0]],365.25,0);"
+            + "console.log(JSON.stringify(elegido));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        elegido = json.loads(resultado.stdout)
+        self.assertEqual(elegido["label"], "Diario")
+        self.assertEqual(elegido["rebalanceCount"], 200)
+
+    def test_edad_de_datos_cuenta_sesiones_nyse_y_excluye_feriados(self):
+        self.assertEqual(app.dias_habiles_eeuu(
+            datetime.date(2023, 6, 30), datetime.date(2023, 7, 5)
+        ), 2)
+        self.assertEqual(app.dias_habiles_eeuu(
+            datetime.date(2023, 11, 22), datetime.date(2023, 11, 27)
+        ), 2)
+
