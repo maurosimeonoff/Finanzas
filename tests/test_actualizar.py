@@ -563,7 +563,7 @@ class CNBCWebTests(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the embedded optimizer")
 class FronteraTests(unittest.TestCase):
-    def test_frontier_is_refined_and_excludes_cartera_even_for_short_ranges(self):
+    def test_frontier_is_refined_and_excludes_cartera_and_rechaza_muestras_cortas(self):
         js = r"""
 let source = '';
 process.stdin.setEncoding('utf8');
@@ -574,17 +574,27 @@ process.stdin.on('end', () => {
   const start = script.indexOf('const OPT_BASE=');
   const end = script.indexOf('function drawMarkowitz(', start);
   const C = {x: '', fee: 0.1815};
-  const prices = {
-    SPY: [100, 102, 101, 104],
-    QQQ: [100, 103, 105, 107],
-    'BRK-A': [100, 101, 100.5, 102],
-    IWM: [100, 99, 102, 104]
-  };
-  const TS = prices.SPY.map((_, i) => Date.UTC(2026, 0, i + 1));
+  const prices = {SPY:[100],QQQ:[100],'BRK-A':[100],IWM:[100]};
+  const TS = [];
+  let day = new Date(Date.UTC(2024, 0, 2));
+  while (TS.length < 282) {
+    const wd=day.getUTCDay();
+    if (wd!==0 && wd!==6) TS.push(day.getTime());
+    day.setUTCDate(day.getUTCDate()+1);
+  }
+  for (let i=1;i<TS.length;i++) {
+    const r=[
+      [-.010,.012,.004,-.006][i%4],
+      [-.015,.009,.006,-.003][i%4],
+      [-.006,.008,-.002,.004][i%4],
+      [-.012,.015,-.004,.007][i%4]
+    ];
+    ['SPY','QQQ','BRK-A','IWM'].forEach((k,j)=>prices[k].push(prices[k][i-1]*(1+r[j])));
+  }
   const MO = TS.map(d => new Date(d).getUTCMonth() + 1);
   const get = key => ({s: 0, p: prices[key]});
   const markowitz = new Function('C', 'TS', 'MO', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, MO, get);
-  const result = markowitz(0, 3);
+  const result = markowitz(0, TS.length-1);
   if (result.keys.includes('CG') || result.keys.length !== 3) throw new Error('Cartera entró en la optimización');
   if (result.points.length <= result.basePoints.length) throw new Error('La frontera no agregó refinamiento');
   for (const p of result.frontier) for (const q of result.points) {
@@ -594,7 +604,8 @@ process.stdin.on('end', () => {
   }
   C.x = 'IWM';
   const short = markowitz(0, 1);
-  if (!short.keys.includes('IWM') || short.n !== 1) throw new Error('Falló el caso corto o el activo Otro');
+  if (!short.short || !short.keys.includes('IWM') || short.n !== 1)
+    throw new Error('Falló el rechazo de muestra corta o el activo Otro');
 });
 """
         subprocess.run(
