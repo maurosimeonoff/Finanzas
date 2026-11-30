@@ -197,7 +197,7 @@ Trabajar exclusivamente sobre una rama, leer primero `ESPECIFICACION.md` y esta 
 
 ### Alcance incorporado
 - Motor independiente `factset.py` para descubrir informes, descargar PDF, extraer fecha, precio, Forward P/E, EPS, objetivo, retorno y crecimiento CY; mantiene el histórico y la caché en el repositorio, sin Google Drive.
-- Reconstrucción inicial desde el 01/01/2012. Se conserva el avance por lotes y cada corrida incremental continúa las fechas pendientes.
+- Reconstrucción inicial desde el 01/04/2011, fecha alineada con el lanzamiento de Earnings Insight informado en 2011. Se conserva el avance por lotes y cada corrida incremental continúa las fechas pendientes.
 - Reconsulta de los últimos 21 días para capturar revisiones. La versión del parser permite invalidar resultados de parseo previos.
 - Deduplicación por fecha con prioridad a consistencia, completitud y revisión.
 - Auditoría que conserva movimientos extremos verificados y excluye precios no verificables o incompatibles con el EPS forward de vecinos verificados.
