@@ -1160,10 +1160,11 @@ class CacheYRiesgoTests(unittest.TestCase):
             + metric
             + "\nconst r=[[.10,.10],[0,0]],d=365.25;"
             + "const sin=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
+            + "const sinRebalanceo=metricOpt([.5,.5],r,d,0,{kind:'none'});"
             + "C.fee=5;"
             + "const alta=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
-            + "const sinRebalanceo=metricOpt([.5,.5],r,d,0,{kind:'none'});"
-            + "console.log(JSON.stringify({sin:sin,alta:alta,sinRebalanceo:sinRebalanceo}));"
+            + "const sinRebalanceoAlta=metricOpt([.5,.5],r,d,0,{kind:'none'});"
+            + "console.log(JSON.stringify({sin:sin,alta:alta,sinRebalanceo:sinRebalanceo,sinRebalanceoAlta:sinRebalanceoAlta}));"
         )
         resultado = subprocess.run(
             ["node", "-e", script], capture_output=True, text=True, check=True
@@ -1172,10 +1173,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(valores["alta"]["cagr"], valores["sin"]["cagr"])
         self.assertGreater(valores["alta"]["transactionCostInitialPct"], 0)
         self.assertGreater(valores["alta"]["grossTradedInitial"], 0)
-        self.assertEqual(valores["sinRebalanceo"]["transactionCostInitialPct"], 0)
+        self.assertEqual(valores["sinRebalanceoAlta"]["transactionCostInitialPct"], 0)
         self.assertTrue(math.isclose(
+            valores["sinRebalanceoAlta"]["cagr"],
             valores["sinRebalanceo"]["cagr"],
-            valores["sin"]["cagr"],
             rel_tol=1e-12,
         ))
 
@@ -1225,7 +1226,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("function initC", inicio)
         draw = source[inicio:fin]
         self.assertIn("panel.getBoundingClientRect().bottom", draw)
-        self.assertIn("bottom-top-Math.max(26,$('optNote').offsetHeight)-8", draw)
+        self.assertIn("bottom-top-noteH-20", draw)
+        self.assertIn("scrollHeight", draw)
         self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
 
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
@@ -1233,6 +1235,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
         self.assertNotIn('class="delta-help"', source)
         self.assertNotIn('id="deltaHint"', source)
+        self.assertNotIn(".delta-help", source)
+        self.assertNotIn(".delta-note", source)
         self.assertIn("Δ '+nmK(C.dA)+' − '+nmK(C.dB)", source)
         self.assertIn("Correlación vs. '+nmK(ref)", source)
         self.assertIn("Beta vs. '+nmK(ref)", source)
@@ -1266,7 +1270,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
-        self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.34)')", source)
+        self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.40)')", source)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()

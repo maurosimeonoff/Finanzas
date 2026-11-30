@@ -1240,7 +1240,7 @@ HTML_T = r'''
 #ct{flex:0 0 auto}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
-.delta-help{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:3px;border:1px solid var(--t3);border-radius:50%;font-size:9px;line-height:1;font-weight:700;color:var(--t2);vertical-align:1px;cursor:help}
+
 #w .cmp th,#w .cmp td{white-space:nowrap;padding:2px 3px;font-size:11.5px;line-height:1.22}#w .cmp td:first-child,#w .cmp th:first-child{white-space:normal}
 #w .cmp h2{margin-bottom:4px}#w #cd{font-size:11px;line-height:1.25;color:var(--t2)}
 #opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
@@ -1396,7 +1396,7 @@ HTML_T = r'''
 .nav-heading{padding:8px 10px 3px;color:#8ea5b6;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .nav-group button{padding-left:19px!important}
 .nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(142,165,182,.18)}
-.delta-note{margin:5px 2px 8px;padding:7px 9px;border-left:2px solid var(--ac);border-radius:4px;background:rgba(239,189,78,.09);color:#e8d8b5;font-size:11.5px;line-height:1.35}
+
 
 
 .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap;padding:0 0 7px;min-width:0}
@@ -1411,7 +1411,7 @@ HTML_T = r'''
 #optControls label{white-space:nowrap}
 .range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:2px;overflow:hidden;white-space:nowrap;padding:0;scrollbar-width:none}
 .range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:4px 5px;cursor:pointer;transition:all .14s}
-#optNote{flex:0 0 auto;min-height:30px;max-height:54px;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#aebfcb}
+#optNote{flex:0 0 auto;min-height:30px;max-height:none;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#aebfcb}
 .opt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
 .opt-head>h2{margin:2px 0 4px!important}
 @media(max-width:1180px){.chart-tools{gap:3px}.date-controls input{width:88px}.range-controls button{padding:4px 4px;font-size:10px}}
@@ -1817,13 +1817,29 @@ function markowitz(a,b){
     best:best,days:days,n:n,first:first,returns:returns};
 }
 function drawMarkowitz(a,b){
-  const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
-  const noteH=Math.max(30,$('optNote').offsetHeight||36);
-  const h=window.innerWidth<=900?260:Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
-  $('opt').style.height=h+'px';
   const result=markowitz(a,b);
-  if(!result){$('optNote').textContent='Faltan datos de precios para la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;}
-  if(result.short){$('optNote').textContent='No hay intervalos suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;}
+  if(!result){
+    $('optNote').textContent='Faltan datos de precios para la optimización.';
+    const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
+    const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
+    const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+    $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
+  }
+  if(result.short){
+    $('optNote').textContent='No hay intervalos suficientes en el rango elegido.';
+    const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
+    const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
+    const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+    $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
+  }
+  const costo=fmtN(result.best.transactionCostInitialPct||0,3);
+  $('optNote').textContent='Regla: '+(REBALANCE_PLAN.label||'sin definir')+' · Fricción: '+fmtN(C.fee,4)+'% por USD operado · Costo acumulado del óptimo: '+costo+'% del capital inicial.'
+    +(result.n===1?' Muestra de una rueda: resultado orientativo.'
+      :result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
+  const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
+  const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
+  const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
+  $('opt').style.height=h+'px';
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first);if(!m)return null;
     return {
@@ -1865,10 +1881,6 @@ function drawMarkowitz(a,b){
     xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}},
     yaxis:{title:{text:'Retorno anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}}
   }),{displayModeBar:false,responsive:true});
-  const costo=fmtN(result.best.transactionCostInitialPct||0,3);
-  $('optNote').textContent='Regla: '+(REBALANCE_PLAN.label||'sin definir')+' · Fricción: '+fmtN(C.fee,4)+'% por USD operado · Costo acumulado del óptimo: '+costo+'% del capital inicial.'
-    +(result.n===1?' Muestra de una rueda: resultado orientativo.'
-      :result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
 }
 function initC(){
   cmpOK=true;
