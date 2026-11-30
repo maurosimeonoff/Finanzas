@@ -1079,8 +1079,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         payload = app.leer_cache()
         html = app.renderizar_payload(payload)
         script = html.split("<script>", 1)[1].split("</script>", 1)[0]
-        js = "new Function(" + json.dumps(script) + ");"
-        subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True)
+        runner = (
+            "let source='';process.stdin.setEncoding('utf8');"
+            "process.stdin.on('data',chunk=>source+=chunk);"
+            "process.stdin.on('end',()=>new Function(source));"
+        )
+        subprocess.run(
+            ["node", "-e", runner], input=script, capture_output=True, text=True, check=True
+        )
 
     def test_indice_de_retornos_reinvierte_el_65_por_ciento_del_dividendo(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1218,7 +1224,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('class="delta-help"', source)
         self.assertIn('id="deltaHint"', source)
         self.assertIn('aria-expanded="false"', source)
-        self.assertIn("Δ = primer activo seleccionado", source)
+        self.assertIn("Δ = Cartera − SPY por defecto", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1267,7 +1273,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
-        self.assertIn("La cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
+        self.assertIn("la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
         self.assertIn("Correlación y beta se calculan siempre contra Cartera", source)
 
 
