@@ -1291,6 +1291,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
         self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.40)')", source)
+        self.assertIn("'Variación interanual'", source)
+        self.assertIn("'% interanual'", source)
+        self.assertNotIn("i.a.", source)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1310,6 +1313,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
+        self.assertIn('id="nav6"', source)
+        self.assertIn('id="p6"', source)
+        self.assertIn('id="ddChart"', source)
+        self.assertIn('function dibujarRankingRebalanceo()', source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
         self.assertIn("se comparan 15 reglas históricas", source)
