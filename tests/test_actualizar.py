@@ -47,6 +47,39 @@ class PreciosTests(unittest.TestCase):
         self.assertNotEqual(precios["m"]["BRK-A"]["v"], 10 + 15_000)
         self.assertNotIn("BRK-B", precios["a"])
 
+    def test_bajar_precios_conserva_cierre_y_dividendos_por_rueda(self):
+        fechas = pd.date_range("2026-01-01", periods=60)
+        activos = {}
+        for ticker, precio in (("SPY", 100), ("QQQ", 200), ("BRK-A", 300)):
+            dividendos = np.zeros(60)
+            if ticker == "SPY":
+                dividendos[40] = 1.25
+            activos[ticker] = pd.DataFrame(
+                {
+                    "Adj Close": np.full(60, precio),
+                    "Close": np.full(60, precio),
+                    "Dividends": dividendos,
+                    "Volume": np.full(60, 1000),
+                },
+                index=fechas,
+            )
+        df = pd.concat(activos, axis=1)
+
+        class FakeYFinance:
+            def download(self, *args, **kwargs):
+                self.kwargs = kwargs
+                return df
+
+        fake = FakeYFinance()
+        with patch.object(app, "_yf", return_value=fake):
+            precios = app.bajar_precios(["SPY", "QQQ", "BRK-A"], app.NOMBRES_ETF, [])
+
+        self.assertTrue(fake.kwargs["actions"])
+        self.assertEqual(len(precios["a"]["SPY"]["c"]), 60)
+        self.assertEqual(len(precios["a"]["SPY"]["d"]), 60)
+        self.assertAlmostEqual(precios["a"]["SPY"]["c"][40], 100)
+        self.assertAlmostEqual(precios["a"]["SPY"]["d"][40], 1.25)
+
 
 class ProcesamientoSpyTests(unittest.TestCase):
     def workbook(self, rows):
@@ -1042,9 +1075,54 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("['Volatilidad anual','vol'", html)
         self.assertIn("const D=", html)
 
+    def test_javascript_de_la_pagina_generada_compila_completo(self):
+        payload = app.leer_cache()
+        html = app.renderizar_payload(payload)
+        script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+        js = "new Function(" + json.dumps(script) + ");"
+        subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True)
+
+    def test_indice_de_retornos_reinvierte_el_65_por_ciento_del_dividendo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function indiceNeto(close,dividendos,retencion=.65){")
+        fin = source.index("\nfunction ser(k)", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + "\nconst p=indiceNeto([100,100,110],[0,10,0],.65);"
+            + "console.log(JSON.stringify(Array.from(p)));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        precios = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(precios[1], 106.5, rel_tol=1e-12))
+        self.assertTrue(math.isclose(precios[2], 117.15, rel_tol=1e-12))
+
+    def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        fin = source.index("\nfunction fronteraEficiente", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const C={fee:.1815},MO=[1,1,2],YM=[24300,24300,24301],WK=[1,1,2];"
+            + funcion
+            + "\nconst r=[[.10,.10],[0,0]],d=365.25;"
+            + "const none=metricOpt([.5,.5],r,d,0,{kind:'none'});"
+            + "const monthly=metricOpt([.5,.5],r,d,0,{kind:'months',months:1});"
+            + "const daily=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
+            + "console.log(JSON.stringify({none:none.cagr,monthly:monthly.cagr,daily:daily.cagr}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertGreater(valores["none"], valores["monthly"])
+        self.assertGreater(valores["monthly"], valores["daily"])
+
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1065,7 +1143,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_friccion_se_aplica_en_el_cambio_de_mes_y_reduce_el_cagr(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
@@ -1088,7 +1166,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
@@ -1182,14 +1260,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="restore"', source)
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
-        self.assertIn("function cart(){  // rebalanceo mensual", source)
+        self.assertIn("function cart(){  // rebalanceo mensual configurable", source)
         self.assertIn("vmTeorico", source)
         self.assertIn("stats(keys,ca,cb,'CG')", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
-        self.assertIn("La cartera global rebalancea mensualmente", source)
+        self.assertIn("La cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
         self.assertIn("Correlación y beta se calculan siempre contra Cartera", source)
 
 
