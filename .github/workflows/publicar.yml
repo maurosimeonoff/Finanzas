@@ -6,15 +6,23 @@ on:
       - main
     paths:
       - actualizar.py
+      - factset.py
       - tests/**
       - README.md
+      - ESPECIFICACION.md
+      - AUDITORIA_Y_PROPUESTA.md
+      - .github/workflows/reconstruir-factset.yml
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
   pull_request:
     paths:
       - actualizar.py
+      - factset.py
       - tests/**
       - README.md
+      - ESPECIFICACION.md
+      - AUDITORIA_Y_PROPUESTA.md
+      - .github/workflows/reconstruir-factset.yml
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
 
@@ -36,7 +44,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml pypdf
+        run: pip install -q pandas numpy requests openpyxl lxml pypdf pdfplumber
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Regenerar interfaz con el último conjunto de datos validado
