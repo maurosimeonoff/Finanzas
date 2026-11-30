@@ -1484,10 +1484,14 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
         inicio = source.index("function planManual(){")
         fin = source.index("\nfunction cart(){", inicio)
         funciones = source[inicio:fin]
+        inicio_metricas = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
+        fin_metricas = source.index("\nfunction fronteraEficiente", inicio_metricas)
+        funciones_metricas = source[inicio_metricas:fin_metricas]
         script = (
             "let C={fee:.1815},MO=[],YM=[],WK=[];"
             "for(let i=0;i<=100;i++){MO[i]=i%12+1;YM[i]=Math.floor(i/21);WK[i]=Math.floor(i/5);}"
             + funciones
+            + funciones_metricas
             + "const n=100,rs=[Array.from({length:n},(_,i)=>i%5===0?-.01:.003),"
             + "Array.from({length:n},(_,i)=>i%6===0?-.008:.002),"
             + "Array.from({length:n},(_,i)=>i%8===2?-.006:.004)];"
