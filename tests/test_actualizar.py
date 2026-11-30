@@ -1291,7 +1291,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
         self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.40)')", source)
-        self.assertIn("'Variación interanual'", source)
+        self.assertIn("Variación interanual</th>", source)
         self.assertIn("'% interanual'", source)
         self.assertNotIn("i.a.", source)
 
