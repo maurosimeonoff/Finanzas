@@ -1063,6 +1063,29 @@ class CacheYRiesgoTests(unittest.TestCase):
         ))
         self.assertNotIn("vol:", funcion)
 
+    def test_friccion_se_aplica_en_el_cambio_de_mes_y_reduce_el_cagr(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias,first){")
+        fin = source.index("\nfunction fronteraEficiente", inicio)
+        metric = source[inicio:fin]
+        script = (
+            "const MO=[1,1,2];"
+            + "const conCosto=new Function('C','MO',"
+            + repr(metric)
+            + " + '; return metricOpt;')({fee:0.1815},MO);"
+            + "const sinCosto=new Function('C','MO',"
+            + repr(metric)
+            + " + '; return metricOpt;')({fee:0},MO);"
+            + "console.log(JSON.stringify({con:conCosto([.5,.5],[[.10,0],[0,0]],365.25,0),"
+            + "sin:sinCosto([.5,.5],[[.10,0],[0,0]],365.25,0)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertLess(valores["con"]["cagr"], valores["sin"]["cagr"])
+
+
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias,first){")
@@ -1115,7 +1138,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
         self.assertIn('class="delta-help"', source)
-        self.assertIn('title="Δ = Cartera − SPY."', source)
+        self.assertIn('id="deltaHint"', source)
+        self.assertIn('aria-expanded="false"', source)
+        self.assertIn("Δ = primer activo seleccionado", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1123,16 +1148,24 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
-        self.assertIn("function aplicarPeriodo(periodo){", source)
+        self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
         self.assertIn("lgx=!!sv.lgx", source)
-        self.assertIn("Object.assign({},C,{lgx:lgx})", source)
+        self.assertIn("Object.assign({},C,{lgx:lgx,fee:C.fee})", source)
+        self.assertIn('id="dateFrom"', source)
+        self.assertIn('id="dateTo"', source)
+        self.assertIn("fee:.1815", source)
+        self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
 
-    def test_sankey_de_resultados_tiene_columnas_fijas_y_tarjetas_de_resumen(self):
+    def test_sankey_de_resultados_usa_unidades_uniformes_y_etiquetas_en_tres_lineas(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("summary.style.display='grid'", source)
-        self.assertIn('class="brk-kpi"', source)
+        self.assertNotIn('id="brkSummary"', source)
+        self.assertNotIn('class="brk-kpi"', source)
+        self.assertIn("miles de millones de USD (G USD)", source)
+        self.assertIn("fmtG(current)", source)
+        self.assertIn("toFixed(1)", source)
+        self.assertIn("window.innerHeight-(compacto?210:165)", source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
@@ -1141,11 +1174,23 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("--bg:#09131c;--sf:#111e29", source)
-        self.assertIn("PORTFOLIO LAB", source)
+        self.assertIn('<div class="brand">Finanzas</div>', source)
+        self.assertNotIn("PORTFOLIO LAB", source)
+        self.assertIn('nav-heading">Global', source)
+        self.assertIn('nav-heading">Berkshire Hathaway', source)
+        self.assertIn("nav-bottom", source)
+        self.assertIn('id="restore"', source)
+        self.assertIn("turnover=v.reduce", source)
+        self.assertIn("animarCartera();", source)
+        self.assertIn("function cart(){  // rebalanceo mensual", source)
+        self.assertIn("vmTeorico", source)
+        self.assertIn("stats(keys,ca,cb,'CG')", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
-        self.assertIn("#brkSummary strong{display:block", source)
+        self.assertIn("#p3 .method-grid .mt:hover", source)
+        self.assertIn("La cartera global rebalancea mensualmente", source)
+        self.assertIn("Correlación y beta se calculan siempre contra Cartera", source)
 
 
 if __name__ == "__main__":
