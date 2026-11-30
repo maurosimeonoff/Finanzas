@@ -9,6 +9,7 @@ Herramienta de análisis bursátil, confiable y reproducible, que:
 1. Descompone económicamente una cartera de **SPY + QQQ + BRK** (sin doble conteo) en las empresas que contiene.
 2. Compara activos y la cartera con series históricas y estadísticos, y optimiza ponderaciones por **rendimiento anual / volatilidad negativa**.
 3. Se publica sola todos los días en GitHub Pages y también corre en Google Colab.
+4. Incluye la solapa **Ganancias futuras** con histórico interactivo de FactSet Earnings Insight.
 
 Prioridades, en orden: exactitud financiera, integridad de datos, corrección matemática, ausencia de sesgo de anticipación, robustez operativa, eficiencia y diseño. Es también una pieza de portafolio profesional: la estética y la novedad importan, pero nunca prevalecen sobre la calidad de los datos y los cálculos.
 
@@ -59,7 +60,7 @@ Regla: **una sola fuente de código por dominio**. `actualizar.py` es la fuente 
 - **Caída máxima y distancia al máximo:** medidas dentro del rango elegido; el pico es el máximo del propio rango.
 - **Rango común:** con "Todo", todos los activos se comparan desde la fecha del activo más joven (cuello de botella).
 - **Cartera:** rebalanceo configurable: sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 o 12 meses, o por desvío acumulado. El umbral mide la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio. **No es una banda individual de ±5 puntos porcentuales por activo.**
-- **Selección de frecuencia histórica:** compara 15 candidatas. Maximiza rendimiento anual / volatilidad negativa después de costos. Las reglas cuyo puntaje quede a menos de **0.02 unidades del máximo** forman el grupo comparable; dentro de ese grupo se elige la de menos rebalanceos y, si también empatan en cantidad, la de mayor puntaje. El rótulo visible es "Mejor resultado histórico". Es selección dentro de muestra, no predice el futuro y puede sobreajustarse; no debe describirse como frecuencia óptima universal.
+- **Selección de frecuencia histórica:** compara y muestra un ranking de 15 candidatas con la fricción vigente. Maximiza rendimiento anual / volatilidad negativa después de costos. Las reglas cuyo puntaje quede a menos de **0.02 unidades del máximo** forman el grupo comparable; dentro de ese grupo se elige la de menos rebalanceos y, si también empatan en cantidad, la de mayor puntaje. El ranking informa puntaje, rendimiento, volatilidad negativa, rebalanceos y costo acumulado; resalta la regla aplicada. Es selección dentro de muestra, no predice el futuro y puede sobreajustarse.
 - **Fricción:** **0.1815% sobre el monto bruto operado** (compras + ventas), editable y aplicada en cada rebalanceo. Es un supuesto integral del modelo, no una tarifa verificada; debe representar comisiones, derechos, impuestos y diferencial de compra y venta.
 - **Optimización de ponderaciones:** nube factible en malla de 5% (refinamiento local a 1%), frontera no dominada en (volatilidad negativa, rendimiento anual), mejor resultado por el puntaje. Sin posiciones cortas. Combina SPY, QQQ, BRK y el activo de "Otro"; excluye Cartera. Requiere al menos un año de historia y 20 ruedas.
 - La cartera de referencia no incluye costo de entrada inicial y no se aplica fricción a SPY/QQQ/BRK individuales: comparación simplificada, documentada.
@@ -67,16 +68,22 @@ Regla: **una sola fuente de código por dominio**. `actualizar.py` es la fuente 
 
 ## 6. Interfaz y estilo
 
-- **Estructura:** barra de navegación de una palabra: Cartera, Comparativa, Privados, Resultados, Metodología. Una pantalla por solapa, sin barra de desplazamiento vertical en escritorio; el contenido aprovecha ancho y alto según resolución. En celular: barra inferior.
+- **Estructura:** seis solapas: Cartera, Comparativa, Privados, Resultados, Ganancias futuras y Metodología. En escritorio se prioriza aprovechar el alto disponible; en móvil se usa una barra inferior fija y vistas de una columna. La revisión visual manual por navegador/resolución todavía debe registrarse por separado.
 - **Modo nocturno** con identidad propia (fondo azul petróleo, acento ámbar `#e5b940`, verde activo `#80e28e`). Colores de series fijos: SPY `#6FA3DB`, QQQ `#F5973A`, BRK `#6CBF6A`, Cartera ámbar.
-- **Gráficos estilo TradingView:** eje de precios a la derecha, cruz de seguimiento con fecha y valores, etiqueta con el último valor, panel inferior de caídas, botones "%" y "Log", rango "Desde/Hasta" y períodos 1s, 1m, 3m, 6m, YTD, 1a, 3a, 5a, 10a, Todo agrupados arriba a la derecha. Escala logarítmica por defecto en rangos > 5 años.
-- **Tipografía:** Inter embebida, cifras tabulares; el mismo tipo en gráficos. Cuerpo ≥ 14 px; títulos en peso 650–700.
-- **Números:** decimal con punto; miles con espacio fino (U+202F); menos tipográfico "−"; asignaciones en enteros; el resto con un decimal; retorno total y caída máxima sin decimales. Nunca mezclar "pp" con "%".
+- **Comparativa:** gráfico de retornos rebasados al inicio del rango, cursor unificado con fecha/valores y etiquetas del último punto. El panel inferior calcula la caída desde máximo desde ese mismo comienzo y sincroniza rango/zoom con el superior. El modo lineal muestra retorno porcentual; el modo `Log · base 100` representa el valor de 100 invertidos en eje logarítmico, no un retorno porcentual. Período `Desde/Hasta` y botones 1d, 1s, 1m, 3m, 6m, YTD, 1a, 3a, 5a, 10a y Todo.
+- **Tipografía:** Inter con alternativas de sistema (`ui-sans-serif`, Segoe UI, Roboto); no se distribuyen ni incrustan archivos de fuentes. Se usa tipografía tabular en valores y tamaños responsivos.
+- **Números:** coma como separador de miles y punto decimal en toda la interfaz; menos tipográfico `−`; asignaciones en enteros; el resto según precisión analítica; nunca mezclar puntos porcentuales (`pp`) con porcentajes (`%`).
 - **Colores condicionales:** verde = mejor, ámbar = medio, rojo = peor en retorno total, rendimiento anual y rendimiento/volatilidad (más es mejor) y volatilidad negativa, caída máxima y distancia al máximo (menor pérdida es mejor). Correlación y beta van en neutro. El Δ sigue la misma regla de la fila. Acompañar con ▲/▼; nunca solo color.
 - **Columna Δ:** encabezado solo "Δ" con ícono "?" que explica "Δ = A − B" con los nombres elegidos. Por defecto Cartera − SPY; se puede elegir cualquier par. Las filas "Asignación" y "Negociado" no se incluyen como diferencias porque no tienen una comparación homogénea válida.
 - **Controles:** "Establecer" guarda el estado en el navegador (clave `cg_comp_v1` y las de Cartera): pesos, activos, Δ, período, rebalanceo, fricción, reinversión de dividendos y escala. "Portafolio" = SPY, QQQ, BRK y Cartera con Δ vs SPY; "Vacío" = solo el par del Δ. "Equiponderar" deja 34/33/33 (enteros).
 - Todo botón o parámetro visible debe afectar al cálculo; si no puede (por rango insuficiente), se deshabilita o explica la limitación.
 - Notas al pie, "?" y Metodología deben reflejar siempre las premisas reales del código. La metodología cuantitativa se genera desde el código al regenerar desde caché.
+
+### Reglas de visualización añadidas
+- La Comparativa conserva el retorno rebasado al primer día del rango actual. La caída inferior usa el pico acumulado desde ese mismo inicio; no arrastra máximos anteriores al rango seleccionado.
+- El zoom o el rango temporal puede modificarse desde cualquiera de los dos gráficos y se refleja en ambos. El eje lineal es porcentual; el modo logarítmico usa un índice de riqueza base 100.
+- El ranking de frecuencias depende de los pesos y de la fricción vigente; cambiar el costo invalida la cartera cacheada y fuerza recálculo.
+- La solapa Ganancias futuras incorpora distribuciones de P/E, R² y retornos pronosticados/realizados en gráficos interactivos, además de series temporales y tabla histórica.
 
 ## 7. Idioma y glosario
 
