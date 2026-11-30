@@ -1598,7 +1598,7 @@ HTML_T = r'''
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
- <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
+ <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Log · base 100</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
 <div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Optimización histórica</h2><div class="ctl opt-controls" id="optControls">
