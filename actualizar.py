@@ -2225,8 +2225,9 @@ function restaurarHash(){
     if(c&&typeof c==='object'){
       const patch={};
       if(typeof c.x==='string'&&c.x.length<=40)patch.x=c.x;
-      if(typeof c.dA==='string'&&Object.keys(PX.a).includes(c.dA))patch.dA=c.dA;
-      if(typeof c.dB==='string'&&Object.keys(PX.a).includes(c.dB))patch.dB=c.dB;
+      const activosValidos=OB.concat(Object.keys(PX.a));
+      if(typeof c.dA==='string'&&activosValidos.includes(c.dA))patch.dA=c.dA;
+      if(typeof c.dB==='string'&&activosValidos.includes(c.dB))patch.dB=c.dB;
       if(['all','1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','custom'].includes(c.period))patch.period=c.period;
       if(Number.isFinite(c.fee)&&c.fee>=0&&c.fee<=5)patch.fee=c.fee;
       if(Number.isFinite(c.retention)&&c.retention>=0&&c.retention<=100)patch.retention=c.retention;
