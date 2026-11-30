@@ -31,7 +31,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           modo nocturno de alto contraste (azul petróleo, tipografía Inter/system-ui, acento oro y verde),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
-#           Cartera = SPY/QQQ/BRK con los pesos del selector, rebalanceo mensual y fricción sobre el monto operado. Siempre precios ajustados (retorno total).
+#           Cartera = SPY/QQQ/BRK con los pesos del selector y rebalanceo óptimo según el rango analizado.
 #           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retornos, riesgos, correlación, beta y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
@@ -41,7 +41,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Interfaz: navegación de cinco pantallas: Cartera, Comparativa, Metodología, Privados y Resultados BRK. Gráficos de cartera sin zoom; la comparativa ajusta su rango temporal.
 # =====================================================================================================
 
-import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, warnings
+import asyncio, calendar, glob, importlib.util, io, json, os, re, subprocess, sys, time, warnings
 from datetime import datetime, timedelta
 from html import escape, unescape
 from zoneinfo import ZoneInfo
@@ -1096,10 +1096,77 @@ def ult_cierre():  # último día hábil (sin considerar feriados de EE.UU.): ho
     while d.weekday() >= 5: d -= timedelta(days=1)
     return d.strftime("%Y-%m-%d")
 
+def _lunes_n(anio, mes, n):
+    primero = datetime(anio, mes, 1).date()
+    return primero + timedelta(days=(0 - primero.weekday()) % 7 + 7 * (n - 1))
+
+
+def _domingo_pascua(anio):
+    # Algoritmo gregoriano; NYSE cierra el Viernes Santo.
+    a = anio % 19
+    b, c = divmod(anio, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes = (h + l - 7 * m + 114) // 31
+    dia = (h + l - 7 * m + 114) % 31 + 1
+    return datetime(anio, mes, dia).date()
+
+
+def _feriados_bolsa_eeuu(anio_desde, anio_hasta):
+    # Feriados de cierre de NYSE; no incluye jornadas con cierre anticipado.
+    feriados = set()
+
+    def observado(fecha):
+        if fecha.weekday() == 5:
+            return fecha - timedelta(days=1)
+        if fecha.weekday() == 6:
+            return fecha + timedelta(days=1)
+        return fecha
+
+    for anio in range(anio_desde, anio_hasta + 1):
+        ultimo_mayo = datetime(anio, 5, calendar.monthrange(anio, 5)[1]).date()
+        feriados.update({
+            observado(datetime(anio, 1, 1).date()),
+            _lunes_n(anio, 2, 3),
+            _domingo_pascua(anio) - timedelta(days=2),
+            ultimo_mayo - timedelta(days=(ultimo_mayo.weekday()) % 7),
+            observado(datetime(anio, 7, 4).date()),
+            _lunes_n(anio, 9, 1),
+            _lunes_n(anio, 11, 4) + timedelta(days=3),
+            observado(datetime(anio, 12, 25).date()),
+        })
+        if anio >= 1998:
+            feriados.add(_lunes_n(anio, 1, 3))
+        if anio >= 2022:
+            feriados.add(observado(datetime(anio, 6, 19).date()))
+    return feriados
+
+
+def dias_habiles_eeuu(dato, hasta=None):
+    inicio = datetime.strptime(str(dato), "%Y-%m-%d").date()
+    fin = hasta or AHORA.date()
+    if isinstance(fin, str):
+        fin = datetime.strptime(fin, "%Y-%m-%d").date()
+    if fin <= inicio:
+        return 0
+    feriados = _feriados_bolsa_eeuu(inicio.year - 1, fin.year + 1)
+    # Cuenta desde el día posterior al dato e incluye la fecha de consulta.
+    desde_np = np.datetime64((inicio + timedelta(days=1)).isoformat(), "D")
+    hasta_np = np.datetime64((fin + timedelta(days=1)).isoformat(), "D")
+    lista = np.array(sorted(feriados), dtype="datetime64[D]")
+    return int(np.busday_count(desde_np, hasta_np, holidays=lista))
+
+
 def ant(dato, umbral=None):
     if not dato: return ""
-    n = (AHORA.date() - datetime.strptime(dato, "%Y-%m-%d").date()).days
-    return f' <span class="w">· {n} d: verificar</span>' if umbral and n > umbral else f" · {n} d"
+    n = dias_habiles_eeuu(dato)
+    sufijo = " días hábiles EE.UU."
+    return f' <span class="w">· {n}{sufijo}: verificar</span>' if umbral and n > umbral else f" · {n}{sufijo}"
 
 def enteros(v):  # reparte 100 en enteros (método del mayor resto)
     v = np.array(v, float); v = v / v.sum() * 100; f = np.floor(v)
@@ -1179,9 +1246,10 @@ def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividen
         if t != "BRK-B" or t in extras:                           # BRK-B puede ser auxiliar para sumar el volumen de BRK-A
             A[t] = {
                 "s": i0,
-                "v": np.round(v, 3).tolist(),                     # Adj Close: respaldo bruto para cachés y fuentes sin acciones
-                "c": np.round(cierre, 6).tolist(),                # Close, con ajustes por splits
-                "d": np.round(dividendos, 8).tolist(),            # distribución por acción en fecha ex-dividendo
+                "c": np.round(cierre, 4).tolist(),                # Close ajustado por splits, con cuatro decimales.
+                # Dividendos dispersos: pares [índice relativo, importe por acción].
+                "d": [[int(i), round(float(dividendos[i]), 8)]
+                      for i in np.flatnonzero(dividendos)],
             }
         M[t] = {"n": nom or t, "c": mon, "v": None if not np.isfinite(dv) else round(float(dv), 0), "w": "índice de precios: no incluye dividendos" if t.startswith("^") else ""}
     if "BRK-A" in M:
