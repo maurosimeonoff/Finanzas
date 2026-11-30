@@ -396,9 +396,13 @@ def reparar_precios(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return df
     d = df.copy()
-    t = pd.to_numeric(d["target_price_12m"], errors="coerce")
-    p = pd.to_numeric(d["sp500_price"], errors="coerce")
-    r = pd.to_numeric(d["ret_12m_price_pct"], errors="coerce")
+    # Una base semanal puede contener columnas inferidas como int si sus valores actuales son enteros.
+    # Se fuerza float antes de reconstruir precios decimales, evitando asignaciones incompatibles.
+    for columna in ("sp500_price", "sp500_fwd_eps", "target_price_12m", "ret_12m_price_pct"):
+        d[columna] = pd.to_numeric(d[columna], errors="coerce").astype(float)
+    t = d["target_price_12m"]
+    p = d["sp500_price"]
+    r = d["ret_12m_price_pct"]
     mask = t.notna() & p.notna() & r.notna() & ((p / t - 1).abs() < TOL_PRECIO_TARGET) & (r.abs() > 0.5)
     if mask.any():
         d.loc[mask, "sp500_price"] = t[mask] / (1 + r[mask] / 100)
