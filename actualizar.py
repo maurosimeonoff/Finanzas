@@ -1775,8 +1775,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
         fuente = archivo.read()
     decodificador = json.JSONDecoder()
 
-    def objeto(nombre, siguiente):
-        marcador = f"const {nombre}="
+    def objeto(nombre, marcador, siguiente):
         inicio = fuente.find(marcador)
         if inicio < 0:
             raise RuntimeError(f"No se encontró el bloque {nombre} en la página publicada.")
@@ -1787,10 +1786,10 @@ def extraer_cache_pagina(ruta="docs/index.html"):
             raise RuntimeError(f"El bloque {nombre} de la página no tiene el cierre esperado.")
         return valor
 
-    D = objeto("D", ",M=")
-    meta = objeto("M", ",PX=")
-    PX = objeto("PX", ",BF=")
-    BRK_FIN = objeto("BF", ",$=")
+    D = objeto("D", "const D=", ",M=")
+    meta = objeto("M", ",M=", ",PX=")
+    PX = objeto("PX", ",PX=", ",BF=")
+    BRK_FIN = objeto("BF", ",BF=", ",$=")
     if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
         raise RuntimeError("La página publicada no contiene una cartera válida.")
     if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
