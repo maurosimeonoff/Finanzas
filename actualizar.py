@@ -1547,6 +1547,16 @@ HTML_T = r'''
  #p6 .fs-dist-panel:last-child{grid-column:auto}
  #p6 .fs-dist-chart{height:210px}
 }
+
+/* Ranking visible de las quince reglas y espacio reservado para no recortar el optimizador */
+.rebalance-ranking-title{flex:0 0 auto;font-size:10px;line-height:1.2;color:#b9c8d4;margin:4px 0 1px;font-weight:700;letter-spacing:.035em}
+.rebalance-ranking-title span{color:#efbd4e;font-weight:500}
+#rebalanceRanking{width:100%;height:154px;min-height:154px;flex:0 0 154px}
+@media(max-width:900px){
+ #opt{height:230px!important;min-height:230px!important;flex:0 0 230px!important}
+ #rebalanceRanking{height:180px;min-height:180px;flex:0 0 180px}
+ #optNote{max-height:none;overflow:visible}
+}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
@@ -1594,7 +1604,7 @@ HTML_T = r'''
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
  <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
  <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
-</div></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+</div></div><div id="opt"></div><div class="rebalance-ranking-title">Ranking histórico de las 15 reglas <span>· dorado = regla aplicada</span></div><div id="rebalanceRanking"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
