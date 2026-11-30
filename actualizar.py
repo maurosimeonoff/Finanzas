@@ -1182,7 +1182,57 @@ def enteros(v):  # reparte 100 en enteros (método del mayor resto)
 def pagina(frag):  # envoltorio para publicar como página web independiente
     return ('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Cartera: SPY + QQQ + BRK</title>'
-            '<style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}</style></head><body>'
+            '<style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}
+.scale-controls{display:inline-flex;gap:3px;align-items:center}
+.scale-controls button,.chart-action{border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 11px Inter,system-ui,sans-serif;padding:5px 8px;cursor:pointer}
+.scale-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.13)}
+#feeRange{width:76px;accent-color:var(--ac);vertical-align:middle}
+#rebalanceRank{height:145px;min-height:135px;flex:0 0 145px;width:100%;margin-top:3px}
+.metric-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 5px}
+.metric-cards>div{min-width:0;border:1px solid #2b4152;border-radius:7px;padding:5px 7px;background:rgba(9,19,28,.55)}
+.metric-cards small{display:block;color:#9eb1bf;font-size:10px;white-space:nowrap}
+.metric-cards b{display:block;color:#f4f7fa;font-size:15px;font-variant-numeric:tabular-nums}
+.stats-table-scroll{min-width:0;overflow:auto}
+#w table td,#w table th{font-variant-numeric:tabular-nums}
+#brkSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 9px}
+#brkSummary>div{background:linear-gradient(150deg,#152430,#111d27);border:1px solid #2b4050;border-radius:9px;padding:9px 11px;color:#aebfcb;font-size:12px}
+#brkSummary b{display:block;color:#f4f7fa;font-size:11px;margin-bottom:5px}
+@media(max-width:700px){
+ #w{display:block;height:100dvh;min-height:0;padding:0;overflow:hidden}
+ #w .nav{position:fixed;z-index:20;inset:auto 0 0;height:66px;width:100%;top:auto;bottom:0;display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;gap:0;padding:5px 3px calc(5px + env(safe-area-inset-bottom));border:0;border-top:1px solid #344b5c;border-radius:0;background:#101c26}
+ #w .brand,#w .nav-heading{display:none}
+ #w .nav-group,#w .nav-bottom{display:contents}
+ #w .nav button{flex:1 1 20%;width:auto;min-width:0;padding:5px 1px;border:0;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:10px;line-height:1.1;white-space:nowrap;transform:none!important}
+ #w .nav button::before{font-size:18px;line-height:1;color:#aebfcb}
+ #nav1::before{content:"◉"}#nav2::before{content:"⌁"}#nav3::before{content:"ⓘ"}#nav4::before{content:"▤"}#nav5::before{content:"▥"}
+ #w .nav button.on{background:rgba(239,189,78,.12);color:#ffe4a3;box-shadow:inset 0 2px var(--ac)}
+ #w .nav button.on::before{color:var(--ac)}#w .nav button.on::after{display:none}
+ #w .pages{height:calc(100dvh - 66px);width:100%;overflow:hidden;padding:6px}
+ #w .view{height:100%;overflow:auto;overscroll-behavior:contain}
+ #w #p1{overflow-y:auto}
+ #w .gr{grid-template-columns:1fr}
+ #w .gr>div{min-height:260px}
+ #w .gr>div:nth-child(3){grid-column:auto}
+ #w #p1>.sc{flex:0 0 auto;max-height:65vh;overflow:auto}
+ #w #tf{min-width:720px}
+ #w #p2{overflow-y:auto}
+ #w .cmp{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+ #w .cmp>div{min-width:0;overflow-x:auto}
+ #w #ct{min-width:560px}
+ #w #cch{height:420px;min-height:360px;flex:0 0 420px}
+ #w #opt{height:270px;min-height:250px;flex:0 0 270px}
+ #w #rebalanceRank{height:150px;min-height:145px;flex:0 0 150px}
+ #w .chart-tools{flex-wrap:wrap;overflow:visible}
+ #w .date-controls{width:auto}#w .date-controls input{width:110px}
+ #w .range-controls{flex:1 1 100%;overflow-x:auto}
+ #w .metric-cards b{font-size:13px}
+ #w #brkFlow{height:480px;min-height:420px}
+ #w #brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ #w *,#w *::before,#w *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+</style></head><body>'
             + frag + '</body></html>')
 
 BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
@@ -1547,7 +1597,7 @@ HTML_T = r'''
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
  <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">% <input id="feeRange" type="range" min="0" max="5" step="0.0001" value="0.1815" aria-label="Ajustar fricción"></label>
  <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
-</div></div><div id="opt"></div><div id="rebalanceRank" aria-label="Puntajes de las 15 reglas de rebalanceo"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+</div></div><div id="opt"></div><div id="rebalanceRank" aria-label="Puntajes de las 15 reglas de rebalanceo"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><button type="button" id="downloadChart" class="chart-action" title="Descargar gráfico como imagen">Imagen</button><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -2051,6 +2101,7 @@ function initC(){
   $('cp').onclick=()=>{const keep={fee:C.fee,retention:C.retention,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
   $('cv').onclick=()=>{const keep={fee:C.fee,retention:C.retention,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
+  $('downloadChart').onclick=()=>Plotly.downloadImage('cch',{format:'png',filename:'finanzas-comparativa',width:1600,height:900,scale:2});
   $('cch').style.height='0px';
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
   if(C.period==='custom'&&C.from&&C.to){const r=idx(C.from,C.to);ca=Math.max(r[0],...k0.map(k=>get(k).s));cb=Math.min(r[1],N-1);if(cb-ca<1)C.period='all';}
@@ -2133,32 +2184,42 @@ function drawC(){
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
   drawMarkowitz(ca,cb);drawRanking();
-  const ys=[];let lo=Infinity,hi=-Infinity;
+  const ys=[],drawdowns=[];let lo=Infinity,hi=-Infinity,ddMin=0;
   keys.forEach(k=>{
-    const o=get(k),y=new Array(N).fill(null),b0=o.p[a2];
+    const o=get(k),y=new Array(N).fill(null),dd=new Array(N).fill(null),b0=o.p[a2];let pico=o.p[a2];
     for(let i=a2;i<N;i++){
       const valor=lgx?100*o.p[i]/b0:(o.p[i]/b0-1)*100;y[i]=valor;
-      if(i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
+      if(o.p[i]>pico)pico=o.p[i];dd[i]=(o.p[i]/pico-1)*100;
+      if(i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;if(dd[i]<ddMin)ddMin=dd[i];}
     }
-    ys.push(y);
+    ys.push(y);drawdowns.push(dd);
   });
-  const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(lo/1.04),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
-  const tr=keys.map((k,i)=>({
-    x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
+  const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(Math.max(.01,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
+  const tickVals=lgx?[10,20,25,50,75,100,125,150,200,300,500,750,1000,2000,5000,10000].filter(v=>v>=lo/1.15&&v<=hi*1.15):[];
+  const tickText=tickVals.map(v=>fm(v-100,1,'%'));
+  const tr=keys.map((k,i)=>({x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
     line:{color:colK(k),width:k==='CG'?2.8:1.7},
-    hovertemplate:'%{fullData.name}: %{y:,.1f}'+(lgx?'':'%')+'<extra></extra>'
-  }));
+    customdata:ys[i].map(v=>v===null?null:fmtN(lgx?v-100:v,1)+'%'),
+    hovertemplate:'%{fullData.name}: %{customdata}<extra></extra>'}))
+    .concat(keys.map((k,i)=>({x:PX.f,y:drawdowns[i],yaxis:'y2',name:nmK(k)+' · caída',type:'scatter',mode:'lines',
+      line:{color:colK(k),width:1.1,dash:'dot'},showlegend:false,connectgaps:false,
+      hovertemplate:'Caída desde máximo · '+nmK(k)+': %{y:.1f}%<extra></extra>'})));
+  const annotations=keys.map((k,i)=>({xref:'x',yref:'y',x:PX.f[cb],y:ys[i][cb],
+    text:nmK(k)+' '+fmtN(lgx?ys[i][cb]-100:ys[i][cb],1)+'%',showarrow:false,xanchor:'left',xshift:6,
+    bgcolor:'rgba(9,19,28,.78)',borderpad:2,
+    font:{family:'Inter,system-ui,sans-serif',size:10,color:colK(k)}}));
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
-  const lay=Object.assign({},L0,{
-    dragmode:'pan',margin:{l:62,r:18,t:12,b:44},hovermode:'x unified',
+  const lay=Object.assign({},L0,{dragmode:'pan',margin:{l:12,r:108,t:12,b:42},hovermode:'x unified',annotations:annotations,
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
-    yaxis:{
-      domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',
-      tickformat:',.1f',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},
-      gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
-    }
+    yaxis:{domain:[.31,1],side:'right',type:lgx?'log':'linear',range:rg,ticksuffix:'%',
+      tickformat:'.1f',tickmode:lgx?'array':'auto',tickvals:lgx?tickVals:undefined,ticktext:lgx?tickText:undefined,
+      title:{text:'Variación acumulada (%)',font:{size:11}},gridcolor:'#293841',zeroline:!lgx,
+      zerolinecolor:'#52636b',fixedrange:true,automargin:true},
+    yaxis2:{domain:[0,.22],side:'left',range:[Math.min(-1,ddMin-1),0],ticksuffix:'%',tickformat:'.1f',
+      title:{text:'Caída desde máximo',font:{size:10}},gridcolor:'#253643',zeroline:true,
+      zerolinecolor:'#52636b',fixedrange:true,automargin:true}
   });
   busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{
     busy=false;
