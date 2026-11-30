@@ -66,9 +66,11 @@ class ParserFactSetTests(unittest.TestCase):
             def get(self, *args, **kwargs):
                 return Respuesta()
 
-        with patch.object(factset, "_esperar_turno"), \\
-             patch.object(factset, "_session", return_value=Sesion()), \\
-             patch.object(factset, "parsear_pdf", return_value=(None, "sin_forward_pe")):
+        with (
+            patch.object(factset, "_esperar_turno"),
+            patch.object(factset, "_session", return_value=Sesion()),
+            patch.object(factset, "parsear_pdf", return_value=(None, "sin_forward_pe")),
+        ):
             status, row = factset.descargar(date(2026, 11, 20))
         self.assertEqual(status, "sin_match")
         self.assertIsNone(row)
