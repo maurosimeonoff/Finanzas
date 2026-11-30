@@ -1533,9 +1533,9 @@ HTML_T = r'''
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
 <div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Optimización histórica</h2><div class="ctl opt-controls" id="optControls">
- <label class="it" title="Óptimo histórico compara las reglas y elige la de mayor Retorno anual / volatilidad negativa después de costos; es una selección dentro de muestra.">Rebalanceo <select id="rebalance"><option value="auto">Óptimo histórico</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Bimensual</option><option value="3m">Trimestral</option><option value="4m">Cuatrimestral</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío</option></select></label>
+ <label class="it" title="El sistema compara reglas históricas y elige la de mejor resultado dentro de la muestra; no predice la frecuencia futura.">Rebalanceo <select id="rebalance"><option value="auto">Mejor resultado histórico</option><option value="none">Sin rebalanceo</option><option value="daily">Diario</option><option value="weekly">Semanal</option><option value="monthly">Mensual</option><option value="2m">Cada 2 meses</option><option value="3m">Trimestral</option><option value="4m">Cada 4 meses</option><option value="6m">Semestral</option><option value="12m">Anual</option><option value="drift">Por desvío</option></select></label>
  <label class="it" id="driftWrap" title="Activa el rebalanceo cuando el volumen de compras (o ventas) necesario para volver al objetivo alcanza este porcentaje del patrimonio">Desvío <input id="drift" type="number" min="0.5" max="30" step="0.5" value="5">%</label>
- <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y spread">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
+ <label class="it" title="Costo total aplicado al volumen bruto de compras más ventas en cada rebalanceo; incluye comisión, derechos, impuestos y diferencial de compra y venta">Fricción <input id="fee" type="number" min="0" max="5" step="0.0001" value="0.1815">%</label>
  <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retenido">Reinversión de dividendos <input id="retention" type="number" min="0" max="100" step="0.5" value="65">%</label>
 </div></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
@@ -1656,8 +1656,6 @@ const colorDelta=(k,delta,d,a,b)=>{
   return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#a5b4bc';
 };
 function puntajeFila(k,v){
-  if(k==='cor')return-Math.abs(v);                 // menor correlación absoluta = más diversificación
-  if(k==='beta')return-Math.abs(v-1);              // beta más próxima a 1
   return DIRECCION_VALOR[k]===undefined?NaN:v*DIRECCION_VALOR[k];
 }
 function coloresFila(k,valores,d){
@@ -1706,9 +1704,9 @@ function planManual(){
   if(r==='daily')return {kind:'daily',label:'Diario'};
   if(r==='weekly')return {kind:'weekly',label:'Semanal'};
   if(r==='monthly')return {kind:'months',months:1,label:'Mensual'};
-  if(r==='2m')return {kind:'months',months:2,label:'Bimensual'};
+  if(r==='2m')return {kind:'months',months:2,label:'Cada 2 meses'};
   if(r==='3m')return {kind:'months',months:3,label:'Trimestral'};
-  if(r==='4m')return {kind:'months',months:4,label:'Cuatrimestral'};
+  if(r==='4m')return {kind:'months',months:4,label:'Cada 4 meses'};
   if(r==='6m')return {kind:'months',months:6,label:'Semestral'};
   if(r==='12m')return {kind:'months',months:12,label:'Anual'};
   if(r==='drift')return {kind:'drift',drift:Math.max(.5,Math.min(30,Number(C.drift)||5)),label:'Desvío '+(Number(C.drift)||5)+'%'};
@@ -1719,9 +1717,9 @@ function elegirFrecuenciaOptima(W,returns,days,first){
     {kind:'none',label:'Sin rebalanceo'},
     {kind:'months',months:12,label:'Anual'},
     {kind:'months',months:6,label:'Semestral'},
-    {kind:'months',months:4,label:'Cuatrimestral'},
+    {kind:'months',months:4,label:'Cada 4 meses'},
     {kind:'months',months:3,label:'Trimestral'},
-    {kind:'months',months:2,label:'Bimensual'},
+    {kind:'months',months:2,label:'Cada 2 meses'},
     {kind:'months',months:1,label:'Mensual'},
     {kind:'weekly',label:'Semanal'},
     {kind:'daily',label:'Diario'},
@@ -1751,7 +1749,7 @@ function elegirFrecuenciaOptima(W,returns,days,first){
       rebalanceCount:p.rebalanceCount,transactionCostInitialPct:p.transactionCostInitialPct}));
   return Object.assign({},mejor,{ranking:ranking});
 }
-function cart(){  // rebalanceo mensual configurable, con frecuencia histórica y costo proporcional al monto operado
+function cart(){  // aplica la regla manual o histórica elegida y su costo sobre compras y ventas
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
   const s=Math.max(...A.map(x=>x.s)),W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
   const returns=A.map(o=>{const r=[];for(let i=s+1;i<N;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
@@ -2089,7 +2087,7 @@ function drawC(){
 
   const faltanDividendos=[...new Set(['SPY','QQQ','BRK-A',...keys.filter(k=>k!=='CG')].filter(t=>!PX.a[t]||!Array.isArray(PX.a[t].c)||!Array.isArray(PX.a[t].d)))];
   const notaDividendos=faltanDividendos.length
-    ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae Close y Dividends. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
+    ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae cierre y dividendos. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
     :'<div>Dividendos: se reinvierte el '+fmtN(C.retention,1)+'% de cada distribución; '+fmtN(100-C.retention,1)+'% es la retención efectiva asumida.</div>';
   $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo '+(REBALANCE_PLAN.label||'según regla')+' · fricción '+Number(C.fee).toFixed(4)+'% sobre compras + ventas':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
     '<div>Frecuencia aplicada: '+(REBALANCE_PLAN.label||'sin definir')+'. Fricción total sobre el monto bruto operado (compras y ventas): '+Number(C.fee).toFixed(4)+'% por cada USD negociado. Fuente de precios: Yahoo Finance.</div>'+
@@ -2374,17 +2372,16 @@ def renderizar_payload(payload):
             .replace("__SUBS__", payload["subs"]).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
 
 def metodologia_comparativa():
-    return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
-        "<li><b>Rebalanceo:</b> se comparan 15 reglas históricas. La selección elige la mayor relación rendimiento anual / volatilidad negativa anualizada; si otra regla queda a menos de 0.02 puntos de ese puntaje, se prioriza la que realiza menos rebalanceos. Se evalúa dentro de la misma muestra y no predice la frecuencia futura; puede sobreajustarse. También puede fijarse manualmente una frecuencia o umbral.</li>"
-        "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
-        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% del volumen bruto negociado (compras + ventas), editable y aplicado en cada rebalanceo; el costo monetario acumulado se mide dentro del backtest y se informa junto al óptimo. El supuesto debe representar el costo total efectivo (comisiones, derechos, impuestos y spread).</li>"
-        "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta se calculan contra el segundo activo elegido en el par Δ; el nombre de referencia se actualiza dinámicamente y la selección queda guardada con Establecer. Δ compara primer activo menos segundo. Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
+    return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa cierres ajustados por divisiones de acciones, no por dividendos. En cada fecha ex-dividendo suma al cierre el porcentaje del dividendo bruto que se reinvierte (65% inicial, editable) y calcula el rendimiento del activo; el resto es una retención efectiva supuesta, no una afirmación sobre la carga fiscal de cada inversor. Si el caché todavía no contiene cierres y dividendos, utiliza la serie de precios ajustada por dividendos de Yahoo Finance como rendimiento total bruto y lo advierte: no la presenta como rendimiento neto.</li>"
+        "<li><b>Rebalanceo:</b> se comparan 15 reglas: sin rebalanceo, diaria, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y seis umbrales de desvío (2%, 5%, 7.5%, 10%, 15% y 20%). Se maximiza el rendimiento anual compuesto / volatilidad negativa anualizada, después de costos, sobre toda la historia común y con los pesos elegidos. Si varias reglas quedan a menos de 0.02 unidades del mejor puntaje, se elige la que realiza menos rebalanceos; si empatan también en cantidad, gana la de mayor puntaje. Es una selección dentro de muestra: puede sobreajustarse y no predice la frecuencia futura. El usuario también puede fijar una frecuencia o umbral manualmente.</li>"
+        "<li><b>Umbral de desvío:</b> mide la mitad de la suma de diferencias absolutas entre pesos actuales y objetivo. Un umbral de 5% equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio; no es una banda individual de ±5 puntos porcentuales por activo.</li>"
+        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y aplicado en cada rebalanceo; el costo acumulado se mide dentro de la simulación histórica. Es un supuesto integral del modelo, no una tarifa verificada; debe contemplar comisiones, derechos, impuestos y diferencial de compra y venta.</li>"
+        "<li><b>Riesgo y rendimiento:</b> el rendimiento anual compuesto se muestra solo con al menos un año de datos. La volatilidad negativa anualizada, la correlación y la beta requieren al menos 20 rendimientos diarios; debajo de ese mínimo se informa «n/d». Volatilidad negativa = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El cociente es rendimiento anual / volatilidad negativa (umbral 0%; no se resta tasa libre de riesgo).</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta se calculan contra el segundo activo elegido en el par Δ, pero se muestran en neutro: no son medidas de mejor o peor. Δ compara primer activo menos segundo; por defecto, Cartera − SPY. Se quitaron las filas Asignación y Negociado porque no aportaban una comparación financiera válida.</li>"
         "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
-        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por Retorno anual / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
+        "<li><b>Optimización de ponderaciones:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube factible en malla de 5%, refinamiento local a 1% y mejor resultado por rendimiento anual / volatilidad negativa. Usa la misma regla de rebalanceo seleccionada para la cartera y la misma fricción. Requiere al menos un año y 20 ruedas de datos.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
-        "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
-
+        "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su rendimiento porcentual representa al de BRK-B.</li></ul>")
 def construir_desde_cache():
     payload = leer_cache()
     payload["comparativa"] = metodologia_comparativa()
@@ -2454,10 +2451,10 @@ async def construir():
         "<li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li>"
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
-    comparativa = ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
+    comparativa = ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene cierre y dividendos, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
         "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza Retorno anual / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
         "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
-        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y persistente con Establecer; debe representar el costo total efectivo que se quiera modelar (comisiones, derechos, impuestos y spread).</li>"
+        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y persistente con Establecer; debe representar el costo total efectivo que se quiera modelar (comisiones, derechos, impuestos y diferencial de compra y venta).</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta siempre se calculan contra Cartera; Δ compara primer activo menos segundo (por defecto, Cartera − SPY). Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
         "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
