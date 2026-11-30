@@ -119,8 +119,8 @@ Las pruebas de extracción en vivo y navegador real son distintas de las pruebas
 
 ## 11. Bitácora y pendientes
 
-- **30/11/2026:** auditoría y cambios del Bloque 1 preparados en la rama `auditoria-bloque-1`. Pendientes de validar mediante GitHub Actions y revisión del PR; todavía no integrados en `main`.
+- **30/11/2026:** Bloque 1 validado en GitHub Actions (62 pruebas aprobadas; regeneración desde el caché validado exitosa). PR #12 abierto para revisión; todavía no integrado en `main`.
 - **Bloque 1:** mínimos de muestra, regla histórica con desempate, control de reinversión editable, compresión dispersa de dividendos, período de una rueda, edad de datos por sesiones NYSE y limpieza de tabla Δ.
-- **Pendiente de activación:** el caché vigente al iniciar la auditoría no contenía cierres y dividendos (`c`/`d)); la serie neta y el almacenamiento disperso entran en uso después de una nueva extracción exitosa. Hasta entonces sigue funcionando la serie histórica y su advertencia.
+- **Pendiente de activación:** el caché vigente al iniciar la auditoría no contenía cierres y dividendos (`c`/`d`); la serie neta y el almacenamiento disperso entran en uso después de una nueva extracción exitosa. Hasta entonces sigue funcionando la serie histórica y su advertencia.
 - **Bloques siguientes:** comparativa estilo TradingView y tipografía/formato; móvil y Cartera; diagrama de flujo y resultados; limpieza de código, idioma integral y README.
 - Pendientes funcionales conocidos: ampliar catálogo "Otro" sin degradar el peso de la página; validar el selector de frecuencia fuera de muestra; revisar fuentes/extracción en vivo; completar pruebas de navegador y accesibilidad.
