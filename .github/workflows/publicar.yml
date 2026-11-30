@@ -22,7 +22,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: publicar-web
+  # Los pushes a main se serializan con la actualización diaria; los PR validan por separado.
+  group: ${{ github.event_name == 'pull_request' && format('validar-pr-{0}', github.event.pull_request.number) || 'actualizar' }}
   cancel-in-progress: false
 
 jobs:
