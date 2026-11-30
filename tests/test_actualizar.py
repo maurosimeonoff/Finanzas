@@ -653,7 +653,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
     def test_formatea_capitalizacion_en_mil_millones_legibles(self):
         self.assertEqual(
             app.fmt_mil_millones(1_245_800_902_047),
-            "US$ 1,245.8 mil millones",
+            "US$ 1\u202f245.8 mil millones",
         )
 
     def test_extrae_variacion_trimestral_del_efectivo_bruto_y_neto(self):
@@ -1267,7 +1267,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_sankey_de_resultados_usa_unidades_uniformes_y_etiquetas_en_tres_lineas(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertNotIn('id="brkSummary"', source)
+        self.assertIn('id="brkSummary"', source)
         self.assertNotIn('class="brk-kpi"', source)
         self.assertIn("importes en miles de millones de USD", source)
         self.assertIn("fmtG(current)", source)
@@ -1294,13 +1294,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function cart(){  // aplica la regla manual o histórica elegida", source)
         self.assertIn("vmTeorico", source)
         self.assertIn("stats(keys,ca,cb,ref)", source)
-        self.assertIn("oninput=actualizarFriccion", source)
+        self.assertIn("feeRange').oninput=()=>actualizarFriccion('slider')", source)
         self.assertIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
-        self.assertIn("se comparan 15 reglas históricas", source)
+        self.assertIn("Se comparan 15 reglas históricas", source)
         self.assertIn("Correlación y beta se calculan contra el segundo activo elegido", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertIn("Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
@@ -1487,8 +1487,8 @@ class RegresionComparativaTests(unittest.TestCase):
         self.assertTrue(math.isclose(calculo["valores"][0], .499, rel_tol=1e-12))
 
     def test_formato_argentino_usa_espacio_fino_y_punto_decimal(self):
-        self.assertEqual(app.fmt_num_es(1254.5, 1), "1\\u202f254.5")
-        self.assertEqual(app.fmt_num_es(30510, 0), "30\\u202f510")
+        self.assertEqual(app.fmt_num_es(1254.5, 1), "1\u202f254.5")
+        self.assertEqual(app.fmt_num_es(30510, 0), "30\u202f510")
 
     def test_javascript_completo_de_la_interfaz_compila(self):
         bloques = re.findall(r"<script>(.*?)</script>", app.HTML_T, flags=re.S)
