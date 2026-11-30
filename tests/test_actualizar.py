@@ -1289,7 +1289,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('nav-heading">Berkshire Hathaway', source)
         self.assertIn("nav-bottom", source)
         self.assertIn('id="restore"', source)
-        self.assertIn("turnover=v.reduce", source)
+        self.assertIn("aplicarRebalanceo(v,W,fee)", source)
         self.assertIn("animarCartera();", source)
         self.assertIn("function cart(){  // aplica la regla manual o histórica elegida", source)
         self.assertIn("vmTeorico", source)
