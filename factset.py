@@ -322,8 +322,9 @@ def descargar(dia: date, sufijo: str = "") -> tuple[str, dict | None]:
             return "404", None
         if respuesta.status_code == 200 and respuesta.content:
             if not respuesta.content.startswith(b"%PDF"):
+                # Una página HTML de bloqueo servida con HTTP 200 no prueba que el PDF no exista.
                 _inc("200_sin_pdf")
-                return "sin_match", None
+                return "ambiguous_200_sin_pdf", None
             try:
                 row, motivo = parsear_pdf(respuesta.content, dia)
             except Exception as exc:
