@@ -1811,14 +1811,14 @@ function renderBrkFinanzas(){
     ['Resultado antes de impuestos','antes_impuestos'],['Impuestos','impuestos'],
     ['Ganancia neta atribuible a BRK','atribuible']
   ];
-  const filasResumen=metrics.map(([label,key])=>'<div><b>'+label+'</b>'+f(BF.actual[key])+' · '+pct(BF.actual[key],BF.anterior[key])+'<br>Anterior: '+f(BF.anterior[key])+'</div>');
+  const filasResumen=metrics.map(([label,key])=>'<div class="brk-kpi"><b>'+label+'</b><strong>'+f(BF.actual[key])+'</strong><em>'+pct(BF.actual[key],BF.anterior[key])+' · anterior '+f(BF.anterior[key])+'</em></div>');
   if(!BF.segmentos_no_negativos)BF.segmentos.forEach(s=>filasResumen.push(
-    '<div><b>Ingresos · '+s.nombre+'</b>'+f(s.actual)+' · '+pct(s.actual,s.anterior)+'<br>Anterior: '+f(s.anterior)+'</div>'
+    '<div class="brk-kpi"><b>Ingresos · '+s.nombre+'</b><strong>'+f(s.actual)+'</strong><em>'+pct(s.actual,s.anterior)+' · anterior '+f(s.anterior)+'</em></div>'
   ));
   summary.innerHTML=filasResumen.join('');
-  summary.style.display=BF.puente_completo?'none':'grid';
+  summary.style.display='grid';
   const compact=window.innerWidth<900;
-  const height=Math.max(320,Math.min(650,window.innerHeight-(compact?230:220)));
+  const height=Math.max(320,Math.min(560,window.innerHeight-(compact?500:405)));
   if(!BF.segmentos_no_negativos){
     Plotly.react('brkFlow',[],{...L0,height:Math.min(height,260),annotations:[{
       text:'Sankey omitido: hay ingresos por segmento negativos.',
@@ -1832,42 +1832,42 @@ function renderBrkFinanzas(){
     'Resultado antes de participadas':'Ant. partic.','Método de participación':'Participadas',
     'Resultado antes de impuestos':'Ant. imp.','Impuestos':'Impuestos','Ganancia neta':'Neta',
     'No controlantes':'No controlantes','Atribuible a accionistas BRK':'BRK'};
-  const labels=[],fullLabels=[],values=[],previous=[],colors=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
-  const addNode=(label,current,prior,color)=>{
+  const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
+  const addNode=(label,current,prior,color,x,y)=>{
     const change=prior===0?null:(current-prior)/Math.abs(prior)*100;
     const yoy=change===null?'i.a. s/d':(change>0?'+':'')+change.toFixed(1)+'% i.a.';
     const i=labels.length;
     labels.push(compact?(nombresMovil[label]||label):label+'\n'+f(current)+'\n'+yoy);
     fullLabels.push(label);
-    values.push(current);previous.push(prior);colors.push(color);
+    values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
   const addFlow=(from,to,value,prior)=>{
     if(value>0){
       sources.push(from);targets.push(to);flows.push(value);
       const rgb=colors[to].match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
-      flowColors.push('rgba('+rgb.join(',')+',.25)');
+      flowColors.push('rgba('+rgb.join(',')+',.34)');
       const cambio=prior===0?null:(value-prior)/Math.abs(prior)*100;
       flowComparisons.push([prior,cambio===null?'s/d':(cambio>0?'+':'')+cambio.toFixed(1)+'%']);
     }
   };
-  const seg=BF.segmentos.map(s=>addNode(s.nombre,s.actual,s.anterior,'#538d78'));
-  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#6cbf6a');
+  const seg=BF.segmentos.map((s,i)=>addNode(s.nombre,s.actual,s.anterior,'#568f88',.02,.06+(i+.5)*.88/BF.segmentos.length));
+  const revenue=addNode('Ingresos totales',BF.actual.ingresos,BF.anterior.ingresos,'#6cbf6a',.22,.48);
   BF.segmentos.forEach((s,i)=>addFlow(seg[i],revenue,s.actual,s.anterior));
   if(puedeMostrarOperacion){
-    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c45f68');
+    const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c45f68',.44,.20);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Ingresos menos gastos',BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'#e5b940');
+    const operating=addNode('Ingresos menos gastos',BF.operativo,BF.anterior.ingresos-BF.anterior.gastos,'#e5b940',.44,.74);
     addFlow(revenue,operating,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
     if(BF.puente_completo){
-      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5daec2');
-      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#5daec2');
-      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#5daec2');
-      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#e5b940');
-      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c45f68');
-      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#6cbf6a');
-      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#a5b4bc');
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#6cbf6a');
+      const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5daec2',.62,.12);
+      const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#5daec2',.62,.50);
+      const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#5daec2',.62,.88);
+      const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#e5b940',.79,.50);
+      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c45f68',.94,.20);
+      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#6cbf6a',.94,.72);
+      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#a5b4bc',.99,.35);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#6cbf6a',.99,.80);
       addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
       addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion);
       addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity);
@@ -1879,12 +1879,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],v,previous[i],previous[i]===0?null:(v-previous[i])/Math.abs(previous[i])*100]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'snap',
-    node:{label:labels,customdata:cd,pad:compact?8:13,thickness:compact?12:15,line:{color:'#293841',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compact?14:20,thickness:compact?15:20,line:{color:'#344e5e',width:1.2},color:colors,
       hovertemplate:'%{customdata[0]}<br>Actual: %{customdata[1]:,.0f} US$ M<br>Anterior: %{customdata[2]:,.0f} US$ M<br>Variación: %{customdata[3]:+.1f}%<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{value:,.0f} US$ M<br>Comparación ('+BF.comparacion+'): %{customdata[0]:,.0f} US$ M<br>Variación interanual: %{customdata[1]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:8,r:compact?8:130,t:8,b:8},font:{size:compact?10:11,color:'#d0dbe0'}},cfg);
+  }],{...L0,height:height,margin:{l:14,r:compact?20:110,t:14,b:14},font:{size:compact?11.5:13,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:13}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
