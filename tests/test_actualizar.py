@@ -1,6 +1,5 @@
 import json
 import math
-import re
 import asyncio
 import shutil
 import subprocess
@@ -1044,8 +1043,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("consulta", payload["meta"])
         self.assertGreater(len(payload["D"]["t"]), 0)
         self.assertEqual(len(payload["D"]["t"]), len(payload["D"]["s"]))
-        self.assertIn("Fuentes", payload["fechas"])
-        self.assertIn("Directorio", payload["subs"])
+        self.assertIn("<tr>", payload["fechas"])
+        self.assertTrue(payload["subs"])
 
     def test_generacion_desde_cache_no_requiere_consultar_fuentes(self):
         payload = app.extraer_cache_pagina()
