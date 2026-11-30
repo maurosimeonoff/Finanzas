@@ -220,3 +220,28 @@ Trabajar exclusivamente sobre una rama, leer primero `ESPECIFICACION.md` y esta 
 - El Forward EPS es precio del índice / Forward P/E, no un EPS reportado independiente.
 - El escenario a 12 meses iguala el crecimiento CY+2 al CY+1 cuando no hay una tasa CY+2 disponible. Es una hipótesis transparente, no una proyección publicada por FactSet.
 - La auditoría de pronósticos usa vencimientos aproximados de 12 meses con tolerancia de ±10 días. Las ventanas emparejadas se solapan en el histórico semanal; por ello el tamaño efectivo de muestra es sustancialmente menor que el número de informes.
+
+
+
+---
+
+## 8. Estado de implementación ampliada — 30/11/2026
+
+### Código incorporado en la rama
+- **Bloque 1:** controles de muestras cortas, mínimo anual para la selección, tolerancia del selector, desempate por menos operaciones, dividendos editables, fricción activa y rango de 1 día basado en dos ruedas.
+- **Bloque 2:** panel inferior de caídas rebasado al rango, sincronización temporal con el gráfico de retornos, cursor unificado y rótulos de último valor; selector de escala lineal porcentual o logarítmica con base 100; ranking horizontal de las 15 reglas recalculado con la fricción y pesos vigentes.
+- **Bloque 3:** navegación inferior para móvil, seis solapas, vistas apiladas y controles/gráficos responsivos. El código está adaptado, pero no se declara verificado visualmente hasta inspeccionar Chromium/Safari/Firefox y resoluciones.
+- **Bloque 4:** variación «interanual» escrita completa, consolidación de nombres BHE y BRK atribuible, nodos posicionados explícitamente y tratamiento de pérdidas sin convertirlas en flujos positivos. La ausencia de solapamiento visual debe comprobarse con una captura real.
+- **Bloque 5:** README breve y especificación madre ampliada. No se borraron funciones ni CSS sin probar que fueran código muerto; la limpieza exhaustiva de duplicaciones y medición de tamaño queda pendiente.
+
+### Validación automática
+- **74/74 pruebas aprobadas** en GitHub Actions en el commit `bacff183`.
+- Regeneración de `docs/index.html` desde caché validado exitosa en esa misma corrida.
+- Hubo cambios posteriores de documentación/metodología y presentación que se vuelven a validar en el CI más reciente. El resultado de ese CI debe ser la referencia final.
+- La compilación JavaScript se prueba con Node; no sustituye una inspección visual en navegador.
+
+### Histórico FactSet: estado real
+- La reconstrucción inicial está en cola detrás de una ejecución histórica anterior. La corrida anterior usa un corte temporal más reciente y una revisión previa del workflow; si no puede publicar el resultado, se conserva la nueva corrida incremental de abril de 2011.
+- **No declarar reconstruida la base ni informar cantidades** hasta comprobar que los archivos `data/sp500_forward_eps_full.csv` y `data/sp500_dias_chequeados.csv` existen en la rama, leer sus fechas/número de filas, y verificar que el HTML incorpora sus observaciones.
+- La tarea diaria en `actualizar.yml` se ejecuta después de incorporar la rama a la rama principal y conserva el histórico en GitHub.
+
