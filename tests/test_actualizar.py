@@ -538,7 +538,7 @@ process.stdin.on('end', () => {
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const start = script.indexOf('const OPT_BASE=');
   const end = script.indexOf('function drawMarkowitz(', start);
-  const C = {x: ''};
+  const C = {x: '', fee: 0.1815};
   const prices = {
     SPY: [100, 102, 101, 104],
     QQQ: [100, 103, 105, 107],
@@ -546,14 +546,15 @@ process.stdin.on('end', () => {
     IWM: [100, 99, 102, 104]
   };
   const TS = prices.SPY.map((_, i) => Date.UTC(2026, 0, i + 1));
+  const MO = TS.map(d => new Date(d).getUTCMonth() + 1);
   const get = key => ({s: 0, p: prices[key]});
-  const markowitz = new Function('C', 'TS', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, get);
+  const markowitz = new Function('C', 'TS', 'MO', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, MO, get);
   const result = markowitz(0, 3);
   if (result.keys.includes('CG') || result.keys.length !== 3) throw new Error('Cartera entró en la optimización');
   if (result.points.length <= result.basePoints.length) throw new Error('La frontera no agregó refinamiento');
   for (const p of result.frontier) for (const q of result.points) {
-    const dominates = q.vol <= p.vol + 1e-10 && q.cagr >= p.cagr - 1e-10 &&
-      (q.vol < p.vol - 1e-10 || q.cagr > p.cagr + 1e-10);
+    const dominates = q.downsideVol <= p.downsideVol + 1e-10 && q.cagr >= p.cagr - 1e-10 &&
+      (q.downsideVol < p.downsideVol - 1e-10 || q.cagr > p.cagr + 1e-10);
     if (dominates) throw new Error('La frontera contiene una cartera dominada');
   }
   C.x = 'IWM';
@@ -870,32 +871,32 @@ class ResultadosBrkTests(unittest.TestCase):
                 '<a href="/qtrly/links3rdqtr25.html">2025</a>'
                 '<a href="/qtrly/links2ndqtr26.html">Q2 2026</a>'
                 '<a href="/qtrly/links3rdqtr26.html">Q3 2026</a>'
+                '<a href="/qtrly/links1stqtr27.html">Q1 2027</a>'
             ), "content": b"", "url": "https://www.berkshirehathaway.com/reports.html",
                                   "raise_for_status": lambda self: None})(),
-            type("Response", (), {"text": '<a href="3rdqtr26.pdf">PDF</a>',
-                                  "content": b"", "url": "https://www.berkshirehathaway.com/qtrly/links3rdqtr26.html",
+            type("Response", (), {"text": '<a href="1stqtr27.pdf">PDF</a>',
+                                  "content": b"", "url": "https://www.berkshirehathaway.com/qtrly/links1stqtr27.html",
                                   "raise_for_status": lambda self: None})(),
             type("Response", (), {"text": "", "content": b"%PDF fixture",
-                                  "url": "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
+                                  "url": "https://www.berkshirehathaway.com/qtrly/1stqtr27.pdf",
                                   "raise_for_status": lambda self: None})(),
         ]
         fake_reader = type("Reader", (), {"pages": []})()
         with patch.object(app.requests.Session, "get", side_effect=respuestas), \
                 patch("pypdf.PdfReader", return_value=fake_reader), \
-                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q3 2026"}) as parsear:
+                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q1 2027"}) as parsear:
             resultado = app.bajar_resultados_brk()
 
-        self.assertEqual(resultado["periodo"], "Q3 2026")
-        self.assertEqual(parsear.call_args.args[1:3], (3, 2026))
-        self.assertEqual(parsear.call_args.args[3], "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf")
+        self.assertEqual(resultado["periodo"], "Q1 2027")
+        self.assertEqual(parsear.call_args.args[1:3], (1, 2027))
+        self.assertEqual(parsear.call_args.args[3], "https://www.berkshirehathaway.com/qtrly/1stqtr27.pdf")
 
-    def test_busca_pdf_oficial_directo_si_el_indice_responde_403(self):
+    def test_no_infiere_un_trimestre_si_falla_el_indice_oficial(self):
         solicitudes = []
 
         class Response:
-            def __init__(self, url, status, content=b"", text=""):
+            def __init__(self, url, status):
                 self.url, self.status_code = url, status
-                self.content, self.text = content, text
 
             def raise_for_status(self):
                 if self.status_code >= 400:
@@ -905,26 +906,13 @@ class ResultadosBrkTests(unittest.TestCase):
 
         def get(url, **kwargs):
             solicitudes.append(url)
-            if url.endswith("/reports.html"):
-                return Response(url, 403)
-            if url.endswith("/3rdqtr26.pdf"):
-                return Response(url, 200, b"%PDF synthetic")
-            return Response(url, 404)
+            return Response(url, 403)
 
-        fake_reader = type("Reader", (), {"pages": []})()
-        with patch.object(app.requests.Session, "get", side_effect=get), \
-                patch.object(app, "AHORA", app.AHORA.replace(year=2026, month=11, day=18)), \
-                patch("pypdf.PdfReader", return_value=fake_reader), \
-                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q3 2026"}) as parsear:
-            resultado = app.bajar_resultados_brk()
+        with patch.object(app.requests.Session, "get", side_effect=get):
+            with self.assertRaisesRegex(RuntimeError, "no se pudo consultar el índice oficial"):
+                app.bajar_resultados_brk()
 
-        self.assertEqual(resultado["periodo"], "Q3 2026")
-        self.assertEqual(solicitudes, [
-            "https://www.berkshirehathaway.com/reports.html",
-            "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
-        ])
-        self.assertEqual(parsear.call_args.args[1:3], (3, 2026))
-        self.assertEqual(parsear.call_args.args[3], solicitudes[-1])
+        self.assertEqual(solicitudes, ["https://www.berkshirehathaway.com/reports.html"])
 
 
 class SubsidiariasTests(unittest.TestCase):
@@ -1056,7 +1044,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1075,9 +1063,32 @@ class CacheYRiesgoTests(unittest.TestCase):
         ))
         self.assertNotIn("vol:", funcion)
 
+    def test_friccion_se_aplica_en_el_cambio_de_mes_y_reduce_el_cagr(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias,first){")
+        fin = source.index("\nfunction fronteraEficiente", inicio)
+        metric = source[inicio:fin]
+        script = (
+            "const MO=[1,1,2];"
+            + "const conCosto=new Function('C','MO',"
+            + repr(metric)
+            + " + '; return metricOpt;')({fee:0.1815},MO);"
+            + "const sinCosto=new Function('C','MO',"
+            + repr(metric)
+            + " + '; return metricOpt;')({fee:0},MO);"
+            + "console.log(JSON.stringify({con:conCosto([.5,.5],[[.10,0],[0,0]],365.25,0),"
+            + "sin:sinCosto([.5,.5],[[.10,0],[0,0]],365.25,0)}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        valores = json.loads(resultado.stdout)
+        self.assertLess(valores["con"]["cagr"], valores["sin"]["cagr"])
+
+
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
@@ -1104,7 +1115,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         markowitz = source[source.index("function markowitz(a,b){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b){"))]
         draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
-        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days)", markowitz)
+        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days,first)", markowitz)
         self.assertIn("m.score>siguiente.score", markowitz)
         self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
@@ -1127,7 +1138,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
         self.assertIn('class="delta-help"', source)
-        self.assertIn('title="Δ = Cartera − SPY."', source)
+        self.assertIn('id="deltaHint"', source)
+        self.assertIn('aria-expanded="false"', source)
+        self.assertIn("Δ = primer activo seleccionado", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1135,16 +1148,24 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
-        self.assertIn("function aplicarPeriodo(periodo){", source)
+        self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
         self.assertIn("lgx=!!sv.lgx", source)
-        self.assertIn("Object.assign({},C,{lgx:lgx})", source)
+        self.assertIn("Object.assign({},C,{lgx:lgx,fee:C.fee})", source)
+        self.assertIn('id="dateFrom"', source)
+        self.assertIn('id="dateTo"', source)
+        self.assertIn("fee:.1815", source)
+        self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
 
-    def test_sankey_de_resultados_tiene_columnas_fijas_y_tarjetas_de_resumen(self):
+    def test_sankey_de_resultados_usa_unidades_uniformes_y_etiquetas_en_tres_lineas(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("summary.style.display='grid'", source)
-        self.assertIn('class="brk-kpi"', source)
+        self.assertNotIn('id="brkSummary"', source)
+        self.assertNotIn('class="brk-kpi"', source)
+        self.assertIn("miles de millones de USD (G USD)", source)
+        self.assertIn("fmtG(current)", source)
+        self.assertIn("toFixed(1)", source)
+        self.assertIn("window.innerHeight-(compacto?210:165)", source)
         self.assertIn("arrangement:'fixed'", source)
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
@@ -1153,11 +1174,23 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("--bg:#09131c;--sf:#111e29", source)
-        self.assertIn("PORTFOLIO LAB", source)
+        self.assertIn('<div class="brand">Finanzas</div>', source)
+        self.assertNotIn("PORTFOLIO LAB", source)
+        self.assertIn('nav-heading">Global', source)
+        self.assertIn('nav-heading">Berkshire Hathaway', source)
+        self.assertIn("nav-bottom", source)
+        self.assertIn('id="restore"', source)
+        self.assertIn("turnover=v.reduce", source)
+        self.assertIn("animarCartera();", source)
+        self.assertIn("function cart(){  // rebalanceo mensual", source)
+        self.assertIn("vmTeorico", source)
+        self.assertIn("stats(keys,ca,cb,'CG')", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
-        self.assertIn("#brkSummary strong{display:block", source)
+        self.assertIn("#p3 .method-grid .mt:hover", source)
+        self.assertIn("La cartera global rebalancea mensualmente", source)
+        self.assertIn("Correlación y beta se calculan siempre contra Cartera", source)
 
 
 if __name__ == "__main__":
