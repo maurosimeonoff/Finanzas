@@ -2489,8 +2489,10 @@ function renderGanancias(){
  }
  const ultimoObjetivo=filas.slice().reverse().find(r=>r.p!==null&&r.eps!==null&&r.t!==null);
  const retornoActual=ultimoObjetivo?(ultimoObjetivo.t/ultimoObjetivo.p-1)*100:null;
- const g0=filas.slice().reverse().find(r=>r.g0!==null);
- const g1=filas.slice().reverse().find(r=>r.g1!==null&&fsFecha(r.d).getUTCFullYear()===fin.getUTCFullYear());
+ const fechaInformeObjetivo=ultimoObjetivo?fsFecha(ultimoObjetivo.d):fin;
+ const g0=filas.slice().reverse().find(r=>r.g0!==null&&fsFecha(r.d)<=fechaInformeObjetivo);
+ const g1=filas.slice().reverse().find(r=>r.g1!==null&&
+   fsFecha(r.d).getUTCFullYear()===fechaInformeObjetivo.getUTCFullYear()&&fsFecha(r.d)<=fechaInformeObjetivo);
  const pares=fsForecastPairs(filas).filter(x=>fsFecha(x.d)>=inicio);
  const bias=pares.length?fsMedia(pares.map(x=>x.a-x.f)):NaN;
  const mae=pares.length?fsMedia(pares.map(x=>Math.abs(x.a-x.f))):NaN;
