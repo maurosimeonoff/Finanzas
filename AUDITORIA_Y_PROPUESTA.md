@@ -216,7 +216,7 @@ Trabajar exclusivamente sobre una rama, leer primero `ESPECIFICACION.md` y esta 
 5. Falta la inspección visual real del tablero y de la nueva solapa en escritorio y móvil; no se declara aprobada antes de ejecutarla.
 
 ### Limitaciones metodológicas
-- La reconstrucción comienza en 2012 porque existen documentos FactSet de 2012; la primera fecha que responda en el archivo se determina con el sondeo, no se fija por supuesto.
+- La reconstrucción comienza el 01/04/2011, cuando se lanzó Earnings Insight; la primera fecha con un PDF disponible se determina con el sondeo, no se fija por supuesto.
 - El Forward EPS es precio del índice / Forward P/E, no un EPS reportado independiente.
 - El escenario a 12 meses iguala el crecimiento CY+2 al CY+1 cuando no hay una tasa CY+2 disponible. Es una hipótesis transparente, no una proyección publicada por FactSet.
 - La auditoría de pronósticos usa vencimientos aproximados de 12 meses con tolerancia de ±10 días. Las ventanas emparejadas se solapan en el histórico semanal; por ello el tamaño efectivo de muestra es sustancialmente menor que el número de informes.
