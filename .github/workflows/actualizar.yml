@@ -23,8 +23,11 @@ jobs:
           python-version: "3.11"
       - name: Dependencias
         run: |
-          pip install -q pandas numpy requests openpyxl lxml pypdf selenium playwright yfinance
+          pip install -q pandas numpy requests openpyxl lxml pypdf selenium playwright yfinance pdfplumber
           python -m playwright install --with-deps chromium
+      - name: Actualizar histórico FactSet (sin bloquear la cartera si falla el proveedor)
+        continue-on-error: true
+        run: python factset.py --data-dir data --start-date 2012-01-01 --max-minutes 50
       - name: Generar página
         run: python actualizar.py --refresh
       - name: Publicar cambios
