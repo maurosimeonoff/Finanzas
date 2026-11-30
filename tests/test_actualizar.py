@@ -1428,7 +1428,7 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
     def test_muestra_larga_calcula_rendimiento_anual_y_riesgo(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function stats(keys,a,b,ref){")
-        fin = source.index("\\nconst OPT_BASE=", inicio)
+        fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         script = (
             "const TS=[];let d=new Date(Date.UTC(2024,0,2));"
@@ -1442,7 +1442,7 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
             "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
             "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             + funcion
-            + "\\nconst r=stats(['A','B'],0,TS.length-1,'B').res.A;"
+            + "\nconst r=stats(['A','B'],0,TS.length-1,'B').res.A;"
             + "console.log(JSON.stringify({ann:Number.isFinite(r.ann),dsd:Number.isFinite(r.dsd),rr:Number.isFinite(r.rr),cor:Number.isFinite(r.cor),beta:Number.isFinite(r.beta)}));"
         )
         resultado = subprocess.run(
