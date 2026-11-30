@@ -1133,7 +1133,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 .gr>div{transition:border-color .18s,box-shadow .18s}
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
-@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
+@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
 </style></head><body>' + frag + '</body></html>')
 
 BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
@@ -1259,7 +1259,7 @@ HTML_T = r'''
 #brkSummary>div{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;color:var(--t2);font-size:12px;line-height:1.35}
 #brkSummary b{display:block;color:var(--tx);font-size:14px;margin-bottom:3px}
 .flow-note{font-size:12px;color:var(--t3);line-height:1.4;margin-top:6px}
-@media(max-width:900px){#brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}#brkSummary>div{padding:5px 7px;font-size:11px}#brkSummary b{font-size:12px;margin-bottom:1px}}
+@media(max-width:900px){#brkSummary>div{padding:5px 7px;font-size:11px}#brkSummary b{font-size:12px;margin-bottom:1px}}
 @media(max-width:900px){.cmp{grid-template-columns:1fr;height:auto}.cmp>div{overflow:visible}.cmp>div:last-child{min-height:420px}}
 @media(max-width:1180px){.gr{grid-template-columns:minmax(160px,.8fr) minmax(0,1.4fr)}.gr>div:nth-child(3){grid-column:1/-1}}
 @media(max-width:900px){#w{grid-template-columns:120px minmax(0,1fr);gap:6px;padding:6px}.method-grid{grid-template-columns:1fr}}
@@ -1345,11 +1345,6 @@ HTML_T = r'''
 #optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #brkFinNote{font-size:13px;line-height:1.45;color:#aebfcb;margin:5px 0 9px}
-#brkSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0 10px}
-#brkSummary>div{background:linear-gradient(145deg,#172a37,#12212c);border:1px solid #2d4658;border-radius:11px;padding:10px 12px;color:#cbd7e1;font-size:13px;line-height:1.35;box-shadow:0 7px 18px rgba(0,0,0,.14)}
-#brkSummary b{display:block;color:#91a8b9;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-#brkSummary strong{display:block;color:#f4f7fa;font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-#brkSummary em{display:block;color:#8ed69c;font-size:11.5px;font-style:normal;margin-top:2px}
 #brkFlow{width:100%;height:calc(100vh - 410px);min-height:320px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
 #p5{padding-bottom:14px}
 #p5 .flow-note a{color:var(--ac);font-weight:650}
@@ -1394,8 +1389,8 @@ HTML_T = r'''
   .range-controls{justify-content:flex-start}
   .range-controls button{font-size:10.5px;padding:5px 6px}
   #brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #brkSummary>div{padding:8px}
-  #brkSummary strong{font-size:16px}
+  
+  
 }
 
 </style>
@@ -1939,7 +1934,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
-sync();render();
+sync();render();animarCartera();
 })();
 </script>
 '''
