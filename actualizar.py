@@ -280,6 +280,8 @@ async def contexto(nav):
     await c.route("**/*", bloquear)
     return c
 
+URL_SUBS = "https://www.berkshirehathaway.com/subs/sublinks.html"
+
 def extraer_subsidiarias(html, pagina=URL_SUBS):
     titulo = re.search(r"<title\b[^>]*>(.*?)</title\s*>", html, re.I | re.S)
     titulo = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", titulo.group(1)))).strip().casefold() if titulo else ""
