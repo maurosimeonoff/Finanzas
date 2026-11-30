@@ -1117,7 +1117,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#ct th:not(:first-child){text-align:center}", source)
         self.assertIn("#w td{text-align:right", source)
         inicio = source.index("function drawMarkowitz(a,b){")
-        fin = source.index("\\nfunction initC", inicio)
+        fin = source.index("function initC", inicio)
         draw = source[inicio:fin]
         self.assertIn("panel.getBoundingClientRect().bottom", draw)
         self.assertIn("bottom-top-Math.max(26,$('optNote').offsetHeight)-8", draw)
