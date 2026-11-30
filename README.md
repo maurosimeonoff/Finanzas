@@ -1,26 +1,20 @@
-# Cartera global: SPY + QQQ + BRK
+# Finanzas
 
-Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berkshire Hathaway en las empresas que contiene (sin doble conteo, con el efectivo y el residual de mercado de BRK identificados) y la compara con SPY, QQQ y BRK-A.
+Panel interactivo para descomponer una cartera de **SPY + QQQ + Berkshire Hathaway** sin doble conteo y comparar rendimiento, riesgo y ponderaciones.
 
-**Tablero actualizado:** https://maurosimeonoff.github.io/Finanzas/ &nbsp;·&nbsp; [Abrir en Colab](https://colab.research.google.com/github/maurosimeonoff/Finanzas/blob/main/Finanzas-GitHub.ipynb)
+- **Aplicación:** https://maurosimeonoff.github.io/Finanzas/
+- **Especificación madre:** [ESPECIFICACION.md](ESPECIFICACION.md)
+- **Ejecución en Colab:** [Finanzas-GitHub.ipynb](Finanzas-GitHub.ipynb)
 
-## Cómo funciona
-Hay dos procesos independientes de GitHub Actions:
+## Arquitectura
 
-- **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:00 (Buenos Aires). Si todas las fuentes requeridas pasan sus controles, genera la página y guarda el último conjunto válido en `data/ultima_publicacion.json`. Si una fuente falla, conserva la publicación y el caché anteriores.
-- **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
+`actualizar.py` es la única fuente de código. GitHub Actions actualiza las fuentes al cierre y publica la interfaz; el flujo de publicación también permite reconstruir `docs/index.html` desde `data/ultima_publicacion.json`, sin volver a consultar proveedores.
 
-La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El cuaderno de Colab descarga y ejecuta el mismo `actualizar.py`: no hay dos copias del programa.
+## Desarrollo
 
-## Archivos
-| Archivo | Uso |
-|---|---|
-| `actualizar.py` | Único programa (se edita solo acá) |
-| `.github/workflows/actualizar.yml` | Actualización de datos al cierre |
-| `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
-| `Finanzas-GitHub.ipynb` | Acceso desde Colab (1 celda) |
-| `data/ultima_publicacion.json` | Último conjunto de datos validado |
-| `docs/index.html` | Página publicada (se genera sola) |
+```bash
+python -m unittest discover -s tests -v
+python actualizar.py --build-from-cache
+```
 
-## Puesta en marcha (una sola vez)
-Settings → Pages → *Deploy from a branch* → `main`, carpeta `/docs`. Settings → Actions → General → *Read and write permissions*. Luego Actions → *Actualizar cartera global* → **Run workflow**.
+La arquitectura, fuentes, fórmulas, supuestos financieros, controles y pruebas están documentados en **[ESPECIFICACION.md](ESPECIFICACION.md)**. No se incluyen respaldos estáticos de datos.
