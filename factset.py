@@ -40,7 +40,7 @@ HEADERS = {
     "Accept": "application/pdf,*/*;q=0.8",
 }
 PARSER_VERSION = "v7"
-FECHA_INICIO = date(2012, 1, 1)
+FECHA_INICIO = date(2011, 4, 1)
 CSV_NAME = "sp500_forward_eps_full.csv"
 CACHE_NAME = "sp500_dias_chequeados.csv"
 COLS = [
