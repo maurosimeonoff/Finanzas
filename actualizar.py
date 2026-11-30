@@ -2638,21 +2638,24 @@ def extraer_cache_pagina(ruta="docs/index.html"):
         fuente = archivo.read()
     decodificador = json.JSONDecoder()
 
-    def objeto(nombre, marcador, siguiente):
+    def objeto(nombre, marcador, siguientes):
         inicio = fuente.find(marcador)
         if inicio < 0:
             raise RuntimeError(f"No se encontró el bloque {nombre} en la página publicada.")
         inicio += len(marcador)
         valor, fin = decodificador.raw_decode(fuente[inicio:])
         resto = fuente[inicio + fin:].lstrip()
-        if not resto.startswith(siguiente):
+        if isinstance(siguientes, str):
+            siguientes = (siguientes,)
+        if not any(resto.startswith(siguiente) for siguiente in siguientes):
             raise RuntimeError(f"El bloque {nombre} de la página no tiene el cierre esperado.")
         return valor
 
     D = objeto("D", "const D=", ",M=")
     meta = objeto("M", ",M=", ",PX=")
     PX = objeto("PX", ",PX=", ",BF=")
-    BRK_FIN = objeto("BF", ",BF=", ",$=")
+    # Acepta el HTML anterior (BF seguido de $) y el nuevo con el payload FactSet F.
+    BRK_FIN = objeto("BF", ",BF=", (",F=", ",$="))
     if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
         raise RuntimeError("La página publicada no contiene una cartera válida.")
     if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
