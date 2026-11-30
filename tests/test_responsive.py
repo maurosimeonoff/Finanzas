@@ -1,9 +1,12 @@
 import importlib.util
+import os
 import unittest
 from pathlib import Path
 
 
 PLAYWRIGHT_DISPONIBLE = importlib.util.find_spec("playwright") is not None
+if os.environ.get("CI") == "true" and not PLAYWRIGHT_DISPONIBLE:
+    raise RuntimeError("El CI visual requiere Playwright instalado; no se permite omitir la prueba.")
 
 
 @unittest.skipUnless(PLAYWRIGHT_DISPONIBLE, "Playwright solo se instala en el CI visual")
@@ -15,6 +18,8 @@ class InterfazResponsiveTests(unittest.TestCase):
         cls._playwright = sync_playwright().start()
         cls.browser = cls._playwright.chromium.launch(headless=True)
         cls.url = (Path("docs") / "index.html").resolve().as_uri()
+        cls.screenshots = Path("artifacts") / "screenshots"
+        cls.screenshots.mkdir(parents=True, exist_ok=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -45,6 +50,10 @@ class InterfazResponsiveTests(unittest.TestCase):
                         arg=vista,
                     )
                     page.wait_for_timeout(100)
+                    page.screenshot(
+                        path=str(self.screenshots / f"{vista}_{viewport['width']}x{viewport['height']}.png"),
+                        full_page=False,
+                    )
 
                     medidas = page.evaluate("""() => {
                       const root=document.getElementById('w');
