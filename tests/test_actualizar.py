@@ -1,4 +1,6 @@
 import json
+import math
+import re
 import asyncio
 import shutil
 import subprocess
@@ -1032,6 +1034,47 @@ class SubsidiariasTests(unittest.TestCase):
         for html in (error, parcial, truncado):
             with self.subTest(html=html), self.assertRaisesRegex(RuntimeError, "directorio"):
                 app.extraer_subsidiarias(html)
+
+
+class CacheYRiesgoTests(unittest.TestCase):
+    def test_extrae_datos_de_la_pagina_publicada_para_iniciar_el_cache(self):
+        payload = app.extraer_cache_pagina()
+
+        self.assertEqual(payload["schema"], 1)
+        self.assertIn("consulta", payload["meta"])
+        self.assertGreater(len(payload["D"]["t"]), 0)
+        self.assertEqual(len(payload["D"]["t"]), len(payload["D"]["s"]))
+        self.assertIn("Fuentes", payload["fechas"])
+        self.assertIn("Directorio", payload["subs"])
+
+    def test_generacion_desde_cache_no_requiere_consultar_fuentes(self):
+        payload = app.extraer_cache_pagina()
+        html = app.renderizar_payload(payload)
+
+        self.assertIn("Volatilidad negativa anual", html)
+        self.assertNotIn("['Volatilidad anual','vol'", html)
+        self.assertIn("const D=", html)
+
+    def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricOpt(weights,returns,dias){")
+        fin = source.index("\\nfunction fronteraEficiente", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            funcion
+            + "\\nconst m=metricOpt([1],[[0.10,-0.10,0.05,-0.05]],365.25);"
+            + "console.log(JSON.stringify(m));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, check=True
+        )
+        metrica = json.loads(resultado.stdout)
+        esperado = math.sqrt((0.10 ** 2 + 0.05 ** 2) / 4 * 4)
+        self.assertTrue(math.isclose(metrica["downsideVol"], esperado, rel_tol=1e-12))
+        self.assertTrue(math.isclose(
+            metrica["score"], metrica["cagr"] / esperado, rel_tol=1e-12
+        ))
+        self.assertNotIn("vol:", funcion)
 
 
 if __name__ == "__main__":
