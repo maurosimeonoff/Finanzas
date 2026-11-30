@@ -538,7 +538,7 @@ process.stdin.on('end', () => {
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const start = script.indexOf('const OPT_BASE=');
   const end = script.indexOf('function drawMarkowitz(', start);
-  const C = {x: ''};
+  const C = {x: '', fee: 0.1815};
   const prices = {
     SPY: [100, 102, 101, 104],
     QQQ: [100, 103, 105, 107],
@@ -546,14 +546,15 @@ process.stdin.on('end', () => {
     IWM: [100, 99, 102, 104]
   };
   const TS = prices.SPY.map((_, i) => Date.UTC(2026, 0, i + 1));
+  const MO = TS.map(d => new Date(d).getUTCMonth() + 1);
   const get = key => ({s: 0, p: prices[key]});
-  const markowitz = new Function('C', 'TS', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, get);
+  const markowitz = new Function('C', 'TS', 'MO', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, MO, get);
   const result = markowitz(0, 3);
   if (result.keys.includes('CG') || result.keys.length !== 3) throw new Error('Cartera entró en la optimización');
   if (result.points.length <= result.basePoints.length) throw new Error('La frontera no agregó refinamiento');
   for (const p of result.frontier) for (const q of result.points) {
-    const dominates = q.vol <= p.vol + 1e-10 && q.cagr >= p.cagr - 1e-10 &&
-      (q.vol < p.vol - 1e-10 || q.cagr > p.cagr + 1e-10);
+    const dominates = q.downsideVol <= p.downsideVol + 1e-10 && q.cagr >= p.cagr - 1e-10 &&
+      (q.downsideVol < p.downsideVol - 1e-10 || q.cagr > p.cagr + 1e-10);
     if (dominates) throw new Error('La frontera contiene una cartera dominada');
   }
   C.x = 'IWM';
@@ -870,32 +871,32 @@ class ResultadosBrkTests(unittest.TestCase):
                 '<a href="/qtrly/links3rdqtr25.html">2025</a>'
                 '<a href="/qtrly/links2ndqtr26.html">Q2 2026</a>'
                 '<a href="/qtrly/links3rdqtr26.html">Q3 2026</a>'
+                '<a href="/qtrly/links1stqtr27.html">Q1 2027</a>'
             ), "content": b"", "url": "https://www.berkshirehathaway.com/reports.html",
                                   "raise_for_status": lambda self: None})(),
-            type("Response", (), {"text": '<a href="3rdqtr26.pdf">PDF</a>',
-                                  "content": b"", "url": "https://www.berkshirehathaway.com/qtrly/links3rdqtr26.html",
+            type("Response", (), {"text": '<a href="1stqtr27.pdf">PDF</a>',
+                                  "content": b"", "url": "https://www.berkshirehathaway.com/qtrly/links1stqtr27.html",
                                   "raise_for_status": lambda self: None})(),
             type("Response", (), {"text": "", "content": b"%PDF fixture",
-                                  "url": "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
+                                  "url": "https://www.berkshirehathaway.com/qtrly/1stqtr27.pdf",
                                   "raise_for_status": lambda self: None})(),
         ]
         fake_reader = type("Reader", (), {"pages": []})()
         with patch.object(app.requests.Session, "get", side_effect=respuestas), \
                 patch("pypdf.PdfReader", return_value=fake_reader), \
-                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q3 2026"}) as parsear:
+                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q1 2027"}) as parsear:
             resultado = app.bajar_resultados_brk()
 
-        self.assertEqual(resultado["periodo"], "Q3 2026")
-        self.assertEqual(parsear.call_args.args[1:3], (3, 2026))
-        self.assertEqual(parsear.call_args.args[3], "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf")
+        self.assertEqual(resultado["periodo"], "Q1 2027")
+        self.assertEqual(parsear.call_args.args[1:3], (1, 2027))
+        self.assertEqual(parsear.call_args.args[3], "https://www.berkshirehathaway.com/qtrly/1stqtr27.pdf")
 
-    def test_busca_pdf_oficial_directo_si_el_indice_responde_403(self):
+    def test_no_infiere_un_trimestre_si_falla_el_indice_oficial(self):
         solicitudes = []
 
         class Response:
-            def __init__(self, url, status, content=b"", text=""):
+            def __init__(self, url, status):
                 self.url, self.status_code = url, status
-                self.content, self.text = content, text
 
             def raise_for_status(self):
                 if self.status_code >= 400:
@@ -905,26 +906,13 @@ class ResultadosBrkTests(unittest.TestCase):
 
         def get(url, **kwargs):
             solicitudes.append(url)
-            if url.endswith("/reports.html"):
-                return Response(url, 403)
-            if url.endswith("/3rdqtr26.pdf"):
-                return Response(url, 200, b"%PDF synthetic")
-            return Response(url, 404)
+            return Response(url, 403)
 
-        fake_reader = type("Reader", (), {"pages": []})()
-        with patch.object(app.requests.Session, "get", side_effect=get), \
-                patch.object(app, "AHORA", app.AHORA.replace(year=2026, month=11, day=18)), \
-                patch("pypdf.PdfReader", return_value=fake_reader), \
-                patch.object(app, "procesar_resultados_brk", return_value={"periodo": "Q3 2026"}) as parsear:
-            resultado = app.bajar_resultados_brk()
+        with patch.object(app.requests.Session, "get", side_effect=get):
+            with self.assertRaisesRegex(RuntimeError, "no se pudo consultar el índice oficial"):
+                app.bajar_resultados_brk()
 
-        self.assertEqual(resultado["periodo"], "Q3 2026")
-        self.assertEqual(solicitudes, [
-            "https://www.berkshirehathaway.com/reports.html",
-            "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf",
-        ])
-        self.assertEqual(parsear.call_args.args[1:3], (3, 2026))
-        self.assertEqual(parsear.call_args.args[3], solicitudes[-1])
+        self.assertEqual(solicitudes, ["https://www.berkshirehathaway.com/reports.html"])
 
 
 class SubsidiariasTests(unittest.TestCase):
@@ -1056,7 +1044,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1077,7 +1065,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
@@ -1104,7 +1092,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         markowitz = source[source.index("function markowitz(a,b){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b){"))]
         draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
-        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days)", markowitz)
+        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days,first)", markowitz)
         self.assertIn("m.score>siguiente.score", markowitz)
         self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
