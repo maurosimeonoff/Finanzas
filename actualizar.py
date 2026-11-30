@@ -1533,7 +1533,7 @@ HTML_T = r'''
   <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retención efectiva asumida.">Reinversión de dividendos <input id="retencion" type="number" min="0" max="100" step="1" value="65" style="width:46px">%</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Frecuencia óptima</h2><span id="rebalanceInfo" class="sub" aria-live="polite"></span></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" <button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Frecuencia óptima</h2><span id="rebalanceInfo" class="sub" aria-live="polite"></span></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1684,6 +1684,19 @@ function ser(k){
   for(let i=0;i<valores.length;i++)p[o.s+i]=valores[i];
   return cache[k]=fin({s:o.s,p:p,netDividend:!!neto});
 }
+function correspondeRebalanceo(plan,indice,desvio,pesosObjetivo){
+  if(plan.kind==='daily')return true;
+  if(plan.kind==='weekly')return WK.length>indice&&WK[indice]!==WK[indice-1];
+  if(plan.kind==='months'){
+    const n=Math.max(1,Number(plan.months)||1);
+    return YM.length>indice?Math.floor(YM[indice]/n)!==Math.floor(YM[indice-1]/n):(n===1&&MO[indice]!==MO[indice-1]);
+  }
+  if(plan.kind==='drift'){
+    const volumen=desvio.reduce((sum,value,k)=>sum+Math.abs(value-pesosObjetivo[k]),0)/2;
+    return volumen+1e-12>=Math.max(.5,Number(plan.drift)||5)/100;
+  }
+  return false;
+}
 const CANDIDATOS_REBALANCEO=[
   {kind:'none',label:'Sin rebalanceo'},
   {kind:'months',months:12,label:'Anual'},
@@ -1735,13 +1748,7 @@ function elegirFrecuenciaOptima(W,returns,days,first){
 function cart(){
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
   const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice();
-  // La ventana óptima coincide con la fecha y los símbolos activos en la Comparativa.
-  const seleccionados=new Set();
-  OB.forEach(k=>{if(k!=='CG'&&C.chk[k])seleccionados.add(k);});
-  if(C.x)seleccionados.add(C.x);seleccionados.add(C.dA);seleccionados.add(C.dB);
-  const activosComparados=[...seleccionados].map(ser).filter(Boolean);
-  const s=Math.max(ca,...A.map(x=>x.s),...activosComparados.map(x=>x.s));
-  const fin=Math.min(cb,N-1);
+  const s=Math.max(ca,...A.map(x=>x.s)),fin=Math.min(cb,N-1);
   if(fin-s<1)return null;
   const returns=A.map(o=>{const r=[];for(let i=s+1;i<=fin;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[fin]-TS[s])/864e5;
@@ -1751,17 +1758,12 @@ function cart(){
   const fee=COSTO_OPERATIVO/100;
   for(let i=s+1;i<=fin;i++){
     let t=0;for(let k=0;k<3;k++){v[k]*=A[k].p[i]/A[k].p[i-1];t+=v[k];}
-    const drift=v.map(value=>value/t);let rebalancear=false,plan=REBALANCE_PLAN;
-    if(plan.kind==='daily')rebalancear=true;
-    else if(plan.kind==='weekly')rebalancear=WK.length>i&&WK[i]!==WK[i-1];
-    else if(plan.kind==='months'){
-      const n=Math.max(1,Number(plan.months)||1);
-      rebalancear=YM.length>i?Math.floor(YM[i]/n)!==Math.floor(YM[i-1]/n):(n===1&&MO[i]!==MO[i-1]);
-    }else if(plan.kind==='drift'){
-      const desvio=drift.reduce((sum,value,k)=>sum+Math.abs(value-W[k]),0)/2;
-      rebalancear=desvio+1e-12>=Math.max(.5,Number(plan.drift)||5)/100;
+    const drift=v.map(value=>value/t);
+    if(correspondeRebalanceo(REBALANCE_PLAN,i,drift,W)){
+      const turnover=v.reduce((sum,value,k)=>sum+Math.abs(value/t-W[k]),0);
+      t*=Math.max(0,1-fee*turnover);
+      for(let k=0;k<3;k++)v[k]=t*W[k];
     }
-    if(rebalancear){const turnover=v.reduce((sum,value,k)=>sum+Math.abs(value/t-W[k]),0);t*=Math.max(0,1-fee*turnover);for(let k=0;k<3;k++)v[k]=t*W[k];}
     p[i]=100*t;
   }
   return fin({s:s,p:p,rebalance:REBALANCE_PLAN,netDividends:A.every(x=>x.netDividend)});
@@ -1770,10 +1772,17 @@ const get=k=>k==='CG'?(cache.CG||(cache.CG=cart())):ser(k);
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function fm(v,d,u,sg){if(v===null||v===undefined||!isFinite(v))return 'n/d';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
+function serieDisponible(k){
+  return k==='CG'?['SPY','QQQ','BRK-A'].every(t=>!!ser(t)):!!ser(k);
+}
+function inicioComun(activos){
+  const requeridos=new Set(['SPY','QQQ','BRK-A',...activos.filter(k=>k!=='CG')]);
+  return Math.max(0,...[...requeridos].map(k=>ser(k)?.s??0));
+}
 function selK(){
   const s=new Set();OB.forEach(k=>C.chk[k]&&s.add(k));if(C.x)s.add(C.x);s.add(C.dA);s.add(C.dB);
   const o=OB.concat(C.x?[C.x]:[]);
-  const a=[...s].filter(k=>k==='CG'?['SPY','QQQ','BRK-A'].every(t=>!!ser(t)):!!ser(k)).sort((x,y)=>{const i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
+  const a=[...s].filter(serieDisponible).sort((x,y)=>{const i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
   OB.forEach(k=>{if(a.includes(k))C.chk[k]=1;});return a;
 }
 function stats(keys,a,b,ref){
@@ -1811,17 +1820,7 @@ function metricOpt(weights,returns,dias,first,planOverride){
     let r=growth-1,rebalancear=false;
     if(first!==undefined){
       const idx=first+i+1;
-      if(plan.kind==='daily')rebalancear=true;
-      else if(plan.kind==='weekly')rebalancear=typeof WK!=='undefined'&&WK.length>idx&&WK[idx]!==WK[idx-1];
-      else if(plan.kind==='months'){
-        const m=Math.max(1,Number(plan.months)||1);
-        rebalancear=typeof YM!=='undefined'&&YM.length>idx
-          ?Math.floor(YM[idx]/m)!==Math.floor(YM[idx-1]/m)
-          :(m===1&&MO[idx]!==MO[idx-1]);
-      }else if(plan.kind==='drift'){
-        const desvio=drift.reduce((sum,value,k)=>sum+Math.abs(value-target[k]),0)/2;
-        rebalancear=desvio+1e-12>=Math.max(.5,Number(plan.drift)||5)/100;
-      }
+      rebalancear=correspondeRebalanceo(plan,idx,drift,target);
     }
     if(rebalancear){
       const turnover=drift.reduce((sum,value,k)=>sum+Math.abs(value-target[k]),0);
@@ -1985,7 +1984,7 @@ function initC(){
   $('cv').onclick=()=>{const keep={retencion:C.retencion,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   $('cch').style.height='0px';
-  const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
+  ca=0;cb=N-1;const k0=selK();ca=inicioComun(k0);
   if(C.period==='custom'&&C.from&&C.to){const r=idx(C.from,C.to);ca=Math.max(r[0],...k0.map(k=>get(k).s));cb=Math.min(r[1],N-1);if(cb-ca<1)C.period='all';}
   if(C.period==='custom'){C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();}else aplicarPeriodo(C.period,false);
   drawC();
@@ -2000,7 +1999,7 @@ function syncPeriodControls(){
 }
 function aplicarPeriodo(periodo,redraw=true){
   const activos=selK();if(!activos.length)return;
-  if(periodo==='all')ca=Math.max(0,...activos.map(k=>get(k).s));
+  if(periodo==='all')ca=inicioComun(activos);
   else{
     const fin=new Date(PX.f[cb]+'T00:00:00Z'),inicio=new Date(fin);
     if(periodo==='1d')inicio.setUTCDate(inicio.getUTCDate()-1);
@@ -2012,7 +2011,7 @@ function aplicarPeriodo(periodo,redraw=true){
       const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
       inicio.setUTCDate(Math.min(dia,ultimo));
     }
-    ca=Math.max(idx(inicio.toISOString().slice(0,10),PX.f[cb])[0],...activos.map(k=>get(k).s));
+    ca=Math.max(idx(inicio.toISOString().slice(0,10),PX.f[cb])[0],inicioComun(activos));
   }
   if(cb-ca<1)return;
   C.period=periodo;C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();
@@ -2021,7 +2020,7 @@ function aplicarPeriodo(periodo,redraw=true){
 function aplicarFechas(){
   const desde=$('dateFrom').value,hasta=$('dateTo').value,activos=selK();
   if(!desde||!hasta||!activos.length)return;
-  const r=idx(desde,hasta),a=Math.max(r[0],...activos.map(k=>get(k).s)),b=Math.min(r[1],N-1);
+  const r=idx(desde,hasta),a=Math.max(r[0],inicioComun(activos)),b=Math.min(r[1],N-1);
   if(b-a<1){syncPeriodControls();return;}
   ca=a;cb=b;C.period='custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
 }
