@@ -1469,11 +1469,11 @@ class RegresionComparativaTests(unittest.TestCase):
     def test_funcion_compartida_de_rebalanceo_aplica_costo_sobre_compras_y_ventas(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function aplicarRebalanceo(valores,objetivo,friccion){")
-        fin = source.index("\\nfunction metricOpt", inicio)
+        fin = source.index("\nfunction metricOpt", inicio)
         funcion = source[inicio:fin]
         script = (
             funcion
-            + "\\nconst r=aplicarRebalanceo([.6,.4],[.5,.5],.01);"
+            + "\nconst r=aplicarRebalanceo([.6,.4],[.5,.5],.01);"
             + "console.log(JSON.stringify(r));"
         )
         resultado = subprocess.run(
