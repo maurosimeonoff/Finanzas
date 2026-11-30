@@ -1468,7 +1468,7 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
     def test_frecuencia_mensual_manual_es_mensual_y_no_trimestral(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function planManual(){")
-        fin = source.index("\\nfunction elegirFrecuenciaOptima", inicio)
+        fin = source.index("\nfunction elegirFrecuenciaOptima", inicio)
         funcion = source[inicio:fin]
         script = "let C={rebalance:'monthly'};" + funcion + ";console.log(JSON.stringify(planManual()));"
         resultado = subprocess.run(
@@ -1482,7 +1482,7 @@ class AuditoriaFinancieraBloque1Tests(unittest.TestCase):
     def test_ranking_histórico_conserva_las_quince_reglas_y_la_fricción(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function planManual(){")
-        fin = source.index("\\nfunction cart(){", inicio)
+        fin = source.index("\nfunction cart(){", inicio)
         funciones = source[inicio:fin]
         script = (
             "let C={fee:.1815},MO=[],YM=[],WK=[];"
