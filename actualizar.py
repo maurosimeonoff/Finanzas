@@ -46,7 +46,6 @@ from datetime import datetime, timedelta
 from html import escape, unescape
 from zoneinfo import ZoneInfo
 from io import StringIO
-from lxml import html as lxml_html, etree
 from urllib.parse import parse_qs, urljoin, urlparse
 import numpy as np, pandas as pd, requests
 from requests.adapters import HTTPAdapter
@@ -1539,7 +1538,7 @@ function drawMarkowitz(a,b){
   Plotly.react('opt',traces,Object.assign({},L0,{height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.04,xanchor:'left',font:{size:10}},margin:{l:42,r:8,t:22,b:34},xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}},
     yaxis:{title:{text:'CAGR',font:{size:11}},ticksuffix:'%',gridcolor:'#293841',tickfont:{size:11}}}),{displayModeBar:false,responsive:true});
   $('optNote').textContent=result.keys.map(k=>OPT_LABELS[k]||k).join(' · ')+' · Nube: malla long-only 5%; frontera: carteras no dominadas, refinada localmente a 1% (mayor CAGR sin más volatilidad). Óptimo: mayor CAGR/volatilidad negativa anualizada, refinado a 1%; rebalanceo diario.'
-    +(result.n===1?' Una rueda: riesgo = retorno absoluto observado, anualizado; resultado solo orientativo.'
+    +(result.n===1?' Una rueda: riesgo negativo basado en una sola observación anualizada; resultado solo orientativo.'
       :result.n<20?' Muestra corta ('+result.n+' ruedas): anualización y riesgo muy ruidosos.':'');
 }
 function initC(){
@@ -1748,6 +1747,7 @@ sync();render();
 CACHE_DATOS = os.path.join("data", "ultima_publicacion.json")
 
 def _inner_html(nodo):
+    from lxml import etree
     partes = [escape(nodo.text or "")]
     for hijo in nodo:
         partes.append(etree.tostring(hijo, encoding="unicode", method="html"))
@@ -1756,6 +1756,7 @@ def _inner_html(nodo):
     return "".join(partes)
 
 def _contenido_despues_del_titulo(nodo):
+    from lxml import etree
     partes = []
     titulo = nodo.find("h4")
     if nodo.text:
@@ -1795,6 +1796,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
         raise RuntimeError("La página publicada tiene datos embebidos incompletos.")
 
+    from lxml import html as lxml_html
     doc = lxml_html.fromstring(fuente)
     p3, p4 = doc.get_element_by_id("p3"), doc.get_element_by_id("p4")
     bloques = p3.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " mt ")]')
@@ -1921,7 +1923,7 @@ async def construir():
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = ("<ul><li>Precios ajustados por dividendos y splits; se mide retorno total.</li>"
         "<li>La cartera global rebalancea trimestralmente (enero, abril, julio y octubre), sin costos ni impuestos.</li>"
-        "<li>Retorno anual compuesto por días corridos; volatilidad diaria anualizada. La volatilidad negativa anualizada usa solo rendimientos diarios inferiores a 0%.</li>"
+        "<li>Retorno anual compuesto por días corridos; volatilidad negativa anualizada = raíz de la media anualizada de los cuadrados de los rendimientos diarios inferiores a 0%.</li>"
         "<li>Caída máxima y distancia al máximo se miden dentro del período elegido; el ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li>Correlación y beta usan como referencia el segundo activo de Δ; Δ = primero − segundo.</li>"
         "<li>Valor negociado (no nominal) = cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
