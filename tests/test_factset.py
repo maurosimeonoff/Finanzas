@@ -1,6 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import date
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -54,6 +56,23 @@ class ParserFactSetTests(unittest.TestCase):
         )
         self.assertIsNone(row)
         self.assertEqual(status, "forward_pe_invalido")
+
+    def test_pdf_200_sin_campos_se_guarda_como_sin_match_cacheable(self):
+        class Respuesta:
+            status_code = 200
+            content = b"%PDF-1.4 prueba"
+
+        class Sesion:
+            def get(self, *args, **kwargs):
+                return Respuesta()
+
+        with patch.object(factset, "_esperar_turno"), \\
+             patch.object(factset, "_session", return_value=Sesion()), \\
+             patch.object(factset, "parsear_pdf", return_value=(None, "sin_forward_pe")):
+            status, row = factset.descargar(date(2026, 11, 20))
+        self.assertEqual(status, "sin_match")
+        self.assertIsNone(row)
+        self.assertGreater(factset._STATS.get("parser_sin_forward_pe", 0), 0)
 
     def test_utiliza_fecha_de_url_si_la_fecha_del_pdf_no_coincide(self):
         row, status = factset.parsear_texto(
