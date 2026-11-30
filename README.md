@@ -15,7 +15,7 @@ Tablero interactivo para analizar la cartera **SPY + QQQ + Berkshire Hathaway**,
 ## Actualización automática
 GitHub Actions ejecuta el proceso de cartera y la actualización incremental de FactSet todos los días a las **18:00 de Buenos Aires**. FactSet se procesa de manera independiente: una falla de ese proveedor no bloquea la cartera base.
 
-La base histórica y la caché de consultas se guardan en el repositorio, dentro de `data/`. No se usa Google Drive. La reconstrucción inicial comienza el 01/01/2012 para identificar la primera publicación que responda; el proceso conserva checkpoints y puede continuar en ejecuciones siguientes.
+La base histórica y la caché de consultas se guardan en el repositorio, dentro de `data/`. No se usa Google Drive. La reconstrucción inicial comienza el 01/04/2011 para identificar la primera publicación que responda; el proceso conserva checkpoints y puede continuar en ejecuciones siguientes.
 
 ## Arquitectura
 | Archivo | Función |
