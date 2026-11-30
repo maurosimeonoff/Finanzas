@@ -1660,7 +1660,7 @@ function markowitz(a,b){
 }
 function drawMarkowitz(a,b){
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
-  const h=Math.max(120,Math.min(420,Math.floor(bottom-top-Math.max(26,$('optNote').offsetHeight)-8)));$('opt').style.height=h+'px';
+  const h=window.innerWidth<=900?260:Math.max(120,Math.min(420,Math.floor(bottom-top-Math.max(26,$('optNote').offsetHeight)-8)));$('opt').style.height=h+'px';
   const result=markowitz(a,b);
   if(!result){$('optNote').textContent='Faltan datos de precios para los activos de la optimización.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
   if(result.short){$('optNote').textContent='No hay intervalos de precios suficientes en el rango elegido.';Plotly.react('opt',[],{...L0,height:h,margin:{l:35,r:8,t:4,b:28}},cfg);return;}
