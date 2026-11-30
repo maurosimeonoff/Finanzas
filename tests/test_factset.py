@@ -57,6 +57,23 @@ class ParserFactSetTests(unittest.TestCase):
         self.assertIsNone(row)
         self.assertEqual(status, "forward_pe_invalido")
 
+    def test_html_servido_como_200_no_se_cachea_como_pdf_ausente(self):
+        class Respuesta:
+            status_code = 200
+            content = b"<html>blocked</html>"
+
+        class Sesion:
+            def get(self, *args, **kwargs):
+                return Respuesta()
+
+        with (
+            patch.object(factset, "_esperar_turno"),
+            patch.object(factset, "_session", return_value=Sesion()),
+        ):
+            status, row = factset.descargar(date(2026, 11, 20))
+        self.assertEqual(status, "ambiguous_200_sin_pdf")
+        self.assertIsNone(row)
+
     def test_pdf_200_sin_campos_se_guarda_como_sin_match_cacheable(self):
         class Respuesta:
             status_code = 200
