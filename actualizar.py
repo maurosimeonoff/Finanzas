@@ -2480,17 +2480,24 @@ function renderGanancias(){
  const p10=fsCuantil(peValores,.10),p50=fsCuantil(peValores,.50),p90=fsCuantil(peValores,.90);
  const ranking=actualPE===null||!peValores.length?NaN:100*peValores.filter(x=>x<=actualPE).length/peValores.length;
  const ultimaEPS=pDatos.length?pDatos[pDatos.length-1]:null;
- let epsYoY=null;
- if(ultimaEPS){
-  const objetivo=new Date(fsFecha(ultimaEPS.d));objetivo.setUTCDate(objetivo.getUTCDate()-365);
-  let previo=null,diff=Infinity;
-  for(const r of pDatos){if(fsFecha(r.d)>=fsFecha(ultimaEPS.d))break;const z=Math.abs(fsFecha(r.d)-objetivo)/864e5;if(z<diff){diff=z;previo=r;}}
-  if(previo&&diff<=14&&previo.eps>0)epsYoY=(ultimaEPS.eps/previo.eps-1)*100;
- }
  const ultimoObjetivo=filas.slice().reverse().find(r=>r.p!==null&&r.eps!==null&&r.t!==null);
+ const variacionEPS=(base)=>{
+  if(!base)return null;
+  const vencimiento=new Date(fsFecha(base.d));vencimiento.setUTCDate(vencimiento.getUTCDate()-365);
+  let previo=null,diff=Infinity;
+  for(const r of pDatos){
+   if(fsFecha(r.d)>=fsFecha(base.d))break;
+   const delta=Math.abs(fsFecha(r.d)-vencimiento)/864e5;
+   if(delta<diff){diff=delta;previo=r;}
+  }
+  return previo&&diff<=14&&previo.eps>0?(base.eps/previo.eps-1)*100:null;
+ };
+ const epsYoY=variacionEPS(ultimaEPS);
+ const epsYoYBase=variacionEPS(ultimoObjetivo||ultimaEPS);
  const retornoActual=ultimoObjetivo?(ultimoObjetivo.t/ultimoObjetivo.p-1)*100:null;
  const fechaInformeObjetivo=ultimoObjetivo?fsFecha(ultimoObjetivo.d):fin;
- const g0=filas.slice().reverse().find(r=>r.g0!==null&&fsFecha(r.d)<=fechaInformeObjetivo);
+ const anioInforme=fechaInformeObjetivo.getUTCFullYear();
+ const g0=filas.slice().reverse().find(r=>r.g0!==null&&fsFecha(r.d).getUTCFullYear()===anioInforme&&fsFecha(r.d)<=fechaInformeObjetivo);
  const g1=filas.slice().reverse().find(r=>r.g1!==null&&
    fsFecha(r.d).getUTCFullYear()===fechaInformeObjetivo.getUTCFullYear()&&fsFecha(r.d)<=fechaInformeObjetivo);
  const pares=fsForecastPairs(filas).filter(x=>fsFecha(x.d)>=inicio);
@@ -2501,7 +2508,7 @@ function renderGanancias(){
  const r2=fsR2NoSolapado(filas,5);
  const nAnios=pares.length>1?(fsFecha(pares[pares.length-1].fechaReal)-fsFecha(pares[0].d))/864e5/365.25:NaN;
  let tasaCY1=g1?g1.g1:null,fuenteTasa=g1?'FactSet CY siguiente ('+g1.d+')':'';
- if(tasaCY1===null&&epsYoY!==null){tasaCY1=epsYoY;fuenteTasa='variación interanual del EPS forward';}
+ if(tasaCY1===null&&epsYoYBase!==null){tasaCY1=epsYoYBase;fuenteTasa='variación interanual del EPS forward';}
  const fechaBaseEPS=fsFecha(ultimoObjetivo?ultimoObjetivo.d:(ultimaEPS?ultimaEPS.d:ultimo.d));
  const finAnio=Date.UTC(fechaBaseEPS.getUTCFullYear(),11,31),pesoAnio=Math.max(0,Math.min(1,(finAnio-fechaBaseEPS.getTime())/(365.25*864e5)));
  const factorEPS=tasaCY1!==null&&tasaCY1>-100
