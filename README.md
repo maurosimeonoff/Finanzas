@@ -5,7 +5,12 @@ Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berksh
 **Tablero actualizado:** https://maurosimeonoff.github.io/Finanzas/ &nbsp;·&nbsp; [Abrir en Colab](https://colab.research.google.com/github/maurosimeonoff/Finanzas/blob/main/Finanzas-GitHub.ipynb)
 
 ## Cómo funciona
-GitHub Actions ejecuta `actualizar.py` todos los días a las 18:00 (Buenos Aires) y publica `docs/index.html` en GitHub Pages. El cuaderno de Colab descarga ese mismo `actualizar.py` y lo ejecuta: no hay dos copias del código.
+Hay dos procesos independientes de GitHub Actions:
+
+- **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:00 (Buenos Aires). Si todas las fuentes requeridas pasan sus controles, genera la página y guarda el último conjunto válido en `data/ultima_publicacion.json`. Si una fuente falla, conserva la publicación y el caché anteriores.
+- **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
+
+La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El cuaderno de Colab descarga y ejecuta el mismo `actualizar.py`: no hay dos copias del programa.
 
 ## Archivos
 | Archivo | Uso |
