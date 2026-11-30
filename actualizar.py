@@ -1299,7 +1299,7 @@ HTML_T = r'''
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
  <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2 style="margin-top:2px">Estadísticos</h2><table id="ct"></table><h2 style="margin:5px 0 0">Optimización histórica</h2><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><h2>Optimización histórica</h2><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1 día</button><button type="button" data-period="1w">1 semana</button><button type="button" data-period="1m">1 mes</button><button type="button" data-period="3m">3 meses</button><button type="button" data-period="6m">6 meses</button><button type="button" data-period="ytd">En el año</button><button type="button" data-period="1y">1 año</button><button type="button" data-period="3y">3 años</button><button type="button" data-period="5y">5 años</button><button type="button" data-period="10y">10 años</button><button type="button" data-period="all">Todo</button></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1550,7 +1550,7 @@ function initC(){
   cmpOK=true;
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));
-  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB)C=Object.assign(C,sv);
+  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
   if(C.x&&!PX.a[C.x])C.x='';
   const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),opts=OB.concat(ex).map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
   $('chips').innerHTML=OB.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
@@ -1559,11 +1559,34 @@ function initC(){
   document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
-  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',C));};
+  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',Object.assign({},C,{lgx:lgx})));};
   $('cp').onclick=()=>{C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'};drawC();};
   $('cv').onclick=()=>{C={chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'};drawC();};
-  const hc=Math.max(180,Math.min(620,window.innerHeight-290));$('cch').style.height=hc+'px';
+  $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
+  $('cch').style.height='0px';
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
+  drawC();
+}
+function aplicarPeriodo(periodo){
+  const activos=selK();
+  if(!activos.length)return;
+  if(periodo==='all')ca=Math.max(0,...activos.map(k=>get(k).s));
+  else{
+    const fin=new Date(PX.f[cb]+'T00:00:00Z'),inicio=new Date(fin);
+    if(periodo==='1d')inicio.setUTCDate(inicio.getUTCDate()-1);
+    else if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
+    else if(periodo==='ytd')inicio.setUTCMonth(0,1);
+    else{
+      const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];
+      if(!meses)return;
+      const dia=inicio.getUTCDate();inicio.setUTCDate(1);inicio.setUTCMonth(inicio.getUTCMonth()-meses);
+      const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
+      inicio.setUTCDate(Math.min(dia,ultimo));
+    }
+    ca=Math.max(idx(inicio.toISOString().slice(0,10),PX.f[cb])[0],...activos.map(k=>get(k).s));
+  }
+  if(cb-ca<1)return;
+  document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===periodo));
   drawC();
 }
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
@@ -1580,14 +1603,14 @@ function drawC(){
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rend./vol. negativa anual','rr',2,'',1],
     ['Correlación vs. '+nmK(ref),'cor',2,'',0],['Beta vs. '+nmK(ref),'beta',2,'',0],['Negociado, 3 meses (M USD)','vm',0,'',0]];
   const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
-  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ <span id="deltaHelp" class="delta-help" title="Δ = Cartera − SPY." aria-label="Δ = Cartera − SPY." role="img">?</span></th></tr>';
+  let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ <span class="delta-help" title="Δ = Cartera − SPY." aria-label="Δ = Cartera − SPY." role="img">?</span></th></tr>';
   for(const [l,k,d,u,dl] of R){
     const colores=k==='vm'&&!volumenComparable?keys.map(()=>''):coloresFila(k,keys.map(x=>res[x][k]),d);
     h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=res[x][k],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):fm(v,d,u)))+'</td>';}).join('');
     const delta=dl?res[C.dA][k]-res[C.dB][k]:0,estilo=dl?' style="color:'+colorDelta(k,delta,d)+'"':'';
     h+='<td><b'+estilo+'>'+(dl?fm(delta,d,u,true):'')+'</b></td></tr>';
   }
-  $('ct').innerHTML=h;const ayudaDelta='Δ = '+nmK(C.dA)+' − '+nmK(C.dB)+'.';$('deltaHelp').title=ayudaDelta;$('deltaHelp').setAttribute('aria-label',ayudaDelta);
+  $('ct').innerHTML=h;
   $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo trimestral sin fricciones':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
     '<div>Precios ajustados por dividendos y splits. Fuente: Yahoo Finance, actualizada a las 18:00. Valor negociado (no nominal): cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y BRK suma A + B.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
@@ -1601,20 +1624,15 @@ function drawC(){
   const tr=[];keys.forEach((k,i)=>tr.push({x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,xaxis:'x',yaxis:'y',line:{color:colK(k),width:k==='CG'?2.6:1.6},hovertemplate:'%{fullData.name}: %{y:.1f}'+(lgx?'':'%')+'<extra></extra>'}));
   keys.forEach((k,i)=>tr.push({x:PX.f,y:ds[i],name:nmK(k)+' · caída',type:'scatter',mode:'lines',connectgaps:false,xaxis:'x2',yaxis:'y2',line:{color:colK(k),width:1},hovertemplate:'%{fullData.name}: %{y:.1f}%<extra></extra>'}));
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',minallowed:PX.f[0],maxallowed:PX.f[N-1]};
-  const lay=Object.assign({},L0,{dragmode:'pan',margin:{l:60,r:14,t:40,b:8},hovermode:'x unified',
+  const lay=Object.assign({},L0,{dragmode:'pan',margin:{l:62,r:18,t:12,b:8},hovermode:'x unified',
     xaxis:Object.assign({},ax,{domain:[0,1],anchor:'y',matches:'x2',showticklabels:false}),
     xaxis2:Object.assign({},ax,{domain:[0,1],anchor:'y2',range:[PX.f[ca],PX.f[cb]],rangeslider:{visible:true,thickness:.08,bgcolor:'#111a20',bordercolor:'#293841'},
-      rangeselector:{x:0,y:1.0,yanchor:'bottom',bgcolor:'#111a20',activecolor:'#293841',bordercolor:'#293841',font:{size:11,color:'#d0dbe0'},buttons:[
-        {count:1,label:'1 día',step:'day',stepmode:'backward'},{count:7,label:'1 semana',step:'day',stepmode:'backward'},
-        {count:1,label:'1 mes',step:'month',stepmode:'backward'},{count:3,label:'3 meses',step:'month',stepmode:'backward'},{count:6,label:'6 meses',step:'month',stepmode:'backward'},
-        {count:1,label:'En el año',step:'year',stepmode:'todate'},
-        {count:1,label:'1 año',step:'year',stepmode:'backward'},{count:3,label:'3 años',step:'year',stepmode:'backward'},{count:5,label:'5 años',step:'year',stepmode:'backward'},
-        {count:10,label:'10 años',step:'year',stepmode:'backward'},{step:'all',label:'Todo'}]}}),
+      }),
     yaxis:{domain:[.34,1],anchor:'x',type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true},
     yaxis2:{domain:[0,.28],anchor:'x2',range:[mn*1.1-.5,.8],ticksuffix:'%',title:{text:'Caída desde el máximo del rango (%)',font:{size:12}},gridcolor:'#293841',zeroline:false,fixedrange:true}});
   busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
-      if(busy)return;let x0,x1,full=false;
+      if(busy)return;document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.remove('active'));let x0,x1,full=false;
       for(const k of ['xaxis2','xaxis']){if(e[k+'.range[0]']!==undefined){x0=e[k+'.range[0]'];x1=e[k+'.range[1]'];break;}if(e[k+'.range']){x0=e[k+'.range'][0];x1=e[k+'.range'][1];break;}if(e[k+'.autorange']){full=true;break;}}
       if(x0===undefined&&!full)return;
       const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);if(r[1]-r[0]<1)return;ca=r[0];cb=r[1];drawC();});}});
@@ -1739,7 +1757,7 @@ $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   ajustarAlturas();
-  if(cmpOK){$('cch').style.height=Math.max(180,Math.min(620,window.innerHeight-290))+'px';if(tab===2)drawC();}
+  if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
