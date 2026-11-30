@@ -2169,8 +2169,22 @@ def renderizar_payload(payload):
             .replace("__SALVEDADES__", payload["salvedades"]).replace("__COMPARATIVA__", payload["comparativa"])
             .replace("__SUBS__", payload["subs"]).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
 
+def metodologia_comparativa():
+    return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
+        "<li><b>Rebalanceo:</b> la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad; por defecto, Óptimo histórico compara sin rebalanceo, diario, semanal, mensual, cada 2, 3, 4, 6 y 12 meses, y umbrales de desvío acumulado de 2%, 5%, 7.5%, 10%, 15% y 20%. Selecciona la regla que maximiza CAGR / volatilidad negativa anualizada después de costos, sobre toda la historia común de SPY, QQQ y BRK y con los pesos elegidos. También puede fijarse manualmente cualquiera de esas frecuencias o un umbral personalizado. Es una optimización dentro de muestra: no predice la frecuencia futura y puede sobreajustarse.</li>"
+        "<li><b>Umbral de desvío:</b> se activa cuando la mitad de la suma de desvíos absolutos entre pesos actuales y objetivo alcanza el umbral indicado; equivale al volumen de compras (o ventas) necesario para volver a los pesos objetivo como porcentaje del patrimonio.</li>"
+        "<li><b>Fricción:</b> se aplica al monto bruto negociado, sumando compras y ventas de cada rebalanceo. El valor inicial es 0.1815% por cada USD operado, editable y persistente con Establecer; debe representar el costo total efectivo que se quiera modelar (comisiones, derechos, impuestos y spread).</li>"
+        "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta siempre se calculan contra Cartera; Δ compara primer activo menos segundo (por defecto, Cartera − SPY). Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
+        "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
+        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por CAGR / volatilidad negativa anualizada. Usa la misma regla de rebalanceo ya seleccionada para la cartera de referencia y la misma fricción. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
+        "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
+        "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
+
 def construir_desde_cache():
-    return renderizar_payload(leer_cache())
+    payload = leer_cache()
+    payload["comparativa"] = metodologia_comparativa()
+    return renderizar_payload(payload)
 
 async def construir():
     raw = await traer()
