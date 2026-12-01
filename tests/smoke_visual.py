@@ -65,6 +65,28 @@ class ComparativaVisualTests(unittest.TestCase):
                         pagina_web.wait_for_function(
                             "document.querySelectorAll('#ct tr').length >= 7"
                         )
+                        pagina_web.wait_for_function(
+                            "document.getElementById('cch')?.data?.length > 0 && document.getElementById('cdd')?.data?.length > 0"
+                        )
+                        pagina_web.wait_for_function(
+                            "document.getElementById('cdd').layout.yaxis.range[1] === 0"
+                        )
+                        self.assertEqual(pagina_web.locator("#cdd").count(), 1)
+                        self.assertTrue(pagina_web.locator(".chart-caption").count() == 2)
+                        if nombre == "movil":
+                            dimensiones = pagina_web.evaluate("""() => {
+                              const panel = document.querySelector('#p2 .chart-stack');
+                              const caidas = document.querySelector('#cdd');
+                              return {
+                                anchoPanel: panel.clientWidth,
+                                anchoCaidas: caidas.clientWidth,
+                                anchoScroll: document.querySelector('#p2').scrollWidth,
+                                anchoVisible: document.querySelector('#p2').clientWidth
+                              };
+                            }""")
+                            self.assertLessEqual(dimensiones["anchoCaidas"], dimensiones["anchoPanel"], dimensiones)
+                            self.assertLessEqual(dimensiones["anchoScroll"], dimensiones["anchoVisible"] + 2, dimensiones)
+
                         self.assertFalse(
                             pagina_web.locator('#p2 #fee').count(),
                             "La fricción no debe mostrarse como control.",

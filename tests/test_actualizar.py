@@ -1283,6 +1283,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(periodo==='all')", source)
         self.assertIn('id="scalePct"', source)
         self.assertIn('id="scaleLog"', source)
+        self.assertIn('id="cdd"', source)
+        self.assertIn("function calcularCaidas(precios,inicio,fin){", source)
+        self.assertIn("Plotly.react('cdd',seriesCaidas,layCaidas", source)
+        self.assertIn("$('cdd').on('plotly_relayout',sincronizarRango)", source)
         self.assertNotIn('id="lg"', source)
         self.assertIn("lgManual=Object.prototype.hasOwnProperty.call(sv,'lgManual')", source)
         self.assertIn("lgManual:lgManual", source)
@@ -1322,6 +1326,40 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(escalas["largo"])
         self.assertFalse(escalas["corto"])
         self.assertTrue(escalas["manual"])
+
+    def test_calculo_de_caidas_reinicia_el_maximo_al_inicio_del_rango(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function calcularCaidas(precios,inicio,fin){")
+        fin = source.index("\nfunction etiquetaRetornoLog(ratio){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const precios=[100,120,100,130,117,90];"
+            + funcion
+            + ";console.log(JSON.stringify(calcularCaidas(precios,1,5)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        caidas = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(caidas[1], 0.0, abs_tol=1e-12))
+        self.assertTrue(math.isclose(caidas[2], -16.6666666667, abs_tol=1e-8))
+        self.assertTrue(math.isclose(caidas[3], 0.0, abs_tol=1e-12))
+        self.assertTrue(math.isclose(caidas[4], -10.0, abs_tol=1e-12))
+        self.assertTrue(math.isclose(caidas[5], -30.7692307692, abs_tol=1e-8))
+        self.assertIsNone(caidas[0])
+
+    def test_calculo_de_caidas_no_arrastra_un_maximo_antes_del_periodo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function calcularCaidas(precios,inicio,fin){")
+        fin = source.index("\nfunction etiquetaRetornoLog(ratio){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const precios=[200,100,90];"
+            + funcion
+            + ";console.log(JSON.stringify(calcularCaidas(precios,1,2)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        caidas = json.loads(resultado.stdout)
+        self.assertEqual(caidas[1], 0)
+        self.assertEqual(caidas[2], -10)
 
     def test_etiqueta_del_eje_log_no_muestra_cero_negativo_por_redondeo(self):
         source = open(app.__file__, encoding="utf-8").read()

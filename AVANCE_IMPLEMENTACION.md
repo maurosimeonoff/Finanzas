@@ -67,6 +67,16 @@ Implementar el Bloque 1 de la auditoría y los ajustes adicionales pedidos duran
 
 El Bloque 1 tiene pruebas y verificación visual aprobadas sobre el código de la corrida 121, pero queda pendiente la réplica independiente de frecuencia antes de integrarlo. El PR #14 continúa en borrador y `main` no se modificó.
 
+La corrida 130 aprobó las 60 pruebas, regeneración desde caché y capturas de escritorio/móvil; se revisó el nuevo eje de escala logarítmica. La etapa del panel de caídas se incorpora ahora y queda sujeta a una nueva validación.
+
+## Tercera etapa — panel de caídas desde máximos
+
+- La Comparativa ahora muestra dos gráficos apilados: retorno acumulado y caída desde máximos.
+- La caída se mide contra el máximo alcanzado por cada activo **desde el inicio del rango seleccionado**, no contra máximos anteriores al período.
+- Al registrar un nuevo máximo, la serie de caída vuelve a 0%. Cartera, SPY, QQQ, BRK y el activo adicional comparten colores y fechas.
+- Ambos gráficos comparten el rango temporal: el zoom o desplazamiento horizontal en cualquiera actualiza el otro, los estadísticos y la frecuencia óptima.
+- En móvil los gráficos quedan apilados y la vista conserva el ancho disponible. Esta etapa requiere pruebas unitarias y smoke visual antes de publicarse.
+
 ## Segundo avance — escala del gráfico
 - Se reemplazó el selector único de escala por botones `%` y `Log`.
 - El gráfico selecciona automáticamente `Log` cuando el período supera cinco años; al acortar el rango vuelve a `%`, salvo que el usuario haya elegido manualmente una escala.

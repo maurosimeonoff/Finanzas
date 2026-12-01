@@ -1315,7 +1315,12 @@ HTML_T = r'''
 #opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
 #optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
 #optNote{font-size:11.5px;line-height:1.25;margin:2px 0 0;color:var(--t2)}
-#cch{width:100%}
+.cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
+.chart-stack{display:grid;grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:7px;flex:1 1 auto;min-height:0;height:100%}
+.chart-panel{display:flex;flex-direction:column;min-height:0;border-top:1px solid #2a4051;padding-top:4px}
+.chart-caption{flex:0 0 auto;padding:1px 5px 2px;color:#cbd7e1;font:700 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.035em}
+#cch,#cdd{width:100%;height:100%;min-height:0}
+#cdd{border-top:1px solid rgba(148,168,184,.14)}
 .method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mt{min-width:0;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--sf);font-size:13px;line-height:1.35;color:var(--t2)}.mt p{margin:0}
 .mt h4{margin:0 0 5px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);font-weight:700}
@@ -1327,7 +1332,7 @@ HTML_T = r'''
 #brkSummary b{display:block;color:var(--tx);font-size:14px;margin-bottom:3px}
 .flow-note{font-size:12px;color:var(--t3);line-height:1.4;margin-top:6px}
 @media(max-width:900px){#brkSummary>div{padding:5px 7px;font-size:11px}#brkSummary b{font-size:12px;margin-bottom:1px}}
-@media(max-width:900px){.cmp{grid-template-columns:1fr;height:auto}.cmp>div{overflow:visible}.cmp>div:last-child{min-height:420px}}
+@media(max-width:900px){.cmp{grid-template-columns:1fr;height:auto}.cmp>div{overflow:visible}.cmp>div:last-child{min-height:650px}.chart-stack{height:560px;min-height:560px;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}}
 @media(max-width:1180px){.gr{grid-template-columns:minmax(160px,.8fr) minmax(0,1.4fr)}.gr>div:nth-child(3){grid-column:1/-1}}
 @media(max-width:900px){#w{grid-template-columns:120px minmax(0,1fr);gap:6px;padding:6px}.method-grid{grid-template-columns:1fr}}
 @media(max-width:680px){#w{grid-template-columns:104px minmax(0,1fr);gap:6px;padding:6px}#w .nav{padding:6px;gap:4px}#w .brand{font-size:17px;padding:5px 4px 10px}#w .nav button{font-size:12px;padding:8px 6px}.gr{grid-template-columns:1fr}.gr>div:nth-child(3){grid-column:auto}.ctl{gap:7px;padding:8px}.ctl input[type=range]{width:90px}}
@@ -1556,7 +1561,7 @@ HTML_T = r'''
   <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retención efectiva asumida.">Reinversión de dividendos <input id="retencion" type="number" min="0" max="100" step="1" value="65" style="width:46px">%</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><div class="stats-scroll" aria-label="Estadísticos: deslizar horizontalmente para ver todas las columnas"><table id="ct"></table></div><div class="opt-head"><h2>Frecuencia óptima</h2><span id="rebalanceInfo" class="sub" aria-live="polite"></span></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><div class="stats-scroll" aria-label="Estadísticos: deslizar horizontalmente para ver todas las columnas"><table id="ct"></table></div><div class="opt-head"><h2>Frecuencia óptima</h2><span id="rebalanceInfo" class="sub" aria-live="polite"></span></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-stack"><section class="chart-panel"><div class="chart-caption">RETORNO ACUMULADO</div><div id="cch"></div></section><section class="chart-panel"><div class="chart-caption">CAÍDAS DESDE MÁXIMOS · DENTRO DEL RANGO</div><div id="cdd"></div></section></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -2021,6 +2026,16 @@ function initC(){
 function actualizarEscalaAutomatica(){
   if(!lgManual)lgx=(TS[cb]-TS[ca])/864e5>5*365.25;
 }
+function calcularCaidas(precios,inicio,fin){
+  const caidas=new Array(fin+1).fill(null);let maximo=-Infinity;
+  for(let i=inicio;i<=fin;i++){
+    const valor=Number(precios[i]);
+    if(!Number.isFinite(valor)||valor<=0){maximo=-Infinity;continue;}
+    if(!Number.isFinite(maximo)||valor>maximo)maximo=valor;
+    caidas[i]=(valor/maximo-1)*100;
+  }
+  return caidas;
+}
 function etiquetaRetornoLog(ratio){
   const bruto=(ratio-1)*100,valor=Math.abs(bruto)<1e-8?0:bruto;
   const decimales=valor===0?0:Math.abs(valor)<10?1:0;
@@ -2147,24 +2162,49 @@ function drawC(){
       gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
     }
   });
-  busy=true;Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}).then(()=>{
+  const seriesCaidas=keys.map(k=>{
+    const caida=calcularCaidas(get(k).p,a2,cb);
+    const rgb=colK(k).match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
+    return {x:PX.f,y:caida,name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
+      line:{color:colK(k),width:k==='CG'?2.5:1.5},
+      fill:'tozeroy',fillcolor:'rgba('+rgb.join(',')+',.075)',
+      hovertemplate:'%{fullData.name}: %{y:,.1f}%<extra></extra>'};
+  });
+  const minCaida=Math.min(0,...seriesCaidas.flatMap(serie=>serie.y.slice(a2,cb+1).filter(Number.isFinite)));
+  const layCaidas=Object.assign({},L0,{
+    dragmode:'pan',margin:{l:62,r:18,t:4,b:30},hovermode:'x unified',
+    xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,tickfont:{size:10}}),
+    yaxis:{domain:[0,1],type:'linear',range:[Math.min(-1,minCaida*1.08),0],
+      ticksuffix:'%',tickformat:',.1f',title:{text:'',font:{size:10}},
+      gridcolor:'#293841',zeroline:true,zerolinecolor:'#8296a4',fixedrange:true,automargin:true}
+  });
+  busy=true;
+  Promise.all([
+    Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false}),
+    Plotly.react('cdd',seriesCaidas,layCaidas,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false})
+  ]).then(()=>{
     busy=false;
-    if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
-      if(busy)return;let x0,x1,full=false;
-      if(e['xaxis.range[0]']!==undefined){x0=e['xaxis.range[0]'];x1=e['xaxis.range[1]'];}
-      else if(e['xaxis.range']){x0=e['xaxis.range'][0];x1=e['xaxis.range'][1];}
-      else if(e['xaxis.autorange'])full=true;
-      if(x0===undefined&&!full)return;
-      const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);
-      if(r[1]-r[0]<1)return;
-      ca=r[0];cb=r[1];C.period=full?'all':'custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
-    });}
+    if(!bound){
+      bound=true;
+      const sincronizarRango=e=>{
+        if(busy)return;let x0,x1,full=false;
+        if(e['xaxis.range[0]']!==undefined){x0=e['xaxis.range[0]'];x1=e['xaxis.range[1]'];}
+        else if(e['xaxis.range']){x0=e['xaxis.range'][0];x1=e['xaxis.range'][1];}
+        else if(e['xaxis.autorange'])full=true;
+        if(x0===undefined&&!full)return;
+        const activos=selK(),inicio=full?Math.max(0,...activos.map(k=>get(k).s)):0,r=full?[inicio,N-1]:idx(x0,x1);
+        if(r[1]-r[0]<1)return;
+        ca=r[0];cb=r[1];C.period=full?'all':'custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
+      };
+      $('cch').on('plotly_relayout',sincronizarRango);
+      $('cdd').on('plotly_relayout',sincronizarRango);
+    }
   });
 }
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
 function show(n){
   tab=n;for(let i=1;i<=5;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
-  if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
+  if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{['cch','cdd'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
@@ -2399,7 +2439,7 @@ def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo reinvierte el porcentaje elegido en Reinversión de dividendos (65% inicial); el resto se considera retención efectiva asumida. El valor se guarda con Establecer. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto y lo advierte expresamente.</li>"
         "<li><b>Rebalanceo:</b> se calcula la frecuencia que maximiza el rendimiento anual / volatilidad negativa anualizada para los pesos SPY, QQQ y BRK en el rango común de los símbolos seleccionados. Se evalúan 15 reglas de periodicidad y desvío; dentro de una tolerancia de 0.02 se prioriza la que menos opera. Si la muestra es menor a un año o tiene menos de 20 ruedas, no se informa un óptimo.</li>"
         "<li><b>Riesgo y rendimiento:</b> el rendimiento anual compuesto se informa solo desde un año de observación; la volatilidad negativa anualizada requiere al menos 20 rendimientos diarios. En períodos más breves se muestran el retorno total y las métricas disponibles, sin anualizar ni inferir riesgo.</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. Distancia hasta máximo expresa cuánto debería subir el último valor para recuperar el mayor valor observado. Δ compara el primer activo menos el segundo; las asignaciones se muestran en la leyenda inferior.</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. El gráfico muestra la caída desde el máximo acumulado de cada activo dentro del rango y vuelve a cero cuando marca un nuevo máximo. Distancia hasta máximo expresa cuánto debería subir el último valor para recuperar el mayor valor observado. Δ compara el primer activo menos el segundo; las asignaciones se muestran en la leyenda inferior.</li>"
         "<li><b>Optimización de carteras:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1%.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
