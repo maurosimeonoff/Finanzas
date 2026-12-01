@@ -57,9 +57,11 @@ Implementar el Bloque 1 de la auditoría y los ajustes adicionales pedidos duran
 - **GitHub Actions, corrida 110:** 59 pruebas aprobadas; incluye la compilación del JavaScript embebido.
 - **GitHub Actions, corrida 110:** regeneración de `docs/index.html` desde el caché validado aprobada.
 - **No se ejecutaron** scraping en vivo ni actualización diaria real.
-- **En curso:** corrida 114 agrega Chromium, capturas 1600×900 y 390×844, y comprobación de errores de consola. Todavía no hay resultado visual que declarar.
+- **GitHub Actions, corrida 114:** falló antes de generar la interfaz porque un test esperaba el texto anterior de la metodología; esa expectativa se corrigió.
+- **GitHub Actions, corrida 117:** falló una sola aserción que confundía la limpieza de propiedades antiguas de `localStorage` con una exposición pública; el test se separó para validar ambos comportamientos correctamente.
+- **En curso:** corrida 118 vuelve a ejecutar las 59 pruebas, regenera `docs/index.html`, y luego lanza Chromium para capturas 1600×900 y 390×844, con detección de errores de consola. Todavía no hay resultado visual que declarar.
 
-Aún no debe considerarse cerrado el Bloque 1. Después de la corrida visual falta contrastar el cálculo de frecuencia con una réplica independiente sobre el caché vigente y revisar las capturas. El PR debe mantener todas las comprobaciones en verde antes de integrar.
+Aún no debe considerarse cerrado el Bloque 1. Después de la corrida 118 falta revisar las capturas, validar que no haya desbordes visuales relevantes y contrastar el cálculo de frecuencia con una réplica independiente sobre el caché vigente. El PR debe mantener todas las comprobaciones en verde antes de integrar.
 
 No se verificaron en esta rama la extracción en vivo de proveedores, los flujos diarios de Actions, Safari/Firefox ni las solapas Privados y Resultados BRK.
 
