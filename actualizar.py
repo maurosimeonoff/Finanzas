@@ -1848,7 +1848,8 @@ function stats(keys,a,b,ref,anchors){
 
   const S=keys.map(get),res={};
   const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<b&&Number.isFinite(x.o.p[b]));
-  const activosBase=(anchors||keys.filter(k=>!['CG','OPT'].includes(k))).map(get).filter(o=>o&&o.s<b&&Number.isFinite(o.p[b]));
+  const activosBase=(anchors||keys.filter(k=>!['CG','OPT'].includes(k)))
+    .map(k=>({k,o:get(k)})).filter(x=>x.o&&x.o.s<b&&Number.isFinite(x.o.p[b]));
   const anclas=activosBase.length?activosBase:disponibles;
   if(!anclas.length)return null;
   const a2=Math.max(a,...anclas.map(x=>x.o.s));
