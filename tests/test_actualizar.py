@@ -1333,7 +1333,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
-        self.assertIn("se calcula la frecuencia que maximiza rendimiento anual", source)
+        self.assertIn("se calcula la frecuencia que maximiza el rendimiento anual", source)
         self.assertIn("Distancia hasta máximo", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertIn("Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
