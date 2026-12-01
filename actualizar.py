@@ -1305,6 +1305,7 @@ HTML_T = r'''
 #ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
 #ct tr.metric-target td{font-weight:850!important;background:rgba(229,185,64,.10);border-top:1px solid rgba(229,185,64,.6);border-bottom:1px solid rgba(229,185,64,.6)}
 #ct tr.metric-target td:first-child{color:#ffe4a3}
+#ct tr.metric-target td{font-weight:850!important}
 #ct th:not(:first-child){text-align:center}
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
 
@@ -1985,7 +1986,7 @@ function repartirPorcentaje(pesos){
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const serieDeltaA=get(C.dA),serieDeltaB=get(C.dB);
-  const inicioDelta=st&&serieDeltaA&&serieDeltaB?Math.max(st.start,serieDeltaA.s,serieDeltaB.s):NaN;
+  const inicioDelta=st&&serieDeltaA&&serieDeltaB?Math.max(st.a2,serieDeltaA.s,serieDeltaB.s):NaN;
   const metricasDeltaA=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaA,inicioDelta,st.end):null;
   const metricasDeltaB=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaB,inicioDelta,st.end):null;
   const base=['OPT','CG','SPY','QQQ','BRK-A'];
@@ -2175,13 +2176,25 @@ function aplicarPeriodo(periodo,redraw=true){
   if(redraw)drawC();
 }
 function aplicarFechas(){
-  const desde=$('dateFrom').value,hasta=$('dateTo').value,activos=selK().filter(k=>k!=='CG');if(!activos.length)activos.push('SPY');
-  if(!desde||!hasta||!activos.length)return;
-  const r=idx(desde,hasta),a=Math.max(r[0],...activos.map(k=>get(k).s)),b=Math.min(r[1],N-1);
+  const desde=$('dateFrom').value,hasta=$('dateTo').value;
+  if(!desde||!hasta)return;
+  const activos=selK().filter(k=>k!=='CG').map(get).filter(Boolean);
+  if(!activos.length)activos.push(get('SPY'));
+  const r=idx(desde,hasta),a=Math.max(r[0],...activos.map(o=>o.s)),b=Math.min(r[1],N-1);
   if(b-a<1){syncPeriodControls();return;}
   ca=a;cb=b;C.period='custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
 }
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
+function limpiarGraficoComparativa(){
+  const version=++chartRenderVersion;busy=true;
+  chartRenderQueue=chartRenderQueue.catch(()=>{}).then(()=>{
+    if(version!==chartRenderVersion)return;
+    return Plotly.react('cch',[],{...L0,height:$('cch').clientHeight||320,margin:{l:62,r:18,t:12,b:44},
+      xaxis:{gridcolor:'#293841'},yaxis:{gridcolor:'#293841'}},cfg);
+  }).then(()=>{if(version===chartRenderVersion)busy=false;}).catch(()=>{
+    if(version===chartRenderVersion)busy=false;
+  });
+}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
@@ -2197,11 +2210,7 @@ function drawC(){
   if(ca>=cb){
     $('cs').innerHTML='<span class="w">No hay dos cierres comunes para el período seleccionado. Revisar fechas y cobertura de los activos.</span>';
     renderEstadisticos(null,null);drawMarkowitz(ca,cb);
-    const version=++chartRenderVersion;busy=true;
-    chartRenderQueue=chartRenderQueue.catch(()=>{}).then(()=>{
-      if(version!==chartRenderVersion)return;
-      return Plotly.react('cch',[],{...L0,margin:{l:62,r:18,t:12,b:44},xaxis:{range:[PX.f[Math.max(0,cb-1)],PX.f[cb]],gridcolor:'#293841'},yaxis:{gridcolor:'#293841'}},cfg);
-    }).then(()=>{if(version===chartRenderVersion)busy=false;}).catch(()=>{if(version===chartRenderVersion)busy=false;});
+    limpiarGraficoComparativa();
     return;
   }
   get('CG');
@@ -2210,14 +2219,14 @@ function drawC(){
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){
     $('cs').innerHTML='<span class="w">Faltan datos para comparar los activos seleccionados.</span>';
-    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);return;
+    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const columnasStats=['OPT','CG','SPY','QQQ','BRK-A'];
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
   const statsKeys=columnasStats.concat(extras),st=stats(statsKeys,ca,cb,ref);
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
-    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);return;
+    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
