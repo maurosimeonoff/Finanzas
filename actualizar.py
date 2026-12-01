@@ -1237,6 +1237,11 @@ HTML_T = r'''
 .cmp{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.45fr);gap:8px;margin-top:8px;height:calc(100vh - 245px);min-height:0}
 .cmp>div{min-width:0;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:6px 7px;overflow:hidden}
 .cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
+#allocTable{flex:0 0 auto;table-layout:fixed;margin-bottom:2px}
+#allocTable th:first-child,#allocTable td:first-child{width:15%;text-align:left;white-space:normal}
+#allocTable th:not(:first-child),#allocTable td:not(:first-child){text-align:center}
+#allocTable th,#allocTable td{padding:3px 2px!important;font-size:10.8px!important}
+#allocNote{flex:0 0 auto;font-size:9.8px;line-height:1.22;max-height:48px;overflow:hidden;margin:1px 0 4px;color:var(--t3)}
 #ct{flex:0 0 auto}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
@@ -1400,9 +1405,16 @@ HTML_T = r'''
 
 
 .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap;padding:0 0 7px;min-width:0}
-.date-controls{display:flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto}
-.date-controls label{display:flex;align-items:center;gap:3px;color:#aebfcb;font-size:10px;font-weight:650}
-.date-controls input{width:94px;min-width:0;padding:4px 5px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10px Inter,system-ui,sans-serif;color-scheme:dark}
+.date-controls{display:flex;align-items:center;gap:14px;white-space:nowrap;flex:0 0 auto}
+.date-controls label{display:flex;align-items:center;gap:6px;color:#aebfcb;font-size:10px;font-weight:650}
+.date-field{position:relative;display:inline-flex;align-items:center;gap:5px}
+.date-controls .date-text{box-sizing:border-box;width:91px;min-width:91px;padding:5px 7px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.02em}
+.date-controls .date-text::placeholder{color:#748b9b;opacity:1}
+.calendar-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid #304657;border-radius:6px;background:#132331;color:#c8d5de;cursor:pointer}
+.calendar-button:hover{border-color:#e5b940;color:#e5b940}
+.calendar-button:focus-visible{outline:2px solid #e5b940;outline-offset:2px}
+.date-native{position:absolute!important;right:0;top:0;left:auto;width:27px!important;min-width:27px!important;height:27px!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;color-scheme:dark}
+#allocTable th{white-space:normal!important;overflow-wrap:anywhere}
 #fee{width:64px;max-width:64px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
 #optControls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding:4px 6px;margin:0 0 4px;box-shadow:none}
 #optControls .it{font-size:10.5px!important;gap:3px}
@@ -1414,7 +1426,7 @@ HTML_T = r'''
 #optNote{flex:0 0 auto;min-height:30px;max-height:none;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#aebfcb}
 .opt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
 .opt-head>h2{margin:2px 0 4px!important}
-@media(max-width:1180px){.chart-tools{gap:3px}.date-controls input{width:88px}.range-controls button{padding:4px 4px;font-size:10px}}
+@media(max-width:1180px){.chart-tools{gap:5px}.date-controls{gap:11px}.date-controls .date-text{width:91px;min-width:91px}.range-controls button{padding:4px 4px;font-size:10px}}
 @media(max-width:900px){.chart-tools{overflow-x:auto;justify-content:flex-start}.range-controls{flex:0 0 auto;overflow:visible}.date-controls{flex:0 0 auto}}
 #brkFlow{height:calc(100vh - 175px);min-height:420px}
 .brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
@@ -1428,7 +1440,7 @@ HTML_T = r'''
 .gr>div{transition:border-color .18s,box-shadow .18s}
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
-@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
+@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:91px;min-width:91px}}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
@@ -1468,7 +1480,7 @@ HTML_T = r'''
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Composición de carteras</h2><table id="allocTable"></table><div class="sub" id="allocNote"></div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha desde, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha hasta, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
@@ -1576,7 +1588,7 @@ $('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
 // ---------------- comparativa cuantitativa ----------------
 const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
-const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,vm:1};
+const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
@@ -1692,8 +1704,7 @@ function stats(keys,a,b,ref){
     const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1,ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:NaN,vol=r.length>1?sd(r)*Math.sqrt(F):NaN;
     const dsd=r.length>1?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;let mdd=0,pk=-Infinity;for(let i=a2;i<=b;i++){const v=p[i];if(v>pk)pk=v;const caida=(v/pk-1)*100;if(caida<mdd)mdd=caida;}const dist=pk>0&&p[b]>0?Math.max(0,(pk/p[b]-1)*100):NaN;   // pico medido dentro del rango
     const mk=mean(r);let cv=0,vk=0;for(let i=0;i<r.length;i++){cv+=(r[i]-mk)*(rr[i]-mR);vk+=(r[i]-mk)*(r[i]-mk);}
-    const vmAssets=[['SPY',w.S],['QQQ',w.Q],['BRK-A',w.B]],vmTeorico=vmAssets.every(([ticker,peso])=>peso===0||Number.isFinite((PX.m[ticker]||{}).v))?vmAssets.reduce((sum,[ticker,peso])=>sum+peso*((PX.m[ticker]||{}).v||0)/100,0):null;
-    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:dist,rr:dsd>1e-12?ann/dsd:NaN,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN,vm:k==='CG'?vmTeorico:(PX.m[k]||{}).v};
+    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:dist,rr:dsd>1e-12?ann/dsd:NaN,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN};
   });
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
@@ -1802,23 +1813,59 @@ function markowitz(a,b){
   return {keys:keys,basePoints:points,points:refined,frontier:fronteraEficiente(refined),
     best:best,days:days,n:n,first:first,returns:returns};
 }
+function repartirPorcentaje(pesos){
+  const total=pesos.reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+  if(total<=0)return pesos.map(()=>0);
+  const exactos=pesos.map(value=>Math.max(0,Number(value)||0)*100/total);
+  const enteros=exactos.map(Math.floor);
+  let faltan=100-enteros.reduce((sum,value)=>sum+value,0);
+  const orden=exactos.map((value,i)=>({i,resto:value-enteros[i]})).sort((a,b)=>b.resto-a.resto||a.i-b.i);
+  for(let i=0;i<faltan;i++)enteros[orden[i%orden.length].i]++;
+  return enteros;
+}
+function renderComposicion(result,fin){
+  const tabla=$('allocTable'),nota=$('allocNote');if(!tabla||!nota)return;
+  if(!result||result.short){tabla.innerHTML='<tr><td colspan="7">Sin datos suficientes para estimar la composición óptima.</td></tr>';nota.textContent='El óptimo histórico requiere al menos dos observaciones en el período elegido.';return;}
+  const keys=result.keys;
+  const cartera=keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
+  const equiponderado=keys.map(()=>1/keys.length);
+  const columnas=[
+    {label:'Óptimo',weights:repartirPorcentaje(result.best.weights)},
+    {label:'Cartera',weights:repartirPorcentaje(cartera)},
+    {label:'SPY',weights:repartirPorcentaje(keys.map(k=>k==='SPY'?1:0))},
+    {label:'QQQ',weights:repartirPorcentaje(keys.map(k=>k==='QQQ'?1:0))},
+    {label:'BRK',weights:repartirPorcentaje(keys.map(k=>k==='BRK-A'?1:0))},
+    {label:'Equiponderado',weights:repartirPorcentaje(equiponderado)}
+  ];
+  let html='<thead><tr><th>Activo</th>'+columnas.map(c=>'<th>'+c.label+'</th>').join('')+'</tr></thead><tbody>';
+  keys.forEach((k,i)=>{
+    const etiqueta=OPT_LABELS[k]||(k===C.x?'Otro · '+k:k);
+    html+='<tr><td>'+etiqueta+'</td>'+columnas.map(c=>'<td>'+c.weights[i]+'%</td>').join('')+'</tr>';
+  });
+  tabla.innerHTML=html+'</tbody>';
+  const detalle=result.keys.map((k,i)=>({name:OPT_LABELS[k]||(k===C.x?'Otro · '+k:k),weight:columnas[0].weights[i]})).filter(x=>x.weight>0).map(x=>x.name+' '+x.weight+'%').join(' · ');
+  nota.textContent='Óptimo histórico ('+fd(result.first)+' a '+fd(fin)+'): '+detalle+'. Maximiza Rendimiento anual / Volatilidad negativa anualizada para esta ventana; aplica costos operativos internos y rebalanceo óptimo. Es una estimación dentro de muestra.';
+}
 function drawMarkowitz(a,b){
   const result=markowitz(a,b);
   if(!result){
-    $('optNote').textContent='Faltan datos de precios para la optimización.';
+    renderComposicion(null,b);
+    $('optNote').textContent='Rebalanceo óptimo. Faltan datos de precios para la optimización.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
     const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
   if(result.short){
-    $('optNote').textContent='No hay intervalos suficientes en el rango elegido.';
+    renderComposicion(null,b);
+    $('optNote').textContent='Rebalanceo óptimo. No hay intervalos suficientes en el rango elegido.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
     const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
-  $('optNote').textContent='Regla automática: '+(REBALANCE_PLAN.label||'sin definir')+'.'+(result.n===1?' Muestra de una rueda: resultado orientativo.':result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
+  renderComposicion(result,b);
+  $('optNote').textContent='Rebalanceo óptimo.'+(result.n===1?' Muestra de una rueda: resultado orientativo.':result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
   const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
   const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
@@ -1880,6 +1927,9 @@ function initC(){
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
+  $('dateFromText').onchange=()=>{const iso=fechaDMYtoISO($('dateFromText').value);if(!iso){syncPeriodControls();return;}$('dateFrom').value=iso;aplicarFechas();};
+  $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
+  document.querySelectorAll('.calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
   $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
   $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
   $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
@@ -1890,12 +1940,24 @@ function initC(){
   if(C.period==='custom'){C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();}else aplicarPeriodo(C.period,false);
   drawC();
 }
+function fechaDMYtoISO(valor){
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(valor||'').trim());if(!m)return null;
+  const d=Number(m[1]),mes=Number(m[2]),anio=Number(m[3]),fecha=new Date(Date.UTC(anio,mes-1,d));
+  if(fecha.getUTCFullYear()!==anio||fecha.getUTCMonth()!==mes-1||fecha.getUTCDate()!==d)return null;
+  return String(anio).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function fechaISOtoDMY(valor){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(valor||'')))return '';
+  const [anio,mes,dia]=valor.split('-');return dia+'/'+mes+'/'+anio;
+}
 function syncPeriodControls(){
   if(!N)return;
   const desde=$('dateFrom'),hasta=$('dateTo');
   desde.min=hasta.min=PX.f[0];desde.max=hasta.max=PX.f[N-1];
   desde.value=PX.f[Math.max(0,Math.min(N-1,ca))]||PX.f[0];
   hasta.value=PX.f[Math.max(0,Math.min(N-1,cb))]||PX.f[N-1];
+  $('dateFromText').value=fechaISOtoDMY(desde.value);
+  $('dateToText').value=fechaISOtoDMY(hasta.value);
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
 function aplicarPeriodo(periodo,redraw=true){
@@ -1940,22 +2002,17 @@ function drawC(){
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
-  const R=[['Asignación','asig',0,'%',2],['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
+  const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia hasta máximo','dist',0,'%',1],['Rendimiento/Volatilidad negativa','rr',2,'',1],
-    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1],['Negociado promedio 60 ruedas (M USD)','vm',0,'',2]];
-  const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
+    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1]];
   let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ</th></tr>';
-  const valorCelda=(x,k)=>k==='asig'?({CG:100,SPY:w.S,QQQ:w.Q,'BRK-A':w.B}[x]??0):res[x][k];
   for(const [l,k,d,u,dl] of R){
-    const valores=keys.map(x=>valorCelda(x,k));
-    const colores=(k==='asig'||k==='vm')?keys.map(()=>''):coloresFila(k,valores,d);
-    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?fmtN(Math.round(v),0):fm(v,k==='asig'?0:d,u)))+'</td>';}).join('');
-    let delta=0,deltaFmt='';
-    if(k==='asig'||k==='vm')delta=0;
-    else if(dl)delta=res[C.dA][k]-res[C.dB][k];
-    const deltaEstilo=(k==='asig'||k==='vm')?' style="color:#a5b4bc"':(dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'');
-    if(k==='asig'||k==='vm')deltaFmt=fm(delta,k==='asig'?0:1,'%');
-    else if(dl)deltaFmt=fm(delta,d,u,true);
+    const valores=keys.map(x=>res[x][k]);
+    const colores=coloresFila(k,valores,d);
+    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+fm(v,d,u)+'</td>';}).join('');
+    const delta=dl?res[C.dA][k]-res[C.dB][k]:0;
+    const deltaEstilo=dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'';
+    const deltaFmt=dl?fm(delta,d,u,true):'';
     h+='<td><b'+deltaEstilo+'>'+deltaFmt+'</b></td></tr>';
   }
     $('ct').innerHTML=h;
@@ -1964,10 +2021,10 @@ function drawC(){
   const notaDividendos=faltanDividendos.length
     ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae Close y Dividends. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
     :'<div>Dividendos: se reinvierte el 65% neto de cada distribución; 35% es la retención efectiva asumida.</div>';
-  $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo '+(REBALANCE_PLAN.label||'según regla'):((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
-    '<div>Frecuencia aplicada: '+(REBALANCE_PLAN.label||'sin definir')+'. Fuente de precios: Yahoo Finance.</div>'+
+  $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo óptimo':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
+    '<div>Rebalanceo óptimo. Fuente de precios: Yahoo Finance.</div>'+
     notaDividendos+
-    '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados. Negociado: cierre × volumen, promedio de 60 ruedas; Cartera usa el promedio ponderado teórico.</div>'+
+    '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
   drawMarkowitz(ca,cb);
@@ -2250,8 +2307,7 @@ def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades diarias, semanales, mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío. La selección es histórica y dentro de muestra; no predice la frecuencia futura y puede sobreajustarse.</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Correlación y beta se calculan contra el segundo activo elegido en el par Δ; Δ compara primer activo menos segundo. Asignación compara los pesos; Negociado contrasta Cartera con su promedio ponderado teórico.</li>"
-        "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Correlación y beta se calculan contra el segundo activo elegido en el par Δ; Δ compara primer activo menos segundo. La tabla de composición detalla Óptimo, Cartera, SPY, QQQ, BRK y Equiponderado.</li>"
         "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por rendimiento anual / volatilidad negativa anualizada. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
