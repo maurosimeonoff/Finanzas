@@ -1220,14 +1220,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn(".cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}", source)
         self.assertNotIn(".cmp>div:first-child{overflow-y:auto", source)
-        self.assertIn("#ct th:not(:first-child){text-align:center}", source)
+        self.assertIn("#ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}", source)
         self.assertIn("#w td{text-align:right", source)
         inicio = source.index("function drawMarkowitz(a,b){")
         fin = source.index("function initC", inicio)
         draw = source[inicio:fin]
         self.assertIn("panel.getBoundingClientRect().bottom", draw)
-        self.assertIn("bottom-top-noteH-20", draw)
-        self.assertIn("scrollHeight", draw)
+        self.assertIn("Math.floor(bottom-top-10)", draw)
+        self.assertNotIn("Math.min(420", draw)
         self.assertIn("flex:1 1 auto", source[source.index("#opt{"):source.index("#cch{")])
 
     def test_encabezados_centrados_y_ayuda_delta_sin_leyenda_larga(self):
@@ -1241,8 +1241,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Distancia hasta máximo", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
-        self.assertIn("Correlación vs. '+nmK(ref)", source)
-        self.assertIn("Beta vs. '+nmK(ref)", source)
+        self.assertIn("Correlación vs. '+nmK(C.dB)", source)
+        self.assertNotIn("Beta vs.", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1269,14 +1269,18 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_composicion_de_carteras_y_redondeo_suman_cien(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn('<table id="allocTable"></table>', source)
-        self.assertIn("{label:'Óptimo',weights:repartirPorcentaje(result.best.weights)}", source)
-        self.assertIn("{label:'Cartera',weights:repartirPorcentaje(cartera)}", source)
-        self.assertIn("{label:'Equiponderado',weights:repartirPorcentaje(equiponderado)}", source)
-        self.assertNotIn("['Asignación','asig'", source)
-        self.assertIn("Rebalanceo óptimo.", source)
+        self.assertNotIn('<table id="allocTable"></table>', source)
+        self.assertIn('<table id="ct"></table>', source)
+        self.assertIn("function renderEstadisticos(result,st)", source)
+        self.assertIn("const base=['OPT','EQ','CG','SPY','QQQ','BRK-A'];", source)
+        self.assertIn("COMPOSICIÓN (%)", source)
+        self.assertIn("ESTADÍSTICOS", source)
+        self.assertIn("' pp'", source)
+        self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
+        self.assertIn("Equilibrado", source)
+        self.assertIn("Rebalanceo óptimo:", source)
         inicio = source.index("function repartirPorcentaje(pesos){")
-        fin = source.index("\nfunction renderComposicion", inicio)
+        fin = source.index("\nfunction renderEstadisticos", inicio)
         funcion = source[inicio:fin]
         script = funcion + ";console.log(JSON.stringify([repartirPorcentaje([1/3,1/3,1/3]),repartirPorcentaje([.62,.22,.16]),repartirPorcentaje([0,1,0])]));"
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
@@ -1285,6 +1289,25 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores[1], [62,22,16])
         self.assertEqual(valores[2], [0,100,0])
         self.assertTrue(all(sum(v)==100 for v in valores))
+
+    def test_serie_sintetica_equilibrada_compone_los_activos_sin_rebalanceo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function serieCombinada(weights,keys,first,last,plan){")
+        fin = source.index("\nfunction obtenerSerieOpt", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const N=3,MO=[1,1,1],YM=[24312,24312,24312],WK=[1,1,1],C={fee:0};"
+            "const data={SPY:{s:0,p:[100,110,121],netDividend:true},QQQ:{s:0,p:[100,100,100],netDividend:true}};"
+            "const ser=k=>data[k];let REBALANCE_PLAN={kind:'none'};"
+            + funcion
+            + ";const a=serieCombinada([.5,.5],['SPY','QQQ'],0,2,{kind:'none'});"
+            + "console.log(JSON.stringify(Array.from(a.p)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(valores[0],100,abs_tol=1e-9))
+        self.assertTrue(math.isclose(valores[1],105,abs_tol=1e-9))
+        self.assertTrue(math.isclose(valores[2],110.5,abs_tol=1e-9))
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1306,6 +1329,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
+        self.assertIn('data-period="ytd">Año', source)
+        self.assertNotIn('data-period="ytd">YTD', source)
         self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
         self.assertIn("lgx=!!sv.lgx", source)
@@ -1350,13 +1375,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
         self.assertIn("function cart(){  // frecuencia óptima recalculada para el rango seleccionado", source)
-        self.assertIn("function renderComposicion(result,fin)", source)
+        self.assertIn("function renderEstadisticos(result,st)", source)
+        self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("function repartirPorcentaje(pesos)", source)
-        self.assertIn("stats(keys,ca,cb,ref)", source)
+        self.assertIn("stats(statsKeys,ca,cb,ref)", source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         self.assertNotIn("Regla automática:", source)
-        self.assertIn("Rebalanceo óptimo.", source)
+        self.assertIn("Rebalanceo óptimo:", source)
+        self.assertIn("stats(statsKeys,ca,cb,ref)", source)
+        self.assertNotIn("Correlación y beta se calculan", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
@@ -1365,9 +1393,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Fricción", source)
         self.assertNotIn("fricción", source)
         self.assertNotIn("Costo acumulado", source)
-        self.assertIn("Correlación y beta se calculan contra el segundo activo elegido", source)
+        self.assertIn("Correlación se calcula contra el segundo activo elegido", source)
         self.assertIn("Cartera',carteraPesos", source)
-        self.assertIn("Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
+        self.assertIn("punto('Equilibrado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
+        self.assertIn("deltaKeys=['OPT','EQ'].concat(OB,ex)", source)
+        self.assertIn("State Street SPDR S&P 500 ETF Trust · USD", source)
+        self.assertIn("Fuente de precios: Yahoo Finance.", source)
         self.assertIn("Retorno anual", source)
         self.assertIn("Bimensual", source)
         self.assertIn("Cuatrimestral", source)
