@@ -582,7 +582,20 @@ process.stdin.on('end', () => {
   const TS = prices.SPY.map((_, i) => Date.UTC(2026, 0, i + 1));
   const MO = TS.map(d => new Date(d).getUTCMonth() + 1);
   const get = key => ({s: 0, p: prices[key]});
-  const markowitz = new Function('C', 'TS', 'MO', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, MO, get);
+  const soporte = `
+    const COSTO_OPERATIVO = 0.1815;
+    const WK = TS.map(d => Math.floor((d - ((new Date(d).getUTCDay()+6)%7)*86400000) / 604800000));
+    const YM = TS.map(d => new Date(d).getUTCFullYear()*12 + new Date(d).getUTCMonth());
+    const REBALANCE_PLAN = {kind:'months',months:3,label:'Trimestral'};
+    function correspondeRebalanceo(plan,indice,desvio,pesosObjetivo){
+      if(plan.kind==='daily')return true;
+      if(plan.kind==='weekly')return WK.length>indice&&WK[indice]!==WK[indice-1];
+      if(plan.kind==='months'){const n=Math.max(1,Number(plan.months)||1);return Math.floor(YM[indice]/n)!==Math.floor(YM[indice-1]/n);}
+      if(plan.kind==='drift')return desvio.reduce((s,v,k)=>s+Math.abs(v-pesosObjetivo[k]),0)/2 >= Number(plan.drift)/100;
+      return false;
+    }
+  `;
+  const markowitz = new Function('C', 'TS', 'MO', 'get', soporte + script.slice(start, end) + '; return markowitz;')(C, TS, MO, get);
   const result = markowitz(0, 3);
   if (result.keys.includes('CG') || result.keys.length !== 3) throw new Error('Cartera entró en la optimización');
   if (result.points.length <= result.basePoints.length) throw new Error('La frontera no agregó refinamiento');
@@ -1110,7 +1123,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         script_dispersa = (
             funcion
-            + "\\nconsole.log(JSON.stringify(Array.from(indiceNeto([100,100,110],[[1,10]],.65))));"
+            + "\nconsole.log(JSON.stringify(Array.from(indiceNeto([100,100,110],[[1,10]],.65))));"
         )
         resultado = subprocess.run(
             ["node", "-e", script_dispersa], capture_output=True, text=True, check=True
@@ -1353,7 +1366,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_estadisticos_no_anualizan_muestras_cortas_ni_miden_riesgo_con_menos_de_20_ruedas(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function stats(keys,a,b,ref){")
-        fin = source.index("\\nconst OPT_BASE=", inicio)
+        fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         soporte = (
             "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
