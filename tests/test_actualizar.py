@@ -1316,7 +1316,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function cart(){  // frecuencia óptima recalculada para el rango seleccionado", source)
         self.assertIn("vmTeorico", source)
         self.assertIn("stats(keys,ca,cb,ref)", source)
-        self.assertIn("oninput=actualizarFriccion", source)
+        self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
