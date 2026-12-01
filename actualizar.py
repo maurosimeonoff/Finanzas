@@ -2021,6 +2021,11 @@ function initC(){
 function actualizarEscalaAutomatica(){
   if(!lgManual)lgx=(TS[cb]-TS[ca])/864e5>5*365.25;
 }
+function etiquetaRetornoLog(ratio){
+  const bruto=(ratio-1)*100,valor=Math.abs(bruto)<1e-8?0:bruto;
+  const decimales=valor===0?0:Math.abs(valor)<10?1:0;
+  return (valor>0?'+':'')+fmtN(valor,decimales)+'%';
+}
 function sincronizarBotonesEscala(){
   const pct=$('scalePct'),log=$('scaleLog');
   pct.classList.toggle('on',!lgx);log.classList.toggle('on',lgx);
@@ -2125,9 +2130,9 @@ function drawC(){
   if(lgx){
     const minimo=Math.log10(Math.max(1e-8,lo/1.04)),maximo=Math.log10(hi*1.04);
     tickvals=Array.from({length:5},(_,i)=>Math.pow(10,minimo+(maximo-minimo)*i/4));
-    if(lo<=1&&hi>=1)tickvals.push(1);
+    if(lo<=1&&hi>=1){tickvals=tickvals.filter(v=>Math.abs(Math.log(v))>=0.02);tickvals.push(1);}
     tickvals=[...new Set(tickvals)].sort((a,b)=>a-b);
-    ticktext=tickvals.map(v=>{const p=(v-1)*100,d=Math.abs(p)<10?1:0;return (p>0?'+':'')+fmtN(p,d)+'%';});
+    ticktext=tickvals.map(etiquetaRetornoLog);
   }
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',

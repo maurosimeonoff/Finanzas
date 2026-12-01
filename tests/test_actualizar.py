@@ -1287,6 +1287,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("lgManual=Object.prototype.hasOwnProperty.call(sv,'lgManual')", source)
         self.assertIn("lgManual:lgManual", source)
         self.assertIn("function actualizarEscalaAutomatica(){", source)
+        self.assertIn("function etiquetaRetornoLog(ratio){", source)
+        self.assertIn("Math.abs(Math.log(v))>=0.02", source)
+        self.assertIn("ticktext=tickvals.map(etiquetaRetornoLog)", source)
         self.assertIn("function sincronizarBotonesEscala(){", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
@@ -1319,6 +1322,20 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(escalas["largo"])
         self.assertFalse(escalas["corto"])
         self.assertTrue(escalas["manual"])
+
+    def test_etiqueta_del_eje_log_no_muestra_cero_negativo_por_redondeo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function etiquetaRetornoLog(ratio){")
+        fin = source.index("\nfunction sincronizarBotonesEscala(){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const fmtN=(v,d)=>Number(v).toFixed(d);"
+            + funcion
+            + ";console.log(JSON.stringify([1,0.999999999999,1.05,0.5].map(etiquetaRetornoLog)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        etiquetas = json.loads(resultado.stdout)
+        self.assertEqual(etiquetas, ["0%", "0%", "+5.0%", "-50%"])
 
     def test_sankey_de_resultados_usa_unidades_uniformes_y_etiquetas_en_tres_lineas(self):
         source = open(app.__file__, encoding="utf-8").read()

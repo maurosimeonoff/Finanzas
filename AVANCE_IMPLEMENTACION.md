@@ -72,7 +72,9 @@ El Bloque 1 tiene pruebas y verificación visual aprobadas sobre el código de l
 - El gráfico selecciona automáticamente `Log` cuando el período supera cinco años; al acortar el rango vuelve a `%`, salvo que el usuario haya elegido manualmente una escala.
 - En escala logarítmica, el eje y sus marcas muestran la variación acumulada porcentual y el cursor conserva el mismo formato. El título queda unificado como «Variación acumulada (%)».
 - La escala elegida manualmente se guarda con «Establecer».
-- Este cambio requiere una nueva corrida completa de pruebas, regeneración y capturas antes de considerarlo validado.
+- **GitHub Actions, corrida 129:** 60 pruebas aprobadas; generación desde caché aprobada; capturas y verificación Chromium en escritorio y móvil aprobadas, sin errores de consola.
+- **Revisión de capturas:** en 1600×900, «Todo» ya utiliza Log y la historia 1999–2015 se distingue; en 390×844, los botones de escala entran en el panel sin desbordar.
+- Se ajustó una marca del eje que podía mostrarse como «−0.0%» por redondeo; se añadió prueba específica. La siguiente corrida debe validar esta corrección visual.
 
 No se verificaron en esta rama la extracción en vivo de proveedores, los flujos diarios de Actions, Safari/Firefox ni las solapas Privados y Resultados BRK.
 
