@@ -134,9 +134,15 @@ class ComparativaVisualTests(unittest.TestCase):
                             geometria = pagina_web.evaluate("""() => {
                               const etiquetas = [...document.querySelectorAll('#cch .xtick text')];
                               const titulo = document.querySelector('#cdd').parentElement.querySelector('.chart-caption');
+                              const datos = ['.chart-stack','.chart-panel','#cch','#cdd'];
+                              const rect = el => {const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {
+                                top:r.top,bottom:r.bottom,height:r.height,cssHeight:s.height,display:s.display,flex:s.flex,
+                                clientHeight:el.clientHeight,scrollHeight:el.scrollHeight
+                              };};
                               return {
                                 finalEtiquetas: Math.max(0, ...etiquetas.map(e => e.getBoundingClientRect().bottom)),
-                                inicioTitulo: titulo.getBoundingClientRect().top
+                                inicioTitulo: titulo.getBoundingClientRect().top,
+                                chartLayout: datos.map(sel=>[sel,rect(document.querySelector(sel))])
                               };
                             }""")
                             self.assertLessEqual(
