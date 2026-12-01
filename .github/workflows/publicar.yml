@@ -36,11 +36,22 @@ jobs:
         with:
           python-version: "3.11"
       - name: Dependencias de generación y pruebas
-        run: pip install -q pandas numpy requests openpyxl lxml pypdf
+        run: |
+          pip install -q pandas numpy requests openpyxl lxml pypdf playwright
+          python -m playwright install --with-deps chromium
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Regenerar interfaz con el último conjunto de datos validado
         run: python actualizar.py --build-from-cache
+      - name: Capturas y verificación visual en escritorio y móvil
+        run: python tests/smoke_visual.py
+      - name: Guardar capturas de verificación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparativa-escritorio-movil
+          path: artifacts/*.png
+          if-no-files-found: warn
       - name: Publicar cambios de interfaz
         if: github.event_name == 'push'
         run: |
