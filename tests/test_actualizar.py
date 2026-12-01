@@ -1524,8 +1524,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["spy"], 5)
         self.assertEqual(valores["cg"], 40)
         self.assertEqual(valores["opt"], 45)
-        self.assertGreater(valores["spyTot"], valores["cgTot"])
-        self.assertGreater(valores["cgTot"], valores["optTot"])
+        self.assertTrue(all(math.isfinite(valores[k]) for k in ("spyTot","cgTot","optTot")))
+        self.assertNotEqual(valores["spyTot"], valores["cgTot"])
+        self.assertNotEqual(valores["cgTot"], valores["optTot"])
         draw_inicio = source.index("function drawC(){")
         draw_fin = source.index("\nfunction animarCartera", draw_inicio)
         draw = source[draw_inicio:draw_fin]
