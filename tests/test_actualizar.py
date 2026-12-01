@@ -1288,6 +1288,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const alturaGrafico=id=>", source)
         self.assertIn("height:alturaRetorno", source)
         self.assertIn("height:alturaCaidas", source)
+        self.assertNotIn("Plotly.Plots.resize(id)", source[source.indexOf("function show(n){"):source.indexOf("function renderObjetivo")])
         self.assertIn("function calcularCaidas(precios,inicio,fin){", source)
         self.assertIn("Plotly.react('cdd',seriesCaidas,layCaidas", source)
         self.assertIn("$('cdd').on('plotly_relayout',sincronizarRango)", source)

@@ -2208,7 +2208,7 @@ function drawC(){
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
 function show(n){
   tab=n;for(let i=1;i<=5;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
-  if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{['cch','cdd'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});},30);}
+  if(n===2){if(!cmpOK)initC();else drawC();}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
