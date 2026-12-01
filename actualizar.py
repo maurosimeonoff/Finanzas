@@ -1428,10 +1428,10 @@ HTML_T = r'''
   <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas">Comparativa</button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
-  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire">Resultados</button>
+  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway">Resultados</button>
   <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
  </div>
- <div class="nav-bottom"><button id="nav3" data-purpose="consultar fuentes, fechas, cálculos y controles">Metodología</button></div>
+ <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view">
@@ -1464,7 +1464,7 @@ HTML_T = r'''
 <section id="p3" class="view" style="display:none">
 <h1>Metodología</h1>
 <div class="method-grid">
- <div class="mt"><h4>Objetivo</h4><p id="objectiveText" aria-live="polite"></p></div>
+ <div class="mt"><h4>Objetivo</h4><ul id="objectiveText" aria-live="polite"></ul></div>
  <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table></div>
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp">__FECHAS__</table></div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4>__CRITERIOS__</div>
@@ -2242,8 +2242,10 @@ function show(n){
 }
 function renderObjetivo(){
   const areas=[...document.querySelectorAll('.nav button[data-purpose]')]
-    .map(b=>{const p=b.dataset.purpose.trim();return p?b.textContent.trim()+': '+p:'';}).filter(Boolean);
-  $('objectiveText').textContent=areas.length?'Esta herramienta permite '+areas.join('; ')+'.':'No hay secciones disponibles para describir.';
+    .map(b=>{const p=b.dataset.purpose.trim();return p?'<li><b>'+b.textContent.trim()+':</b> '+p+'</li>':'';}).filter(Boolean);
+  $('objectiveText').innerHTML=areas.length
+    ?'Este desarrollo permite sintetizar el siguiente conjunto de herramientas:'+areas.join('')
+    :'<li>No hay secciones disponibles para describir.</li>';
 }
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
