@@ -1243,7 +1243,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
         self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
 
-    def test_optimo_separa_entrenamiento_y_validacion_antes_de_optimizar(self):
+    def test_optimo_separa_entrenamiento_y_validacion_con_ventanas_adaptativas(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function resultadoOptimizacion(){")
         fin = source.index("\nfunction serieCombinada", inicio)
@@ -1251,27 +1251,33 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = (
             "const N=3651,TS=Array.from({length:N},(_,i)=>i*86400000);"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:''};"
-            "const ser=k=>({s:k==='QQQ'?30:0});let llamado=null;"
-            "const markowitz=(a,b)=>{llamado=[a,b];return {keys:OPT_BASE,first:a,best:{weights:[.4,.3,.3]}};};"
+            "const ser=k=>({s:k==='QQQ'?30:0});let llamados=[];"
+            "const markowitz=(a,b)=>{llamados.push([a,b]);return {keys:OPT_BASE,best:{weights:[.4,.3,.3]}};};"
             "const cache={};"
             + funciones
-            + "\nconst r=calcularOptimo(0,N-1);"
-            + "console.log(JSON.stringify({llamado:llamado,first:r.trainFirst,"
-            + "trainLast:r.trainLast,validationFirst:r.validationFirst,"
-            + "validationLast:r.validationLast,short:r.short}));"
+            + "\nconst amplio=calcularOptimo(0,N-1);"
+            + "const tres=calcularOptimo(N-1096,N-1);"
+            + "const cinco=calcularOptimo(N-1826,N-1);"
+            + "const uno=calcularOptimo(N-366,N-1);"
+            + "console.log(JSON.stringify({llamados:llamados.length,amplio:amplio.short,"
+            + "tres:tres.short,tresCorto:tres.shortSample,cinco:cinco.short,"
+            + "uno:uno.short,train:tres.trainDays,test:tres.testDays,"
+            + "validationFirst:tres.validationFirst,validationLast:tres.validationLast}));"
         )
         resultado = subprocess.run(
             ["node", "-e", script], capture_output=True, encoding="utf-8", check=True
         )
         ventana = json.loads(resultado.stdout)
-
-        self.assertEqual(ventana["llamado"], [30, ventana["trainLast"]])
-        self.assertEqual(ventana["validationFirst"], ventana["trainLast"])
-        self.assertEqual(ventana["validationLast"], 3650)
-        self.assertFalse(ventana["short"])
+        self.assertFalse(ventana["amplio"])
+        self.assertFalse(ventana["tres"])
+        self.assertTrue(ventana["tresCorto"])
+        self.assertFalse(ventana["cinco"])
+        self.assertTrue(ventana["uno"])
+        self.assertEqual(ventana["llamados"], 3)
+        self.assertGreaterEqual(ventana["train"], 2 * 365)
+        self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast)", funciones)
-        self.assertIn("for(let i=first+1;i<=b;i++)", source)
-
+        self.assertIn("short:trainDays<2*365.25||testDays<.5*365.25", funciones)
     def test_comparativa_cabe_sin_scroll_vertical_interno(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn(".cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}", source)
@@ -1297,14 +1303,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Distancia hasta máximo", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
-        self.assertIn("Correlación vs. '+nmK(C.dB)", source)
+        self.assertNotIn("Correlación vs.", source)
+        self.assertIn("metric-target", source)
+        self.assertIn("Rendimiento/Volatilidad negativa", source)
         self.assertNotIn("Beta vs.", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
     def test_distancia_hasta_maximo_mide_la_suba_necesaria_para_recuperar_el_pico(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function stats(keys,a,b,ref){")
+        inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1379,7 +1387,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const activosKeys=[...new Set([", funcion)
         self.assertNotIn("selK()", funcion)
         self.assertNotIn("if(cb-ca<1)return;", funcion)
-        self.assertIn("delete cache.CG;delete cache.OPT;delete cache.markowitz;", funcion)
+        self.assertNotIn("delete cache.CG;delete cache.OPT;delete cache.markowitz;", funcion)
+        self.assertIn("cache.claveCG", source)
+        self.assertIn("cache.claveOpt", source)
 
     def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1416,7 +1426,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function stats(keys,a,b,ref){")
+        inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1431,7 +1441,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
         self.assertAlmostEqual(valores["SPY"]["tot"], 1.0, places=9)
-        for key in ("ann", "dsd", "mdd", "dist", "rr", "cor"):
+        for key in ("ann", "dsd", "mdd", "dist", "rr"):
             self.assertIsNone(valores["SPY"][key])
             self.assertIsNone(valores["QQQ"][key])
         fm_inicio = source.index("function fm(")
@@ -1456,7 +1466,137 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIsNotNone(weekly_values["SPY"]["mdd"])
         self.assertIsNotNone(weekly_values["SPY"]["dist"])
         self.assertIsNone(weekly_values["SPY"]["dsd"])
-        self.assertIsNone(weekly_values["SPY"]["cor"])
+        self.assertNotIn("cor", weekly_values["SPY"])
+
+    def test_todos_los_rangos_secuencia_completa_y_limites_por_cobertura(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
+        fin = source.index("\nfunction limpiarGraficoComparativa", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "const N=6200,desde=Date.UTC(2000,0,1);"
+            "const PX={f:Array.from({length:N},(_,i)=>new Date(desde+i*86400000).toISOString().slice(0,10))};"
+            "const TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));"
+            "const OB=['CG','SPY','QQQ','BRK-A'],OPT_BASE=['SPY','QQQ','BRK-A'];"
+            "let ca=0,cb=N-1,cmpOK=true;"
+            "const C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY',period:'all',from:'',to:''};"
+            "const starts={SPY:10,QQQ:100,'BRK-A':300,MELI:500};"
+            "const ser=k=>({s:starts[k]??0,p:Array(N).fill(100)});"
+            "const cache={},syncPeriodControls=()=>{},drawC=()=>{};"
+            + funciones
+            + "\nconst periodos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];"
+            + "const estados=[];for(const p of periodos){aplicarPeriodo(p,false);estados.push({p,ca,cb,from:C.from,to:C.to});}"
+            + "for(const p of periodos.slice().reverse())aplicarPeriodo(p,false);"
+            + "const todosSinOtro=estados[10].ca;"
+            + "C.x='MELI';C.dB='MELI';aplicarPeriodo('all',false);"
+            + "console.log(JSON.stringify({estados,todosSinOtro,todosConOtro:ca,cb,from:C.from,to:C.to}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual([x["p"] for x in valores["estados"]], ["1d","1w","1m","3m","6m","ytd","1y","3y","5y","10y","all"])
+        for estado in valores["estados"]:
+            self.assertLess(estado["ca"], estado["cb"])
+            self.assertEqual(estado["cb"], 6199)
+            self.assertTrue(estado["from"])
+            self.assertTrue(estado["to"])
+        self.assertEqual(valores["todosSinOtro"], 300)
+        self.assertEqual(valores["todosConOtro"], 500)
+        self.assertEqual(valores["cb"], 6199)
+
+    def test_comparativa_conserva_historia_base_y_mide_cartera_en_validacion(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricasSerie(o,inicio,fin){")
+        fin = source.index("\nconst OPT_BASE=", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "const N=80,TS=Array.from({length:N},(_,i)=>Date.UTC(2000,0,1+i));"
+            "const make=(s,rate)=>{const p=Array(N).fill(NaN);let v=100;for(let i=s;i<N;i++){p[i]=v;v*=1+rate;}return {s,p};};"
+            "const data={SPY:make(0,.001),QQQ:make(0,.002),'BRK-A':make(5,.0008),CG:make(40,.0012),OPT:make(45,.0015)};"
+            "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funciones
+            + "\nconst r=stats(['OPT','CG','SPY','QQQ','BRK-A'],0,N-1,'SPY');"
+            + "console.log(JSON.stringify({a2:r.a2,n:r.n,spy:r.res.SPY.start,cg:r.res.CG.start,opt:r.res.OPT.start,"
+            + "spyTot:r.res.SPY.tot,cgTot:r.res.CG.tot,optTot:r.res.OPT.tot}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["a2"], 5)
+        self.assertEqual(valores["spy"], 5)
+        self.assertEqual(valores["cg"], 40)
+        self.assertEqual(valores["opt"], 45)
+        self.assertGreater(valores["spyTot"], valores["cgTot"])
+        self.assertGreater(valores["cgTot"], valores["optTot"])
+        draw_inicio = source.index("function drawC(){")
+        draw_fin = source.index("\nfunction animarCartera", draw_inicio)
+        draw = source[draw_inicio:draw_fin]
+        self.assertIn("let inicioSerie=Math.max(a2,o.s)", draw)
+        self.assertNotIn("ca=a2;", draw)
+
+    def test_todas_las_combinaciones_de_activos_y_delta_actualizan_estadisticos(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricasSerie(o,inicio,fin){")
+        fin = source.index("\nconst OPT_BASE=", inicio)
+        funciones = source[inicio:fin]
+        inicio_p = source.index("function repartirPorcentaje(pesos){")
+        fin_p = source.index("\nfunction renderEstadisticos", inicio_p)
+        reparto = source[inicio_p:fin_p]
+        inicio_r = source.index("function renderEstadisticos(result,st){")
+        fin_r = source.index("\nfunction reactOpt", inicio_r)
+        render = source[inicio_r:fin_r]
+        inicio_s = source.index("function selK(){")
+        fin_s = source.index("\nfunction metricasSerie", inicio_s)
+        seleccion = source[inicio_s:fin_s]
+        script = (
+            "const N=90,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
+            "const make=(s,r)=>{const p=Array(N).fill(NaN);let v=100;for(let i=s;i<N;i++){p[i]=v;v*=1+r+(i%7)*.00001;}return {s,p};};"
+            "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),MELI:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
+            "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
+            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'SPY'};"
+            "const w={S:50,Q:30,B:20},table={innerHTML:''},$=()=>table;"
+            "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
+            "const coloresFila=(k,v)=>v.map(()=>''),colorDelta=()=>'#eee';"
+            + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
+            + "\nconst opciones=['OPT','CG','SPY','QQQ','BRK-A','MELI'];let probadas=0;"
+            + "for(let mask=0;mask<16;mask++){for(const x of ['', 'MELI']){C.x=x;"
+            + "C.chk={CG:!!(mask&1),SPY:!!(mask&2),QQQ:!!(mask&4),'BRK-A':!!(mask&8)};"
+            + "for(const da of opciones)for(const db of opciones){C.dA=da;C.dB=db;"
+            + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat([...new Set([C.x,C.dA,C.dB].filter(k=>k&&!['OPT','CG','SPY','QQQ','BRK-A'].includes(k)))]);"
+            + "const st=stats(keys,0,N-1,db);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
+            + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
+            + "const sel=selK();if(sel.length<1)throw new Error('selección vacía');renderEstadisticos(result,st);"
+            + "if(!table.innerHTML.includes('metric-target')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta');probadas++;"
+            + "}}}"
+            + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["probadas"], 16 * 2 * 6 * 6)
+
+    def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function resultadoOptimizacion(){")
+        fin = source.index("\nfunction ventanaOptimizacion", inicio)
+        resultado_opt = source[inicio:fin]
+        inicio = source.index("function obtenerSerieOpt(){")
+        fin = source.index("\nfunction get(k){", inicio)
+        obtener_opt = source[inicio:fin]
+        get_fn = source[source.index("function get(k){"):source.index("\nconst mean=", source.index("function get(k){"))]
+        script = (
+            "let ca=0,cb=99,w={S:50,Q:30,B:20},C={x:'',fee:.1815,dA:'CG',dB:'SPY'},cache={};"
+            "let llamadasCartera=0,llamadasOptimo=0;const cart=()=>{llamadasCartera++;return {s:0}};"
+            "const calcularOptimo=()=>{llamadasOptimo++;return {keys:['SPY'],best:{weights:[1]},validationFirst:20,validationLast:99}};"
+            "const serieCombinada=()=>({s:20});const ser=k=>({s:0});"
+            + resultado_opt + "\n" + obtener_opt + "\n" + get_fn
+            + "\nget('CG');get('CG');C.dA='QQQ';C.dB='BRK-A';get('CG');"
+            + "get('OPT');get('OPT');C.dB='OPT';get('OPT');C.x='MELI';get('OPT');"
+            + "ca=10;get('CG');get('OPT');"
+            + "console.log(JSON.stringify({llamadasCartera,llamadasOptimo}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["llamadasCartera"], 2)
+        self.assertEqual(valores["llamadasOptimo"], 3)
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1592,7 +1732,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Fricción", source)
         self.assertNotIn("fricción", source)
         self.assertNotIn("Costo acumulado", source)
-        self.assertIn("Correlación se calcula contra el segundo activo elegido", source)
+        self.assertNotIn("Correlación se calcula contra el segundo activo elegido", source)
+        self.assertIn("70% para entrenamiento y 30% para validación", source)
+        self.assertIn("2*365.25", source)
+        self.assertIn(".5*365.25", source)
+        self.assertIn("metric-target", source)
+        self.assertNotIn("Correlación vs.", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertNotIn("punto('Equilibrado'", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,ex)", source)
