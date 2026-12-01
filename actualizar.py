@@ -1502,7 +1502,7 @@ HTML_T = r'''
 /* En móvil se aprovecha todo el ancho y la navegación pasa a una barra inferior de cinco secciones. */
 @media(max-width:680px){
   #w{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 56px;gap:6px;padding:6px}
-  #w .pages{grid-column:1;grid-row:1;height:calc(100vh - 68px);max-height:calc(100vh - 68px);min-height:0}
+  #w .pages{grid-column:1;grid-row:1;height:calc(100vh - 74px);max-height:calc(100vh - 74px);min-height:0}
   #w .nav{grid-column:1;grid-row:2;position:relative;top:auto;align-self:stretch;height:56px;min-height:56px;flex-direction:row;align-items:center;justify-content:space-around;padding:4px 5px;gap:2px;overflow:hidden}
   #w .brand,#w .nav-heading{display:none}
   #w .nav-group,#w .nav-bottom{display:contents}
