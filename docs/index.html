@@ -1109,41 +1109,39 @@ function renderBrkFinanzas(){
   const [anio,mes,dia]=BF.corte.split('-');
   $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD';
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
-  box.textContent=BF.puente_completo
-    ?'Ingresos segmentados y resultado consolidado, conciliados con el informe oficial.'
+  let nota=BF.puente_completo
+    ?'Ingresos segmentados y resultado consolidado, conciliados con el '
     :!BF.segmentos_no_negativos
-      ?'Hay ingresos segmentados negativos; no se representan como flujos positivos. Se conserva el detalle en una tabla.'
+      ?'Hay ingresos segmentados negativos; no se representan como flujos positivos. Se conserva el detalle en una tabla. Consulte el '
       :!puedeMostrarOperacion
-        ?'El resultado operativo no admite un puente positivo completo; se muestran solo los flujos conciliables.'
-        :'Hay partidas negativas fuera del tramo operativo; el Sankey se limita a ingresos y resultado operativo, sin flujos inventados.';
+        ?'El resultado operativo no admite un puente positivo completo; se muestran solo los flujos conciliables. Consulte el '
+        :'Hay partidas negativas fuera del tramo operativo; el Sankey se limita a ingresos y resultado operativo, sin flujos inventados. Consulte el ';
   if(BF.actualizacion_error){
-    box.textContent='No se pudo actualizar el informe: '+BF.actualizacion_error+'. Se conserva el último trimestre validado. '+box.textContent;
+    nota='No se pudo actualizar el informe: '+BF.actualizacion_error+'. Se conserva el último trimestre validado. '+nota;
     box.classList.add('brk-stale');
   }
+  box.textContent=nota;
   if(/^https:\/\/www\.berkshirehathaway\.com\/[^?#]+\.pdf(?:\?[^#]*)?$/i.test(BF.fuente)){
-    const link=document.createElement('a');link.href=BF.fuente;link.target='_blank';link.rel='noopener';link.textContent='Abrir informe oficial';
-    box.appendChild(document.createTextNode(' '));box.appendChild(link);
+    const link=document.createElement('a');link.href=BF.fuente;link.target='_blank';link.rel='noopener';link.textContent='informe oficial';
+    box.appendChild(link);
+    box.appendChild(document.createTextNode('.'));
   }
   const compacto=window.innerWidth<900;
   const operativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
-  const deltaMargen=Number.isFinite(margenActual)&&Number.isFinite(margenAnterior)?margenActual-margenAnterior:null;
-  const fmtSigned0=v=>{const n=Math.round(v);return (n>0?'+':n<0?'−':'')+fmtN(Math.abs(n),0);};
+  const variacionMargen=Number.isFinite(margenActual)&&Number.isFinite(margenAnterior)&&Math.abs(margenAnterior)>1e-10
+    ?(margenActual-margenAnterior)/Math.abs(margenAnterior)*100:null;
+  const fmtPct0=v=>{const n=Math.round(v);return (n<0?'−':'')+fmtN(Math.abs(n),0)+'%';};
   $('brkMetrics').innerHTML=
     '<div class="brk-metric"><span class="brk-metric-label">Margen operativo · '+BF.periodo+'</span><strong>'+(margenActual===null?'—':fmtN(margenActual,0)+'%')+'</strong><small>Resultado operativo / ingresos; antes de ganancias de inversión y participadas</small></div>'+
-    '<div class="brk-metric"><span class="brk-metric-label">Variación vs. '+BF.comparacion+'</span><strong>'+(deltaMargen===null?'s/d':fmtSigned0(deltaMargen)+' pp')+'</strong><small>'+(margenAnterior===null?'Margen comparable no disponible':'Margen del mismo trimestre del año anterior: '+fmtN(margenAnterior,0)+'%')+'</small></div>';
+    '<div class="brk-metric"><span class="brk-metric-label">Variación vs. '+BF.comparacion+'</span><strong>'+(variacionMargen===null?'s/d':fmtPct0(variacionMargen))+'</strong><small>'+(margenAnterior===null?'Margen comparable no disponible':'Margen del mismo trimestre del año anterior: '+fmtN(margenAnterior,0)+'%')+'</small></div>';
   const height=Math.max(compacto?380:460,Math.min(compacto?560:690,window.innerHeight-(compacto?490:340)));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
   const fmtPct=(c,p)=>{
     if(p===0)return 'i.a. s/d';
     const cambio=Math.round((c-p)/Math.abs(p)*100);
-    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
-  };
-  const fmtPctCompact=(c,p)=>{
-    if(p===0)return 's/d';
-    const cambio=Math.round((c-p)/Math.abs(p)*100);
-    return (cambio>0?'+':cambio<0?'−':'')+fmtN(Math.abs(cambio),0)+'%';
+    return (cambio<0?'−':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
   };
   $('brkFlow').style.height=height+'px';
   if(!BF.segmentos_no_negativos){
@@ -1157,19 +1155,19 @@ function renderBrkFinanzas(){
     return;
   }
   const nombresGrafico={
-    'BNSF':'BNSF','Energía (BHE)':'BHE','Manufactura':'Manufactura',
-    'Servicios y comercio minorista':'Servicios / retail','Pilot':'Pilot','McLane':'McLane',
-    'Seguros, corporativo y otros':'Seguros y otros','Ingresos totales':'Ingresos',
-    'Costos y gastos':'Costos','Ingresos menos gastos':'Resultado op.',
-    'Ganancias de inversión':'Gan. inversión','Resultado antes de participadas':'Antes equity',
-    'Método de participación':'Participadas','Resultado antes de impuestos':'Antes impuestos',
-    'Ganancia neta':'Ganancia neta','No controlantes':'No control.',
-    'Atribuible a accionistas BRK':'Atrib. BRK'
+    'BNSF':'BNSF','Energía (BHE)':'Energía (BHE)','Manufactura':'Manufactura',
+    'Servicios y comercio minorista':'Servicios y comercio minorista','Pilot':'Pilot','McLane':'McLane',
+    'Seguros, corporativo y otros':'Seguros, corporativo y otros','Ingresos totales':'Ingresos totales',
+    'Costos y gastos':'Costos y gastos','Resultado operativo':'Resultado operativo',
+    'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Resultado antes de participadas',
+    'Método de participación':'Método de participación','Resultado antes de impuestos':'Resultado antes de impuestos',
+    'Ganancia neta':'Ganancia neta','No controlantes':'No controlantes',
+    'Atribuible a accionistas BRK':'Atribuible a accionistas BRK'
   };
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+' · '+fmtPctCompact(current,prior));
+    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior));
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -1188,7 +1186,7 @@ function renderBrkFinanzas(){
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Ingresos menos gastos',BF.operativo,operativoAnterior,'#27966d',.36,.75);
+    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75);
     addFlow(revenue,operating,BF.operativo,operativoAnterior);
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5eaa83',.53,.12);
