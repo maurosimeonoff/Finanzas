@@ -1869,10 +1869,8 @@ function initC(){
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
-  C.fee=Number.isFinite(Number(C.fee))?Math.max(0,Math.min(5,Number(C.fee))):.1815;
-  if(!['auto','none','daily','weekly','monthly','2m','3m','4m','6m','12m','drift'].includes(C.rebalance))C.rebalance='auto';
-  C.drift=Number.isFinite(Number(C.drift))?Math.max(.5,Math.min(30,Number(C.drift))):5;
-  C.period=C.period||'all';$('fee').value=C.fee;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
+  C.fee=.1815;delete C.rebalance;delete C.drift;
+  C.period=C.period||'all';
   if(C.x&&!PX.a[C.x])C.x='';
   const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),opts=OB.concat(ex).map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
   $('chips').innerHTML=OB.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
@@ -1881,14 +1879,10 @@ function initC(){
   document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
-  const actualizarFriccion=()=>{const valor=Number($('fee').value);if(!Number.isFinite(valor))return;C.fee=Math.max(0,Math.min(5,valor));$('fee').value=C.fee;delete cache.CG;drawC();};
-  $('fee').oninput=actualizarFriccion;$('fee').onchange=actualizarFriccion;
-  $('rebalance').onchange=()=>{C.rebalance=$('rebalance').value;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';delete cache.CG;drawC();};
-  $('drift').onchange=()=>{C.drift=Math.max(.5,Math.min(30,Number($('drift').value)||5));$('drift').value=C.drift;delete cache.CG;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
-  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',Object.assign({},C,{lgx:lgx,fee:C.fee})));};
-  $('cp').onclick=()=>{const keep={fee:C.fee,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
-  $('cv').onclick=()=>{const keep={fee:C.fee,rebalance:C.rebalance,drift:C.drift,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
+  $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
+  $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
+  $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   $('cch').style.height='0px';
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
@@ -1934,8 +1928,9 @@ function aplicarFechas(){
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
+  delete cache.CG;get('CG');
   const keys=selK(),ref=C.dB;
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;$('rebalance').value=C.rebalance;$('drift').value=C.drift;$('driftWrap').style.display=C.rebalance==='drift'?'inline-flex':'none';
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';drawMarkowitz(ca,cb);return;}
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
