@@ -3,7 +3,7 @@
 **Corte:** 30/11/2026  
 **Rama de trabajo:** `codex/bloque-1-integridad-20261130`  
 **Rama base:** `main`  
-**Estado:** implementación parcial; todavía no integrar en `main` hasta completar las pruebas.
+**Estado:** implementación parcial. PR #14 en borrador; `main` permanece intacta hasta completar la validación visual.
 
 ## Objetivo de esta rama
 
@@ -52,15 +52,14 @@ Implementar el Bloque 1 de la auditoría y los ajustes adicionales pedidos duran
 - `README.md`: eliminado el enlace directo al cuaderno de Colab.
 - `AVANCE_IMPLEMENTACION.md`: esta bitácora.
 
-## Validaciones pendientes
+## Validaciones
 
-A la fecha de este registro **no se debe considerar el Bloque 1 cerrado**. Falta:
-1. Ejecutar `python -m unittest discover -s tests -v` en GitHub Actions y corregir los fallos.
-2. Regenerar `docs/index.html` desde `data/ultima_publicacion.json`.
-3. Comprobar compilación del JavaScript de la página regenerada.
-4. Verificar visualmente 1600×900 y 390×844, incluyendo ausencia de errores de consola.
-5. Contrastar el cálculo de frecuencia y sus resultados con una réplica independiente sobre el caché vigente.
-6. Verificar que el Pull Request tenga las comprobaciones en verde antes de integrar.
+- **GitHub Actions, corrida 110:** 59 pruebas aprobadas; incluye la compilación del JavaScript embebido.
+- **GitHub Actions, corrida 110:** regeneración de `docs/index.html` desde el caché validado aprobada.
+- **No se ejecutaron** scraping en vivo ni actualización diaria real.
+- **En curso:** corrida 114 agrega Chromium, capturas 1600×900 y 390×844, y comprobación de errores de consola. Todavía no hay resultado visual que declarar.
+
+Aún no debe considerarse cerrado el Bloque 1. Después de la corrida visual falta contrastar el cálculo de frecuencia con una réplica independiente sobre el caché vigente y revisar las capturas. El PR debe mantener todas las comprobaciones en verde antes de integrar.
 
 No se verificaron en esta rama la extracción en vivo de proveedores, los flujos diarios de Actions, Safari/Firefox ni las solapas Privados y Resultados BRK.
 
