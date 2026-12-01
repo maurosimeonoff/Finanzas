@@ -1812,23 +1812,59 @@ function markowitz(a,b){
   return {keys:keys,basePoints:points,points:refined,frontier:fronteraEficiente(refined),
     best:best,days:days,n:n,first:first,returns:returns};
 }
+function repartirPorcentaje(pesos){
+  const total=pesos.reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+  if(total<=0)return pesos.map(()=>0);
+  const exactos=pesos.map(value=>Math.max(0,Number(value)||0)*100/total);
+  const enteros=exactos.map(Math.floor);
+  let faltan=100-enteros.reduce((sum,value)=>sum+value,0);
+  const orden=exactos.map((value,i)=>({i,resto:value-enteros[i]})).sort((a,b)=>b.resto-a.resto||a.i-b.i);
+  for(let i=0;i<faltan;i++)enteros[orden[i%orden.length].i]++;
+  return enteros;
+}
+function renderComposicion(result,fin){
+  const tabla=$('allocTable'),nota=$('allocNote');if(!tabla||!nota)return;
+  if(!result||result.short){tabla.innerHTML='<tr><td colspan="7">Sin datos suficientes para estimar la composición óptima.</td></tr>';nota.textContent='El óptimo histórico requiere al menos dos observaciones en el período elegido.';return;}
+  const keys=result.keys;
+  const cartera=keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
+  const equiponderado=keys.map(()=>1/keys.length);
+  const columnas=[
+    {label:'Óptimo',weights:repartirPorcentaje(result.best.weights)},
+    {label:'Cartera',weights:repartirPorcentaje(cartera)},
+    {label:'SPY',weights:repartirPorcentaje(keys.map(k=>k==='SPY'?1:0))},
+    {label:'QQQ',weights:repartirPorcentaje(keys.map(k=>k==='QQQ'?1:0))},
+    {label:'BRK',weights:repartirPorcentaje(keys.map(k=>k==='BRK-A'?1:0))},
+    {label:'Equiponderado',weights:repartirPorcentaje(equiponderado)}
+  ];
+  let html='<thead><tr><th>Activo</th>'+columnas.map(c=>'<th>'+c.label+'</th>').join('')+'</tr></thead><tbody>';
+  keys.forEach((k,i)=>{
+    const etiqueta=OPT_LABELS[k]||(k===C.x?'Otro · '+k:k);
+    html+='<tr><td>'+etiqueta+'</td>'+columnas.map(c=>'<td>'+c.weights[i]+'%</td>').join('')+'</tr>';
+  });
+  tabla.innerHTML=html+'</tbody>';
+  const detalle=result.keys.map((k,i)=>({name:OPT_LABELS[k]||(k===C.x?'Otro · '+k:k),weight:columnas[0].weights[i]})).filter(x=>x.weight>0).map(x=>x.name+' '+x.weight+'%').join(' · ');
+  nota.textContent='Óptimo histórico ('+fd(result.first)+' a '+fd(fin)+'): '+detalle+'. Maximiza Rendimiento anual / Volatilidad negativa anualizada dentro del período seleccionado, con costos operativos internos y rebalanceo óptimo. Es un resultado dentro de muestra, no una proyección.';
+}
 function drawMarkowitz(a,b){
   const result=markowitz(a,b);
   if(!result){
-    $('optNote').textContent='Faltan datos de precios para la optimización.';
+    renderComposicion(null,b);
+    $('optNote').textContent='Rebalanceo óptimo. Faltan datos de precios para la optimización.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
     const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
   if(result.short){
-    $('optNote').textContent='No hay intervalos suficientes en el rango elegido.';
+    renderComposicion(null,b);
+    $('optNote').textContent='Rebalanceo óptimo. No hay intervalos suficientes en el rango elegido.';
     const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
     const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
     const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
-  $('optNote').textContent='Regla automática: '+(REBALANCE_PLAN.label||'sin definir')+'.'+(result.n===1?' Muestra de una rueda: resultado orientativo.':result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
+  renderComposicion(result,b);
+  $('optNote').textContent='Rebalanceo óptimo.'+(result.n===1?' Muestra de una rueda: resultado orientativo.':result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
   const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
   const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
@@ -1970,7 +2006,7 @@ function drawC(){
     ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae Close y Dividends. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
     :'<div>Dividendos: se reinvierte el 65% neto de cada distribución; 35% es la retención efectiva asumida.</div>';
   $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo '+(REBALANCE_PLAN.label||'según regla'):((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
-    '<div>Frecuencia aplicada: '+(REBALANCE_PLAN.label||'sin definir')+'. Fuente de precios: Yahoo Finance.</div>'+
+    '<div>Rebalanceo óptimo. Fuente de precios: Yahoo Finance.</div>'+
     notaDividendos+
     '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados. Negociado: cierre × volumen, promedio de 60 ruedas; Cartera usa el promedio ponderado teórico.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
