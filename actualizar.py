@@ -1587,7 +1587,7 @@ $('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
 // ---------------- comparativa cuantitativa ----------------
 const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
-const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,vm:1};
+const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
@@ -1703,8 +1703,7 @@ function stats(keys,a,b,ref){
     const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1,ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:NaN,vol=r.length>1?sd(r)*Math.sqrt(F):NaN;
     const dsd=r.length>1?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;let mdd=0,pk=-Infinity;for(let i=a2;i<=b;i++){const v=p[i];if(v>pk)pk=v;const caida=(v/pk-1)*100;if(caida<mdd)mdd=caida;}const dist=pk>0&&p[b]>0?Math.max(0,(pk/p[b]-1)*100):NaN;   // pico medido dentro del rango
     const mk=mean(r);let cv=0,vk=0;for(let i=0;i<r.length;i++){cv+=(r[i]-mk)*(rr[i]-mR);vk+=(r[i]-mk)*(r[i]-mk);}
-    const vmAssets=[['SPY',w.S],['QQQ',w.Q],['BRK-A',w.B]],vmTeorico=vmAssets.every(([ticker,peso])=>peso===0||Number.isFinite((PX.m[ticker]||{}).v))?vmAssets.reduce((sum,[ticker,peso])=>sum+peso*((PX.m[ticker]||{}).v||0)/100,0):null;
-    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:dist,rr:dsd>1e-12?ann/dsd:NaN,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN,vm:k==='CG'?vmTeorico:(PX.m[k]||{}).v};
+    res[k]={tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:dist,rr:dsd>1e-12?ann/dsd:NaN,cor:vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,beta:vR>0?cv/vR:NaN};
   });
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
@@ -1951,22 +1950,17 @@ function drawC(){
   const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;syncPeriodControls();
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
-  const R=[['Asignación','asig',0,'%',2],['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
+  const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia hasta máximo','dist',0,'%',1],['Rendimiento/Volatilidad negativa','rr',2,'',1],
-    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1],['Negociado promedio 60 ruedas (M USD)','vm',0,'',2]];
-  const monedas=keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c||'s/d'),volumenComparable=monedas.length>0&&monedas[0]!=='s/d'&&monedas.every(m=>m===monedas[0]);
+    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1]];
   let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th>Δ</th></tr>';
-  const valorCelda=(x,k)=>k==='asig'?({CG:100,SPY:w.S,QQQ:w.Q,'BRK-A':w.B}[x]??0):res[x][k];
   for(const [l,k,d,u,dl] of R){
-    const valores=keys.map(x=>valorCelda(x,k));
-    const colores=(k==='asig'||k==='vm')?keys.map(()=>''):coloresFila(k,valores,d);
-    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+(k==='vm'&&(v===null||v===undefined)?'—':(k==='vm'?fmtN(Math.round(v),0):fm(v,k==='asig'?0:d,u)))+'</td>';}).join('');
-    let delta=0,deltaFmt='';
-    if(k==='asig'||k==='vm')delta=0;
-    else if(dl)delta=res[C.dA][k]-res[C.dB][k];
-    const deltaEstilo=(k==='asig'||k==='vm')?' style="color:#a5b4bc"':(dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'');
-    if(k==='asig'||k==='vm')deltaFmt=fm(delta,k==='asig'?0:1,'%');
-    else if(dl)deltaFmt=fm(delta,d,u,true);
+    const valores=keys.map(x=>res[x][k]);
+    const colores=coloresFila(k,valores,d);
+    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+fm(v,d,u)+'</td>';}).join('');
+    const delta=dl?res[C.dA][k]-res[C.dB][k]:0;
+    const deltaEstilo=dl?' style="color:'+colorDelta(k,delta,d,res[C.dA][k],res[C.dB][k])+'"':'';
+    const deltaFmt=dl?fm(delta,d,u,true):'';
     h+='<td><b'+deltaEstilo+'>'+deltaFmt+'</b></td></tr>';
   }
     $('ct').innerHTML=h;
