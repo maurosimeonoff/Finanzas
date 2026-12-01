@@ -22,13 +22,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Comprobar si la publicación de hoy ya existe
+        id: refresh_guard
+        if: github.event_name == 'schedule' && github.event.schedule == '30 23 * * 1-5'
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          hoy = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
+          fecha_publicada = None
+          try:
+              with open("data/ultima_publicacion.json", encoding="utf-8") as f:
+                  payload = json.load(f)
+              consulta = str(payload.get("meta", {}).get("consulta", ""))
+              match = re.search(r"(?<!\\d)(\\d{2}/\\d{2}/\\d{4})(?!\\d)", consulta)
+              if match:
+                  fecha_publicada = datetime.strptime(match.group(1), "%d/%m/%Y").date()
+          except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+              print(f"No se pudo validar la fecha del caché ({exc}); se ejecutará el segundo intento.")
+
+          omitir = fecha_publicada == hoy
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"skip={'true' if omitir else 'false'}\\n")
+          if omitir:
+              print(f"Se omite el segundo intento: ya hay una publicación validada del {hoy:%d/%m/%Y}.")
+          else:
+              print(f"No hay publicación validada del {hoy:%d/%m/%Y}; se ejecutará la actualización.")
+          PY
       - name: Dependencias
+        if: steps.refresh_guard.outputs.skip != 'true'
         run: |
           pip install -q pandas numpy requests openpyxl lxml pypdf selenium playwright yfinance
           python -m playwright install --with-deps chromium
       - name: Generar página
+        if: steps.refresh_guard.outputs.skip != 'true'
         run: python actualizar.py --refresh
       - name: Publicar cambios
+        if: steps.refresh_guard.outputs.skip != 'true'
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
