@@ -1239,8 +1239,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn(".delta-note", source)
         self.assertIn("<th>Δ</th>", source)
         self.assertIn("Distancia hasta máximo", source)
-        self.assertIn("Negociado promedio 60 ruedas (M USD)", source)
-        self.assertIn("const colores=(k==='asig'||k==='vm')?keys.map", source)
+        self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
+        self.assertNotIn("Negociado promedio 60 ruedas", source)
         self.assertIn("Correlación vs. '+nmK(ref)", source)
         self.assertIn("Beta vs. '+nmK(ref)", source)
         self.assertNotIn('id="cd"', source)
@@ -1266,6 +1266,41 @@ class CacheYRiesgoTests(unittest.TestCase):
         valores = json.loads(resultado.stdout)
         self.assertTrue(math.isclose(valores["SPY"]["dist"], 10.0, abs_tol=1e-9))
         self.assertTrue(math.isclose(valores["SPY"]["mdd"], -9.0909090909, abs_tol=1e-8))
+
+    def test_composicion_de_carteras_y_redondeo_suman_cien(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('<table id="allocTable"></table>', source)
+        self.assertIn("{label:'Óptimo',weights:repartirPorcentaje(result.best.weights)}", source)
+        self.assertIn("{label:'Cartera',weights:repartirPorcentaje(cartera)}", source)
+        self.assertIn("{label:'Equiponderado',weights:repartirPorcentaje(equiponderado)}", source)
+        self.assertNotIn("['Asignación','asig'", source)
+        self.assertIn("Rebalanceo óptimo.", source)
+        inicio = source.index("function repartirPorcentaje(pesos){")
+        fin = source.index("\nfunction renderComposicion", inicio)
+        funcion = source[inicio:fin]
+        script = funcion + ";console.log(JSON.stringify([repartirPorcentaje([1/3,1/3,1/3]),repartirPorcentaje([.62,.22,.16]),repartirPorcentaje([0,1,0])]));"
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores[0], [34,33,33])
+        self.assertEqual(valores[1], [62,22,16])
+        self.assertEqual(valores[2], [0,100,0])
+        self.assertTrue(all(sum(v)==100 for v in valores))
+
+    def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('id="dateFromText"', source)
+        self.assertIn('id="dateToText"', source)
+        self.assertIn('placeholder="dd/mm/yyyy"', source)
+        self.assertIn('class="calendar-button"', source)
+        self.assertIn("gap:14px", source[source.index(".date-controls{"):source.index(".date-controls label")])
+        inicio = source.index("function fechaDMYtoISO(valor){")
+        fin = source.index("\nfunction syncPeriodControls", inicio)
+        funciones = source[inicio:fin]
+        script = funciones + ";console.log(JSON.stringify({fechas:['01/12/2026','29/02/2024','31/02/2024','1/2/2026'].map(fechaDMYtoISO),display:fechaISOtoDMY('2026-12-01')}));"
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["fechas"], ["2026-12-01","2024-02-29",None,"2026-02-01"])
+        self.assertEqual(valores["display"], "01/12/2026")
 
     def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1315,10 +1350,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
         self.assertIn("function cart(){  // frecuencia óptima recalculada para el rango seleccionado", source)
-        self.assertIn("vmTeorico", source)
+        self.assertIn("function renderComposicion(result,fin)", source)
+        self.assertIn("function repartirPorcentaje(pesos)", source)
         self.assertIn("stats(keys,ca,cb,ref)", source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
+        self.assertNotIn("Regla automática:", source)
+        self.assertIn("Rebalanceo óptimo.", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
