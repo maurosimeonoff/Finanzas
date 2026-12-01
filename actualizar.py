@@ -1647,6 +1647,7 @@ const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 let chartRenderQueue=Promise.resolve(),chartRenderVersion=0;
+let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
@@ -1996,6 +1997,15 @@ function renderEstadisticos(result,st){
   });
   tabla.innerHTML=html+'</tbody>';
 }
+function reactOpt(traces,layout,options=cfg){
+  const version=++optRenderVersion;
+  optRenderQueue=optRenderQueue.catch(()=>{}).then(()=>{
+    if(version!==optRenderVersion)return;
+    return Plotly.react('opt',traces,layout,options);
+  }).catch(()=>{
+    if(version===optRenderVersion&&$('optNote'))$('optNote').textContent+=' No se pudo refrescar la frontera.';
+  });
+}
 function drawMarkowitz(a,b){
   const result=resultadoOptimizacion();
   $('opt').style.height='auto';
@@ -2004,7 +2014,7 @@ function drawMarkowitz(a,b){
   $('opt').style.height=h+'px';
   if(!result||result.short){
     if($('optNote'))$('optNote').textContent='Rebalanceo óptimo: muestra insuficiente para estimar la combinación histórica.';
-    Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
+    reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   if($('optNote'))$('optNote').textContent='Rebalanceo óptimo ('+(REBALANCE_PLAN.label||'frecuencia no determinada')+'): maximiza Rendimiento anual / Volatilidad negativa anualizada; aplica costos operativos internos. Estimación dentro de muestra.'+(result.n<20?' Muestra corta: riesgo ruidoso.':'');
   const punto=(nombre,pesos,color,symbol,position)=>{
@@ -2041,7 +2051,7 @@ function drawMarkowitz(a,b){
     hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
   };
   if(cartera)trazas.push(cartera);trazas.push(mejor);
-  Plotly.react('opt',trazas,Object.assign({},L0,{
+  reactOpt(trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.08,xanchor:'left',font:{size:9}},
     margin:{l:44,r:12,t:30,b:48},
     xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}},
