@@ -1281,8 +1281,13 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertIn('data-period="'+periodo+'"', source)
         self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
-        self.assertIn("lgx=!!sv.lgx", source)
-        self.assertIn("Object.assign({},C,{lgx:lgx,retencion:C.retencion})", source)
+        self.assertIn('id="scalePct"', source)
+        self.assertIn('id="scaleLog"', source)
+        self.assertNotIn('id="lg"', source)
+        self.assertIn("lgManual=Object.prototype.hasOwnProperty.call(sv,'lgManual')", source)
+        self.assertIn("lgManual:lgManual", source)
+        self.assertIn("function actualizarEscalaAutomatica(){", source)
+        self.assertIn("function sincronizarBotonesEscala(){", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
         self.assertIn("retencion:65", source)
@@ -1294,6 +1299,26 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="rebalanceInfo"', source)
         self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
+
+    def test_escala_log_automatica_se_activa_solo_con_mas_de_cinco_anios(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function actualizarEscalaAutomatica(){")
+        fin = source.index("\nfunction sincronizarBotonesEscala(){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const TS=[Date.UTC(1999,0,1),Date.UTC(2004,0,2),Date.UTC(2005,0,2)];"
+            "let ca=0,cb=1,lgManual=false,lgx=false;"
+            + funcion
+            + ";actualizarEscalaAutomatica();const largo=lgx;"
+            + "ca=1;cb=2;actualizarEscalaAutomatica();const corto=lgx;"
+            + "lgManual=true;lgx=true;ca=0;cb=2;actualizarEscalaAutomatica();"
+            + "console.log(JSON.stringify({largo,corto,manual:lgx}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        escalas = json.loads(resultado.stdout)
+        self.assertTrue(escalas["largo"])
+        self.assertFalse(escalas["corto"])
+        self.assertTrue(escalas["manual"])
 
     def test_sankey_de_resultados_usa_unidades_uniformes_y_etiquetas_en_tres_lineas(self):
         source = open(app.__file__, encoding="utf-8").read()
