@@ -1926,6 +1926,9 @@ function initC(){
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
+  $('dateFromText').onchange=()=>{const iso=fechaDMYtoISO($('dateFromText').value);if(!iso){syncPeriodControls();return;}$('dateFrom').value=iso;aplicarFechas();};
+  $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
+  document.querySelectorAll('.calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
   $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
   $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
   $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
@@ -1936,12 +1939,24 @@ function initC(){
   if(C.period==='custom'){C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();}else aplicarPeriodo(C.period,false);
   drawC();
 }
+function fechaDMYtoISO(valor){
+  const m=/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(String(valor||'').trim());if(!m)return null;
+  const d=Number(m[1]),mes=Number(m[2]),anio=Number(m[3]),fecha=new Date(Date.UTC(anio,mes-1,d));
+  if(fecha.getUTCFullYear()!==anio||fecha.getUTCMonth()!==mes-1||fecha.getUTCDate()!==d)return null;
+  return String(anio).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function fechaISOtoDMY(valor){
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(valor||'')))return '';
+  const [anio,mes,dia]=valor.split('-');return dia+'/'+mes+'/'+anio;
+}
 function syncPeriodControls(){
   if(!N)return;
   const desde=$('dateFrom'),hasta=$('dateTo');
   desde.min=hasta.min=PX.f[0];desde.max=hasta.max=PX.f[N-1];
   desde.value=PX.f[Math.max(0,Math.min(N-1,ca))]||PX.f[0];
   hasta.value=PX.f[Math.max(0,Math.min(N-1,cb))]||PX.f[N-1];
+  $('dateFromText').value=fechaISOtoDMY(desde.value);
+  $('dateToText').value=fechaISOtoDMY(hasta.value);
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
 function aplicarPeriodo(periodo,redraw=true){
