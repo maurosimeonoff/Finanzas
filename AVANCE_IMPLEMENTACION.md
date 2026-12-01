@@ -69,14 +69,6 @@ El Bloque 1 tiene pruebas y verificación visual aprobadas sobre el código de l
 
 La corrida 130 aprobó las 60 pruebas, regeneración desde caché y capturas de escritorio/móvil; se revisó el nuevo eje de escala logarítmica. La etapa del panel de caídas se incorpora ahora y queda sujeta a una nueva validación.
 
-## Tercera etapa — panel de caídas desde máximos
-
-- La Comparativa ahora muestra dos gráficos apilados: retorno acumulado y caída desde máximos.
-- La caída se mide contra el máximo alcanzado por cada activo **desde el inicio del rango seleccionado**, no contra máximos anteriores al período.
-- Al registrar un nuevo máximo, la serie de caída vuelve a 0%. Cartera, SPY, QQQ, BRK y el activo adicional comparten colores y fechas.
-- Ambos gráficos comparten el rango temporal: el zoom o desplazamiento horizontal en cualquiera actualiza el otro, los estadísticos y la frecuencia óptima.
-- En móvil los gráficos quedan apilados y la vista conserva el ancho disponible. Esta etapa requiere pruebas unitarias y smoke visual antes de publicarse.
-
 ## Segundo avance — escala del gráfico
 - Se reemplazó el selector único de escala por botones `%` y `Log`.
 - El gráfico selecciona automáticamente `Log` cuando el período supera cinco años; al acortar el rango vuelve a `%`, salvo que el usuario haya elegido manualmente una escala.
@@ -87,6 +79,15 @@ La corrida 130 aprobó las 60 pruebas, regeneración desde caché y capturas de 
 - Se ajustó una marca del eje que podía mostrarse como «−0.0%» por redondeo; se añadió prueba específica. La siguiente corrida debe validar esta corrección visual.
 
 No se verificaron en esta rama la extracción en vivo de proveedores, los flujos diarios de Actions, Safari/Firefox ni las solapas Privados y Resultados BRK.
+
+## Tercera etapa — panel de caídas desde máximos
+
+- La Comparativa ahora muestra dos gráficos apilados: retorno acumulado y caída desde máximos.
+- La caída se mide contra el máximo alcanzado por cada activo **desde el inicio del rango seleccionado**, no contra máximos anteriores al período.
+- Al registrar un nuevo máximo, la serie de caída vuelve a 0%. Cartera, SPY, QQQ, BRK y el activo adicional comparten colores y fechas.
+- Ambos gráficos comparten el rango temporal: el zoom o desplazamiento horizontal en cualquiera actualiza el otro, los estadísticos y la frecuencia óptima.
+- Se evita el relleno opaco entre series para que las caídas superpuestas sigan siendo distinguibles.
+- En móvil los gráficos quedan apilados; el smoke test desplaza hasta el panel inferior y captura esa vista para comprobar su acceso. Esta etapa requiere pruebas unitarias y smoke visual antes de publicarse.
 
 ## Continuación recomendada
 

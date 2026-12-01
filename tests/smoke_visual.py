@@ -121,6 +121,26 @@ class ComparativaVisualTests(unittest.TestCase):
                             path=str(salida / f"comparativa-{nombre}.png"),
                             full_page=True,
                         )
+                        if nombre == "movil":
+                            pagina_web.locator("#cdd").scroll_into_view_if_needed()
+                            pagina_web.wait_for_function("""() => {
+                              const r = document.querySelector('#cdd').getBoundingClientRect();
+                              return r.top >= 0 && r.bottom <= window.innerHeight;
+                            }""")
+                            pagina_web.screenshot(
+                                path=str(salida / "comparativa-movil-caidas.png"),
+                                full_page=False,
+                            )
+                        rango = pagina_web.evaluate("""() => {
+                          const arriba = document.getElementById('cch').layout.xaxis.range;
+                          const abajo = document.getElementById('cdd').layout.xaxis.range;
+                          const ys = document.getElementById('cdd').data.flatMap(s => s.y).filter(Number.isFinite);
+                          return {arriba,abajo,minimo:Math.min(...ys),maximo:Math.max(...ys)};
+                        }""")
+                        self.assertEqual(rango["arriba"], rango["abajo"], rango)
+                        self.assertLess(rango["minimo"], -1, rango)
+                        self.assertAlmostEqual(rango["maximo"], 0, delta=1e-8)
+
                         errores.extend(
                             f"{nombre}: {mensaje}" for mensaje in errores_vista
                         )

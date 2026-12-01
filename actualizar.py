@@ -2164,10 +2164,8 @@ function drawC(){
   });
   const seriesCaidas=keys.map(k=>{
     const caida=calcularCaidas(get(k).p,a2,cb);
-    const rgb=colK(k).match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
     return {x:PX.f,y:caida,name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
       line:{color:colK(k),width:k==='CG'?2.5:1.5},
-      fill:'tozeroy',fillcolor:'rgba('+rgb.join(',')+',.075)',
       hovertemplate:'%{fullData.name}: %{y:,.1f}%<extra></extra>'};
   });
   const minCaida=Math.min(0,...seriesCaidas.flatMap(serie=>serie.y.slice(a2,cb+1).filter(Number.isFinite)));
