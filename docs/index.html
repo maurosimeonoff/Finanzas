@@ -257,10 +257,10 @@
   <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas">Comparativa</button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
-  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire">Resultados</button>
+  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway">Resultados</button>
   <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
  </div>
- <div class="nav-bottom"><button id="nav3" data-purpose="consultar fuentes, fechas, cálculos y controles">Metodología</button></div>
+ <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view">
@@ -293,7 +293,7 @@
 <section id="p3" class="view" style="display:none">
 <h1>Metodología</h1>
 <div class="method-grid">
- <div class="mt"><h4>Objetivo</h4><p id="objectiveText" aria-live="polite"></p></div>
+ <div class="mt"><h4>Objetivo</h4><ul id="objectiveText" aria-live="polite"></ul></div>
  <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table></div>
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp"><tr><td>SPY · State Street</td><td>25/11/2026 · 4 d</td><td>Posiciones diarias oficiales</td></tr><tr><td>QQQ · Invesco</td><td>26/11/2026 · 3 d</td><td>Fecha efectiva informada por la fuente</td></tr><tr><td>BRK · acciones</td><td>cantidades al 30/09/2026 (13F presentado el 16/11/2026), valuadas al cierre del 27/11/2026</td><td>Excepciones de fecha: Bending Spoons 14/10/2026, DaVita 27/10/2026, Itochu 27/02/2026, Lennar 02/10/2026, Marubeni 01/05/2026, Mitsubishi 30/04/2026, Mitsui 30/09/2025, Sirius XM Holdings 03/11/2026, Sumitomo 12/05/2026, Tokio Marine 23/03/2026</td></tr><tr><td>BRK · efectivo bruto</td><td>30/09/2026 · 60 d</td><td>US$ 377.4 mil millones · +3.3% vs. 30/06/2026 · incluye Rail; usado en el desglose</td></tr><tr><td>BRK · efectivo neto</td><td>30/09/2026</td><td>US$ 352.3 mil millones · -1.9% vs. 30/06/2026 · excluye Rail y resta T-Bills a pagar</td></tr><tr><td>BRK · capitalización</td><td>27/11/2026 (último cierre hábil)</td><td>US$ 1,234.7 mil millones</td></tr><tr><td>Precios de la comparativa</td><td>Yahoo Finance · ajustados</td><td>Descarga diaria completa; la fecha de consulta figura arriba</td></tr></table></div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4><ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li><li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li><li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li><li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados.</li><li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li><li><b>Resultados BRK:</b> PDF trimestral oficial; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li><li><b>Vista:</b> gráficos muestran los 10 principales e incluyen Efectivo y Residual; los selectores siempre suman 100.</li></ul></div>
@@ -1071,8 +1071,10 @@ function show(n){
 }
 function renderObjetivo(){
   const areas=[...document.querySelectorAll('.nav button[data-purpose]')]
-    .map(b=>{const p=b.dataset.purpose.trim();return p?b.textContent.trim()+': '+p:'';}).filter(Boolean);
-  $('objectiveText').textContent=areas.length?'Esta herramienta permite '+areas.join('; ')+'.':'No hay secciones disponibles para describir.';
+    .map(b=>{const p=b.dataset.purpose.trim();return p?'<li><b>'+b.textContent.trim()+':</b> '+p+'</li>':'';}).filter(Boolean);
+  $('objectiveText').innerHTML=areas.length
+    ?'Este desarrollo permite sintetizar el siguiente conjunto de herramientas:'+areas.join('')
+    :'<li>No hay secciones disponibles para describir.</li>';
 }
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
