@@ -1237,6 +1237,11 @@ HTML_T = r'''
 .cmp{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.45fr);gap:8px;margin-top:8px;height:calc(100vh - 245px);min-height:0}
 .cmp>div{min-width:0;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:6px 7px;overflow:hidden}
 .cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
+#allocTable{flex:0 0 auto;table-layout:fixed;margin-bottom:2px}
+#allocTable th:first-child,#allocTable td:first-child{width:15%;text-align:left;white-space:normal}
+#allocTable th:not(:first-child),#allocTable td:not(:first-child){text-align:center}
+#allocTable th,#allocTable td{padding:3px 2px!important;font-size:10.8px!important}
+#allocNote{flex:0 0 auto;font-size:9.8px;line-height:1.22;max-height:34px;overflow:hidden;margin:1px 0 4px;color:var(--t3)}
 #ct{flex:0 0 auto}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
@@ -1400,9 +1405,15 @@ HTML_T = r'''
 
 
 .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap;padding:0 0 7px;min-width:0}
-.date-controls{display:flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto}
-.date-controls label{display:flex;align-items:center;gap:3px;color:#aebfcb;font-size:10px;font-weight:650}
-.date-controls input{width:94px;min-width:0;padding:4px 5px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10px Inter,system-ui,sans-serif;color-scheme:dark}
+.date-controls{display:flex;align-items:center;gap:14px;white-space:nowrap;flex:0 0 auto}
+.date-controls label{display:flex;align-items:center;gap:6px;color:#aebfcb;font-size:10px;font-weight:650}
+.date-field{position:relative;display:inline-flex;align-items:center;gap:5px}
+.date-controls .date-text{box-sizing:border-box;width:91px;min-width:91px;padding:5px 7px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.02em}
+.date-controls .date-text::placeholder{color:#748b9b;opacity:1}
+.calendar-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid #304657;border-radius:6px;background:#132331;color:#c8d5de;cursor:pointer}
+.calendar-button:hover{border-color:#e5b940;color:#e5b940}
+.calendar-button:focus-visible{outline:2px solid #e5b940;outline-offset:2px}
+.date-native{position:absolute!important;left:0;top:100%;width:1px!important;min-width:1px!important;height:1px!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;color-scheme:dark}
 #fee{width:64px;max-width:64px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
 #optControls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding:4px 6px;margin:0 0 4px;box-shadow:none}
 #optControls .it{font-size:10.5px!important;gap:3px}
@@ -1414,7 +1425,7 @@ HTML_T = r'''
 #optNote{flex:0 0 auto;min-height:30px;max-height:none;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#aebfcb}
 .opt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
 .opt-head>h2{margin:2px 0 4px!important}
-@media(max-width:1180px){.chart-tools{gap:3px}.date-controls input{width:88px}.range-controls button{padding:4px 4px;font-size:10px}}
+@media(max-width:1180px){.chart-tools{gap:5px}.date-controls{gap:11px}.date-controls .date-text{width:91px;min-width:91px}.range-controls button{padding:4px 4px;font-size:10px}}
 @media(max-width:900px){.chart-tools{overflow-x:auto;justify-content:flex-start}.range-controls{flex:0 0 auto;overflow:visible}.date-controls{flex:0 0 auto}}
 #brkFlow{height:calc(100vh - 175px);min-height:420px}
 .brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
@@ -1428,7 +1439,7 @@ HTML_T = r'''
 .gr>div{transition:border-color .18s,box-shadow .18s}
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
-@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
+@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:91px;min-width:91px}}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
@@ -1468,7 +1479,7 @@ HTML_T = r'''
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Composición de carteras</h2><table id="allocTable"></table><div class="sub" id="allocNote"></div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha desde, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha hasta, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
