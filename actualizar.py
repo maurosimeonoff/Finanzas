@@ -1928,9 +1928,10 @@ function aplicarFechas(){
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
+  const inicioSolicitado=C.from?idx(C.from,PX.f[cb]||PX.f[N-1])[0]:ca;
   const seleccion=[...new Set([...OB.filter(k=>k!=='CG'&&C.chk[k]),...(C.x?[C.x]:[]),C.dA,C.dB].filter(k=>k&&k!=='CG'))];
   const series=seleccion.map(get).filter(Boolean);
-  if(series.length)ca=Math.max(ca,...series.map(x=>x.s));
+  ca=Math.max(inicioSolicitado,...series.map(x=>x.s));
   delete cache.CG;get('CG');
   const keys=selK(),ref=C.dB;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;
