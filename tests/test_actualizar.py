@@ -1205,8 +1205,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         valores = json.loads(resultado.stdout)
         self.assertLess(valores["diario"], valores["nunca"])
         self.assertIn("const COSTO_OPERATIVO=0.1815", source)
-        for texto in ('id="fee"', 'id="rebalance"', "Fricción total", "C.fee", "transactionCostInitialPct"):
+        for texto in ('id="fee"', 'id="rebalance"', "Fricción total", "transactionCostInitialPct"):
             self.assertNotIn(texto, source)
+        self.assertIn("delete C.fee;delete C.rebalance;delete C.drift", source)
 
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
