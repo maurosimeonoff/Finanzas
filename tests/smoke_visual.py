@@ -131,6 +131,19 @@ class ComparativaVisualTests(unittest.TestCase):
                                 path=str(salida / "comparativa-movil-caidas.png"),
                                 full_page=False,
                             )
+                            geometria = pagina_web.evaluate("""() => {
+                              const etiquetas = [...document.querySelectorAll('#cch .xtick text')];
+                              const titulo = document.querySelector('#cdd').parentElement.querySelector('.chart-caption');
+                              return {
+                                finalEtiquetas: Math.max(0, ...etiquetas.map(e => e.getBoundingClientRect().bottom)),
+                                inicioTitulo: titulo.getBoundingClientRect().top
+                              };
+                            }""")
+                            self.assertLessEqual(
+                                geometria["finalEtiquetas"],
+                                geometria["inicioTitulo"] - 1,
+                                geometria,
+                            )
                         rango = pagina_web.evaluate("""() => {
                           const arriba = document.getElementById('cch').layout.xaxis.range;
                           const abajo = document.getElementById('cdd').layout.xaxis.range;

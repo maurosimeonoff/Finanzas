@@ -1316,7 +1316,7 @@ HTML_T = r'''
 #optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
 #optNote{font-size:11.5px;line-height:1.25;margin:2px 0 0;color:var(--t2)}
 .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
-.chart-stack{display:grid;grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:7px;flex:1 1 auto;min-height:0;height:100%}
+.chart-stack{display:grid;grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:16px;flex:1 1 auto;min-height:0;height:100%}
 .chart-panel{display:flex;flex-direction:column;min-height:0;border-top:1px solid #2a4051;padding-top:4px}
 .chart-caption{flex:0 0 auto;padding:1px 5px 2px;color:#cbd7e1;font:700 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.035em}
 #cch,#cdd{width:100%;height:100%;min-height:0}
@@ -1332,7 +1332,7 @@ HTML_T = r'''
 #brkSummary b{display:block;color:var(--tx);font-size:14px;margin-bottom:3px}
 .flow-note{font-size:12px;color:var(--t3);line-height:1.4;margin-top:6px}
 @media(max-width:900px){#brkSummary>div{padding:5px 7px;font-size:11px}#brkSummary b{font-size:12px;margin-bottom:1px}}
-@media(max-width:900px){.cmp{grid-template-columns:1fr;height:auto}.cmp>div{overflow:visible}.cmp>div:last-child{min-height:650px}.chart-stack{height:560px;min-height:560px;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}}
+@media(max-width:900px){.cmp{grid-template-columns:1fr;height:auto}.cmp>div{overflow:visible}.cmp>div:last-child{min-height:650px}.chart-stack{height:560px;min-height:560px;gap:18px;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}}
 @media(max-width:1180px){.gr{grid-template-columns:minmax(160px,.8fr) minmax(0,1.4fr)}.gr>div:nth-child(3){grid-column:1/-1}}
 @media(max-width:900px){#w{grid-template-columns:120px minmax(0,1fr);gap:6px;padding:6px}.method-grid{grid-template-columns:1fr}}
 @media(max-width:680px){#w{grid-template-columns:104px minmax(0,1fr);gap:6px;padding:6px}#w .nav{padding:6px;gap:4px}#w .brand{font-size:17px;padding:5px 4px 10px}#w .nav button{font-size:12px;padding:8px 6px}.gr{grid-template-columns:1fr}.gr>div:nth-child(3){grid-column:auto}.ctl{gap:7px;padding:8px}.ctl input[type=range]{width:90px}}
@@ -2153,7 +2153,7 @@ function drawC(){
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
   const lay=Object.assign({},L0,{
-    dragmode:'pan',margin:{l:62,r:18,t:12,b:44},hovermode:'x unified',
+    dragmode:'pan',margin:{l:62,r:18,t:12,b:56},hovermode:'x unified',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,tickvals:lgx?tickvals:undefined,

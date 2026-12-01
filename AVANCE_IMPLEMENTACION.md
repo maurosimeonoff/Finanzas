@@ -87,7 +87,8 @@ No se verificaron en esta rama la extracción en vivo de proveedores, los flujos
 - Al registrar un nuevo máximo, la serie de caída vuelve a 0%. Cartera, SPY, QQQ, BRK y el activo adicional comparten colores y fechas.
 - Ambos gráficos comparten el rango temporal: el zoom o desplazamiento horizontal en cualquiera actualiza el otro, los estadísticos y la frecuencia óptima.
 - Se evita el relleno opaco entre series para que las caídas superpuestas sigan siendo distinguibles.
-- En móvil los gráficos quedan apilados; el smoke test desplaza hasta el panel inferior y captura esa vista para comprobar su acceso. Esta etapa requiere pruebas unitarias y smoke visual antes de publicarse.
+- Se amplió la separación vertical y el margen del eje superior para evitar que sus etiquetas se acerquen al título del panel inferior en móvil.
+- En móvil los gráficos quedan apilados; el smoke test desplaza hasta el panel inferior, captura esa vista y comprueba que las etiquetas del gráfico superior no invadan su título. Esta etapa requiere pruebas unitarias y smoke visual antes de publicarse.
 
 ## Continuación recomendada
 
