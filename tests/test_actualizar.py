@@ -1327,7 +1327,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_periodo_1d_usa_las_dos_ultimas_ruedas_y_periodos_se_anclan_al_ultimo_cierre(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
-        fin = source.index("\\nfunction aplicarFechas", inicio)
+        fin = source.index("\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
         self.assertIn("cb=N-1;", funcion)
         self.assertIn("periodo==='1d')ca=Math.max(0,N-2", funcion)
@@ -1340,7 +1340,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
-        fin = source.index("\\nfunction aplicarFechas", inicio)
+        fin = source.index("\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
         script = (
             "const N=40,PX={f:Array.from({length:N},(_,i)=>{const d=new Date(Date.UTC(2026,0,1+i));return d.toISOString().slice(0,10);})};"
@@ -1366,7 +1366,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function stats(keys,a,b,ref){")
-        fin = source.index("\\nconst OPT_BASE=", inicio)
+        fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         script = (
             "const prices={SPY:[100,101],QQQ:[100,99],'BRK-A':[100,100.5]};"
@@ -1384,7 +1384,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             self.assertIsNone(valores["SPY"][key])
             self.assertIsNone(valores["QQQ"][key])
         fm_inicio = source.index("function fm(")
-        fm_fin = source.index("\\nfunction selK", fm_inicio)
+        fm_fin = source.index("\nfunction selK", fm_inicio)
         fm = source[fm_inicio:fm_fin]
         formatted = subprocess.run(["node", "-e", fm + ";console.log(JSON.stringify([fm(NaN,0,'%'),fm(null,0,'%'),fm(0,0,'%')]));"], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
