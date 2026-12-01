@@ -1494,6 +1494,25 @@ HTML_T = r'''
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
 @media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start}.date-controls input{width:108px}}
+
+/* La tabla mantiene legibilidad y se desplaza horizontalmente en pantallas angostas. */
+.stats-scroll{flex:0 0 auto;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#526879 transparent}
+.stats-scroll::-webkit-scrollbar{height:6px}
+.stats-scroll::-webkit-scrollbar-thumb{background:#526879;border-radius:8px}
+/* En móvil se aprovecha todo el ancho y la navegación pasa a una barra inferior de cinco secciones. */
+@media(max-width:680px){
+  #w{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 56px;gap:6px;padding:6px}
+  #w .pages{grid-column:1;grid-row:1;height:calc(100vh - 68px);max-height:calc(100vh - 68px);min-height:0}
+  #w .nav{grid-column:1;grid-row:2;position:relative;top:auto;align-self:stretch;height:56px;min-height:56px;flex-direction:row;align-items:center;justify-content:space-around;padding:4px 5px;gap:2px;overflow:hidden}
+  #w .brand,#w .nav-heading{display:none}
+  #w .nav-group,#w .nav-bottom{display:contents}
+  #w .nav-group button{padding-left:2px!important}
+  #w .nav button{width:auto;min-width:0;flex:1 1 0;padding:8px 2px;font-size:10px;line-height:1.15;text-align:center;white-space:nowrap}
+  #w .nav button.on::after{display:none}
+  #p2 .stats-scroll{width:100%;max-width:100%;overflow-x:auto}
+  #p2 #ct{width:560px;min-width:560px;table-layout:fixed}
+  #p2 #ct th:first-child,#p2 #ct td:first-child{width:40%}
+}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
@@ -1534,7 +1553,7 @@ HTML_T = r'''
   <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retención efectiva asumida.">Reinversión de dividendos <input id="retencion" type="number" min="0" max="100" step="1" value="65" style="width:46px">%</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>Frecuencia óptima</h2><span id="rebalanceInfo" class="sub" aria-live="polite"></span></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><div class="stats-scroll" aria-label="Estadísticos: deslizar horizontalmente para ver todas las columnas"><table id="ct"></table></div><div class="opt-head"><h2>Frecuencia óptima</h2><span id="rebalanceInfo" class="sub" aria-live="polite"></span></div><div id="opt"></div><div class="sub" id="optNote"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <input type="date" id="dateFrom"></label><label>Hasta <input type="date" id="dateTo"></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">YTD</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"></div>
 </section>
 <section id="p3" class="view" style="display:none">
