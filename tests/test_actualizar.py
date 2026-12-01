@@ -1237,11 +1237,35 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="deltaHint"', source)
         self.assertNotIn(".delta-help", source)
         self.assertNotIn(".delta-note", source)
-        self.assertIn("Δ '+nmK(C.dA)+' − '+nmK(C.dB)", source)
+        self.assertIn("<th>Δ</th>", source)
+        self.assertIn("Distancia hasta máximo", source)
+        self.assertIn("Negociado promedio 60 ruedas (M USD)", source)
+        self.assertIn("const colores=(k==='asig'||k==='vm')?keys.map", source)
         self.assertIn("Correlación vs. '+nmK(ref)", source)
         self.assertIn("Beta vs. '+nmK(ref)", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
+
+    def test_distancia_hasta_maximo_mide_la_suba_necesaria_para_recuperar_el_pico(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const w={S:50,Q:30,B:20};"
+            "const PX={m:{SPY:{v:1},QQQ:{v:1},'BRK-A':{v:1}}};"
+            "const prices={SPY:[100,110,100],QQQ:[100,110,100]};"
+            "const TS=[Date.UTC(2024,0,1),Date.UTC(2024,0,2),Date.UTC(2024,0,3)];"
+            "const get=k=>({s:0,p:prices[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + ";console.log(JSON.stringify(stats(['SPY','QQQ'],0,2,'SPY').res));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(valores["SPY"]["dist"], 10.0, abs_tol=1e-9))
+        self.assertTrue(math.isclose(valores["SPY"]["mdd"], -9.0909090909, abs_tol=1e-8))
 
     def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1250,7 +1274,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
         self.assertIn("lgx=!!sv.lgx", source)
-        self.assertIn("Object.assign({},C,{lgx:lgx,fee:C.fee})", source)
+        self.assertIn("Object.assign({},C,{lgx:lgx})", source)
+        self.assertNotIn('id="fee"', source)
+        self.assertNotIn('id="rebalance"', source)
+        self.assertNotIn('id="drift"', source)
+        self.assertNotIn("oninput=actualizarFriccion", source)
+        self.assertIn("const planElegido=elegirFrecuenciaOptima(W,returns,days,s);", source)
+        self.assertIn("for(let i=s+1;i<=hasta;i++)", source)
+        self.assertIn("const inicioSolicitado=C.from?idx(C.from,PX.f[cb]||PX.f[N-1])[0]:ca;", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
         self.assertIn("fee:.1815", source)
@@ -1283,16 +1314,19 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="restore"', source)
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
-        self.assertIn("function cart(){  // rebalanceo mensual configurable", source)
+        self.assertIn("function cart(){  // frecuencia óptima recalculada para el rango seleccionado", source)
         self.assertIn("vmTeorico", source)
         self.assertIn("stats(keys,ca,cb,ref)", source)
-        self.assertIn("oninput=actualizarFriccion", source)
+        self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
-        self.assertIn("la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
+        self.assertIn("la cartera global elige automáticamente, para los pesos y el período seleccionados", source)
+        self.assertNotIn("Fricción", source)
+        self.assertNotIn("fricción", source)
+        self.assertNotIn("Costo acumulado", source)
         self.assertIn("Correlación y beta se calculan contra el segundo activo elegido", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertIn("Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
