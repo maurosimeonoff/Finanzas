@@ -38,7 +38,7 @@ jobs:
                   with open("data/ultima_publicacion.json", encoding="utf-8") as archivo:
                       meta = json.load(archivo).get("meta", {})
                   consulta = str(meta.get("consulta", ""))
-                  coincidencia = re.match(r"(\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2})", consulta)
+                  coincidencia = re.match(r"(\d{2}/\d{2}/\d{4} \d{2}:\d{2})", consulta)
                   if coincidencia:
                       publicada = datetime.strptime(coincidencia.group(1), "%d/%m/%Y %H:%M")
                       publicada = publicada.replace(tzinfo=ZoneInfo("America/Argentina/Buenos_Aires"))
@@ -47,7 +47,7 @@ jobs:
               except (OSError, ValueError, TypeError, json.JSONDecodeError):
                   saltar = False
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as salida:
-              salida.write(f"skip={'true' if saltar else 'false'}\\n")
+              salida.write(f"skip={'true' if saltar else 'false'}\n")
           print("Segunda ejecución: datos del día ya publicados; se omite." if saltar
                 else "No hay actualización posterior al cierre de hoy; se ejecutará la descarga.")
           PY
