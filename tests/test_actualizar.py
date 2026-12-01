@@ -1398,14 +1398,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("\nfunction cart(){", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const PLANES_EVALUADOS=[];let MUESTRA_OPTIMA=true;"
+            "let PLANES_EVALUADOS=[];let MUESTRA_OPTIMA=true;"
             "const PLANES=["
             "{kind:'months',months:1,label:'Mensual',score:.73,rebalanceCount:12},"
             "{kind:'months',months:12,label:'Anual',score:.72,rebalanceCount:1},"
             "{kind:'none',label:'Sin rebalanceo',score:.70,rebalanceCount:0}];"
             "function evaluarFrecuenciasOptimas(){return PLANES;}"
             + funcion
-            + ";console.log(JSON.stringify(elegirFrecuenciaOptima([.6,.25,.15],[[.01,.02]],730,0)));"
+            + ";console.log(JSON.stringify(elegirFrecuenciaOptima([.6,.25,.15],[Array(20).fill(.01)],730,0)));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         elegido = json.loads(resultado.stdout)
