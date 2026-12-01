@@ -78,6 +78,23 @@ class ComparativaVisualTests(unittest.TestCase):
                             1,
                             "Debe aparecer el resultado de frecuencia óptima.",
                         )
+                        if nombre == "movil":
+                            layout = pagina_web.evaluate("""() => {
+                              const nav = document.querySelector('#w .nav');
+                              const pages = document.querySelector('#w .pages');
+                              const tabla = document.querySelector('#p2 .stats-scroll');
+                              const estilos = getComputedStyle(document.querySelector('#w'));
+                              return {
+                                columnas: estilos.gridTemplateColumns.split(' ').length,
+                                barraInferior: getComputedStyle(nav).gridRow === '2',
+                                tablaDeslizable: tabla.scrollWidth > tabla.clientWidth,
+                                anchoContenido: pages.clientWidth
+                              };
+                            }""")
+                            self.assertEqual(layout["columnas"], 1, layout)
+                            self.assertTrue(layout["barraInferior"], layout)
+                            self.assertTrue(layout["tablaDeslizable"], layout)
+                            self.assertGreaterEqual(layout["anchoContenido"], 350, layout)
                         pagina_web.screenshot(
                             path=str(salida / f"comparativa-{nombre}.png"),
                             full_page=True,
