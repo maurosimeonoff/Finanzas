@@ -1391,6 +1391,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
         self.assertIn('cron: "0 21 * * 1-5"', workflow)
         self.assertIn('cron: "30 23 * * 1-5"', workflow)
+        self.assertIn("github.event_name == 'schedule'", workflow)
+        self.assertIn("github.event.schedule == '30 23 * * 1-5'", workflow)
+        self.assertIn("America/Argentina/Buenos_Aires", workflow)
+        self.assertIn("meta", workflow)
+        self.assertIn("steps.refresh_guard.outputs.skip != 'true'", workflow)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
