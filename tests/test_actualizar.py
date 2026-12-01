@@ -1330,8 +1330,89 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
         self.assertIn("cb=N-1;", funcion)
-        self.assertIn("else if(periodo==='1d')ca=Math.max(N-2", funcion)
+        self.assertIn("periodo==='1d')ca=Math.max(0,N-2", funcion)
         self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", funcion)
+        self.assertIn("const activosKeys=[...new Set([", funcion)
+        self.assertNotIn("selK()", funcion)
+        self.assertNotIn("if(cb-ca<1)return;", funcion)
+        self.assertIn("delete cache.CG;delete cache.OPT;delete cache.markowitz;", funcion)
+
+    def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
+        fin = source.index("\nfunction aplicarFechas", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const N=40,PX={f:Array.from({length:N},(_,i)=>{const d=new Date(Date.UTC(2026,0,1+i));return d.toISOString().slice(0,10);})};"
+            "const OB=['CG','SPY','QQQ','BRK-A'],OPT_BASE=['SPY','QQQ','BRK-A'];"
+            "let ca=0,cb=N-1,cmpOK=true,redraws=[];"
+            "const C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY',period:'all',from:'',to:''};"
+            "const cache={};const ser=k=>({s:0,p:Array(N).fill(100)});"
+            "const idx=(a,b)=>[PX.f.indexOf(a),PX.f.indexOf(b)];"
+            "const syncPeriodControls=()=>{};const drawC=()=>redraws.push({ca,cb,period:C.period,from:C.from,to:C.to});"
+            + funcion
+            + ";aplicarPeriodo('1d');aplicarPeriodo('1w');"
+            + "console.log(JSON.stringify({ca,cb,period:C.period,from:C.from,to:C.to,redraws}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["period"], "1w")
+        self.assertEqual(valores["cb"], 39)
+        self.assertEqual(valores["from"], valores["redraws"][-1]["from"])
+        self.assertEqual(len(valores["redraws"]), 2)
+        self.assertLess(valores["ca"], valores["cb"])
+        self.assertNotEqual(valores["redraws"][0]["from"], valores["redraws"][1]["from"])
+        draw_inicio = source.index("function drawC(){")
+        draw_fin = source.index("\nfunction animarCartera", draw_inicio)
+        draw = source[draw_inicio:draw_fin]
+        self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", draw)
+        self.assertIn("chartRenderQueue=chartRenderQueue.catch(()=>{}).then", draw)
+        self.assertIn("const version=++chartRenderVersion;busy=true;", draw)
+        self.assertIn("function reactOpt(traces,layout,options=cfg)", source)
+
+    def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const prices={SPY:[100,101],QQQ:[100,99],'BRK-A':[100,100.5]};"
+            "const TS=[Date.UTC(2026,0,1),Date.UTC(2026,0,2)];"
+            "const get=k=>({s:0,p:prices[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + ";const corto=stats(['SPY','QQQ','BRK-A'],0,1,'SPY');console.log(JSON.stringify(corto.res));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertAlmostEqual(valores["SPY"]["tot"], 1.0, places=9)
+        for key in ("ann", "dsd", "mdd", "dist", "rr", "cor"):
+            self.assertIsNone(valores["SPY"][key])
+            self.assertIsNone(valores["QQQ"][key])
+        fm_inicio = source.index("function fm(")
+        fm_fin = source.index("\nfunction selK", fm_inicio)
+        fm = source[fm_inicio:fm_fin]
+        formatted = subprocess.run(["node", "-e", "const fmtN=(v,d)=>String(v);"+fm + ";console.log(JSON.stringify([fm(NaN,0,'%'),fm(null,0,'%'),fm(0,0,'%')]));"], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
+        self.assertNotIn("'n/d'", source)
+        self.assertIn("pesos[tipo]===null?'-':", source)
+        self.assertIn("da===null||db===null?'-':", source)
+        weekly_script = (
+            "let prices={SPY:[100,101,99,100,102,101],QQQ:[100,99,101,102,100,103],'BRK-A':[100,100.5,100.2,100.8,101,102]};"
+            "let TS=Array.from({length:6},(_,i)=>Date.UTC(2026,0,1+i));"
+            "const get=k=>({s:0,p:prices[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + ";console.log(JSON.stringify(stats(['SPY','QQQ','BRK-A'],0,5,'SPY').res));"
+        )
+        weekly = subprocess.run(["node", "-e", weekly_script], capture_output=True, text=True, check=True)
+        weekly_values = json.loads(weekly.stdout)
+        self.assertIsNotNone(weekly_values["SPY"]["mdd"])
+        self.assertIsNotNone(weekly_values["SPY"]["dist"])
+        self.assertIsNone(weekly_values["SPY"]["dsd"])
+        self.assertIsNone(weekly_values["SPY"]["cor"])
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1354,7 +1435,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
         self.assertIn('data-period="ytd">Año', source)
-        self.assertIn("else if(periodo==='1d')ca=Math.max(N-2", source)
+        self.assertIn("else if(periodo==='1d')ca=Math.max(0,N-2", source)
         self.assertIn("cb=N-1;", source)
         self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", source)
         self.assertNotIn('data-period="ytd">YTD', source)
@@ -1368,7 +1449,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("const planElegido=elegirFrecuenciaOptima(W,returns,days,s);", source)
         self.assertIn("for(let i=s+1;i<=hasta;i++)", source)
-        self.assertIn("const inicioSolicitado=C.from?idx(C.from,PX.f[cb]||PX.f[N-1])[0]:ca;", source)
+        self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
         self.assertIn("fee:.1815", source)
