@@ -1159,12 +1159,12 @@ function renderBrkFinanzas(){
   const nombresGrafico={
     'BNSF':'BNSF','Energía (BHE)':'BHE','Manufactura':'Manufactura',
     'Servicios y comercio minorista':'Servicios / retail','Pilot':'Pilot','McLane':'McLane',
-    'Seguros, corporativo y otros':'Seguros y otros','Ingresos totales':'Ingresos totales',
-    'Costos y gastos':'Costos y gastos','Ingresos menos gastos':'Resultado operativo',
-    'Ganancias de inversión':'Gan. inversión','Resultado antes de participadas':'Antes de participadas',
-    'Método de participación':'Participadas','Resultado antes de impuestos':'Antes de impuestos',
+    'Seguros, corporativo y otros':'Seguros y otros','Ingresos totales':'Ingresos',
+    'Costos y gastos':'Costos','Ingresos menos gastos':'Resultado op.',
+    'Ganancias de inversión':'Gan. inversión','Resultado antes de participadas':'Antes equity',
+    'Método de participación':'Participadas','Resultado antes de impuestos':'Antes impuestos',
     'Ganancia neta':'Ganancia neta','No controlantes':'No control.',
-    'Atribuible a accionistas BRK':'Atribuible BRK'
+    'Atribuible a accionistas BRK':'Atrib. BRK'
   };
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
   const addNode=(label,current,prior,color,x,y)=>{
@@ -1195,10 +1195,10 @@ function renderBrkFinanzas(){
       const beforeEquity=addNode('Resultado antes de participadas',BF.actual.antes_equity,BF.anterior.antes_equity,'#69b68a',.53,.50);
       const equity=addNode('Método de participación',BF.actual.equity,BF.anterior.equity,'#80bd9a',.53,.88);
       const pretax=addNode('Resultado antes de impuestos',BF.actual.antes_impuestos,BF.anterior.antes_impuestos,'#269d70',.70,.50);
-      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c76b70',.85,.18);
-      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#2da574',.85,.72);
-      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#8296a4',.985,.30);
-      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#34a878',.985,.78);
+      const tax=addNode('Impuestos',BF.actual.impuestos,BF.anterior.impuestos,'#c76b70',.85,.13);
+      const net=addNode('Ganancia neta',BF.actual.neto,BF.anterior.neto,'#2da574',.85,.64);
+      const noncontrolling=addNode('No controlantes',BF.actual.no_controlantes,BF.anterior.no_controlantes,'#8296a4',.985,.34);
+      const attributable=addNode('Atribuible a accionistas BRK',BF.actual.atribuible,BF.anterior.atribuible,'#34a878',.985,.86);
       addFlow(operating,beforeEquity,BF.operativo,BF.anterior.ingresos-BF.anterior.gastos);
       addFlow(gains,beforeEquity,BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion);
       addFlow(beforeEquity,pretax,BF.actual.antes_equity,BF.anterior.antes_equity);
