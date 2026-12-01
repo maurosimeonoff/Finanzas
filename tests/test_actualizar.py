@@ -1326,7 +1326,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Retorno anual", source)
         self.assertIn("Bimensual", source)
         self.assertIn("Cuatrimestral", source)
-        self.assertIn("Rendimiento/Volatilidad negativa", source)
+        self.assertIn("Rendimiento / volatilidad negativa", source)
         self.assertNotIn('data-period="1d"', source)
         self.assertNotIn("Caída desde el máximo del rango (%)", source)
 
