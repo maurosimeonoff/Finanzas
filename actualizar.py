@@ -1319,7 +1319,7 @@ HTML_T = r'''
 .chart-stack{display:grid;grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:16px;flex:1 1 auto;min-height:0;height:100%}
 .chart-panel{display:flex;flex-direction:column;min-height:0;border-top:1px solid #2a4051;padding-top:4px}
 .chart-caption{flex:0 0 auto;padding:1px 5px 2px;color:#cbd7e1;font:700 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.035em}
-#cch,#cdd{width:100%;height:100%;min-height:0}
+#cch,#cdd{width:100%;flex:1 1 0;height:auto;min-height:0}
 #cdd{border-top:1px solid rgba(148,168,184,.14)}
 .method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mt{min-width:0;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--sf);font-size:13px;line-height:1.35;color:var(--t2)}.mt p{margin:0}

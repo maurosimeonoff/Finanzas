@@ -1284,6 +1284,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="scalePct"', source)
         self.assertIn('id="scaleLog"', source)
         self.assertIn('id="cdd"', source)
+        self.assertIn("#cch,#cdd{width:100%;flex:1 1 0;height:auto;min-height:0}", source)
         self.assertIn("function calcularCaidas(precios,inicio,fin){", source)
         self.assertIn("Plotly.react('cdd',seriesCaidas,layCaidas", source)
         self.assertIn("$('cdd').on('plotly_relayout',sincronizarRango)", source)
