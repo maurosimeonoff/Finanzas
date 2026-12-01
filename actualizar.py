@@ -12,7 +12,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Objetivo: ponderación económica final de una cartera SPY + QQQ + BRK desarmando cada una en sus empresas (descomposición recursiva).
 # Forma:    una sola celda oculta (formulario) y una sola salida; la salida es una página HTML autosuficiente (datos embebidos, Plotly por CDN).
 # Idioma:   castellano rioplatense, cero anglicismos en tablas y gráficos ("Efectivo", "Privados BRK", "Resto", "Símbolo"); mayúscula solo inicial.
-# Números:  asignaciones SPY/QQQ/BRK en enteros (60%); todo lo demás con un decimal (x.x%); punto decimal; nunca mezclar "pp" con "%".
+# Números:  asignaciones SPY/QQQ/BRK en enteros (60%); todo lo demás con un decimal (x.x%); punto decimal; diferenciales siempre expresados en "%".
 # Valor:    no mostrar lo que no agrega valor ni repetir información (la fecha de consulta aparece una sola vez); sin títulos ni ejes redundantes.
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
@@ -22,7 +22,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
 # Datos:    sin valores estáticos de respaldo: si una fuente falla se informa cuál y por qué (nunca inventar ni aproximar con otra fuente).
-#           SPY: archivo diario de State Street; QQQ: endpoint oficial de holdings usado por Portfolio/Export data (CSV y Chrome como respaldo); BRK: CNBC (se reabre la
+#           SPY: archivo diario de State Street; QQQ: página oficial About, clic en See all holdings y captura de la respuesta completa (CSV/Chrome como respaldo); BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
@@ -35,7 +35,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retornos, riesgos, correlación y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
-#           Botones: Establecer (guarda en el navegador), Portafolio (SPY+QQQ+BRK+Cartera global, Δ vs SPY), Vacío (solo el par del Δ).
+#           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
 #           (parámetro Otro_activo). Sin recorte de historia para los activos del catálogo. El selector y la comparativa guardan su estado con "Establecer".
 # Interfaz: navegación de cinco pantallas: Cartera, Comparativa, Metodología, Privados y Resultados BRK. Gráficos de cartera sin zoom; la comparativa ajusta su rango temporal.
@@ -62,7 +62,7 @@ TOL_FUENTE = 1.0
 TOL_TOTAL_BRK = 1.0
 UMBRAL_DESCONOCIDO = 1.0
 KT = ["ticker", "symbol", "securityticker", "securitysymbol"]
-KP = ["percentageoftotalnetassets", "weight", "weightpct", "percentoffund", "percentage", "percent"]
+KP = ["percentageoftotalnetassets", "weight", "weightpct", "percentoffund", "percentage", "percent", "allocation"]
 KN = ["issuername", "securityname", "companyname", "name", "company"]
 KY = ["securitytypename", "securitytype", "assettype", "type"]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
@@ -332,42 +332,38 @@ def tabla_dom(html):  # respaldo: tabla de posiciones renderizada en la página 
     return _elegir_qqq(candidatos)[0]
 
 async def qqq_web(nav):
+    """Abre la página pública de QQQ, pulsa See all holdings y captura la respuesta completa."""
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
-    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
     async def on_resp(r):
         try:
-            if not _es_api_qqq(r.url): return
+            if not _es_api_qqq(r.url):
+                return
             if r.status != 200:
                 errores.append(f"holdings oficial: HTTP {r.status}")
                 return
-            d = await r.json()
-            hits.append(_tabla_qqq_oficial(d))
+            hits.append(_tabla_qqq_oficial(await r.json()))
         except Exception as e:
             errores.append(f"holdings oficial: {type(e).__name__}: {e}")
     pg.on("response", on_resp)
     try:
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
+        boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
-            respuesta = await pg.evaluate(
-                """async (url) => {
-                    const r = await fetch(url, {headers: {Accept: "application/json"}});
-                    return {status: r.status, url: r.url, data: await r.json()};
-                }""",
-                u,
-            )
-            if respuesta["status"] != 200:
-                raise RuntimeError(f"holdings oficial: HTTP {respuesta['status']}")
-            if not _es_api_qqq(respuesta["url"]):
-                raise RuntimeError(f"holdings oficial redirigió fuera del endpoint: {respuesta['url']}")
-            return _tabla_qqq_oficial(respuesta["data"])
+            await boton.scroll_into_view_if_needed(timeout=10000)
+            await boton.click(timeout=15000)
         except Exception as e:
-            errores.append(f"consulta completa: {type(e).__name__}: {e}")
-        for _ in range(40):
-            if hits: return hits[0]
+            raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
+        # El top 10 aparece primero. El botón abre el listado completo y dispara
+        # la consulta que contiene todas las posiciones; se valida el total declarado.
+        for _ in range(60):
+            if hits:
+                return hits[-1]
             await pg.wait_for_timeout(500)
         detalle = "; ".join(dict.fromkeys(errores[-8:]))
-        raise RuntimeError("Invesco no entregó la tabla oficial completa de QQQ" + (f": {detalle}" if detalle else "."))
-    finally: await ctx.close()
+        raise RuntimeError("Invesco no entregó la tabla completa tras pulsar 'See all holdings'"
+                           + (f": {detalle}" if detalle else "."))
+    finally:
+        await ctx.close()
 
 async def brk_web(nav):
     err = None
@@ -485,7 +481,7 @@ async def subs_web(nav):
         finally:
             await ctx.close()
 
-LANDINGS = ("https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html",)
+LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)
 
 def hold_df(h):  # lista JSON de posiciones -> tabla estándar
     df = pd.json_normalize(h); ct, cp, cn, cy = col(df, KT), col(df, KP), col(df, KN), col(df, KY)
@@ -575,39 +571,64 @@ def chrome_listo():
     if not os.path.exists("/usr/bin/google-chrome"):
         subprocess.run(["bash", "-c", "wget -q -O /tmp/gc.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && apt-get update -qq && apt-get install -y -qq /tmp/gc.deb"], check=True, capture_output=True)
 
-def qqq_selenium():  # último respaldo: Chrome real + respuestas JSON de red
+def qqq_selenium():  # último respaldo: navegador real y clic en See all holdings
     chrome_listo()
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
     from selenium.webdriver.chrome.service import Service
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support.ui import WebDriverWait
     o = Options(); o.binary_location = "/usr/bin/google-chrome"
-    for a in ("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-extensions", "--window-size=1920,1080", "--lang=en-US", "--user-data-dir=/tmp/selenium-qqq-profile"): o.add_argument(a)
+    for a in ("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+              "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
+              "--disable-extensions", "--window-size=1920,1080", "--lang=en-US",
+              "--user-data-dir=/tmp/selenium-qqq-profile"):
+        o.add_argument(a)
     o.set_capability("goog:loggingPrefs", {"performance": "ALL"})
-    d = webdriver.Chrome(service=Service(), options=o); errs = []
+    d = webdriver.Chrome(service=Service(), options=o); errores = []
     try:
         d.execute_cdp_cmd("Network.enable", {})
-        for url in LANDINGS:
+        d.get(LANDINGS[0])
+        boton = WebDriverWait(d, 25).until(lambda driver: next(
+            (el for el in driver.find_elements(By.XPATH,
+             "//*[self::button or self::a][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'see all holdings')]")
+             if el.is_displayed()), None))
+        d.execute_script("arguments[0].scrollIntoView({block:'center'});", boton)
+        boton.click()
+        time.sleep(3)
+        pendientes = {}
+        for e in d.get_log("performance"):
             try:
-                d.get_log("performance")
-                d.get(url); time.sleep(10); hits = []
-                for e in d.get_log("performance"):
-                    try: m = json.loads(e["message"])["message"]
-                    except Exception: continue
-                    if m.get("method") != "Network.responseReceived": continue
-                    p = m["params"]; r = p.get("response", {}); u = r.get("url", "")
-                    if not _es_api_qqq(u): continue
-                    if r.get("status") != 200:
-                        errs.append(f"{url}: holdings oficial HTTP {r.get('status')}")
-                        continue
-                    try:
-                        dj = json.loads(d.execute_cdp_cmd("Network.getResponseBody", {"requestId": p["requestId"]}).get("body", ""))
-                        hits.append(_tabla_qqq_oficial(dj))
-                    except Exception as e: errs.append(f"{url}: {type(e).__name__}: {e}")
-                if hits: return hits[0]
-                errs.append(f"{url}: no se recibió la tabla oficial de posiciones")
-            except Exception as e: errs.append(f"{url}: {type(e).__name__}")
-        raise RuntimeError("; ".join(errs))
-    finally: d.quit()
+                m = json.loads(e["message"])["message"]
+            except Exception:
+                continue
+            metodo, p = m.get("method"), m.get("params", {})
+            if metodo == "Network.responseReceived":
+                response = p.get("response", {})
+                url = response.get("url", "")
+                if _es_api_qqq(url):
+                    if response.get("status") == 200:
+                        pendientes[p["requestId"]] = url
+                    else:
+                        errores.append(f"holdings oficial HTTP {response.get('status')}")
+            elif metodo == "Network.loadingFinished" and p.get("requestId") in pendientes:
+                request_id = p["requestId"]
+                try:
+                    cuerpo = d.execute_cdp_cmd("Network.getResponseBody", {"requestId": request_id}).get("body", "")
+                    return _tabla_qqq_oficial(json.loads(cuerpo))
+                except Exception as e:
+                    errores.append(f"respuesta oficial incompleta: {type(e).__name__}: {e}")
+                finally:
+                    pendientes.pop(request_id, None)
+        for request_id in list(pendientes):
+            try:
+                cuerpo = d.execute_cdp_cmd("Network.getResponseBody", {"requestId": request_id}).get("body", "")
+                return _tabla_qqq_oficial(json.loads(cuerpo))
+            except Exception as e:
+                errores.append(f"respuesta oficial incompleta: {type(e).__name__}: {e}")
+        raise RuntimeError("No se recibió la respuesta completa de holdings después del clic: " + "; ".join(errores[-8:]))
+    finally:
+        d.quit()
 
 async def qqq_total(nav, loop):
     errs = []
@@ -1242,7 +1263,7 @@ HTML_T = r'''
 #ct th:first-child,#ct td:first-child{width:30%;white-space:normal;text-align:left;overflow-wrap:anywhere}
 #ct th:not(:first-child),#ct td:not(:first-child){text-align:center;white-space:nowrap}
 #ct th,#ct td{padding:3px 2px!important;font-size:10.3px!important;line-height:1.2}
-#ct .section-row td{padding:4px 3px 2px!important;font-size:9px!important;font-weight:800;letter-spacing:.08em;color:var(--ac);background:rgba(229,185,64,.06);text-align:left}
+#ct tr.metric-first td{border-top:2px solid var(--bd)}
 #w .cmp h2{margin-bottom:4px}#w #cd{font-size:11px;line-height:1.25;color:var(--t2)}
 #opt{width:100%;height:0;min-height:220px;flex:1 1 auto;min-width:0}
 #cch{width:100%}
@@ -1396,6 +1417,7 @@ HTML_T = r'''
 .nav-group{display:flex;flex-direction:column;gap:3px;margin-top:5px}
 .nav-heading{padding:8px 10px 3px;color:#8ea5b6;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .nav-group button{padding-left:19px!important}
+.save-preset{opacity:.72;font-size:10px!important;padding:5px 8px!important}
 .nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(142,165,182,.18)}
 
 
@@ -1445,8 +1467,8 @@ HTML_T = r'''
   <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas">Comparativa</button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
-  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
   <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire">Resultados</button>
+  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
  </div>
  <div class="nav-bottom"><button id="nav3" data-purpose="consultar fuentes, fechas, cálculos y controles">Metodología</button></div>
 </aside>
@@ -1457,7 +1479,7 @@ HTML_T = r'''
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
  <div class="it Q">QQQ <input id="rQ" type="range" min="0" max="100" step="1"><input id="nQ" type="number" min="0" max="100" step="1">%</div>
  <div class="it B">BRK <input id="rB" type="range" min="0" max="100" step="1"><input id="nB" type="number" min="0" max="100" step="1">%</div>
- <button id="es" title="Guarda esta ponderación como base para las próximas consultas en este navegador">Establecer</button><button id="restore" title="Recupera la ponderación guardada con Establecer">Cartera</button><button id="eq">Equilibrar</button>
+ <button id="applyOpt" title="Aplica la mejor combinación histórica para SPY, QQQ y BRK">Óptimo</button><button id="restore" title="Recupera la cartera guardada o la asignación inicial">Cartera</button><button id="spy100">SPY 100%</button><button id="qqq100">QQQ 100%</button><button id="brk100">BRK 100%</button><button id="es" class="save-preset" title="Guarda la ponderación actual para próximas consultas">Establecer</button>
 </div>
 <div class="gr">
  <div><h3>Cartera</h3><p id="s1"></p><div id="g1"></div></div>
@@ -1579,9 +1601,27 @@ for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k)
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){aviso(this,LS.set('cg_pesos_v1',w));};
 $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};sync();go();};
-$('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
+$('spy100').onclick=()=>{w={S:100,Q:0,B:0};sync();go();};
+$('qqq100').onclick=()=>{w={S:0,Q:100,B:0};sync();go();};
+$('brk100').onclick=()=>{w={S:0,Q:0,B:100};sync();go();};
+$('applyOpt').onclick=()=>{
+  if(!PX||!PX.f)return;
+  if(!cmpOK)initC();
+  if(!cmpOK||!N)return;
+  const otro=C.x;
+  C.x='';C.period='all';ca=0;cb=N-1;C.from=PX.f[0];C.to=PX.f[cb];
+  delete cache.CG;delete cache.OPT;delete cache.markowitz;
+  drawC();
+  const resultado=resultadoOptimizacion();
+  if(!resultado||resultado.short||!resultado.best){C.x=otro;return;}
+  const pesos=repartirPorcentaje(resultado.best.weights);
+  w={S:pesos[resultado.keys.indexOf('SPY')],Q:pesos[resultado.keys.indexOf('QQQ')],B:pesos[resultado.keys.indexOf('BRK-A')]};
+  sync();C.x=otro;
+  delete cache.CG;delete cache.OPT;delete cache.markowitz;
+  drawC();go();
+};
 // ---------------- comparativa cuantitativa ----------------
-const CP={OPT:'#ff8585',EQ:'#B79CED',CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={OPT:'Óptimo',EQ:'Equilibrado',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
+const CP={OPT:'#ff8585',CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
@@ -1719,23 +1759,21 @@ function serieCombinada(weights,keys,first,last,plan){
   }
   return {s:s,p:p,rebalance:regla,netDividends:series.every(x=>x.netDividend)};
 }
-function obtenerSerieOpt(tipo){
-  if(Object.prototype.hasOwnProperty.call(cache,tipo))return cache[tipo];
+function obtenerSerieOpt(){
+  if(Object.prototype.hasOwnProperty.call(cache,'OPT'))return cache.OPT;
   const resultado=resultadoOptimizacion();
-  if(!resultado||resultado.short)return cache[tipo]=null;
-  const pesos=tipo==='OPT'?resultado.best.weights:resultado.keys.map(()=>1/resultado.keys.length);
-  return cache[tipo]=serieCombinada(pesos,resultado.keys,resultado.first,cb,REBALANCE_PLAN);
+  if(!resultado||resultado.short)return cache.OPT=null;
+  return cache.OPT=serieCombinada(resultado.best.weights,resultado.keys,resultado.first,cb,REBALANCE_PLAN);
 }
-const get=k=>k==='CG'?(cache.CG||(cache.CG=cart())):(k==='OPT'||k==='EQ'?obtenerSerieOpt(k):ser(k));
+const get=k=>k==='CG'?(cache.CG||(cache.CG=cart())):(k==='OPT'?obtenerSerieOpt():ser(k));
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function fm(v,d,u,sg){if(v===null||v===undefined||!isFinite(v))return 'n/d';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
   const s=new Set();OB.forEach(k=>C.chk[k]&&s.add(k));if(C.x)s.add(C.x);s.add(C.dA);s.add(C.dB);
-  const o=['OPT','EQ'].concat(OB,C.x?[C.x]:[]);
+  const o=['OPT'].concat(OB,C.x?[C.x]:[]);
   const a=[...s].filter(k=>get(k)).sort((x,y)=>{const i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
-  OB.forEach(k=>{if(a.includes(k))C.chk[k]=1;});return a;
-}
+  OB.forEach(k=>{if(a.includes(k))C.chk[k]=1;});return a;}
 function stats(keys,a,b,ref){
   const S=keys.map(get),disponibles=S.filter(Boolean),referencia=get(ref);
   if(!referencia||!disponibles.length)return null;
@@ -1818,7 +1856,7 @@ function markowitz(a,b){
   const first=Math.max(a,...series.map(x=>x.s)),n=b-first;if(n<1)return {short:true,first:first};
   const returns=series.map(x=>{const r=[];for(let i=first+1;i<=b;i++)r.push(x.p[i]/x.p[i-1]-1);return r;});
   const days=(TS[b]-TS[first])/864e5;if(days<=0)return {short:true,first:first};
-  const points=[],units=20;
+  const points=[],units=(keys.length===3&&days/365.25>=15)?50:20;
   function explorar(pesos,restantes,indice){
     if(indice===keys.length-1){
       const m=metricOpt(pesos.concat(restantes/units),returns,days,first);
@@ -1883,50 +1921,46 @@ function repartirPorcentaje(pesos){
 }
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
-  const base=['OPT','EQ','CG','SPY','QQQ','BRK-A'];
+  const base=['OPT','CG','SPY','QQQ','BRK-A'];
   const optimizadas=result&&!result.short?result.keys:OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!base.includes(k)))];
   const columnas=base.concat(extras);
   const activos=[...new Set(['SPY','QQQ','BRK-A',...optimizadas.filter(k=>!['SPY','QQQ','BRK-A'].includes(k)),...extras])];
   const peso=(tipo,activo)=>{
     if(tipo==='OPT')return result&&!result.short?(result.best.weights[optimizadas.indexOf(activo)]||0):null;
-    if(tipo==='EQ')return optimizadas.includes(activo)?1/optimizadas.length:0;
     if(tipo==='CG')return activo==='SPY'?w.S/100:activo==='QQQ'?w.Q/100:activo==='BRK-A'?w.B/100:0;
     return tipo===activo?1:0;
   };
   const pesos=Object.fromEntries(columnas.map(tipo=>[
     tipo,tipo==='OPT'&&(!result||result.short)?null:repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0))
   ]));
-  const nombres={OPT:'Óptimo',EQ:'Equilibrado',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
-  const totalCols=columnas.length+2;
+  const nombres={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
   let html='<thead><tr><th>Activo / métrica</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+'<th>Δ</th></tr></thead><tbody>';
-  html+='<tr class="section-row"><td colspan="'+totalCols+'">COMPOSICIÓN (%)</td></tr>';
   for(const activo of activos){
     const nombre=OPT_LABELS[activo]||(activo===C.x?'Otro · '+activo:nmK(activo));
     const valores=columnas.map(tipo=>pesos[tipo]===null?'n/d':(pesos[tipo][activos.indexOf(activo)]||0)+'%');
     const da=pesos[C.dA]===null?null:pesos[C.dA][activos.indexOf(activo)]||0;
     const db=pesos[C.dB]===null?null:pesos[C.dB][activos.indexOf(activo)]||0;
-    const delta=da===null||db===null?'n/d':((da-db)>0?'+':'')+(da-db)+' pp';
+    const delta=da===null||db===null?'n/d':((da-db)>0?'+':'')+(da-db)+'%';
     html+='<tr><td>'+nombre+'</td>'+valores.map(v=>'<td>'+v+'</td>').join('')+'<td>'+delta+'</td></tr>';
   }
-  html+='<tr class="section-row"><td colspan="'+totalCols+'">ESTADÍSTICOS</td></tr>';
   const metricas=[
     ['Retorno total','tot',0,'%'],['Rendimiento anual','ann',1,'%'],['Volatilidad negativa anual','dsd',1,'%'],
     ['Máxima caída del rango','mdd',0,'%'],['Distancia hasta máximo','dist',0,'%'],
     ['Rendimiento/Volatilidad negativa','rr',2,''],['Correlación vs. '+nmK(C.dB),'cor',2,'']
   ];
-  for(const [label,key,d,u] of metricas){
+  metricas.forEach(([label,key,d,u],i)=>{
     const valores=columnas.map(k=>st&&st.res[k]?st.res[k][key]:NaN);
     const colores=coloresFila(key,valores,d);
-    html+='<tr><td>'+label+'</td>'+columnas.map((k,i)=>{
-      const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';
+    html+='<tr class="'+(i===0?'metric-first':'')+'"><td>'+label+'</td>'+columnas.map((k,j)=>{
+      const v=valores[j],estilo=colores[j]?' style="background-color:'+colores[j]+'"':'';
       return '<td'+estilo+'>'+fm(v,d,u)+'</td>';
     }).join('');
     const a=st&&st.res[C.dA]?st.res[C.dA][key]:NaN,b=st&&st.res[C.dB]?st.res[C.dB][key]:NaN;
     const delta=Number.isFinite(a)&&Number.isFinite(b)?a-b:NaN;
     const estilo=Number.isFinite(delta)?' style="color:'+colorDelta(key,delta,d,a,b)+'"':'';
     html+='<td><b'+estilo+'>'+fm(delta,d,u,true)+'</b></td></tr>';
-  }
+  });
   tabla.innerHTML=html+'</tbody>';
 }
 function drawMarkowitz(a,b){
@@ -1939,10 +1973,10 @@ function drawMarkowitz(a,b){
     if($('optNote'))$('optNote').textContent='Rebalanceo óptimo: muestra insuficiente para estimar la combinación histórica.';
     Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
-  if($('optNote'))$('optNote').textContent='Rebalanceo óptimo: maximiza Rendimiento anual / Volatilidad negativa anualizada; aplica costos operativos internos. Estimación dentro de muestra.'+(result.n<20?' Muestra corta: riesgo ruidoso.':'');
+  if($('optNote'))$('optNote').textContent='Rebalanceo óptimo ('+(REBALANCE_PLAN.label||'frecuencia no determinada')+'): maximiza Rendimiento anual / Volatilidad negativa anualizada; aplica costos operativos internos. Estimación dentro de muestra.'+(result.n<20?' Muestra corta: riesgo ruidoso.':'');
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first);if(!m)return null;
-    const codigo=({Cartera:'CG',Equilibrado:'EQ',BRK:'BRK-A'})[nombre]||nombre;
+    const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
       text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#e4edf3'},
@@ -1963,7 +1997,6 @@ function drawMarkowitz(a,b){
     const pesos=Array(result.keys.length).fill(0);pesos[i]=1;
     const p=punto(OPT_LABELS[k]||k,pesos,colK(k),'circle',posiciones[k]);if(p)trazas.push(p);
   });
-  const eq=punto('Equilibrado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED','diamond','bottom center');
   const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
   const mejorPesos=result.best.weights.map(x=>Math.round(x*100));
   const mejor={
@@ -1974,7 +2007,7 @@ function drawMarkowitz(a,b){
     customdata:[mejorPesos],
     hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
   };
-  if(eq)trazas.push(eq);if(cartera)trazas.push(cartera);trazas.push(mejor);
+  if(cartera)trazas.push(cartera);trazas.push(mejor);
   Plotly.react('opt',trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.08,xanchor:'left',font:{size:9}},
     margin:{l:44,r:12,t:30,b:48},
@@ -1987,10 +2020,11 @@ function initC(){
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
+  if(C.dA==='EQ')C.dA='CG';if(C.dB==='EQ')C.dB='SPY';
   C.fee=.1815;delete C.rebalance;delete C.drift;
   C.period=C.period||'all';
   if(C.x&&!PX.a[C.x])C.x='';
-  const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),deltaKeys=['OPT','EQ'].concat(OB,ex),opts=deltaKeys.map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
+  const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),deltaKeys=['OPT'].concat(OB,ex),opts=deltaKeys.map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
   $('chips').innerHTML=OB.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
   $('cx').innerHTML='<option value="">ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,26):'')+'</option>').join('');
   $('da').innerHTML=opts;$('db').innerHTML=opts;
@@ -2033,11 +2067,12 @@ function syncPeriodControls(){
 }
 function aplicarPeriodo(periodo,redraw=true){
   const activos=selK().filter(k=>k!=='CG');if(!activos.length)activos.push('SPY');
+  cb=N-1;
   if(periodo==='all')ca=Math.max(0,...activos.map(k=>get(k).s));
+  else if(periodo==='1d')ca=Math.max(N-2,...activos.map(k=>get(k).s),0);
   else{
-    const fin=new Date(PX.f[cb]+'T00:00:00Z'),inicio=new Date(fin);
-    if(periodo==='1d')inicio.setUTCDate(inicio.getUTCDate()-1);
-    else if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
+    const fin=new Date(PX.f[N-1]+'T00:00:00Z'),inicio=new Date(fin);
+    if(periodo==='1w')inicio.setUTCDate(inicio.getUTCDate()-7);
     else if(periodo==='ytd')inicio.setUTCMonth(0,1);
     else{
       const meses={'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[periodo];if(!meses)return;
@@ -2045,7 +2080,7 @@ function aplicarPeriodo(periodo,redraw=true){
       const ultimo=new Date(Date.UTC(inicio.getUTCFullYear(),inicio.getUTCMonth()+1,0)).getUTCDate();
       inicio.setUTCDate(Math.min(dia,ultimo));
     }
-    ca=Math.max(idx(inicio.toISOString().slice(0,10),PX.f[cb])[0],...activos.map(k=>get(k).s));
+    ca=Math.max(idx(inicio.toISOString().slice(0,10),PX.f[N-1])[0],...activos.map(k=>get(k).s));
   }
   if(cb-ca<1)return;
   C.period=periodo;C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();
@@ -2065,10 +2100,10 @@ function drawC(){
   const optimizadas=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
   const solicitadas=[...new Set([
     ...OB.filter(k=>k!=='CG'&&C.chk[k]),...(C.x?[C.x]:[]),C.dA,C.dB
-  ].filter(k=>k&&!['CG','OPT','EQ'].includes(k)))];
+  ].filter(k=>k&&!['CG','OPT'].includes(k)))];
   const series=solicitadas.map(ser).filter(Boolean),seriesOpt=optimizadas.map(ser).filter(Boolean);
   ca=Math.max(inicioSolicitado,...series.map(x=>x.s),...seriesOpt.map(x=>x.s));
-  delete cache.CG;delete cache.OPT;delete cache.EQ;delete cache.markowitz;
+  delete cache.CG;delete cache.OPT;delete cache.markowitz;
   get('CG');
   const resultado=resultadoOptimizacion(),keys=selK(),ref=C.dB;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;
@@ -2077,7 +2112,7 @@ function drawC(){
     $('cs').innerHTML='<span class="w">Faltan datos para comparar los activos seleccionados.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);return;
   }
-  const columnasStats=['OPT','EQ','CG','SPY','QQQ','BRK-A'];
+  const columnasStats=['OPT','CG','SPY','QQQ','BRK-A'];
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
   const statsKeys=columnasStats.concat(extras),st=stats(statsKeys,ca,cb,ref);
   if(!st){
@@ -2087,15 +2122,15 @@ function drawC(){
   const a2=st.a2;ca=a2;syncPeriodControls();
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
   renderEstadisticos(resultado,st);
-  const faltanDividendos=[...new Set(['SPY','QQQ','BRK-A',...keys.filter(k=>!['CG','OPT','EQ'].includes(k))].filter(t=>!PX.a[t]||!Array.isArray(PX.a[t].c)||!Array.isArray(PX.a[t].d)))];
+  const faltanDividendos=[...new Set(['SPY','QQQ','BRK-A',...keys.filter(k=>!['CG','OPT'].includes(k))].filter(t=>!PX.a[t]||!Array.isArray(PX.a[t].c)||!Array.isArray(PX.a[t].d)))];
   const notaDividendos=faltanDividendos.length
     ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': faltan Close y Dividends en el caché vigente. Se conserva el retorno total bruto.</div>'
     :'<div>Dividendos: reinversión del 65% neto; retención efectiva asumida del 35%.</div>';
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     '<div class="source-line"><b style="color:'+colK('SPY')+'">SPY</b>: State Street SPDR S&P 500 ETF Trust · USD &nbsp;|&nbsp; <b style="color:'+colK('QQQ')+'">QQQ</b>: Invesco QQQ Trust, Series 1 · USD &nbsp;|&nbsp; <b style="color:'+colK('BRK-A')+'">BRK</b>: Berkshire Hathaway Inc. (Clase A) · USD &nbsp;|&nbsp; Fuente de precios: Yahoo Finance.</div>'+
     notaDividendos+
-    keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT','EQ'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
-    (new Set(keys.filter(k=>!['CG','OPT','EQ'].includes(k)).map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
+    keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
+    (new Set(keys.filter(k=>!['CG','OPT'].includes(k)).map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
   drawMarkowitz(ca,cb);
   const ys=[];let lo=Infinity,hi=-Infinity;
   keys.forEach(k=>{
@@ -2376,7 +2411,7 @@ def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades diarias, semanales, mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío. La selección es histórica y dentro de muestra; no predice la frecuencia futura y puede sobreajustarse.</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Correlación se calcula contra el segundo activo elegido en el par Δ; Δ compara primer activo menos segundo. La tabla integra composición y métricas de Óptimo, Equilibrado, Cartera, SPY, QQQ y BRK.</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Correlación se calcula contra el segundo activo elegido en el par Δ; Δ compara primer activo menos segundo. La tabla integra composición y métricas de Óptimo, Cartera, SPY, QQQ y BRK.</li>"
         "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por rendimiento anual / volatilidad negativa anualizada. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
