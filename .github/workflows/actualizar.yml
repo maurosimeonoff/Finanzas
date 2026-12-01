@@ -2,7 +2,8 @@ name: Actualizar cartera global
 
 on:
   schedule:
-    - cron: "0 21 * * *"      # 21:00 UTC = 18:00 en Buenos Aires (UTC-3, sin horario de verano)
+    - cron: "0 21 * * 1-5"    # 18:00 en Buenos Aires: después del cierre de EE. UU.
+    - cron: "30 23 * * 1-5"   # 20:30 en Buenos Aires: segundo intento si falló la primera actualización
   workflow_dispatch:           # ejecución manual desde la pestaña Actions; conviene hacerlo después del cierre
 
 permissions:
@@ -34,4 +35,9 @@ jobs:
           git rm -q --ignore-unmatch docs/vista.png   # la imagen de vista previa ya no se genera
           git add docs/index.html data/ultima_publicacion.json
           git commit -m "Actualización automática $(date -u +%F)" || echo "Sin cambios"
-          for i in 1 2 3; do git pull --rebase origin main && git push && break || sleep 5; done
+          publicado=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push; then publicado=1; break; fi
+            sleep 5
+          done
+          test "$publicado" = "1"
