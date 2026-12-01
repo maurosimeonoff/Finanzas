@@ -1757,7 +1757,7 @@ function cart(){
   REBALANCE_PLAN=elegirFrecuenciaOptima(W,returns,days,s);
   p[s]=100;
   const fee=COSTO_OPERATIVO/100;
-  for(let i=s+1;i<=fin;i++){
+  for(let i=s+1;i<=hasta;i++){
     let t=0;for(let k=0;k<3;k++){v[k]*=A[k].p[i]/A[k].p[i-1];t+=v[k];}
     const drift=v.map(value=>value/t);
     if(correspondeRebalanceo(REBALANCE_PLAN,i,drift,W)){
