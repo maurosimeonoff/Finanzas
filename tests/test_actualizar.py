@@ -1324,7 +1324,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_periodo_1d_usa_las_dos_ultimas_ruedas_y_periodos_se_anclan_al_ultimo_cierre(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
-        fin = source.index("\\nfunction aplicarFechas", inicio)
+        fin = source.index("\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
         self.assertIn("cb=N-1;", funcion)
         self.assertIn("else if(periodo==='1d')ca=Math.max(N-2", funcion)
