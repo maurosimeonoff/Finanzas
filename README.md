@@ -2,7 +2,7 @@
 
 Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berkshire Hathaway en las empresas que contiene (sin doble conteo, con el efectivo y el residual de mercado de BRK identificados) y la compara con SPY, QQQ y BRK-A.
 
-**Tablero actualizado:** https://maurosimeonoff.github.io/Finanzas/ &nbsp;·&nbsp; [Abrir en Colab](https://colab.research.google.com/github/maurosimeonoff/Finanzas/blob/main/Finanzas-GitHub.ipynb)
+**Tablero actualizado:** https://maurosimeonoff.github.io/Finanzas/
 
 ## Cómo funciona
 Hay dos procesos independientes de GitHub Actions:
