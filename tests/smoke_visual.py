@@ -86,7 +86,7 @@ class ComparativaVisualTests(unittest.TestCase):
                               const estilos = getComputedStyle(document.querySelector('#w'));
                               return {
                                 columnas: estilos.gridTemplateColumns.split(' ').length,
-                                barraInferior: getComputedStyle(nav).gridRow === '2',
+                                barraInferior: getComputedStyle(nav).gridRowStart === '2',
                                 tablaDeslizable: tabla.scrollWidth > tabla.clientWidth,
                                 anchoContenido: pages.clientWidth
                               };
