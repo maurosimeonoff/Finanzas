@@ -1362,6 +1362,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(len(valores["redraws"]), 2)
         self.assertLess(valores["ca"], valores["cb"])
         self.assertNotEqual(valores["redraws"][0]["from"], valores["redraws"][1]["from"])
+        draw_inicio = source.index("function drawC(){")
+        draw_fin = source.index("\\nfunction aplicarPeriodo", draw_inicio)
+        draw = source[draw_inicio:draw_fin]
+        self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", draw)
+        self.assertIn("chartRenderQueue=chartRenderQueue.catch(()=>{}).then", draw)
+        self.assertIn("const version=++chartRenderVersion;busy=true;", draw)
+        self.assertIn("function reactOpt(traces,layout,options=cfg)", source)
 
     def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1391,6 +1398,21 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("'n/d'", source)
         self.assertIn("pesos[tipo]===null?'-':", source)
         self.assertIn("da===null||db===null?'-':", source)
+        weekly_script = (
+            "let prices={SPY:[100,101,99,100,102,101],QQQ:[100,99,101,102,100,103],'BRK-A':[100,100.5,100.2,100.8,101,102]};"
+            "let TS=Array.from({length:6},(_,i)=>Date.UTC(2026,0,1+i));"
+            "const get=k=>({s:0,p:prices[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + ";console.log(JSON.stringify(stats(['SPY','QQQ','BRK-A'],0,5,'SPY').res));"
+        )
+        weekly = subprocess.run(["node", "-e", weekly_script], capture_output=True, text=True, check=True)
+        weekly_values = json.loads(weekly.stdout)
+        self.assertIsNotNone(weekly_values["SPY"]["mdd"])
+        self.assertIsNotNone(weekly_values["SPY"]["dist"])
+        self.assertIsNone(weekly_values["SPY"]["dsd"])
+        self.assertIsNone(weekly_values["SPY"]["cor"])
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
         source = open(app.__file__, encoding="utf-8").read()
