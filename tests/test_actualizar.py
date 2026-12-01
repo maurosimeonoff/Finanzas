@@ -1108,6 +1108,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(math.isclose(precios[1], 106.5, rel_tol=1e-12))
         self.assertTrue(math.isclose(precios[2], 117.15, rel_tol=1e-12))
 
+        script_dispersa = (
+            funcion
+            + "\\nconsole.log(JSON.stringify(Array.from(indiceNeto([100,100,110],[[1,10]],.65))));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script_dispersa], capture_output=True, text=True, check=True
+        )
+        dispersos = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(dispersos[1], 106.5, rel_tol=1e-12))
+        self.assertTrue(math.isclose(dispersos[2], 117.15, rel_tol=1e-12))
+
     def _contexto_rebalanceo_js(self):
         return (
             "const COSTO_OPERATIVO=0.1815,MO=[1,1,2],YM=[24300,24300,24301],WK=[1,1,2];"
@@ -1338,6 +1349,43 @@ class CacheYRiesgoTests(unittest.TestCase):
         valores = json.loads(resultado.stdout)
         self.assertTrue(math.isclose(valores["SPY"]["dist"], 20.0, abs_tol=1e-9))
         self.assertTrue(math.isclose(valores["SPY"]["mdd"], -16.6666666667, abs_tol=1e-8))
+
+    def test_estadisticos_no_anualizan_muestras_cortas_ni_miden_riesgo_con_menos_de_20_ruedas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        soporte = (
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const get=k=>({s:0,p:prices[k]});"
+        )
+        breve = (
+            "const prices={SPY:[100,101,99,102,101,103],QQQ:[100,102,101,103,104,105]};"
+            "const TS=Array.from({length:6},(_,i)=>Date.UTC(2026,0,1+i));"
+            + soporte + funcion
+            + ";console.log(JSON.stringify(stats(['SPY','QQQ'],0,5,'SPY').res));"
+        )
+        resultado = subprocess.run(["node", "-e", breve], capture_output=True, text=True, check=True)
+        corto = json.loads(resultado.stdout)
+        for activo in ("SPY", "QQQ"):
+            self.assertIsNone(corto[activo]["ann"])
+            self.assertIsNone(corto[activo]["dsd"])
+            self.assertIsNone(corto[activo]["rr"])
+            self.assertIsNotNone(corto[activo]["tot"])
+
+        precios = "Array.from({length:20},(_,i)=>100+0.3*i+(i%2?0.4:-0.2))"
+        fechas = "Array.from({length:20},(_,i)=>Date.UTC(2024,0,1)+Math.round(i*500/19)*86400000)"
+        menos_veinte = (
+            "const prices={SPY:" + precios + ",QQQ:" + precios + "};"
+            "const TS=" + fechas + ";"
+            + soporte + funcion
+            + ";console.log(JSON.stringify(stats(['SPY','QQQ'],0,19,'SPY').res));"
+        )
+        resultado = subprocess.run(["node", "-e", menos_veinte], capture_output=True, text=True, check=True)
+        riesgo = json.loads(resultado.stdout)
+        self.assertIsNotNone(riesgo["SPY"]["ann"])
+        self.assertIsNone(riesgo["SPY"]["dsd"])
+        self.assertIsNone(riesgo["SPY"]["rr"])
 
     def test_antiguedad_bursatil_cuenta_solo_ruedas_y_feriados(self):
         self.assertEqual(app.dias_habiles_eeuu("2026-11-25", "2026-11-30"), 2)
