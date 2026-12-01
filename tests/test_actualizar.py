@@ -1281,6 +1281,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("const planElegido=elegirFrecuenciaOptima(W,returns,days,s);", source)
         self.assertIn("for(let i=s+1;i<=hasta;i++)", source)
+        self.assertIn("const inicioSolicitado=C.from?idx(C.from,PX.f[cb]||PX.f[N-1])[0]:ca;", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
         self.assertIn("fee:.1815", source)
