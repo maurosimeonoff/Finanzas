@@ -1818,10 +1818,7 @@ function drawMarkowitz(a,b){
     const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
     $('opt').style.height=h+'px';Plotly.react('opt',[],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}},cfg);return;
   }
-  const costo=fmtN(result.best.transactionCostInitialPct||0,3);
-  $('optNote').textContent='Regla: '+(REBALANCE_PLAN.label||'sin definir')+' · Fricción: '+fmtN(C.fee,4)+'% por USD operado · Costo acumulado del óptimo: '+costo+'% del capital inicial.'
-    +(result.n===1?' Muestra de una rueda: resultado orientativo.'
-      :result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
+  $('optNote').textContent='Regla automática: '+(REBALANCE_PLAN.label||'sin definir')+'.'+(result.n===1?' Muestra de una rueda: resultado orientativo.':result.n<20?' Muestra corta ('+fmtN(result.n,0)+' ruedas): riesgo ruidoso.':'');
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
   const noteH=Math.max(30,$('optNote').scrollHeight||$('optNote').offsetHeight);
   const h=Math.max(140,Math.min(420,Math.floor(bottom-top-noteH-20)));
@@ -1833,8 +1830,7 @@ function drawMarkowitz(a,b){
       text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#e4edf3'},
       mode:'markers+text',type:'scatter',cliponaxis:false,
       marker:{size:nombre==='Cartera'?13:10,color:color,symbol:symbol,line:{color:'#0b1116',width:1.2}},
-      customdata:[m.transactionCostInitialPct],
-      hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<br>Costo acumulado: %{customdata:,.3f}% del capital inicial<extra></extra>'
+      hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
     };
   };
   const asignaciones=result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>');
@@ -1851,14 +1847,14 @@ function drawMarkowitz(a,b){
   });
   const eq=punto('Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED','diamond','bottom center');
   const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
-  const mejorPesos=result.best.weights.map(x=>Math.round(x*100)).concat(result.best.transactionCostInitialPct);
+  const mejorPesos=result.best.weights.map(x=>Math.round(x*100));
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
     text:['Óptimo'],textposition:'top center',textfont:{size:10,color:'#ffb3b3'},
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:14,color:'#ff8585',symbol:'star',line:{color:'#0b1116',width:1.2}},
     customdata:[mejorPesos],
-    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<br>Costo acumulado: %{customdata['+result.keys.length+']:,.3f}% del capital inicial<extra></extra>'
+    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
   };
   if(eq)trazas.push(eq);if(cartera)trazas.push(cartera);trazas.push(mejor);
   Plotly.react('opt',trazas,Object.assign({},L0,{
