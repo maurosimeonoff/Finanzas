@@ -1363,7 +1363,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(valores["ca"], valores["cb"])
         self.assertNotEqual(valores["redraws"][0]["from"], valores["redraws"][1]["from"])
         draw_inicio = source.index("function drawC(){")
-        draw_fin = source.index("\\nfunction aplicarPeriodo", draw_inicio)
+        draw_fin = source.index("\nfunction aplicarPeriodo", draw_inicio)
         draw = source[draw_inicio:draw_fin]
         self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", draw)
         self.assertIn("chartRenderQueue=chartRenderQueue.catch(()=>{}).then", draw)
@@ -1435,7 +1435,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
         self.assertIn('data-period="ytd">Año', source)
-        self.assertIn("else if(periodo==='1d')ca=Math.max(N-2", source)
+        self.assertIn("else if(periodo==='1d')ca=Math.max(0,N-2", source)
         self.assertIn("cb=N-1;", source)
         self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", source)
         self.assertNotIn('data-period="ytd">YTD', source)
