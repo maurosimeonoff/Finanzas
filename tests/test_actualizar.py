@@ -5,6 +5,7 @@ import math
 import asyncio
 import shutil
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -171,18 +172,31 @@ class ProcesamientoSpyTests(unittest.TestCase):
             [
                 ["As of 18-Nov-2026", "", "", ""],
                 ["Ticker", "Name", "Weight", "Market Value"],
-                ["AAPL", "Apple Inc.", 100, 100],
+                ["AAPL", "Apple Inc.", 99, 100],
                 ["", "USD Pending Dividends", None, 1],
             ]
         )
         with patch.object(app.pd, "read_excel", return_value=raw):
             out = app.proc_spy(b"fixture")
 
-        self.assertAlmostEqual(out["w"]["AAPL"], 100 / 101 * 100)
-        self.assertAlmostEqual(out["w"]["__SPY_DIVIDENDOS_PENDIENTES"], 1 / 101 * 100)
+        self.assertAlmostEqual(out["w"]["AAPL"], 99)
+        self.assertAlmostEqual(out["w"]["__SPY_DIVIDENDOS_PENDIENTES"], 1)
         self.assertEqual(out["ef"], 0)
         self.assertAlmostEqual(out["bruto"], 100)
-        self.assertAlmostEqual(out["peso_sin_tna_derivado"], 1 / 101 * 100)
+        self.assertAlmostEqual(out["peso_sin_tna_derivado"], 1)
+
+    def test_no_reescala_pesos_validos_para_ocultar_un_dividendo_pendiente_material(self):
+        raw = pd.DataFrame(
+            [
+                ["As of 18-Nov-2026", "", "", ""],
+                ["Ticker", "Name", "Weight", "Market Value"],
+                ["AAPL", "Apple Inc.", 100, 100],
+                ["", "USD Pending Dividends", None, 2],
+            ]
+        )
+        with patch.object(app.pd, "read_excel", return_value=raw):
+            with self.assertRaisesRegex(RuntimeError, "ya cierran en 100"):
+                app.proc_spy(b"fixture")
 
 
 class ProcesamientoQqqTests(unittest.TestCase):
@@ -260,70 +274,18 @@ class ProcesamientoQqqTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no coincide"):
             app.proc_qqq(df, self.FECHA)
 
-    def test_json_selecciona_tabla_completa_por_suma_no_por_longitud(self):
-        correcta = [{"ticker": f"T{i:02}", "name": f"Company {i}", "weight": 100 / 50} for i in range(50)]
-        distractora = [{"ticker": f"D{i:02}", "name": f"Decoy {i}", "weight": 1} for i in range(70)]
-        encontrada = app.buscar({"long": distractora, "holdings": correcta})
-
-        self.assertEqual(encontrada, correcta)
-        self.assertIsNone(app.buscar({"holdings": correcta[:49]}))
-
     def test_api_oficial_reconcilia_recuento_y_dividendos_sin_peso(self):
         holdings = [
             {
                 "ticker": f"T{i:02}",
                 "issuerName": f"Company {i}",
-                "percentageOfTotalNetAssets": 1.992,
+                "percentageOfTotalNetAssets": 1.960784,
                 "securityTypeName": "American Depository Receipt - NY" if i == 0 else "Common Stock",
-                "marketValueBase": 1.992,
+                "marketValueBase": 1.960784,
                 "contractExpiryDate": None,
             }
             for i in range(50)
         ]
-        holdings.extend(
-            [
-                {
-                    "ticker": "NQZ6",
-                    "issuerName": "CME E-Mini NASDAQ 100 Index Future",
-                    "percentageOfTotalNetAssets": 0.2,
-                    "securityTypeName": "Index Future",
-                    "marketValueBase": 0.2,
-                    "contractExpiryDate": "2026-12-18",
-                },
-                {
-                    "ticker": None,
-                    "issuerName": "CONTRA FUTURE FUTURE DEC 18 26",
-                    "percentageOfTotalNetAssets": -0.2,
-                    "securityTypeName": "Synthetic Cash",
-                    "marketValueBase": -0.2,
-                    "contractExpiryDate": "2026-12-18",
-                },
-                {
-                    "ticker": "USD",
-                    "issuerName": "CASH &amp; EQUIVALENTS",
-                    "percentageOfTotalNetAssets": 0.2,
-                    "securityTypeName": "Currency",
-                    "marketValueBase": 0.2,
-                    "contractExpiryDate": None,
-                },
-                {
-                    "ticker": None,
-                    "issuerName": "CASH COLLATERAL",
-                    "percentageOfTotalNetAssets": 0.1,
-                    "securityTypeName": "Currency Collateral",
-                    "marketValueBase": 0.1,
-                    "contractExpiryDate": None,
-                },
-                {
-                    "ticker": None,
-                    "issuerName": "Guarantee",
-                    "percentageOfTotalNetAssets": 0.1,
-                    "securityTypeName": "Guarantee",
-                    "marketValueBase": 0.1,
-                    "contractExpiryDate": None,
-                },
-            ]
-        )
         holdings.append(
             {
                 "ticker": "USDPDV",
@@ -343,14 +305,12 @@ class ProcesamientoQqqTests(unittest.TestCase):
         procesado = app.proc_qqq(tabla, fecha)
 
         self.assertEqual(fecha, self.FECHA)
-        self.assertEqual(len(tabla), 56)
+        self.assertEqual(len(tabla), 51)
         self.assertAlmostEqual(tabla["Weight"].sum(), 100)
-        self.assertAlmostEqual(tabla.attrs["peso_sin_tna_derivado"], 2 / 102 * 100)
-        self.assertAlmostEqual(procesado["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], 2 / 102 * 100)
-        self.assertAlmostEqual(procesado["ef"], 0.2 * 100 / 102)
-        self.assertAlmostEqual(procesado["w"]["__QQQ_FUTUROS"], 0)
-        self.assertAlmostEqual(procesado["w"]["__QQQ_COLATERALES"], 0.1 * 100 / 102)
-        self.assertAlmostEqual(procesado["w"]["__QQQ_GARANTIAS"], 0.1 * 100 / 102)
+        residual = 100 - 50 * 1.960784
+        self.assertAlmostEqual(tabla.attrs["peso_sin_tna_derivado"], residual)
+        self.assertAlmostEqual(procesado["w"]["__QQQ_DIVIDENDOS_PENDIENTES"], residual)
+        self.assertAlmostEqual(procesado["ef"], 0)
         self.assertEqual(procesado["desconocido"], 0)
         self.assertAlmostEqual(procesado["bruto"], 100)
 
@@ -401,6 +361,25 @@ class ProcesamientoQqqTests(unittest.TestCase):
             app._tabla_qqq_oficial(
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
+
+    def test_api_no_infiere_pesos_qqq_solo_desde_valor_de_mercado(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02}",
+                "issuerName": f"Company {i}",
+                "securityTypeName": "Common Stock",
+                "marketValueBase": 2,
+            }
+            for i in range(50)
+        ]
+        data = {
+            "effectiveDate": self.FECHA,
+            "totalNumberOfHoldings": len(holdings),
+            "holdings": holdings,
+        }
+
+        with self.assertRaisesRegex(RuntimeError, "sin columna de peso"):
+            app._tabla_qqq_oficial(data)
 
     def test_api_oficial_no_acepta_posicion_sin_tipo_o_ticker_como_efectivo(self):
         holdings = [
@@ -852,6 +831,40 @@ class ResultadosBrkTests(unittest.TestCase):
         self.assertEqual(resultado["operativo"], 20)
         self.assertTrue(resultado["puente_completo"])
 
+    def test_conserva_el_ultimo_informe_brk_validado_si_falla_la_descarga(self):
+        resultado = app.procesar_resultados_brk(
+            self.texto(), 3, 2026, "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf"
+        )
+        with tempfile.TemporaryDirectory() as directorio:
+            with patch.object(app, "CACHE_DATOS", os.path.join(directorio, "cache.json")):
+                app.guardar_cache({
+                    "schema": 1, "D": {}, "meta": {}, "PX": {}, "BRK_FIN": resultado,
+                    "fechas": "", "criterios": "", "salvedades": "", "comparativa": "",
+                    "subs": "", "titulo_privados": "",
+                })
+
+                respaldo = app.resultados_brk_con_respaldo(TimeoutError("fuente no disponible"))
+
+        self.assertEqual(respaldo["periodo"], "Q3 2026")
+        self.assertEqual(respaldo["actualizacion_error"], "TimeoutError: fuente no disponible")
+
+    def test_no_usa_como_respaldo_un_resultado_brk_que_no_reconcilia(self):
+        resultado = app.procesar_resultados_brk(
+            self.texto(), 3, 2026, "https://www.berkshirehathaway.com/qtrly/3rdqtr26.pdf"
+        )
+        resultado["actual"]["ingresos"] += 50
+        with tempfile.TemporaryDirectory() as directorio:
+            with patch.object(app, "CACHE_DATOS", os.path.join(directorio, "cache.json")):
+                app.guardar_cache({
+                    "schema": 1, "D": {}, "meta": {}, "PX": {}, "BRK_FIN": resultado,
+                    "fechas": "", "criterios": "", "salvedades": "", "comparativa": "",
+                    "subs": "", "titulo_privados": "",
+                })
+
+                respaldo = app.resultados_brk_con_respaldo(TimeoutError("fuente no disponible"))
+
+        self.assertEqual(respaldo, {"err": "TimeoutError: fuente no disponible"})
+
     def test_limita_el_bloque_de_ingresos_aun_sin_tabla_acumulada_de_nueve_meses(self):
         texto = self.texto().replace("September 30", "March 31")
         texto = texto.replace("Nine months ended March 31, 2026\n", "")
@@ -1100,7 +1113,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "process.stdin.on('end',()=>new Function(source));"
         )
         subprocess.run(
-            ["node", "-e", runner], input=script, capture_output=True, text=True, check=True
+            ["node", "-e", runner], input=script, encoding="utf-8", capture_output=True, check=True
         )
 
     def test_indice_de_retornos_reinvierte_el_65_por_ciento_del_dividendo(self):
@@ -1222,11 +1235,42 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         markowitz = source[source.index("function markowitz(a,b){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b){"))]
         draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
-        self.assertIn("metricOpt(pesos.concat(restantes/units),returns,days,first)", markowitz)
+        self.assertIn("for(const plan of OPT_REBALANCE_PLANS)", markowitz)
+        self.assertIn("metricOpt(weights,returns,days,first,plan)", markowitz)
+        self.assertIn("metricOpt(w,returns,days,first,seed.plan)", markowitz)
         self.assertIn("m.score>siguiente.score", markowitz)
         self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
         self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
+
+    def test_optimo_separa_entrenamiento_y_validacion_antes_de_optimizar(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function resultadoOptimizacion(){")
+        fin = source.index("\nfunction serieCombinada", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "const N=3651,TS=Array.from({length:N},(_,i)=>i*86400000);"
+            "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:''};"
+            "const ser=k=>({s:k==='QQQ'?30:0});let llamado=null;"
+            "const markowitz=(a,b)=>{llamado=[a,b];return {keys:OPT_BASE,first:a,best:{weights:[.4,.3,.3]}};};"
+            "const cache={};"
+            + funciones
+            + "\nconst r=calcularOptimo(0,N-1);"
+            + "console.log(JSON.stringify({llamado:llamado,first:r.trainFirst,"
+            + "trainLast:r.trainLast,validationFirst:r.validationFirst,"
+            + "validationLast:r.validationLast,short:r.short}));"
+        )
+        resultado = subprocess.run(
+            ["node", "-e", script], capture_output=True, encoding="utf-8", check=True
+        )
+        ventana = json.loads(resultado.stdout)
+
+        self.assertEqual(ventana["llamado"], [30, ventana["trainLast"]])
+        self.assertEqual(ventana["validationFirst"], ventana["trainLast"])
+        self.assertEqual(ventana["validationLast"], 3650)
+        self.assertFalse(ventana["short"])
+        self.assertIn("markowitz(window.first,window.trainLast)", funciones)
+        self.assertIn("for(let i=first+1;i<=b;i++)", source)
 
     def test_comparativa_cabe_sin_scroll_vertical_interno(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1290,10 +1334,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("' pp'", source)
         self.assertIn("+(da-db)+'%'", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
-        self.assertIn("units=(keys.length===3&&days/365.25>=15)?50:20", source)
+        self.assertIn("const points=[],units=20;", source)
         self.assertNotIn("Equilibrado", source)
-        self.assertIn("Rebalanceo óptimo:", source)
-        self.assertIn("REBALANCE_PLAN.label", source)
+        self.assertIn("Óptimo:", source)
+        self.assertIn("result.best.plan.label", source)
         inicio = source.index("function repartirPorcentaje(pesos){")
         fin = source.index("\nfunction renderEstadisticos", inicio)
         funcion = source[inicio:fin]
@@ -1447,8 +1491,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="rebalance"', source)
         self.assertNotIn('id="drift"', source)
         self.assertNotIn("oninput=actualizarFriccion", source)
-        self.assertIn("const planElegido=elegirFrecuenciaOptima(W,returns,days,s);", source)
-        self.assertIn("for(let i=s+1;i<=hasta;i++)", source)
+        self.assertIn("elegirFrecuenciaOptima(W,returns,days,trainFirst)", source)
+        self.assertIn("const v=W.slice();p[validationFirst]=100;", source)
+        self.assertIn("for(let i=validationFirst+1;i<=hasta;i++)", source)
         self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
@@ -1507,17 +1552,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(source.index('id="nav5"'), source.index('id="nav4"'))
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
-        self.assertIn("function cart(){  // frecuencia óptima recalculada para el rango seleccionado", source)
+        self.assertIn("function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento", source)
         self.assertIn("function renderEstadisticos(result,st)", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
-        self.assertIn("units=(keys.length===3&&days/365.25>=15)?50:20", source)
+        self.assertIn("const points=[],units=20;", source)
         self.assertIn("function repartirPorcentaje(pesos)", source)
         self.assertIn("stats(statsKeys,ca,cb,ref)", source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         self.assertNotIn("Regla automática:", source)
-        self.assertIn("Rebalanceo óptimo:", source)
-        self.assertIn("REBALANCE_PLAN.label", source)
+        self.assertIn("Óptimo:", source)
+        self.assertIn("result.best.plan.label", source)
         self.assertIn("stats(statsKeys,ca,cb,ref)", source)
         self.assertNotIn("Correlación y beta se calculan", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):

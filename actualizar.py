@@ -94,40 +94,6 @@ def col(df, claves):
         if any(k in nk(c) for k in claves): return c
     return None
 
-def buscar(o):  # elige una tabla de posiciones completa por su estructura y suma, no por longitud
-    candidatos, vistos = [], set()
-
-    def recorrer(v):
-        if isinstance(v, list):
-            if len(v) >= 50 and all(isinstance(x, dict) for x in v):
-                df = pd.json_normalize(v)
-                ct, cp = col(df, KT), col(df, KP)
-                cn, cy = col(df, KN), col(df, KY)
-                if ct and cp and (cn or cy):
-                    tk = df[ct].fillna("").astype(str).str.strip()
-                    peso = pd.to_numeric(df[cp].astype(str).str.replace(r"[%,]", "", regex=True), errors="coerce")
-                    validos = peso.notna() & np.isfinite(peso)
-                    if validos.sum() >= 50 and validos.all() and peso[validos].ge(0).all():
-                        suma = float(peso[validos].sum())
-                        if 99.0 <= suma <= 101.0:
-                            firma = tuple((str(a).strip().upper(), float(b)) for a, b in zip(tk[validos], peso[validos]))
-                            if firma not in vistos:
-                                vistos.add(firma)
-                                candidatos.append((abs(suma - 100), v))
-            for item in v:
-                recorrer(item)
-        elif isinstance(v, dict):
-            for item in v.values():
-                recorrer(item)
-
-    recorrer(o)
-    if not candidatos:
-        return None
-    candidatos.sort(key=lambda x: x[0])
-    if len(candidatos) > 1 and abs(candidatos[0][0] - candidatos[1][0]) < 1e-9:
-        return None
-    return candidatos[0][1]
-
 def fjson(o):
     if isinstance(o, dict):
         for k, v in o.items():
@@ -225,13 +191,19 @@ def _completar_posicion_sin_tna(df, fuente, qqq=False):
     total_mv, suma_pesos = base_mv + sin_tna_mv, float(peso.loc[~faltan].sum())
     if base_mv <= 0 or sin_tna_mv <= 0 or total_mv <= 0:
         raise RuntimeError(f"{fuente}: valores de mercado incompatibles para ponderar la posición sin %TNA.")
-    if abs(suma_pesos - 100) > 0.01:
-        raise RuntimeError(f"{fuente}: no se recalculan posiciones con una suma original de {suma_pesos:.4f}%; primero debe reconciliarse la fuente.")
-    pct_derivado = sin_tna_mv / total_mv * 100
+    residual = 100.0 - suma_pesos
+    if residual < -TOL_FUENTE or residual > 100.0:
+        raise RuntimeError(f"{fuente}: las posiciones conocidas suman {suma_pesos:.4f}% y dejan una diferencia incompatible.")
+    if residual <= 1e-9 and sin_tna_mv > 0:
+        raise RuntimeError(f"{fuente}: una posición sin %TNA es material y los pesos conocidos ya cierran en 100%; no se oculta la posición.")
+    pct_derivado = residual
     ajustado = peso.copy()
-    ajustado.loc[~faltan] = peso.loc[~faltan] * ((100 - pct_derivado) / suma_pesos)
-    ajustado.loc[faltan] = mv.loc[faltan] / total_mv * 100
-    return (_pesos_qqq(df.assign(Weight=ajustado), fuente) if qqq else _pesos(ajustado, fuente)), pct_derivado
+    ajustado.loc[~faltan] = peso.loc[~faltan]
+    ajustado.loc[faltan] = mv.loc[faltan] / sin_tna_mv * residual
+    resultado = _pesos_qqq(df.assign(Weight=ajustado), fuente) if qqq else _pesos(ajustado, fuente)
+    if abs(float(resultado.sum()) - 100) > TOL_FUENTE:
+        raise RuntimeError(f"{fuente}: las posiciones conocidas más las derivadas suman {resultado.sum():.4f}%, fuera de tolerancia.")
+    return resultado, pct_derivado
 
 def _duplicados(df, col_ticker, fuente, col_tipo=None):
     tk = df[col_ticker].fillna("").astype(str).str.strip().str.upper()
@@ -283,9 +255,6 @@ def _elegir_qqq(candidatos):
         raise RuntimeError("QQQ: hay más de una tabla completa igualmente plausible; fuente ambigua.")
     return validos[0][0], validos[0][1]
 
-def fasof(txt):  # fechas precedidas por 'as of' en un texto
-    return [d for d in (iso(m) for m in re.findall(r"as of[:\s]+" + FMT_ASOF, txt or "", re.I)) if d]
-
 # ---------- descargas (única parte con red) ----------
 def spy_bytes():
     H = {"User-Agent": UA, "Accept": "*/*", "Referer": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"}
@@ -312,24 +281,6 @@ async def contexto(nav):
         await route.continue_()
     await c.route("**/*", bloquear)
     return c
-
-def tabla_dom(html):  # respaldo: tabla de posiciones renderizada en la página de Invesco
-    candidatos = []
-    for t in pd.read_html(StringIO(html)):
-        cp, ct, cn = col(t, KP), col(t, KT), col(t, KN)
-        if not cp or not (ct or cn):
-            continue
-        d = pd.DataFrame({"Ticker": t[ct].fillna("").astype(str) if ct else t[cn].astype(str).str.extract(r"\(([A-Z0-9./-]{1,12})\)")[0].fillna(""),
-                          "Empresa": t[cn].fillna("").astype(str) if cn else "", "Tipo": "", "Weight": t[cp]})
-        d = d[d[["Ticker", "Empresa", "Tipo"]].astype(str).apply(lambda r: any(v.strip() for v in r), axis=1)].copy()
-        try:
-            _validar_tabla_qqq(d, "QQQ HTML")
-        except RuntimeError:
-            continue
-        candidatos.append((d, None))
-    if not candidatos:
-        return None
-    return _elegir_qqq(candidatos)[0]
 
 async def qqq_web(nav):
     """Abre la página pública de QQQ, pulsa See all holdings y captura la respuesta completa."""
@@ -485,7 +436,10 @@ LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)
 
 def hold_df(h):  # lista JSON de posiciones -> tabla estándar
     df = pd.json_normalize(h); ct, cp, cn, cy = col(df, KT), col(df, KP), col(df, KN), col(df, KY)
-    if not (ct and cp): raise RuntimeError(f"JSON sin columnas de símbolo/peso: {list(df.columns)}")
+    if not (ct and cp):
+        faltan = [nombre for presente, nombre in ((ct, "símbolo"), (cp, "peso")) if not presente]
+        detalle = " y ".join(faltan)
+        raise RuntimeError(f"JSON sin columna de {detalle}: {list(df.columns)}")
     out = pd.DataFrame({"Ticker": df[ct], "Empresa": df[cn] if cn else "", "Tipo": df[cy] if cy else "", "Weight": df[cp]})
     cv, ce = col(df, ["marketvaluebase", "marketvalue"]), col(df, ["contractexpirydate"])
     if cv: out["Valor mercado"] = df[cv]
@@ -1372,6 +1326,7 @@ HTML_T = r'''
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #brkFinNote{font-size:13px;line-height:1.45;color:#aebfcb;margin:5px 0 9px}
 #brkFlow{width:100%;height:calc(100vh - 410px);min-height:320px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
+#brkFinNote.brk-stale{color:#f2bf5e;font-weight:600}
 #p5{padding-bottom:14px}
 #p5 .flow-note a{color:var(--ac);font-weight:650}
 @keyframes finanzas-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -1710,24 +1665,29 @@ function elegirFrecuenciaOptima(W,returns,days,first){
   }
   return mejor||{kind:'none',label:'Sin rebalanceo'};
 }
-function cart(){  // frecuencia óptima recalculada para el rango seleccionado
+function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
   const inicio=Math.max(0,Math.min(N-1,Number.isInteger(ca)?ca:0));
   const s=Math.max(inicio,...A.map(x=>x.s));
   const hasta=Number.isInteger(cb)&&cb>s?Math.min(cb,N-1):N-1;
   if(hasta<=s){REBALANCE_PLAN={kind:'none',label:'Sin muestra suficiente'};return null;}
-  const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
-  const returns=A.map(o=>{const r=[];for(let i=s+1;i<=hasta;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
-  const days=(TS[hasta]-TS[s])/864e5;
-  const planElegido=elegirFrecuenciaOptima(W,returns,days,s);
-  const metricCartera=metricOpt(W,returns,days,s,planElegido);
+  const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
+  const window=ventanaOptimizacion(s,hasta,A),calibrar=!!window&&!window.short;
+  const trainFirst=calibrar?window.first:s,trainLast=calibrar?window.trainLast:hasta;
+  const validationFirst=calibrar?window.trainLast:s;
+  const returns=A.map(o=>{const r=[];for(let i=trainFirst+1;i<=trainLast;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
+  const days=(TS[trainLast]-TS[trainFirst])/864e5;
+  const planElegido=calibrar
+    ?elegirFrecuenciaOptima(W,returns,days,trainFirst)
+    :{kind:'months',months:3,label:'Trimestral (sin calibración)'};
+  const metricCartera=metricOpt(W,returns,days,trainFirst,planElegido);
   REBALANCE_PLAN=Object.assign({},planElegido,metricCartera?{
     transactionCostInitialPct:metricCartera.transactionCostInitialPct,
     grossTradedInitial:metricCartera.grossTradedInitial,
     rebalanceCount:metricCartera.rebalanceCount
   }:{});
-  p[s]=100;
-  for(let i=s+1;i<=hasta;i++){
+  const v=W.slice();p[validationFirst]=100;
+  for(let i=validationFirst+1;i<=hasta;i++){
     let t=0;for(let k=0;k<3;k++){v[k]*=A[k].p[i]/A[k].p[i-1];t+=v[k];}
     const drift=v.map(value=>value/t);let rebalancear=false,plan=REBALANCE_PLAN;
     if(plan.kind==='daily')rebalancear=true;
@@ -1742,11 +1702,33 @@ function cart(){  // frecuencia óptima recalculada para el rango seleccionado
     if(rebalancear){const turnover=v.reduce((sum,value,k)=>sum+Math.abs(value/t-W[k]),0);t*=Math.max(0,1-fee*turnover);for(let k=0;k<3;k++)v[k]=t*W[k];}
     p[i]=100*t;
   }
-  return fin({s:s,p:p,rebalance:REBALANCE_PLAN,netDividends:A.every(x=>x.netDividend)});
+  return fin({s:validationFirst,p:p,rebalance:REBALANCE_PLAN,netDividends:A.every(x=>x.netDividend)});
 }
 function resultadoOptimizacion(){
-  if(!Object.prototype.hasOwnProperty.call(cache,'markowitz'))cache.markowitz=markowitz(ca,cb);
+  if(!Object.prototype.hasOwnProperty.call(cache,'markowitz'))cache.markowitz=calcularOptimo(ca,cb);
   return cache.markowitz;
+}
+function ventanaOptimizacion(a,b,series){
+  if(!series.length||series.some(x=>!x))return null;
+  const first=Math.max(a,...series.map(x=>x.s)),last=Math.min(b,N-1);
+  if(last<=first)return null;
+  const trainLast=first+Math.floor((last-first)*.7);
+  const trainDays=(TS[trainLast]-TS[first])/864e5,testDays=(TS[last]-TS[trainLast])/864e5;
+  return {first:first,trainLast:trainLast,last:last,trainDays:trainDays,testDays:testDays,
+    short:trainDays<5*365.25||testDays<365.25};
+}
+function calcularOptimo(a,b){
+  const keys=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
+  const window=ventanaOptimizacion(a,b,keys.map(ser));
+  if(!window||window.short)return window&&Object.assign({short:true},window);
+  const result=markowitz(window.first,window.trainLast);
+  if(!result||result.short)return result;
+  return Object.assign(result,{
+    short:false,
+    trainFirst:window.first,trainLast:window.trainLast,
+    validationFirst:window.trainLast,validationLast:window.last,
+    trainDays:window.trainDays,testDays:window.testDays
+  });
 }
 function serieCombinada(weights,keys,first,last,plan){
   const series=keys.map(ser);if(series.some(x=>!x))return null;
@@ -1786,7 +1768,8 @@ function obtenerSerieOpt(){
   if(Object.prototype.hasOwnProperty.call(cache,'OPT'))return cache.OPT;
   const resultado=resultadoOptimizacion();
   if(!resultado||resultado.short)return cache.OPT=null;
-  return cache.OPT=serieCombinada(resultado.best.weights,resultado.keys,resultado.first,cb,REBALANCE_PLAN);
+  return cache.OPT=serieCombinada(resultado.best.weights,resultado.keys,
+    resultado.validationFirst,resultado.validationLast,resultado.best.plan);
 }
 const get=k=>k==='CG'?(cache.CG||(cache.CG=cart())):(k==='OPT'?obtenerSerieOpt():ser(k));
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
@@ -1829,6 +1812,12 @@ function stats(keys,a,b,ref){
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
 const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
+const OPT_REBALANCE_PLANS=[
+  {kind:'none',label:'Sin rebalanceo'},
+  {kind:'months',months:12,label:'Anual'},
+  {kind:'months',months:3,label:'Trimestral'},
+  {kind:'months',months:1,label:'Mensual'}
+];
 function metricOpt(weights,returns,dias,first,planOverride){
   const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
   const target=weights.slice(),current=weights.slice();
@@ -1873,7 +1862,7 @@ function metricOpt(weights,returns,dias,first,planOverride){
   const downsideVol=Math.sqrt(negativos2/anios),cagr=Math.expm1(log/anios);
   const score=downsideVol>1e-12?cagr/downsideVol:(cagr>0?Infinity:cagr<0?-Infinity:0);
   return Number.isFinite(cagr)&&Number.isFinite(downsideVol)?{
-    weights:weights,cagr:cagr,downsideVol:downsideVol,score:score,feeRate:fee*100,
+    weights:weights,plan:Object.assign({},plan),cagr:cagr,downsideVol:downsideVol,score:score,feeRate:fee*100,
     rebalanceCount:rebalanceos,grossTradedInitial:volumenOperado,
     transactionCostInitialPct:costoAcumulado*100
   }:null;
@@ -1890,11 +1879,14 @@ function markowitz(a,b){
   const first=Math.max(a,...series.map(x=>x.s)),n=b-first;if(n<1)return {short:true,first:first};
   const returns=series.map(x=>{const r=[];for(let i=first+1;i<=b;i++)r.push(x.p[i]/x.p[i-1]-1);return r;});
   const days=(TS[b]-TS[first])/864e5;if(days<=0)return {short:true,first:first};
-  const points=[],units=(keys.length===3&&days/365.25>=15)?50:20;
+  const points=[],units=20;
   function explorar(pesos,restantes,indice){
     if(indice===keys.length-1){
-      const m=metricOpt(pesos.concat(restantes/units),returns,days,first);
-      if(m)points.push(m);
+      const weights=pesos.concat(restantes/units);
+      for(const plan of OPT_REBALANCE_PLANS){
+        const m=metricOpt(weights,returns,days,first,plan);
+        if(m)points.push(m);
+      }
       return;
     }
     for(let i=0;i<=restantes;i++)explorar(pesos.concat(i/units),restantes-i,indice+1);
@@ -1910,7 +1902,7 @@ function markowitz(a,b){
       for(let i=0;i<keys.length;i++)for(let j=0;j<keys.length;j++)if(i!==j&&actual.weights[i]>=.01-1e-9){
         const w=actual.weights.slice();
         w[i]=Math.round((w[i]-.01)*100)/100;w[j]=Math.round((w[j]+.01)*100)/100;
-        const m=metricOpt(w,returns,days,first);
+        const m=metricOpt(w,returns,days,first,inicio.plan);
         if(m&&m.score>siguiente.score+1e-12)siguiente=m;
       }
       if(siguiente===actual)break;
@@ -1919,29 +1911,22 @@ function markowitz(a,b){
     if(!best||actual.score>best.score+1e-12)best=actual;
   }
   const expanded=new Map();
-  const agregar=p=>expanded.set(p.weights.map(w=>Math.round(w*100)).join(','),p);
+  const agregar=p=>expanded.set(
+    p.weights.map(w=>Math.round(w*100)).join(',')+'|'+p.plan.kind+':'+(p.plan.months||''),
+    p
+  );
   points.forEach(agregar);
   const semillas=fronteraEficiente(points).concat(best);
   for(const seed of semillas)for(let i=0;i<keys.length;i++)for(let j=0;j<keys.length;j++){
     if(i===j||seed.weights[i]<.01-1e-9)continue;
     const w=seed.weights.slice();
     w[i]=Math.round((w[i]-.01)*100)/100;w[j]=Math.round((w[j]+.01)*100)/100;
-    const p=metricOpt(w,returns,days,first);if(p)agregar(p);
+    const p=metricOpt(w,returns,days,first,seed.plan);if(p)agregar(p);
   }
   agregar(best);
   const refined=[...expanded.values()];
   return {keys:keys,basePoints:points,points:refined,frontier:fronteraEficiente(refined),
     best:best,days:days,n:n,first:first,returns:returns};
-}
-function repartirPorcentaje(pesos){
-  const total=pesos.reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
-  if(total<=0)return pesos.map(()=>0);
-  const exactos=pesos.map(value=>Math.max(0,Number(value)||0)*100/total);
-  const enteros=exactos.map(Math.floor);
-  let faltan=100-enteros.reduce((sum,value)=>sum+value,0);
-  const orden=exactos.map((value,i)=>({i,resto:value-enteros[i]})).sort((a,b)=>b.resto-a.resto||a.i-b.i);
-  for(let i=0;i<faltan;i++)enteros[orden[i%orden.length].i]++;
-  return enteros;
 }
 function repartirPorcentaje(pesos){
   const total=pesos.reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
@@ -2013,12 +1998,12 @@ function drawMarkowitz(a,b){
   const h=Math.max(220,Math.floor(bottom-top-10));
   $('opt').style.height=h+'px';
   if(!result||result.short){
-    if($('optNote'))$('optNote').textContent='Rebalanceo óptimo: muestra insuficiente para estimar la combinación histórica.';
+    if($('optNote'))$('optNote').textContent='Óptimo no disponible: requiere al menos 5 años para entrenar y 1 año posterior para validación.';
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
-  if($('optNote'))$('optNote').textContent='Rebalanceo óptimo ('+(REBALANCE_PLAN.label||'frecuencia no determinada')+'): maximiza Rendimiento anual / Volatilidad negativa anualizada; aplica costos operativos internos. Estimación dentro de muestra.'+(result.n<20?' Muestra corta: riesgo ruidoso.':'');
+  if($('optNote'))$('optNote').textContent='Óptimo: pesos y rebalanceo elegidos con datos del '+fd(result.trainFirst)+' al '+fd(result.trainLast)+'. La curva y las métricas se validan después, del '+fd(result.validationFirst)+' al '+fd(result.validationLast)+', sin reajustar; la frontera corresponde al entrenamiento. Frecuencia elegida: '+result.best.plan.label+'. Incluye costos operativos.';
   const punto=(nombre,pesos,color,symbol,position)=>{
-    const m=metricOpt(pesos,result.returns,result.days,result.first);if(!m)return null;
+    const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
@@ -2032,7 +2017,7 @@ function drawMarkowitz(a,b){
   const carteraPesos=result.keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
   const trazas=[
     {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.38)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100))),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:2.5},marker:{size:5,color:'#d0dbe0'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100)).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:2.5},marker:{size:5,color:'#d0dbe0'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
   ];
   const posiciones={SPY:'top left',QQQ:'bottom left','BRK-A':'top right'};
   result.keys.forEach((k,i)=>{
@@ -2041,14 +2026,14 @@ function drawMarkowitz(a,b){
     const p=punto(OPT_LABELS[k]||k,pesos,colK(k),'circle',posiciones[k]);if(p)trazas.push(p);
   });
   const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
-  const mejorPesos=result.best.weights.map(x=>Math.round(x*100));
+  const mejorPesos=result.best.weights.map(x=>Math.round(x*100)).concat(result.best.plan.label);
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
     text:['Óptimo'],textposition:'top center',textfont:{size:10,color:'#ffb3b3'},
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:[C.dA,C.dB].includes('OPT')?18:14,color:'#ff8585',symbol:'star',line:{color:'#0b1116',width:1.2}},
     customdata:[mejorPesos],
-    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
+    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
   };
   if(cartera)trazas.push(cartera);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
@@ -2262,6 +2247,7 @@ function renderObjetivo(){
 }
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
+  box.classList.remove('brk-stale');
   if(!BF||BF.err){
     $('brkFinSub').textContent='Datos trimestrales no disponibles.';
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
@@ -2277,6 +2263,10 @@ function renderBrkFinanzas(){
       :!puedeMostrarOperacion
         ?'El resultado operativo no admite un puente positivo completo; se muestran solo los flujos conciliables.'
         :'Hay partidas negativas fuera del tramo operativo; el Sankey se limita a ingresos y resultado operativo, sin flujos inventados.';
+  if(BF.actualizacion_error){
+    box.textContent='No se pudo actualizar el informe: '+BF.actualizacion_error+'. Se conserva el último trimestre validado. '+box.textContent;
+    box.classList.add('brk-stale');
+  }
   if(/^https:\/\/www\.berkshirehathaway\.com\/[^?#]+\.pdf(?:\?[^#]*)?$/i.test(BF.fuente)){
     const link=document.createElement('a');link.href=BF.fuente;link.target='_blank';link.rel='noopener';link.textContent='Abrir informe oficial';
     box.appendChild(document.createTextNode(' '));box.appendChild(link);
@@ -2473,6 +2463,78 @@ def leer_cache():
     guardar_cache(payload)
     return payload
 
+def resultados_brk_validos(datos):
+    if not isinstance(datos, dict) or datos.get("err") or datos.get("unidad") != "US$ millones":
+        return False
+    periodo = re.fullmatch(r"Q([1-3]) (\d{4})", str(datos.get("periodo", "")))
+    if not periodo or datos.get("comparacion") != f"Q{periodo.group(1)} {int(periodo.group(2)) - 1}":
+        return False
+    trimestre, anio = int(periodo.group(1)), int(periodo.group(2))
+    mes, dia = {1: (3, 31), 2: (6, 30), 3: (9, 30)}[trimestre]
+    if datos.get("corte") != f"{anio}-{mes:02d}-{dia:02d}":
+        return False
+    if not re.fullmatch(r"https://www\.berkshirehathaway\.com/[^?#]+\.pdf(?:\?[^#]*)?", str(datos.get("fuente", "")), re.I):
+        return False
+    actuales, anteriores = datos.get("actual"), datos.get("anterior")
+    if not all(
+        isinstance(valores, dict)
+        and all(
+            isinstance(valores.get(clave), (int, float))
+            and not isinstance(valores.get(clave), bool)
+            and np.isfinite(valores[clave])
+            for clave in BRK_FILAS_RESULTADOS
+        )
+        for valores in (actuales, anteriores)
+    ):
+        return False
+    segmentos = datos.get("segmentos")
+    if not isinstance(segmentos, list) or [x.get("nombre") for x in segmentos if isinstance(x, dict)] != list(BRK_SEGMENTOS):
+        return False
+    if any(
+        not isinstance(x, dict)
+        or any(
+            not isinstance(x.get(campo), (int, float))
+            or isinstance(x.get(campo), bool)
+            or not np.isfinite(x[campo])
+            for campo in ("actual", "anterior")
+        )
+        for x in segmentos
+    ):
+        return False
+    for valores, campo in ((actuales, "actual"), (anteriores, "anterior")):
+        segmentos_periodo = [x[campo] for x in segmentos]
+        checks = (
+            (sum(segmentos_periodo), valores["ingresos"]),
+            (valores["ingresos"] - valores["gastos"] + valores["ganancias_inversion"], valores["antes_equity"]),
+            (valores["antes_equity"] + valores["equity"], valores["antes_impuestos"]),
+            (valores["antes_impuestos"] - valores["impuestos"], valores["neto"]),
+            (valores["neto"] - valores["no_controlantes"], valores["atribuible"]),
+        )
+        if any(not np.isclose(observado, esperado, atol=1.0, rtol=0) for observado, esperado in checks):
+            return False
+    operativo = actuales["ingresos"] - actuales["gastos"]
+    no_negativos = all(x["actual"] >= 0 for x in segmentos)
+    puente = all(actuales[k] >= 0 for k in (
+        "ingresos", "gastos", "antes_equity", "ganancias_inversion", "equity",
+        "antes_impuestos", "impuestos", "neto", "no_controlantes", "atribuible",
+    )) and operativo >= 0 and no_negativos
+    return (
+        isinstance(datos.get("operativo"), (int, float))
+        and np.isfinite(datos["operativo"])
+        and np.isclose(datos["operativo"], operativo, atol=1.0, rtol=0)
+        and datos.get("segmentos_no_negativos") is no_negativos
+        and datos.get("puente_completo") is puente
+    )
+
+def resultados_brk_con_respaldo(error):
+    mensaje = f"{type(error).__name__}: {error}"[:240]
+    if not os.path.exists(CACHE_DATOS):
+        return {"err": mensaje}
+    previo = leer_cache()["BRK_FIN"]
+    if not resultados_brk_validos(previo):
+        return {"err": mensaje}
+    return {**previo, "actualizacion_error": mensaje}
+
 def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(payload["meta"]))
@@ -2515,7 +2577,7 @@ async def construir():
     try: PX = await asyncio.get_running_loop().run_in_executor(None, bajar_precios, tks, nombres, extras)
     except Exception as e: PX = {"err": str(e)[:160]}
     try: BRK_FIN = await tarea_resultados
-    except Exception as e: BRK_FIN = {"err": f"{type(e).__name__}: {e}"[:240]}
+    except Exception as e: BRK_FIN = resultados_brk_con_respaldo(e)
     cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
