@@ -62,7 +62,7 @@ TOL_FUENTE = 1.0
 TOL_TOTAL_BRK = 1.0
 UMBRAL_DESCONOCIDO = 1.0
 KT = ["ticker", "symbol", "securityticker", "securitysymbol"]
-KP = ["percentageoftotalnetassets", "weight", "weightpct", "percentoffund", "percentage", "percent"]
+KP = ["percentageoftotalnetassets", "weight", "weightpct", "percentoffund", "percentage", "percent", "allocation"]
 KN = ["issuername", "securityname", "companyname", "name", "company"]
 KY = ["securitytypename", "securitytype", "assettype", "type"]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
@@ -332,42 +332,38 @@ def tabla_dom(html):  # respaldo: tabla de posiciones renderizada en la página 
     return _elegir_qqq(candidatos)[0]
 
 async def qqq_web(nav):
+    """Abre la página pública de QQQ, pulsa See all holdings y captura la respuesta completa."""
     ctx = await contexto(nav); hits = []; errores = []; pg = await ctx.new_page()
-    u = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF"
     async def on_resp(r):
         try:
-            if not _es_api_qqq(r.url): return
+            if not _es_api_qqq(r.url):
+                return
             if r.status != 200:
                 errores.append(f"holdings oficial: HTTP {r.status}")
                 return
-            d = await r.json()
-            hits.append(_tabla_qqq_oficial(d))
+            hits.append(_tabla_qqq_oficial(await r.json()))
         except Exception as e:
             errores.append(f"holdings oficial: {type(e).__name__}: {e}")
     pg.on("response", on_resp)
     try:
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
+        boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
-            respuesta = await pg.evaluate(
-                """async (url) => {
-                    const r = await fetch(url, {headers: {Accept: "application/json"}});
-                    return {status: r.status, url: r.url, data: await r.json()};
-                }""",
-                u,
-            )
-            if respuesta["status"] != 200:
-                raise RuntimeError(f"holdings oficial: HTTP {respuesta['status']}")
-            if not _es_api_qqq(respuesta["url"]):
-                raise RuntimeError(f"holdings oficial redirigió fuera del endpoint: {respuesta['url']}")
-            return _tabla_qqq_oficial(respuesta["data"])
+            await boton.scroll_into_view_if_needed(timeout=10000)
+            await boton.click(timeout=15000)
         except Exception as e:
-            errores.append(f"consulta completa: {type(e).__name__}: {e}")
-        for _ in range(40):
-            if hits: return hits[0]
+            raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
+        # El top 10 aparece primero. El botón abre el listado completo y dispara
+        # la consulta que contiene todas las posiciones; se valida el total declarado.
+        for _ in range(60):
+            if hits:
+                return hits[-1]
             await pg.wait_for_timeout(500)
         detalle = "; ".join(dict.fromkeys(errores[-8:]))
-        raise RuntimeError("Invesco no entregó la tabla oficial completa de QQQ" + (f": {detalle}" if detalle else "."))
-    finally: await ctx.close()
+        raise RuntimeError("Invesco no entregó la tabla completa tras pulsar 'See all holdings'"
+                           + (f": {detalle}" if detalle else "."))
+    finally:
+        await ctx.close()
 
 async def brk_web(nav):
     err = None
@@ -485,7 +481,7 @@ async def subs_web(nav):
         finally:
             await ctx.close()
 
-LANDINGS = ("https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html",)
+LANDINGS = ("https://www.invesco.com/qqq-etf/en/about.html",)
 
 def hold_df(h):  # lista JSON de posiciones -> tabla estándar
     df = pd.json_normalize(h); ct, cp, cn, cy = col(df, KT), col(df, KP), col(df, KN), col(df, KY)
@@ -575,39 +571,64 @@ def chrome_listo():
     if not os.path.exists("/usr/bin/google-chrome"):
         subprocess.run(["bash", "-c", "wget -q -O /tmp/gc.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && apt-get update -qq && apt-get install -y -qq /tmp/gc.deb"], check=True, capture_output=True)
 
-def qqq_selenium():  # último respaldo: Chrome real + respuestas JSON de red
+def qqq_selenium():  # último respaldo: navegador real y clic en See all holdings
     chrome_listo()
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
     from selenium.webdriver.chrome.service import Service
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.support.ui import WebDriverWait
     o = Options(); o.binary_location = "/usr/bin/google-chrome"
-    for a in ("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-extensions", "--window-size=1920,1080", "--lang=en-US", "--user-data-dir=/tmp/selenium-qqq-profile"): o.add_argument(a)
+    for a in ("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+              "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
+              "--disable-extensions", "--window-size=1920,1080", "--lang=en-US",
+              "--user-data-dir=/tmp/selenium-qqq-profile"):
+        o.add_argument(a)
     o.set_capability("goog:loggingPrefs", {"performance": "ALL"})
-    d = webdriver.Chrome(service=Service(), options=o); errs = []
+    d = webdriver.Chrome(service=Service(), options=o); errores = []
     try:
         d.execute_cdp_cmd("Network.enable", {})
-        for url in LANDINGS:
+        d.get(LANDINGS[0])
+        boton = WebDriverWait(d, 25).until(lambda driver: next(
+            (el for el in driver.find_elements(By.XPATH,
+             "//*[self::button or self::a][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'see all holdings')]")
+             if el.is_displayed()), None))
+        d.execute_script("arguments[0].scrollIntoView({block:'center'});", boton)
+        boton.click()
+        time.sleep(3)
+        pendientes = {}
+        for e in d.get_log("performance"):
             try:
-                d.get_log("performance")
-                d.get(url); time.sleep(10); hits = []
-                for e in d.get_log("performance"):
-                    try: m = json.loads(e["message"])["message"]
-                    except Exception: continue
-                    if m.get("method") != "Network.responseReceived": continue
-                    p = m["params"]; r = p.get("response", {}); u = r.get("url", "")
-                    if not _es_api_qqq(u): continue
-                    if r.get("status") != 200:
-                        errs.append(f"{url}: holdings oficial HTTP {r.get('status')}")
-                        continue
-                    try:
-                        dj = json.loads(d.execute_cdp_cmd("Network.getResponseBody", {"requestId": p["requestId"]}).get("body", ""))
-                        hits.append(_tabla_qqq_oficial(dj))
-                    except Exception as e: errs.append(f"{url}: {type(e).__name__}: {e}")
-                if hits: return hits[0]
-                errs.append(f"{url}: no se recibió la tabla oficial de posiciones")
-            except Exception as e: errs.append(f"{url}: {type(e).__name__}")
-        raise RuntimeError("; ".join(errs))
-    finally: d.quit()
+                m = json.loads(e["message"])["message"]
+            except Exception:
+                continue
+            metodo, p = m.get("method"), m.get("params", {})
+            if metodo == "Network.responseReceived":
+                response = p.get("response", {})
+                url = response.get("url", "")
+                if _es_api_qqq(url):
+                    if response.get("status") == 200:
+                        pendientes[p["requestId"]] = url
+                    else:
+                        errores.append(f"holdings oficial HTTP {response.get('status')}")
+            elif metodo == "Network.loadingFinished" and p.get("requestId") in pendientes:
+                request_id = p["requestId"]
+                try:
+                    cuerpo = d.execute_cdp_cmd("Network.getResponseBody", {"requestId": request_id}).get("body", "")
+                    return _tabla_qqq_oficial(json.loads(cuerpo))
+                except Exception as e:
+                    errores.append(f"respuesta oficial incompleta: {type(e).__name__}: {e}")
+                finally:
+                    pendientes.pop(request_id, None)
+        for request_id in list(pendientes):
+            try:
+                cuerpo = d.execute_cdp_cmd("Network.getResponseBody", {"requestId": request_id}).get("body", "")
+                return _tabla_qqq_oficial(json.loads(cuerpo))
+            except Exception as e:
+                errores.append(f"respuesta oficial incompleta: {type(e).__name__}: {e}")
+        raise RuntimeError("No se recibió la respuesta completa de holdings después del clic: " + "; ".join(errores[-8:]))
+    finally:
+        d.quit()
 
 async def qqq_total(nav, loop):
     errs = []
