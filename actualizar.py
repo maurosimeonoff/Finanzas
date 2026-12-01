@@ -1614,20 +1614,6 @@ function ser(k){
   for(let i=0;i<valores.length;i++)p[o.s+i]=valores[i];
   return cache[k]=fin({s:o.s,p:p,netDividend:!!neto});
 }
-function planManual(){
-  const r=C.rebalance;
-  if(r==='none')return {kind:'none',label:'Sin rebalanceo'};
-  if(r==='daily')return {kind:'daily',label:'Diario'};
-  if(r==='weekly')return {kind:'weekly',label:'Semanal'};
-  if(r==='monthly')return {kind:'months',months:1,label:'Mensual'};
-  if(r==='2m')return {kind:'months',months:2,label:'Bimensual'};
-  if(r==='3m')return {kind:'months',months:3,label:'Trimestral'};
-  if(r==='4m')return {kind:'months',months:4,label:'Cuatrimestral'};
-  if(r==='6m')return {kind:'months',months:6,label:'Semestral'};
-  if(r==='12m')return {kind:'months',months:12,label:'Anual'};
-  if(r==='drift')return {kind:'drift',drift:Math.max(.5,Math.min(30,Number(C.drift)||5)),label:'Desvío '+(Number(C.drift)||5)+'%'};
-  return {kind:'months',months:1,label:'Mensual'};
-}
 function elegirFrecuenciaOptima(W,returns,days,first){
   const candidatos=[
     {kind:'none',label:'Sin rebalanceo'},
@@ -1654,12 +1640,16 @@ function elegirFrecuenciaOptima(W,returns,days,first){
   }
   return mejor||{kind:'none',label:'Sin rebalanceo'};
 }
-function cart(){  // rebalanceo mensual configurable, con frecuencia histórica y costo proporcional al monto operado
+function cart(){  // frecuencia óptima recalculada para el rango seleccionado
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
-  const s=Math.max(...A.map(x=>x.s)),W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
-  const returns=A.map(o=>{const r=[];for(let i=s+1;i<N;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
-  const days=(TS[N-1]-TS[s])/864e5;
-  const planElegido=C.rebalance==='auto'?elegirFrecuenciaOptima(W,returns,days,s):planManual();
+  const inicio=Math.max(0,Math.min(N-1,Number.isInteger(ca)?ca:0));
+  const s=Math.max(inicio,...A.map(x=>x.s));
+  const hasta=Number.isInteger(cb)&&cb>s?Math.min(cb,N-1):N-1;
+  if(hasta<=s){REBALANCE_PLAN={kind:'none',label:'Sin muestra suficiente'};return null;}
+  const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),v=W.slice(),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
+  const returns=A.map(o=>{const r=[];for(let i=s+1;i<=hasta;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
+  const days=(TS[hasta]-TS[s])/864e5;
+  const planElegido=elegirFrecuenciaOptima(W,returns,days,s);
   const metricCartera=metricOpt(W,returns,days,s,planElegido);
   REBALANCE_PLAN=Object.assign({},planElegido,metricCartera?{
     transactionCostInitialPct:metricCartera.transactionCostInitialPct,
@@ -1667,7 +1657,7 @@ function cart(){  // rebalanceo mensual configurable, con frecuencia histórica 
     rebalanceCount:metricCartera.rebalanceCount
   }:{});
   p[s]=100;
-  for(let i=s+1;i<N;i++){
+  for(let i=s+1;i<=hasta;i++){
     let t=0;for(let k=0;k<3;k++){v[k]*=A[k].p[i]/A[k].p[i-1];t+=v[k];}
     const drift=v.map(value=>value/t);let rebalancear=false,plan=REBALANCE_PLAN;
     if(plan.kind==='daily')rebalancear=true;
