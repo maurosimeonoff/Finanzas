@@ -27,7 +27,7 @@ jobs:
         if: github.event_name == 'schedule' && github.event.schedule == '30 23 * * 1-5'
         run: |
           python - <<'PY'
-          import json, os, re
+          import json, os
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
@@ -37,15 +37,13 @@ jobs:
               with open("data/ultima_publicacion.json", encoding="utf-8") as f:
                   payload = json.load(f)
               consulta = str(payload.get("meta", {}).get("consulta", ""))
-              match = re.search(r"(?<!\\d)(\\d{2}/\\d{2}/\\d{4})(?!\\d)", consulta)
-              if match:
-                  fecha_publicada = datetime.strptime(match.group(1), "%d/%m/%Y").date()
+              fecha_publicada = datetime.strptime(consulta[:10], "%d/%m/%Y").date()
           except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
               print(f"No se pudo validar la fecha del caché ({exc}); se ejecutará el segundo intento.")
 
           omitir = fecha_publicada == hoy
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"skip={'true' if omitir else 'false'}\\n")
+              print("skip=" + ("true" if omitir else "false"), file=f)
           if omitir:
               print(f"Se omite el segundo intento: ya hay una publicación validada del {hoy:%d/%m/%Y}.")
           else:
