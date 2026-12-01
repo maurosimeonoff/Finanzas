@@ -32,9 +32,9 @@ Otro_activo = globals().get("Otro_activo", "")
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
 #           Cartera = SPY/QQQ/BRK con los pesos del selector y rebalanceo óptimo según el rango analizado.
-#           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retornos, riesgos, correlación, beta y valor negociado en M USD.
-#           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
-#           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
+#           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retorno total, rendimiento anual, riesgo y caídas.
+#           Rangos: 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
+#           las ventanas cortas no se anualizan y no muestran métricas de riesgo.
 #           Botones: Establecer (guarda en el navegador), Portafolio (SPY+QQQ+BRK+Cartera global, Δ vs SPY), Vacío (solo el par del Δ).
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
 #           (parámetro Otro_activo). Sin recorte de historia para los activos del catálogo. El selector y la comparativa guardan su estado con "Establecer".
@@ -2349,10 +2349,9 @@ def renderizar_payload(payload):
 
 def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo reinvierte el porcentaje elegido en Reinversión de dividendos (65% inicial); el resto se considera retención efectiva asumida. El valor se guarda con Establecer. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto y lo advierte expresamente.</li>"
-        "<li><b>Rebalanceo:</b> se calcula la frecuencia que maximiza rendimiento anual / volatilidad negativa anualizada para los pesos SPY, QQQ y BRK y el rango común de los símbolos seleccionados. Se evalúan 15 reglas de periodicidad y desvío. Si la muestra es menor a un año o tiene menos de 20 ruedas, no se informa un óptimo.</li>"
-        "<li><b>Riesgo y rendimiento:</b> rendimiento anual compuesto por días corridos, solo desde un año de observación; volatilidad negativa anualizada, correlación y beta requieren al menos 20 ruedas.</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia al máximo se miden dentro del período elegido. Correlación y beta se calculan contra el segundo activo elegido en el par Δ. Δ compara primer activo menos segundo; las asignaciones se muestran en la leyenda inferior.</li>"
-        "<li><b>Valor negociado:</b> cierre × volumen, promedio de 60 ruedas; USD para SPY/QQQ/BRK y suma A + B para BRK.</li>"
+        "<li><b>Rebalanceo:</b> se calcula la frecuencia que maximiza el rendimiento anual / volatilidad negativa anualizada para los pesos SPY, QQQ y BRK en el rango común de los símbolos seleccionados. Se evalúan 15 reglas de periodicidad y desvío; dentro de una tolerancia de 0.02 se prioriza la que menos opera. Si la muestra es menor a un año o tiene menos de 20 ruedas, no se informa un óptimo.</li>"
+        "<li><b>Riesgo y rendimiento:</b> el rendimiento anual compuesto se informa solo desde un año de observación; la volatilidad negativa anualizada requiere al menos 20 rendimientos diarios. En períodos más breves se muestran el retorno total y las métricas disponibles, sin anualizar ni inferir riesgo.</li>"
+        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo se miden dentro del período elegido. Distancia hasta máximo expresa cuánto debería subir el último valor para recuperar el mayor valor observado. Δ compara el primer activo menos el segundo; las asignaciones se muestran en la leyenda inferior.</li>"
         "<li><b>Optimización de carteras:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1%.</li>"
         "<li>La página usa precios descargados una vez al día; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
         "<li>Una acción BRK-A equivale a 1.500 BRK-B; la cartera consolida por valor económico. La comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
