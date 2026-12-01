@@ -1384,7 +1384,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("cb=N-1;", funcion)
         self.assertIn("periodo==='1d')ca=Math.max(0,N-2", funcion)
         self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", funcion)
-        self.assertIn("const activosKeys=[...new Set([", funcion)
+        self.assertIn("seriesBaseSeleccionadas()", funcion)
+        self.assertIn("function clavesBaseSeleccionadas()", source)
         self.assertNotIn("selK()", funcion)
         self.assertNotIn("if(cb-ca<1)return;", funcion)
         self.assertNotIn("delete cache.CG;delete cache.OPT;delete cache.markowitz;", funcion)
@@ -1404,7 +1405,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const cache={};const ser=k=>({s:0,p:Array(N).fill(100)});"
             "const idx=(a,b)=>[PX.f.indexOf(a),PX.f.indexOf(b)];"
             "const syncPeriodControls=()=>{};const drawC=()=>redraws.push({ca,cb,period:C.period,from:C.from,to:C.to});"
-            + funcion
+            + source[source.index("function clavesBaseSeleccionadas(){"):source.index("\nfunction aplicarPeriodo",source.index("function clavesBaseSeleccionadas(){"))]
+            + "\n" + funcion
             + ";aplicarPeriodo('1d');aplicarPeriodo('1w');"
             + "console.log(JSON.stringify({ca,cb,period:C.period,from:C.from,to:C.to,redraws}));"
         )
@@ -1470,7 +1472,10 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_todos_los_rangos_secuencia_completa_y_limites_por_cobertura(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
+        inicio = source.index("function clavesBaseSeleccionadas(){")
+        fin = source.index("\nfunction aplicarPeriodo", inicio)
+        cobertura = source[inicio:fin]
+        inicio = fin + 1
         fin = source.index("\nfunction limpiarGraficoComparativa", inicio)
         funciones = source[inicio:fin]
         script = (
@@ -1483,7 +1488,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const starts={SPY:10,QQQ:100,'BRK-A':300,MELI:500};"
             "const ser=k=>({s:starts[k]??0,p:Array(N).fill(100)});"
             "const cache={},syncPeriodControls=()=>{},drawC=()=>{};"
-            + funciones
+            + cobertura + "\n" + funciones
             + "\nconst periodos=['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','all'];"
             + "const estados=[];for(const p of periodos){aplicarPeriodo(p,false);estados.push({p,ca,cb,from:C.from,to:C.to});}"
             + "for(const p of periodos.slice().reverse())aplicarPeriodo(p,false);"
@@ -1717,13 +1722,13 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("const points=[],units=20;", source)
         self.assertIn("function repartirPorcentaje(pesos)", source)
-        self.assertIn("stats(statsKeys,ca,cb,ref)", source)
+        self.assertIn("stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas())", source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         self.assertNotIn("Regla automática:", source)
         self.assertIn("Óptimo:", source)
         self.assertIn("result.best.plan.label", source)
-        self.assertIn("stats(statsKeys,ca,cb,ref)", source)
+        self.assertIn("stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas())", source)
         self.assertNotIn("Correlación y beta se calculan", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
