@@ -1789,7 +1789,6 @@ function cart(){
   return fin({s:s,p:p,rebalance:REBALANCE_PLAN,netDividends:A.every(x=>x.netDividend)});
 }
 const get=k=>k==='CG'?(cache.CG||(cache.CG=cart())):ser(k);
-const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function fm(v,d,u,sg){if(v===null||v===undefined||!isFinite(v))return 'n/d';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function serieDisponible(k){
