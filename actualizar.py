@@ -1805,10 +1805,10 @@ function selK(){
   const a=[...s].filter(serieDisponible).sort((x,y)=>{const i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
   OB.forEach(k=>{if(a.includes(k))C.chk[k]=1;});return a;
 }
-function stats(keys,a,b,ref){
+function stats(keys,a,b){
   const S=keys.map(get),a2=Math.max(a,...S.map(x=>x.s));if(b-a2<1)return null;
   const R=k=>{const p=get(k).p,r=[];for(let i=a2+1;i<=b;i++)r.push(p[i]/p[i-1]-1);return r;};
-  const dias=(TS[b]-TS[a2])/864e5,rr=R(ref),mR=mean(rr),res={};let vR=0;rr.forEach(x=>vR+=(x-mR)*(x-mR));
+  const dias=(TS[b]-TS[a2])/864e5,res={};
   keys.forEach(k=>{
     const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1;
     const ann=dias>=365.25?Math.pow(1+tot,365.25/dias)-1:NaN,riesgoSuficiente=r.length>=20;
@@ -2062,10 +2062,10 @@ function drawC(){
   C.from=PX.f[ca];C.to=PX.f[cb];
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';$('rebalanceInfo').textContent='';drawMarkowitz(ca,cb);return;}
-  const st=stats(keys,ca,cb,ref);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';$('rebalanceInfo').textContent='';drawMarkowitz(ca,cb);return;}
+  const st=stats(keys,ca,cb);if(!st){$('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';$('rebalanceInfo').textContent='';drawMarkowitz(ca,cb);return;}
   const a2=st.a2,res=st.res;ca=a2;C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();
   const cartera=get('CG');
-  $('rebalanceInfo').textContent=cartera?(MUESTRA_OPTIMA?'Óptimo para este rango: '+REBALANCE_PLAN.label:'Muestra insuficiente: no se informa una frecuencia óptima'):'No se pudo calcular la frecuencia óptima.';
+  $('rebalanceInfo').textContent=cartera?(MUESTRA_OPTIMA?'Óptimo para cartera SPY/QQQ/BRK en este rango: '+REBALANCE_PLAN.label:'Muestra insuficiente: no se informa una frecuencia óptima'):'No se pudo calcular la frecuencia óptima.';
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
   const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
     ['Máxima caída del rango','mdd',0,'%',1],['Distancia hasta máximo','dist',1,'%',1],['Rendimiento / volatilidad negativa','rr',2,'',1]];
@@ -2089,7 +2089,7 @@ function drawC(){
   $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
     '<div>Fuente de precios: Yahoo Finance.</div>'+
     notaDividendos+
-    '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados. Negociado: cierre × volumen, promedio de 60 ruedas; Cartera usa el promedio ponderado teórico.</div>'+
+    '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
   drawMarkowitz(ca,cb);
