@@ -102,3 +102,6 @@ No se verificaron en esta rama la extracción en vivo de proveedores, los flujos
 - El período de rebalanceo no es seleccionable: se informa automáticamente el mejor período para rango y pesos activos.
 - La tabla Estadísticos debe ser compacta; mantener la fila Rendimiento / volatilidad negativa como indicador central y eliminar correlación, beta y negociación promedio.
 - Eliminar la referencia directa al enlace de Google Colab del README.
+
+
+**Tercera etapa subida al PR:** panel de caídas desde máximos, cálculo limitado al rango elegido, gráficos con fechas y zoom sincronizados, pruebas unitarias y verificación visual ampliada. Pendiente de nueva corrida de GitHub Actions sobre el commit de esta etapa.
