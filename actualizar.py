@@ -1413,7 +1413,8 @@ HTML_T = r'''
 .calendar-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid #304657;border-radius:6px;background:#132331;color:#c8d5de;cursor:pointer}
 .calendar-button:hover{border-color:#e5b940;color:#e5b940}
 .calendar-button:focus-visible{outline:2px solid #e5b940;outline-offset:2px}
-.date-native{position:absolute!important;left:0;top:100%;width:1px!important;min-width:1px!important;height:1px!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;color-scheme:dark}
+.date-native{position:absolute!important;right:0;top:0;left:auto;width:27px!important;min-width:27px!important;height:27px!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;color-scheme:dark}
+#allocTable th{white-space:normal!important;overflow-wrap:anywhere}
 #fee{width:64px;max-width:64px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
 #optControls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding:4px 6px;margin:0 0 4px;box-shadow:none}
 #optControls .it{font-size:10.5px!important;gap:3px}
