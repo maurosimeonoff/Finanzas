@@ -1363,7 +1363,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertLess(valores["ca"], valores["cb"])
         self.assertNotEqual(valores["redraws"][0]["from"], valores["redraws"][1]["from"])
         draw_inicio = source.index("function drawC(){")
-        draw_fin = source.index("\nfunction aplicarPeriodo", draw_inicio)
+        draw_fin = source.index("\nfunction animarCartera", draw_inicio)
         draw = source[draw_inicio:draw_fin]
         self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", draw)
         self.assertIn("chartRenderQueue=chartRenderQueue.catch(()=>{}).then", draw)
@@ -1449,7 +1449,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("const planElegido=elegirFrecuenciaOptima(W,returns,days,s);", source)
         self.assertIn("for(let i=s+1;i<=hasta;i++)", source)
-        self.assertIn("const inicioSolicitado=C.from?idx(C.from,PX.f[cb]||PX.f[N-1])[0]:ca;", source)
+        self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
         self.assertIn("fee:.1815", source)
