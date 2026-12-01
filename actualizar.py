@@ -1473,6 +1473,9 @@ HTML_T = r'''
 .date-controls label{display:flex;align-items:center;gap:3px;color:#aebfcb;font-size:10px;font-weight:650}
 .date-controls input{width:94px;min-width:0;padding:4px 5px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10px Inter,system-ui,sans-serif;color-scheme:dark}
 #retencion{width:46px;max-width:46px!important;padding:3px 4px}
+.scale-controls{display:inline-flex;align-items:center;gap:3px}
+.scale-controls button{min-width:34px;padding:4px 8px;border:1px solid #405668;border-radius:7px;background:#0e1a24;color:#cbd7e1;font:700 11px Inter,system-ui,sans-serif;cursor:pointer}
+.scale-controls button.on{background:#efbd4e;color:#101923;border-color:#efbd4e}
 #rebalanceInfo{font-size:11px;line-height:1.3;text-align:right;max-width:60%;color:#f0d18a;font-weight:700}
 .range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:2px;overflow:hidden;white-space:nowrap;padding:0;scrollbar-width:none}
 .range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:4px 5px;cursor:pointer;transition:all .14s}
@@ -1549,7 +1552,7 @@ HTML_T = r'''
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
- <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
+ <div class="it scale-controls" role="group" aria-label="Escala del gráfico"><button type="button" id="scalePct" aria-pressed="false">%</button><button type="button" id="scaleLog" aria-pressed="false">Log</button></div>
   <label class="it" title="Porcentaje del dividendo bruto que se reinvierte; el resto se considera retención efectiva asumida.">Reinversión de dividendos <input id="retencion" type="number" min="0" max="100" step="1" value="65" style="width:46px">%</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
@@ -1664,7 +1667,7 @@ const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 const COSTO_OPERATIVO=0.1815; // Porcentaje interno aplicado sobre compras más ventas; no se publica en la interfaz.
-let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',retencion:65,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:3,label:'Trimestral'},PLANES_EVALUADOS=[],MUESTRA_OPTIMA=true;const cache={};
+let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',retencion:65,from:'',to:''},lgx=false,lgManual=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:3,label:'Trimestral'},PLANES_EVALUADOS=[],MUESTRA_OPTIMA=true;const cache={};
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d)=>{
@@ -1984,7 +1987,7 @@ function initC(){
   cmpOK=true;
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
-  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
+  const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgManual=Object.prototype.hasOwnProperty.call(sv,'lgManual')?!!sv.lgManual:Object.prototype.hasOwnProperty.call(sv,'lgx');lgx=!!sv.lgx;}
   // Migración limpia: no conservar parámetros retirados en estados locales antiguos.
   delete C.fee;delete C.rebalance;delete C.drift;
   C.retencion=Number.isFinite(Number(C.retencion))?Math.max(0,Math.min(100,Number(C.retencion))):65;
@@ -1996,7 +1999,8 @@ function initC(){
   $('da').innerHTML=opts;$('db').innerHTML=opts;
   document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   $('cx').onchange=e=>{C.x=e.target.value;drawC();};$('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
-  $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
+  $('scalePct').onclick=()=>{lgManual=true;lgx=false;drawC();};
+  $('scaleLog').onclick=()=>{lgManual=true;lgx=true;drawC();};
   const actualizarRetencion=()=>{
     const valor=Number($('retencion').value);if(!Number.isFinite(valor))return;
     C.retencion=Math.max(0,Math.min(100,valor));$('retencion').value=C.retencion;
@@ -2004,7 +2008,7 @@ function initC(){
   };
   $('retencion').oninput=actualizarRetencion;$('retencion').onchange=actualizarRetencion;
   $('dateFrom').onchange=aplicarFechas;$('dateTo').onchange=aplicarFechas;
-  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',Object.assign({},C,{lgx:lgx,retencion:C.retencion})));};
+  $('ce').onclick=function(){aviso(this,LS.set('cg_comp_v1',Object.assign({},C,{lgx:lgx,lgManual:lgManual,retencion:C.retencion})));};
   $('cp').onclick=()=>{const keep={retencion:C.retencion,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY'},keep);delete cache.CG;drawC();};
   $('cv').onclick=()=>{const keep={retencion:C.retencion,period:C.period,from:C.from,to:C.to};C=Object.assign({chk:{CG:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'SPY'},keep);drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
@@ -2013,6 +2017,14 @@ function initC(){
   if(C.period==='custom'&&C.from&&C.to){const r=idx(C.from,C.to);ca=Math.max(r[0],inicioComun(k0));cb=Math.min(r[1],N-1);if(cb-ca<1)C.period='all';}
   if(C.period==='custom'){C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();}else aplicarPeriodo(C.period,false);
   drawC();
+}
+function actualizarEscalaAutomatica(){
+  if(!lgManual)lgx=(TS[cb]-TS[ca])/864e5>5*365.25;
+}
+function sincronizarBotonesEscala(){
+  const pct=$('scalePct'),log=$('scaleLog');
+  pct.classList.toggle('on',!lgx);log.classList.toggle('on',lgx);
+  pct.setAttribute('aria-pressed',String(!lgx));log.setAttribute('aria-pressed',String(lgx));
 }
 function syncPeriodControls(){
   if(!N)return;
@@ -2055,8 +2067,9 @@ function drawC(){
   const keys=selK(),ref=C.dB;
   ca=Math.max(ca,inicioComun(keys));
   if(ca>=cb){$('cs').innerHTML='<span class="w">No hay un período común suficiente para los activos elegidos.</span>';$('rebalanceInfo').textContent='';return;}
+  actualizarEscalaAutomatica();sincronizarBotonesEscala();
   delete cache.CG;MUESTRA_OPTIMA=true;PLANES_EVALUADOS=[];
-  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;$('retencion').value=C.retencion;
+  $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('retencion').value=C.retencion;
   C.from=PX.f[ca];C.to=PX.f[cb];
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(keys.length<2||!get(ref)||!get(C.dA)){$('cs').innerHTML='<span class="w">Faltan datos de precios para los activos elegidos.</span>';$('rebalanceInfo').textContent='';drawMarkowitz(ca,cb);return;}
@@ -2091,21 +2104,31 @@ function drawC(){
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>k!=='CG').map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
   drawMarkowitz(ca,cb);
-  const ys=[];let lo=Infinity,hi=-Infinity;
+  const ys=[],retornos=[];let lo=Infinity,hi=-Infinity;
   keys.forEach(k=>{
-    const o=get(k),y=new Array(N).fill(null),b0=o.p[a2];
+    const o=get(k),y=new Array(N).fill(null),retorno=new Array(N).fill(null),b0=o.p[a2];
     for(let i=a2;i<N;i++){
-      const valor=lgx?100*o.p[i]/b0:(o.p[i]/b0-1)*100;y[i]=valor;
-      if(i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
+      const ratio=o.p[i]/b0,variacion=(ratio-1)*100;
+      y[i]=lgx?ratio:variacion;retorno[i]=variacion;
+      if(i<=cb){if(y[i]<lo)lo=y[i];if(y[i]>hi)hi=y[i];}
     }
-    ys.push(y);
+    ys.push(y);retornos.push(retorno);
   });
-  const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(lo/1.04),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
+  const pad=(hi-lo)*.06||1;
+  const rg=lgx?[Math.log10(Math.max(1e-8,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
   const tr=keys.map((k,i)=>({
-    x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
+    x:PX.f,y:ys[i],customdata:retornos[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
     line:{color:colK(k),width:k==='CG'?2.8:1.7},
-    hovertemplate:'%{fullData.name}: %{y:,.1f}'+(lgx?'':'%')+'<extra></extra>'
+    hovertemplate:'%{fullData.name}: %{customdata:,.1f}%<extra></extra>'
   }));
+  let tickvals,ticktext;
+  if(lgx){
+    const minimo=Math.log10(Math.max(1e-8,lo/1.04)),maximo=Math.log10(hi*1.04);
+    tickvals=Array.from({length:5},(_,i)=>Math.pow(10,minimo+(maximo-minimo)*i/4));
+    if(lo<=1&&hi>=1)tickvals.push(1);
+    tickvals=[...new Set(tickvals)].sort((a,b)=>a-b);
+    ticktext=tickvals.map(v=>{const p=(v-1)*100,d=Math.abs(p)<10?1:0;return (p>0?'+':'')+fmtN(p,d)+'%';});
+  }
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
@@ -2113,8 +2136,9 @@ function drawC(){
     dragmode:'pan',margin:{l:62,r:18,t:12,b:44},hovermode:'x unified',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
     yaxis:{
-      domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',
-      tickformat:',.1f',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},
+      domain:[0,1],type:lgx?'log':'linear',range:rg,tickvals:lgx?tickvals:undefined,
+      ticktext:lgx?ticktext:undefined,tickformat:lgx?undefined:',.1f',
+      title:{text:'Variación acumulada (%)',font:{size:12}},
       gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
     }
   });
