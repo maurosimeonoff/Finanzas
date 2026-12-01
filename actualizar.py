@@ -1801,7 +1801,7 @@ function obtenerSerieOpt(){
 }
 function get(k){
   if(k==='CG'){
-    const clave=[ca,cb,w.S,w.Q,w.B,C.fee].join('|');
+    const clave=[ca,cb,w.S,w.Q,w.B,C.x,C.fee].join('|');
     if(cache.claveCG!==clave){delete cache.CG;cache.claveCG=clave;}
     if(!Object.prototype.hasOwnProperty.call(cache,'CG'))cache.CG=cart();
     return cache.CG;
