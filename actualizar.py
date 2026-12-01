@@ -1308,6 +1308,7 @@ HTML_T = r'''
 #ct{flex:0 0 auto}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
+#ct tr.fila-clave td{font-weight:800;color:#f5d98f;border-top:1px solid #8c7742;border-bottom:1px solid #8c7742}
 
 #w .cmp th,#w .cmp td{white-space:nowrap;padding:2px 3px;font-size:11.5px;line-height:1.22}#w .cmp td:first-child,#w .cmp th:first-child{white-space:normal}
 #w .cmp h2{margin-bottom:4px}#w #cd{font-size:11px;line-height:1.25;color:var(--t2)}
@@ -1388,7 +1389,7 @@ HTML_T = r'''
 .cmp{grid-template-columns:minmax(345px,.92fr) minmax(0,1.4fr);gap:10px;margin-top:8px}
 .cmp>div{padding:9px 10px;border-radius:12px;border-color:#2c4354;background:linear-gradient(150deg,#14232e,#101c26);box-shadow:0 9px 24px rgba(0,0,0,.16)}
 .cmp>div:first-child>h2{font-size:14px;letter-spacing:.07em;color:#d2dde5!important}
-#ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
+#ct th,#ct td{font-size:13.5px;line-height:1.3;padding:5px 4px}
 #ct th:not(:first-child){text-align:center}
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
 
@@ -1451,7 +1452,7 @@ HTML_T = r'''
   .gr>div:nth-child(3){grid-column:auto}
   .ctl{gap:6px;padding:7px}
   .ctl input[type=range]{width:75px}
-  #ct th,#ct td{font-size:11.5px}
+  #ct th,#ct td{font-size:12px}
   .range-controls{justify-content:flex-start}
   .range-controls button{font-size:10.5px;padding:5px 6px}
   #brkSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1640,8 +1641,8 @@ $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,sa
 $('eq').onclick=()=>{w={S:34,Q:33,B:33};sync();go();};
 // ---------------- comparativa cuantitativa ----------------
 const CP={CG:'#e5b940',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
-const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
-const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:1,rr:1};
+const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
+const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
 const COSTO_OPERATIVO=0.1815; // Porcentaje interno aplicado sobre compras más ventas; no se publica en la interfaz.
 let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'SPY',period:'all',retencion:65,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:3,label:'Trimestral'},PLANES_EVALUADOS=[],MUESTRA_OPTIMA=true;const cache={};
@@ -1793,12 +1794,17 @@ function stats(keys,a,b,ref){
     const o=get(k),p=o.p,r=R(k),F=r.length/(dias/365.25),tot=p[b]/p[a2]-1;
     const ann=dias>=365.25?Math.pow(1+tot,365.25/dias)-1:NaN,riesgoSuficiente=r.length>=20;
     const dsd=riesgoSuficiente?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;
-    let mdd=0,pk=-Infinity,ddb=0;for(let i=a2;i<=b;i++){const v=p[i];if(v>pk)pk=v;ddb=(v/pk-1)*100;if(ddb<mdd)mdd=ddb;}   // pico medido dentro del rango
-    const mk=mean(r);let cv=0,vk=0;for(let i=0;i<r.length;i++){cv+=(r[i]-mk)*(rr[i]-mR);vk+=(r[i]-mk)*(r[i]-mk);}
-    res[k]={tot:tot*100,ann:ann*100,dsd:dsd*100,mdd:mdd,dist:ddb,
-      rr:Number.isFinite(ann)&&dsd>1e-12?ann/dsd:NaN,
-      cor:riesgoSuficiente&&vk>0&&vR>0?cv/Math.sqrt(vk*vR):NaN,
-      beta:riesgoSuficiente&&vR>0?cv/vR:NaN};
+    let mdd=0,pk=-Infinity;
+    for(let i=a2;i<=b;i++){
+      const v=p[i];
+      if(v>pk)pk=v;
+      const caida=(v/pk-1)*100;
+      if(caida<mdd)mdd=caida;
+    }
+    // Recuperación necesaria desde el último valor hasta el máximo alcanzado en el rango.
+    const distancia=pk>0?(pk/p[b]-1)*100:NaN;
+    res[k]={tot:tot*100,ann:ann*100,dsd:dsd*100,mdd:mdd,dist:distancia,
+      rr:Number.isFinite(ann)&&dsd>1e-12?ann/dsd:NaN};
   });
   return {a2:a2,res:res,dias:dias,n:b-a2};
 }
@@ -2041,15 +2047,15 @@ function drawC(){
   $('rebalanceInfo').textContent=cartera?(MUESTRA_OPTIMA?'Óptimo para este rango: '+REBALANCE_PLAN.label:'Muestra insuficiente: no se informa una frecuencia óptima'):'No se pudo calcular la frecuencia óptima.';
   $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
   const R=[['Retorno total','tot',0,'%',1],['Rendimiento anual','ann',1,'%',1],['Volatilidad negativa anual','dsd',1,'%',1],
-    ['Máxima caída del rango','mdd',0,'%',1],['Distancia al máximo','dist',1,'%',1],['Rendimiento/Volatilidad negativa','rr',2,'',1],
-    ['Correlación vs. '+nmK(ref),'cor',2,'',1],['Beta vs. '+nmK(ref),'beta',2,'',1]];
+    ['Máxima caída del rango','mdd',0,'%',1],['Distancia hasta máximo','dist',1,'%',1],['Rendimiento / volatilidad negativa','rr',2,'',1]];
   let h='<tr><th></th>'+keys.map(k=>'<th style="color:'+colK(k)+'">'+nmK(k)+'</th>').join('')+'<th title="Δ = A − B; A: '+nmK(C.dA)+'; B: '+nmK(C.dB)+'">Δ ?</th></tr>';
   for(const [l,k,d,u,dl] of R){
     const valores=keys.map(x=>res[x][k]);
-    const colores=(k==='cor'||k==='beta')?keys.map(()=>''):coloresFila(k,valores,d);
-    h+='<tr><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+fm(v,d,u)+'</td>';}).join('');
+    const colores=coloresFila(k,valores,d);
+    const clave=k==='rr';
+    h+='<tr'+(clave?' class="fila-clave"':'')+'><td>'+l+'</td>'+keys.map((x,i)=>{const v=valores[i],estilo=colores[i]?' style="background-color:'+colores[i]+'"':'';return '<td'+estilo+'>'+fm(v,d,u)+'</td>';}).join('');
     const delta=dl?res[C.dA][k]-res[C.dB][k]:NaN;
-    const deltaEstilo=(k==='cor'||k==='beta')?' style="color:#a5b4bc"':(dl?' style="color:'+colorDelta(k,delta,d)+'"':'');
+    const deltaEstilo=dl?' style="color:'+colorDelta(k,delta,d)+'"':'';
     const deltaFmt=dl?fm(delta,d,u,true):'';
     h+='<td><b'+deltaEstilo+'>'+deltaFmt+'</b></td></tr>';
   }
