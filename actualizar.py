@@ -1899,7 +1899,7 @@ function syncPeriodControls(){
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
 function aplicarPeriodo(periodo,redraw=true){
-  const activos=selK();if(!activos.length)return;
+  const activos=selK().filter(k=>k!=='CG');if(!activos.length)activos.push('SPY');
   if(periodo==='all')ca=Math.max(0,...activos.map(k=>get(k).s));
   else{
     const fin=new Date(PX.f[cb]+'T00:00:00Z'),inicio=new Date(fin);
@@ -1919,7 +1919,7 @@ function aplicarPeriodo(periodo,redraw=true){
   if(redraw)drawC();
 }
 function aplicarFechas(){
-  const desde=$('dateFrom').value,hasta=$('dateTo').value,activos=selK();
+  const desde=$('dateFrom').value,hasta=$('dateTo').value,activos=selK().filter(k=>k!=='CG');if(!activos.length)activos.push('SPY');
   if(!desde||!hasta||!activos.length)return;
   const r=idx(desde,hasta),a=Math.max(r[0],...activos.map(k=>get(k).s)),b=Math.min(r[1],N-1);
   if(b-a<1){syncPeriodControls();return;}
@@ -1928,6 +1928,9 @@ function aplicarFechas(){
 function idx(x0,x1){const t0=Date.parse(String(x0).slice(0,19).replace(' ','T')+'Z'),t1=Date.parse(String(x1).slice(0,19).replace(' ','T')+'Z');let a=0,b=N-1;while(a<N-1&&TS[a]<t0)a++;while(b>0&&TS[b]>t1)b--;return [a,b];}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
+  const seleccion=[...new Set([...OB.filter(k=>k!=='CG'&&C.chk[k]),...(C.x?[C.x]:[]),C.dA,C.dB].filter(k=>k&&k!=='CG'))];
+  const series=seleccion.map(get).filter(Boolean);
+  if(series.length)ca=Math.max(ca,...series.map(x=>x.s));
   delete cache.CG;get('CG');
   const keys=selK(),ref=C.dB;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;
