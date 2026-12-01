@@ -1960,8 +1960,8 @@ function drawC(){
   const notaDividendos=faltanDividendos.length
     ?'<div class="w">Retención de dividendos todavía no aplicada a '+faltanDividendos.join(', ')+': el caché de precios vigente no trae Close y Dividends. Hasta la próxima extracción se conserva el retorno total bruto; no se presenta como neto.</div>'
     :'<div>Dividendos: se reinvierte el 65% neto de cada distribución; 35% es la retención efectiva asumida.</div>';
-  $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo '+(REBALANCE_PLAN.label||'según regla')+' · fricción '+Number(C.fee).toFixed(4)+'% sobre compras + ventas':((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
-    '<div>Frecuencia aplicada: '+(REBALANCE_PLAN.label||'sin definir')+'. Fricción total sobre el monto bruto operado (compras y ventas): '+Number(C.fee).toFixed(4)+'% por cada USD negociado. Fuente de precios: Yahoo Finance.</div>'+
+  $('cf').innerHTML='<div>'+keys.map(k=>'<b style="color:'+colK(k)+'">'+nmK(k)+'</b>: '+(k==='CG'?'SPY '+w.S+'% · QQQ '+w.Q+'% · BRK '+w.B+'%, rebalanceo '+(REBALANCE_PLAN.label||'según regla'):((PX.m[k]||{}).n||k)+' · '+((PX.m[k]||{}).c||'s/d'))).join(' &nbsp;|&nbsp; ')+'</div>'+
+    '<div>Frecuencia aplicada: '+(REBALANCE_PLAN.label||'sin definir')+'. Fuente de precios: Yahoo Finance.</div>'+
     notaDividendos+
     '<div>Retorno anual compuesto por días corridos. Volatilidad negativa anualizada: raíz de la suma de cuadrados de retornos diarios negativos dividida por años observados. Negociado: cierre × volumen, promedio de 60 ruedas; Cartera usa el promedio ponderado teórico.</div>'+
     keys.filter(k=>(PX.m[k]||{}).w).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
