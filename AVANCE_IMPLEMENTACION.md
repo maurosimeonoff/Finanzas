@@ -1,0 +1,80 @@
+# Bitácora de implementación — Finanzas
+
+**Corte:** 30/11/2026  
+**Rama de trabajo:** `codex/bloque-1-integridad-20261130`  
+**Rama base:** `main`  
+**Estado:** implementación parcial; todavía no integrar en `main` hasta completar las pruebas.
+
+## Objetivo de esta rama
+
+Implementar el Bloque 1 de la auditoría y los ajustes adicionales pedidos durante la ejecución. Mantener `actualizar.py` como única fuente de código; la página publicada y el caché se regeneran desde el flujo existente.
+
+## Cambios incorporados
+
+### Integridad de la Comparativa
+- El rendimiento anual compuesto se informa solo con un período de al menos 365,25 días.
+- Volatilidad negativa anualizada, correlación y beta requieren 20 o más rendimientos diarios. Las muestras inferiores se muestran como no disponibles.
+- Se retiró el botón de período `1d`, que no aplicaba un rango válido.
+- La antigüedad de datos se calcula en ruedas hábiles de EE.UU., descontando feriados de cierre de NYSE. No se modelan cierres anticipados.
+- La tabla Estadísticos quedó reducida a seis filas: Retorno total, Rendimiento anual, Volatilidad negativa anual, Máxima caída del rango, Distancia hasta máximo y Rendimiento / volatilidad negativa.
+- Se retiraron correlación, beta y negociación promedio de la tabla.
+- La fila Rendimiento / volatilidad negativa está destacada.
+- Distancia hasta máximo ahora expresa el retorno positivo necesario para recuperar el máximo del período: máximo / último valor − 1. Máxima caída conserva su definición de caída porcentual desde el pico.
+- Se retiraron Asignación y Negociado de la columna Δ. La columna se identifica como Δ = A − B; correlación/beta ya no aparecen en esta tabla.
+
+### Frecuencia óptima de rebalanceo
+- Se retiró el selector manual de periodicidad.
+- La Comparativa indica la frecuencia óptima calculada para la cartera SPY/QQQ/BRK, sus pesos y el rango que se está analizando.
+- Se evalúan 15 alternativas: sin rebalanceo, siete frecuencias periódicas, diario, semanal y seis umbrales de desvío.
+- Se utiliza una tolerancia absoluta de 0,02 puntos de puntaje; dentro de ese margen se prioriza la alternativa con menos rebalanceos.
+- Para períodos menores a un año o con menos de 20 ruedas, no se anuncia un óptimo. Se usa trimestral solo como trayectoria provisional de la cartera y se muestra que no hay muestra suficiente.
+- El test de la Comparativa usa el mismo criterio temporal para los eventos de rebalanceo del puntaje y de la serie de cartera.
+
+### Supuesto de costo operativo
+- Se quitó de la interfaz el selector de fricción y toda referencia visible al porcentaje y al costo monetario.
+- El supuesto se mantiene en el código de cálculo para que los costos sigan afectando la comparación entre reglas.
+- **Limitación importante:** la web actual es estática y ejecuta JavaScript en el navegador. Todo valor que intervenga en ese cálculo del lado del cliente puede inspeccionarse en el código descargado; quitarlo de la interfaz no lo vuelve secreto. Para confidencialidad real habría que trasladar el cálculo a un servicio del lado servidor, lo que requiere una arquitectura distinta y resolver cómo responder a rangos y pesos variables.
+
+### Dividendos y tamaño del caché
+- El caché guarda dividendos como pares dispersos `[índice relativo, importe]`, en vez de una serie diaria llena de ceros.
+- El cierre se conserva con cuatro decimales.
+- Se quitó el campo redundante de Adj Close cuando el cálculo neto por Close y Dividendos está disponible; el código de lectura conserva compatibilidad con cachés antiguos.
+- La tasa de reinversión permanece editable y persistente en la Comparativa.
+
+### Documentación
+- Se quitó del `README.md` el enlace público directo a Google Colab solicitado. El cuaderno permanece en el repositorio.
+- Este archivo registra el estado para poder retomar la tarea en otra sesión.
+
+## Archivos modificados en la rama
+
+- `actualizar.py`: reglas de cálculo, interfaz, caché compacto, antigüedad bursátil y metodología.
+- `tests/test_actualizar.py`: pruebas adaptadas y nuevas para caché disperso, períodos breves, recuperación hasta máximo, frecuencia automática y costo interno.
+- `README.md`: eliminado el enlace directo al cuaderno de Colab.
+- `AVANCE_IMPLEMENTACION.md`: esta bitácora.
+
+## Validaciones pendientes
+
+A la fecha de este registro **no se debe considerar el Bloque 1 cerrado**. Falta:
+1. Ejecutar `python -m unittest discover -s tests -v` en GitHub Actions y corregir los fallos.
+2. Regenerar `docs/index.html` desde `data/ultima_publicacion.json`.
+3. Comprobar compilación del JavaScript de la página regenerada.
+4. Verificar visualmente 1600×900 y 390×844, incluyendo ausencia de errores de consola.
+5. Contrastar el cálculo de frecuencia y sus resultados con una réplica independiente sobre el caché vigente.
+6. Verificar que el Pull Request tenga las comprobaciones en verde antes de integrar.
+
+No se verificaron en esta rama la extracción en vivo de proveedores, los flujos diarios de Actions, Safari/Firefox ni las solapas Privados y Resultados BRK.
+
+## Continuación recomendada
+
+1. Leer esta bitácora y comparar `codex/bloque-1-integridad-20261130` con `main`.
+2. Completar las pruebas antes de abrir o actualizar el Pull Request.
+3. No reemplazar el historial diario de `data/ultima_publicacion.json`; la publicación de interfaz debe usar `--build-from-cache`.
+4. No fusionar cambios hasta tener pruebas y regeneración en verde.
+5. Después del Bloque 1, seguir con los bloques 2 a 5 del entregable de auditoría.
+
+## Decisiones vigentes del usuario
+
+- No mostrar controles ni cifras de fricción/costo operativo en la herramienta pública.
+- El período de rebalanceo no es seleccionable: se informa automáticamente el mejor período para rango y pesos activos.
+- La tabla Estadísticos debe ser compacta; mantener la fila Rendimiento / volatilidad negativa como indicador central y eliminar correlación, beta y negociación promedio.
+- Eliminar la referencia directa al enlace de Google Colab del README.
