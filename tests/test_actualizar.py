@@ -1351,7 +1351,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_distancia_hasta_maximo_es_retorno_necesario_para_recuperar(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function stats(keys,a,b,ref){")
+        inicio = source.index("function stats(keys,a,b){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1370,7 +1370,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_estadisticos_no_anualizan_muestras_cortas_ni_miden_riesgo_con_menos_de_20_ruedas(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function stats(keys,a,b,ref){")
+        inicio = source.index("function stats(keys,a,b){")
         fin = source.index("\nconst OPT_BASE=", inicio)
         funcion = source[inicio:fin]
         soporte = (
