@@ -1852,7 +1852,10 @@ function stats(keys,a,b,ref){
   if(!anclas.length)return null;
   const a2=Math.max(a,...anclas.map(x=>x.o.s));
   if(b-a2<1)return null;
-  keys.forEach((k,i)=>{res[k]=metricasSerie(S[i],a,b);});
+  keys.forEach((k,i)=>{
+    const desde=['CG','OPT'].includes(k)?Math.max(a,S[i]?S[i].s:b):a2;
+    res[k]=metricasSerie(S[i],desde,b);
+  });
   const dias=(TS[b]-TS[a2])/864e5;
   return {a2,res,dias,n:b-a2,start:a,end:b};
 }
