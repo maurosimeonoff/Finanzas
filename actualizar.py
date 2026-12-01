@@ -22,7 +22,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
 # Datos:    sin valores estáticos de respaldo: si una fuente falla se informa cuál y por qué (nunca inventar ni aproximar con otra fuente).
-#           SPY: archivo diario de State Street; QQQ: endpoint oficial de holdings usado por Portfolio/Export data (CSV y Chrome como respaldo); BRK: CNBC (se reabre la
+#           SPY: archivo diario de State Street; QQQ: página oficial About, clic en See all holdings y captura de la respuesta completa (CSV/Chrome como respaldo); BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
@@ -35,7 +35,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retornos, riesgos, correlación y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
-#           Botones: Establecer (guarda en el navegador), Portafolio (SPY+QQQ+BRK+Cartera global, Δ vs SPY), Vacío (solo el par del Δ).
+#           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
 #           (parámetro Otro_activo). Sin recorte de historia para los activos del catálogo. El selector y la comparativa guardan su estado con "Establecer".
 # Interfaz: navegación de cinco pantallas: Cartera, Comparativa, Metodología, Privados y Resultados BRK. Gráficos de cartera sin zoom; la comparativa ajusta su rango temporal.
