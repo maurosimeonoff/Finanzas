@@ -1668,7 +1668,6 @@ let tab=1,cmpOK=false,C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',d
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d)=>{
-  if(k==='cor'||k==='beta')return '#a5b4bc';
   const visible=Number(delta.toFixed(d))*DIRECCION_DELTA[k];
   return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#a5b4bc';
 };
