@@ -1289,6 +1289,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="fee"', source)
         self.assertNotIn('id="rebalance"', source)
         self.assertNotIn('data-period="1d"', source)
+        self.assertIn("delete C.fee;delete C.rebalance;delete C.drift", source)
         self.assertIn('id="rebalanceInfo"', source)
         self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
