@@ -1192,7 +1192,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         valores = json.loads(resultado.stdout)
         self.assertLess(valores["diario"], valores["nunca"])
         self.assertIn("const COSTO_OPERATIVO=0.1815", source)
-        for texto in ("id=\\"fee\\"", "id=\\"rebalance\\"", "Fricción total", "C.fee", "transactionCostInitialPct"):
+        for texto in ('id="fee"', 'id="rebalance"', "Fricción total", "C.fee", "transactionCostInitialPct"):
             self.assertNotIn(texto, source)
 
 
@@ -1257,7 +1257,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Correlación vs. '+nmK(ref)", source)
         self.assertNotIn("Beta vs. '+nmK(ref)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
-        self.assertIn("class=\\"fila-clave\\"", source)
+        self.assertIn('class="fila-clave"', source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1276,7 +1276,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="fee"', source)
         self.assertNotIn('id="rebalance"', source)
         self.assertNotIn('data-period="1d"', source)
-        self.assertIn("id=\\"rebalanceInfo\\"", source)
+        self.assertIn('id="rebalanceInfo"', source)
         self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
 
@@ -1312,7 +1312,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function correspondeRebalanceo(", source)
         self.assertIn("function evaluarFrecuenciasOptimas(", source)
         self.assertIn("function inicioComun(", source)
-        self.assertIn("id=\\"rebalanceInfo\\"", source)
+        self.assertIn('id="rebalanceInfo"', source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertNotIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
