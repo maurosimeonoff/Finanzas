@@ -1303,9 +1303,9 @@ HTML_T = r'''
 .cmp>div{padding:9px 10px;border-radius:12px;border-color:#2c4354;background:linear-gradient(150deg,#14232e,#101c26);box-shadow:0 9px 24px rgba(0,0,0,.16)}
 .cmp>div:first-child>h2{font-size:14px;letter-spacing:.07em;color:#d2dde5!important}
 #ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
+#ct th:first-child,#ct td:first-child{width:34%}
 #ct tr.metric-target td{font-weight:850!important;background:rgba(229,185,64,.10);border-top:1px solid rgba(229,185,64,.6);border-bottom:1px solid rgba(229,185,64,.6)}
-#ct tr.metric-target td:first-child{color:#ffe4a3}
-#ct tr.metric-target td{font-weight:850!important}
+#ct tr.metric-target td:first-child{color:#ffe4a3;font-weight:600!important;white-space:nowrap;font-size:11px!important;letter-spacing:-.25px}
 #ct th:not(:first-child){text-align:center}
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
 
@@ -1673,14 +1673,11 @@ function elegirFrecuenciaOptima(W,returns,days,first){
     {kind:'months',months:3,label:'Trimestral'},
     {kind:'months',months:2,label:'Bimensual'},
     {kind:'months',months:1,label:'Mensual'},
-    {kind:'weekly',label:'Semanal'},
-    {kind:'daily',label:'Diario'},
     {kind:'drift',drift:20,label:'Desvío 20%'},
     {kind:'drift',drift:15,label:'Desvío 15%'},
     {kind:'drift',drift:10,label:'Desvío 10%'},
     {kind:'drift',drift:7.5,label:'Desvío 7.5%'},
-    {kind:'drift',drift:5,label:'Desvío 5%'},
-    {kind:'drift',drift:2,label:'Desvío 2%'}
+    {kind:'drift',drift:5,label:'Desvío 5%'}
   ];
   let mejor=null;
   for(const plan of candidatos){
@@ -1697,7 +1694,8 @@ function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   const hasta=Number.isInteger(cb)&&cb>s?Math.min(cb,N-1):N-1;
   if(hasta<=s){REBALANCE_PLAN={kind:'none',label:'Sin muestra suficiente'};return null;}
   const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
-  const window=ventanaOptimizacion(s,hasta,A),calibrar=!!window&&!window.short;
+  const activosOpt=['SPY','QQQ','BRK-A'].concat(C.x&&!['SPY','QQQ','BRK-A'].includes(C.x)?[C.x]:[]);
+  const window=ventanaOptimizacion(inicio,hasta,activosOpt.map(ser)),calibrar=!!window&&!window.short;
   const trainFirst=calibrar?window.first:s,trainLast=calibrar?window.trainLast:hasta;
   const validationFirst=calibrar?window.trainLast:s;
   const returns=A.map(o=>{const r=[];for(let i=trainFirst+1;i<=trainLast;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
@@ -1821,8 +1819,8 @@ function selK(){
   OB.forEach(k=>{if(a.includes(k))C.chk[k]=1;});return a;}
 function metricasSerie(o,inicio,fin){
   if(!o||o.s>fin)return null;
-  let desde=Math.max(inicio,o.s);
-  while(desde<=fin&&!(Number.isFinite(o.p[desde])&&o.p[desde]>0))desde++;
+  const desde=Math.max(inicio,o.s);
+  if(desde>fin||!(Number.isFinite(o.p[desde])&&o.p[desde]>0))return null;
   if(fin-desde<1)return null;
   const p=o.p,r=[];
   for(let i=desde+1;i<=fin;i++){
@@ -1847,17 +1845,11 @@ function metricasSerie(o,inicio,fin){
 function stats(keys,a,b,ref,anchors){
 
   const S=keys.map(get),res={};
-  const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<b&&Number.isFinite(x.o.p[b]));
-  const activosBase=(anchors||keys.filter(k=>!['CG','OPT'].includes(k)))
-    .map(k=>({k,o:get(k)})).filter(x=>x.o&&x.o.s<b&&Number.isFinite(x.o.p[b]));
-  const anclas=activosBase.length?activosBase:disponibles;
-  if(!anclas.length)return null;
-  const a2=Math.max(a,...anclas.map(x=>x.o.s));
+  const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<=b&&Number.isFinite(x.o.p[b])&&x.o.p[b]>0);
+  if(!disponibles.length)return null;
+  const a2=Math.max(a,...disponibles.map(x=>x.o.s));
   if(b-a2<1)return null;
-  keys.forEach((k,i)=>{
-    const desde=Math.max(a2,S[i]?S[i].s:b);
-    res[k]=metricasSerie(S[i],desde,b);
-  });
+  keys.forEach((k,i)=>{res[k]=metricasSerie(S[i],a2,b);});
   const dias=(TS[b]-TS[a2])/864e5;
   return {a2,res,dias,n:b-a2,start:a,end:b};
 }
@@ -2008,7 +2000,7 @@ function renderEstadisticos(result,st){
     tipo,tipo==='OPT'&&(!result||result.short)?null:repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0))
   ]));
   const nombres={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
-  let html='<thead><tr><th>Activo / métrica</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+'<th>Δ</th></tr></thead><tbody>';
+  let html='<thead><tr><th>Variable</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+'<th>Δ</th></tr></thead><tbody>';
   for(const activo of activos){
     const nombre=OPT_LABELS[activo]||(activo===C.x?'Otro · '+activo:nmK(activo));
     const valores=columnas.map(tipo=>pesos[tipo]===null?'-':(pesos[tipo][activos.indexOf(activo)]||0)+'%');
@@ -2222,8 +2214,8 @@ function drawC(){
   const resultado=resultadoOptimizacion(),keys=selK(),ref=C.dB;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('lg').checked=lgx;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
-  if(keys.length<2||!get(ref)||!get(C.dA)){
-    $('cs').innerHTML='<span class="w">Faltan datos para comparar los activos seleccionados.</span>';
+  if(!keys.length){
+    $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const columnasStats=['OPT','CG','SPY','QQQ','BRK-A'];
@@ -2234,7 +2226,8 @@ function drawC(){
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
-  $('cs').textContent='Rango analizado: '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
+  const tipoRango=resultado&&!resultado.short?'Evaluación fuera de muestra':'Rango descriptivo (sin prueba 70/30)';
+  $('cs').textContent=tipoRango+': '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
   renderEstadisticos(resultado,st);
   const faltanDividendos=[...new Set(['SPY','QQQ','BRK-A',...keys.filter(k=>!['CG','OPT'].includes(k))].filter(t=>!PX.a[t]||!Array.isArray(PX.a[t].c)||!Array.isArray(PX.a[t].d)))];
   const notaDividendos=faltanDividendos.length
@@ -2250,10 +2243,8 @@ function drawC(){
   keys.forEach(k=>{
     const o=get(k),y=new Array(N).fill(null);
     if(!o){ys.push(y);return;}
-    let inicioSerie=Math.max(a2,o.s);
-    while(inicioSerie<=cb&&!(Number.isFinite(o.p[inicioSerie])&&o.p[inicioSerie]>0))inicioSerie++;
-    if(inicioSerie>cb){ys.push(y);return;}
-    const b0=o.p[inicioSerie];
+    const inicioSerie=o.s,b0=o.p[a2];
+    if(inicioSerie>a2||!(Number.isFinite(b0)&&b0>0)){ys.push(y);return;}
     for(let i=inicioSerie;i<N;i++){
       const actual=o.p[i];if(!(Number.isFinite(actual)&&actual>0)){y[i]=null;continue;}
       const valor=lgx?100*actual/b0:(actual/b0-1)*100;y[i]=valor;
@@ -2261,6 +2252,8 @@ function drawC(){
     }
     ys.push(y);
   });
+  const baseNivel=lgx?100:0;
+  if(Number.isFinite(lo)&&Number.isFinite(hi)){lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);}
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(lo/1.04),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],name:nmK(k),type:'scatter',mode:'lines',connectgaps:false,
@@ -2277,7 +2270,11 @@ function drawC(){
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:lgx?'':'%',
       tickformat:',.0f',title:{text:lgx?'Valor de 100 invertidos':'Retorno total acumulado (%)',font:{size:12}},
       gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
-    }
+    },
+    shapes:[
+      {type:'line',xref:'x',yref:'paper',x0:PX.f[a2],x1:PX.f[a2],y0:0,y1:1,line:{color:'#ff8585',width:1.5,dash:'dot'}},
+      {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8798a5',width:1,dash:'dot'}}
+    ]
   });
   const version=++chartRenderVersion;busy=true;
   chartRenderQueue=chartRenderQueue.catch(()=>{}).then(()=>{
@@ -2631,8 +2628,8 @@ def renderizar_payload(payload):
 
 def metodologia_comparativa():
     return ("<ul><li><b>Precios y dividendos:</b> la comparativa usa precios de cierre ajustados por splits. Para cada fecha ex-dividendo suma el 65% de la distribución bruta por acción y reinvierte ese importe en el mismo activo; el 35% restante es una retención efectiva asumida, no una afirmación sobre la carga fiscal de cada inversor. Si el caché aún no contiene Close y Dividends, la vista conserva el retorno total bruto de Adj Close y lo advierte expresamente.</li>"
-        "<li><b>Optimización y validación:</b> cada rango se divide cronológicamente en 70% para entrenamiento y 30% para validación. Se requieren al menos 2 años de entrenamiento y 6 meses de validación. Pesos y frecuencia se eligen exclusivamente en entrenamiento; la cartera y el óptimo se evalúan en el tramo posterior, sin reajustar. Con menos de 3 años de entrenamiento o 1 año de validación, el resultado se marca como muestra corta y debe interpretarse con cautela.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades diarias, semanales, mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío. La selección es histórica y dentro de muestra; no predice la frecuencia futura y puede sobreajustarse.</li>"
+        "<li><b>Optimización y validación:</b> cada rango se divide cronológicamente en 70% para entrenamiento y 30% para validación. Se requieren al menos 2 años de entrenamiento y 6 meses de validación. Pesos y frecuencia se eligen exclusivamente en entrenamiento; Óptimo y Cartera comparten el mismo corte y se evalúan después, sin reajustar. Las cinco series de la tabla se miden en ese mismo tramo de prueba, y el Histórico reindexa todas a 100 en la fecha de corte. Con menos de 2 años de entrenamiento o 6 meses de validación, Óptimo no está disponible y las métricas restantes son descriptivas del rango elegido, no resultados fuera de muestra. Con menos de 3 años de entrenamiento o 1 año de validación, el resultado se marca como muestra corta y debe interpretarse con cautela.</li>"
+        "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío del 5%, 7.5%, 10%, 15% y 20%; se excluyen las reglas diarias y semanales. La selección es histórica y dentro de muestra; no predice la frecuencia futura y puede sobreajustarse.</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo requieren al menos dos rendimientos diarios; volatilidad negativa requiere 20. Con muestras menores, la métrica se muestra como «-» y no como 0%. El retorno total sigue disponible con una sola rueda. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Cada activo usa su historial disponible dentro del rango; la diferencia Δ se calcula sobre el período común entre ambos activos.</li>"
         "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por rendimiento anual / volatilidad negativa anualizada. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
