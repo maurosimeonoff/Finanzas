@@ -1985,7 +1985,7 @@ function initC(){
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   $('cch').style.height='0px';
   ca=0;cb=N-1;const k0=selK();ca=inicioComun(k0);
-  if(C.period==='custom'&&C.from&&C.to){const r=idx(C.from,C.to);ca=Math.max(r[0],...k0.map(k=>get(k).s));cb=Math.min(r[1],N-1);if(cb-ca<1)C.period='all';}
+  if(C.period==='custom'&&C.from&&C.to){const r=idx(C.from,C.to);ca=Math.max(r[0],inicioComun(k0));cb=Math.min(r[1],N-1);if(cb-ca<1)C.period='all';}
   if(C.period==='custom'){C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();}else aplicarPeriodo(C.period,false);
   drawC();
 }
