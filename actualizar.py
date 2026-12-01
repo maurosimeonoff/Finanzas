@@ -1241,7 +1241,7 @@ HTML_T = r'''
 #allocTable th:first-child,#allocTable td:first-child{width:15%;text-align:left;white-space:normal}
 #allocTable th:not(:first-child),#allocTable td:not(:first-child){text-align:center}
 #allocTable th,#allocTable td{padding:3px 2px!important;font-size:10.8px!important}
-#allocNote{flex:0 0 auto;font-size:9.8px;line-height:1.22;max-height:34px;overflow:hidden;margin:1px 0 4px;color:var(--t3)}
+#allocNote{flex:0 0 auto;font-size:9.8px;line-height:1.22;max-height:48px;overflow:hidden;margin:1px 0 4px;color:var(--t3)}
 #ct{flex:0 0 auto}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 4px!important}
 #ct{table-layout:fixed}#ct th:first-child,#ct td:first-child{width:40%;white-space:normal;text-align:left;overflow-wrap:anywhere}#ct th:not(:first-child){text-align:center}
@@ -1844,7 +1844,7 @@ function renderComposicion(result,fin){
   });
   tabla.innerHTML=html+'</tbody>';
   const detalle=result.keys.map((k,i)=>({name:OPT_LABELS[k]||(k===C.x?'Otro · '+k:k),weight:columnas[0].weights[i]})).filter(x=>x.weight>0).map(x=>x.name+' '+x.weight+'%').join(' · ');
-  nota.textContent='Óptimo histórico ('+fd(result.first)+' a '+fd(fin)+'): '+detalle+'. Maximiza Rendimiento anual / Volatilidad negativa anualizada dentro del período seleccionado, con costos operativos internos y rebalanceo óptimo. Es un resultado dentro de muestra, no una proyección.';
+  nota.textContent='Óptimo histórico ('+fd(result.first)+' a '+fd(fin)+'): '+detalle+'. Maximiza Rendimiento anual / Volatilidad negativa anualizada para esta ventana; aplica costos operativos internos y rebalanceo óptimo. Es una estimación dentro de muestra.';
 }
 function drawMarkowitz(a,b){
   const result=markowitz(a,b);
