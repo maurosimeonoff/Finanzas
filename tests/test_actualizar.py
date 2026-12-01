@@ -1393,7 +1393,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         fm_inicio = source.index("function fm(")
         fm_fin = source.index("\nfunction selK", fm_inicio)
         fm = source[fm_inicio:fm_fin]
-        formatted = subprocess.run(["node", "-e", fm + ";console.log(JSON.stringify([fm(NaN,0,'%'),fm(null,0,'%'),fm(0,0,'%')]));"], capture_output=True, text=True, check=True)
+        formatted = subprocess.run(["node", "-e", "const fmtN=(v,d)=>String(v);"+fm + ";console.log(JSON.stringify([fm(NaN,0,'%'),fm(null,0,'%'),fm(0,0,'%')]));"], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
         self.assertNotIn("'n/d'", source)
         self.assertIn("pesos[tipo]===null?'-':", source)
