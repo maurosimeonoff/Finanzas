@@ -1940,13 +1940,13 @@ function initC(){
   drawC();
 }
 function fechaDMYtoISO(valor){
-  const m=/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(String(valor||'').trim());if(!m)return null;
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(valor||'').trim());if(!m)return null;
   const d=Number(m[1]),mes=Number(m[2]),anio=Number(m[3]),fecha=new Date(Date.UTC(anio,mes-1,d));
   if(fecha.getUTCFullYear()!==anio||fecha.getUTCMonth()!==mes-1||fecha.getUTCDate()!==d)return null;
   return String(anio).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
 function fechaISOtoDMY(valor){
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(valor||'')))return '';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(valor||'')))return '';
   const [anio,mes,dia]=valor.split('-');return dia+'/'+mes+'/'+anio;
 }
 function syncPeriodControls(){
