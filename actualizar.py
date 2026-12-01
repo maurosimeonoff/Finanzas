@@ -344,12 +344,12 @@ async def qqq_web(nav):
             hits.append(_tabla_qqq_oficial(await r.json()))
         except Exception as e:
             errores.append(f"holdings oficial: {type(e).__name__}: {e}")
-    pg.on("response", on_resp)
     try:
         await pg.goto(LANDINGS[0], wait_until="domcontentloaded", timeout=45000)
         boton = pg.get_by_text(re.compile(r"^See all holdings$", re.I)).last
         try:
             await boton.scroll_into_view_if_needed(timeout=10000)
+            pg.on("response", on_resp)  # escuchar únicamente las respuestas posteriores al clic
             await boton.click(timeout=15000)
         except Exception as e:
             raise RuntimeError(f"No se pudo abrir 'See all holdings' en Invesco: {type(e).__name__}: {e}") from e
@@ -594,6 +594,10 @@ def qqq_selenium():  # último respaldo: navegador real y clic en See all holdin
              "//*[self::button or self::a][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'see all holdings')]")
              if el.is_displayed()), None))
         d.execute_script("arguments[0].scrollIntoView({block:'center'});", boton)
+        try:
+            d.get_log("performance")  # descartar la respuesta inicial del top 10
+        except Exception:
+            pass
         boton.click()
         time.sleep(3)
         pendientes = {}

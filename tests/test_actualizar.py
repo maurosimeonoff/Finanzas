@@ -495,6 +495,9 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn("await boton.click(timeout=15000)", source)
         self.assertIn("boton.click()", source)
         self.assertIn("totalNumberOfHoldings", source)
+        self.assertLess(source.index('await pg.goto(LANDINGS[0]'), source.index('pg.on("response", on_resp)'))
+        self.assertLess(source.index('pg.on("response", on_resp)'), source.index('await boton.click(timeout=15000)'))
+        self.assertIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
 
 class CNBCWebTests(unittest.TestCase):
     def test_recarga_hasta_capturar_la_tabla_completa_en_el_mismo_contexto(self):
@@ -1391,6 +1394,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
         self.assertIn('cron: "0 21 * * 1-5"', workflow)
         self.assertIn('cron: "30 23 * * 1-5"', workflow)
+        self.assertIn('EVENT_SCHEDULE: ${{ github.event.schedule || \'\' }}', workflow)
+        self.assertIn('time(18, 0)', workflow)
+        self.assertIn('re.match(r"', workflow)
+        self.assertIn('salida.write(f"skip=', workflow)
+        self.assertIn("steps.gate.outputs.skip != 'true'", workflow)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
