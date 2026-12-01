@@ -1394,7 +1394,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("github.event_name == 'schedule'", workflow)
         self.assertIn("github.event.schedule == '30 23 * * 1-5'", workflow)
         self.assertIn("America/Argentina/Buenos_Aires", workflow)
-        self.assertIn("meta", workflow)
+        self.assertIn('datetime.strptime(consulta[:10], "%d/%m/%Y")', workflow)
+        self.assertIn("fecha_publicada == hoy", workflow)
         self.assertIn("steps.refresh_guard.outputs.skip != 'true'", workflow)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
