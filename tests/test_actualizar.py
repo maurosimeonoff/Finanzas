@@ -1508,7 +1508,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["todosConOtro"], 500)
         self.assertEqual(valores["cb"], 6199)
 
-    def test_comparativa_conserva_historia_base_y_mide_cartera_en_validacion(self):
+    def test_comparativa_mide_todas_las_series_sobre_el_inicio_comun_de_validacion(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
         fin = source.index("\nconst OPT_BASE=", inicio)
@@ -1525,18 +1525,22 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["a2"], 5)
-        self.assertEqual(valores["spy"], 5)
-        self.assertEqual(valores["cg"], 40)
+        self.assertEqual(valores["a2"], 45)
+        self.assertEqual(valores["spy"], 45)
+        self.assertEqual(valores["cg"], 45)
         self.assertEqual(valores["opt"], 45)
         self.assertTrue(all(math.isfinite(valores[k]) for k in ("spyTot","cgTot","optTot")))
+        cart = source[source.index("function cart(){"):source.index("function resultadoOptimizacion")]
+        self.assertIn("ventanaOptimizacion(inicio,hasta,activosOpt.map(ser))", cart)
         self.assertNotEqual(valores["spyTot"], valores["cgTot"])
         self.assertNotEqual(valores["cgTot"], valores["optTot"])
         draw_inicio = source.index("function drawC(){")
         draw_fin = source.index("\nfunction animarCartera", draw_inicio)
         draw = source[draw_inicio:draw_fin]
-        self.assertIn("let inicioSerie=Math.max(a2,o.s)", draw)
-        self.assertNotIn("ca=a2;", draw)
+        self.assertIn("const inicioSerie=o.s,b0=o.p[a2]", draw)
+        self.assertIn("x0:PX.f[a2],x1:PX.f[a2]", draw)
+        self.assertIn("y0:baseNivel,y1:baseNivel", draw)
+        self.assertNotIn("let inicioSerie=Math.max(a2,o.s)", draw)
 
     def test_todas_las_combinaciones_de_activos_y_delta_actualizan_estadisticos(self):
         source = open(app.__file__, encoding="utf-8").read()
