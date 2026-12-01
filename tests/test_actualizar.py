@@ -77,9 +77,9 @@ class PreciosTests(unittest.TestCase):
 
         self.assertTrue(fake.kwargs["actions"])
         self.assertEqual(len(precios["a"]["SPY"]["c"]), 60)
-        self.assertEqual(len(precios["a"]["SPY"]["d"]), 60)
+        self.assertEqual(precios["a"]["SPY"]["d"], [[40, 1.25]])
+        self.assertNotIn("v", precios["a"]["SPY"])
         self.assertAlmostEqual(precios["a"]["SPY"]["c"][40], 100)
-        self.assertAlmostEqual(precios["a"]["SPY"]["d"][40], 1.25)
 
 
 class ProcesamientoSpyTests(unittest.TestCase):
@@ -1108,13 +1108,25 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(math.isclose(precios[1], 106.5, rel_tol=1e-12))
         self.assertTrue(math.isclose(precios[2], 117.15, rel_tol=1e-12))
 
+    def _contexto_rebalanceo_js(self):
+        return (
+            "const COSTO_OPERATIVO=0.1815,MO=[1,1,2],YM=[24300,24300,24301],WK=[1,1,2];"
+            "function correspondeRebalanceo(plan,indice,desvio,pesosObjetivo){"
+            "if(plan.kind==='daily')return true;"
+            "if(plan.kind==='weekly')return WK.length>indice&&WK[indice]!==WK[indice-1];"
+            "if(plan.kind==='months'){const n=Math.max(1,Number(plan.months)||1);"
+            "return YM.length>indice?Math.floor(YM[indice]/n)!==Math.floor(YM[indice-1]/n):(n===1&&MO[indice]!==MO[indice-1]);}"
+            "if(plan.kind==='drift'){const v=desvio.reduce((s,x,k)=>s+Math.abs(x-pesosObjetivo[k]),0)/2;"
+            "return v+1e-12>=Math.max(.5,Number(plan.drift)||5)/100;}return false;}"
+        )
+
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
-            "const C={fee:.1815},MO=[1,1,2],YM=[24300,24300,24301],WK=[1,1,2];"
+            self._contexto_rebalanceo_js()
             + funcion
             + "\nconst r=[[.10,.10],[0,0]],d=365.25;"
             + "const none=metricOpt([.5,.5],r,d,0,{kind:'none'});"
@@ -1150,35 +1162,27 @@ class CacheYRiesgoTests(unittest.TestCase):
         ))
         self.assertNotIn("vol:", funcion)
 
-    def test_friccion_se_aplica_a_compras_y_ventas_y_afecta_el_optimo(self):
+    def test_costo_interno_afecta_calculo_sin_exponerse_en_interfaz(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
-            "let C={fee:0},MO=[1,1,2],YM=[24300,24300,24301],WK=[1,1,2];"
+            self._contexto_rebalanceo_js().replace("COSTO_OPERATIVO=0.1815", "COSTO_OPERATIVO=5")
             + metric
             + "\nconst r=[[.10,.10],[0,0]],d=365.25;"
-            + "const sin=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
-            + "const sinRebalanceo=metricOpt([.5,.5],r,d,0,{kind:'none'});"
-            + "C.fee=5;"
-            + "const alta=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
-            + "const sinRebalanceoAlta=metricOpt([.5,.5],r,d,0,{kind:'none'});"
-            + "console.log(JSON.stringify({sin:sin,alta:alta,sinRebalanceo:sinRebalanceo,sinRebalanceoAlta:sinRebalanceoAlta}));"
+            + "const diario=metricOpt([.5,.5],r,d,0,{kind:'daily'});"
+            + "const nunca=metricOpt([.5,.5],r,d,0,{kind:'none'});"
+            + "console.log(JSON.stringify({diario:diario.cagr,nunca:nunca.cagr}));"
         )
         resultado = subprocess.run(
             ["node", "-e", script], capture_output=True, text=True, check=True
         )
         valores = json.loads(resultado.stdout)
-        self.assertLess(valores["alta"]["cagr"], valores["sin"]["cagr"])
-        self.assertGreater(valores["alta"]["transactionCostInitialPct"], 0)
-        self.assertGreater(valores["alta"]["grossTradedInitial"], 0)
-        self.assertEqual(valores["sinRebalanceoAlta"]["transactionCostInitialPct"], 0)
-        self.assertTrue(math.isclose(
-            valores["sinRebalanceoAlta"]["cagr"],
-            valores["sinRebalanceo"]["cagr"],
-            rel_tol=1e-12,
-        ))
+        self.assertLess(valores["diario"], valores["nunca"])
+        self.assertIn("const COSTO_OPERATIVO=0.1815", source)
+        for texto in ("id=\\"fee\\"", "id=\\"rebalance\\"", "Fricción total", "C.fee", "transactionCostInitialPct"):
+            self.assertNotIn(texto, source)
 
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
@@ -1237,23 +1241,31 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="deltaHint"', source)
         self.assertNotIn(".delta-help", source)
         self.assertNotIn(".delta-note", source)
-        self.assertIn("Δ '+nmK(C.dA)+' − '+nmK(C.dB)", source)
-        self.assertIn("Correlación vs. '+nmK(ref)", source)
-        self.assertIn("Beta vs. '+nmK(ref)", source)
+        self.assertIn("Δ = A − B; A: '+nmK(C.dA)", source)
+        self.assertIn("Distancia hasta máximo", source)
+        self.assertNotIn("Correlación vs. '+nmK(ref)", source)
+        self.assertNotIn("Beta vs. '+nmK(ref)", source)
+        self.assertNotIn("Negociado promedio 60 ruedas", source)
+        self.assertIn("class=\\"fila-clave\\"", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
     def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
         source = open(app.__file__, encoding="utf-8").read()
-        for periodo in ("1d", "1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
+        for periodo in ("1w", "1m", "3m", "6m", "ytd", "1y", "3y", "5y", "10y", "all"):
             self.assertIn('data-period="'+periodo+'"', source)
         self.assertIn("function aplicarPeriodo(periodo,redraw=true){", source)
         self.assertIn("if(periodo==='all')", source)
         self.assertIn("lgx=!!sv.lgx", source)
-        self.assertIn("Object.assign({},C,{lgx:lgx,fee:C.fee})", source)
+        self.assertIn("Object.assign({},C,{lgx:lgx,retencion:C.retencion})", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
-        self.assertIn("fee:.1815", source)
+        self.assertIn("retencion:65", source)
+        self.assertIn('id="retencion"', source)
+        self.assertNotIn('id="fee"', source)
+        self.assertNotIn('id="rebalance"', source)
+        self.assertNotIn('data-period="1d"', source)
+        self.assertIn("id=\\"rebalanceInfo\\"", source)
         self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
 
@@ -1283,26 +1295,72 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('id="restore"', source)
         self.assertIn("turnover=v.reduce", source)
         self.assertIn("animarCartera();", source)
-        self.assertIn("function cart(){  // rebalanceo mensual configurable", source)
-        self.assertIn("vmTeorico", source)
+        self.assertIn("function cart(){", source)
         self.assertIn("stats(keys,ca,cb,ref)", source)
-        self.assertIn("oninput=actualizarFriccion", source)
-        self.assertIn("transactionCostInitialPct", source)
+        self.assertIn("const COSTO_OPERATIVO=0.1815", source)
+        self.assertIn("function correspondeRebalanceo(", source)
+        self.assertIn("function evaluarFrecuenciasOptimas(", source)
+        self.assertIn("function inicioComun(", source)
+        self.assertIn("id=\\"rebalanceInfo\\"", source)
+        self.assertNotIn("oninput=actualizarFriccion", source)
+        self.assertNotIn("transactionCostInitialPct", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
-        self.assertIn("la cartera global rebalancea mensualmente cuando se selecciona esa periodicidad", source)
-        self.assertIn("Correlación y beta se calculan contra el segundo activo elegido", source)
+        self.assertIn("se calcula la frecuencia que maximiza rendimiento anual", source)
+        self.assertIn("Distancia hasta máximo", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertIn("Equiponderado',Array(result.keys.length).fill(1/result.keys.length),'#B79CED'", source)
         self.assertIn("Retorno anual", source)
         self.assertIn("Bimensual", source)
         self.assertIn("Cuatrimestral", source)
         self.assertIn("Rendimiento/Volatilidad negativa", source)
-        self.assertIn('data-period="1d">1d', source)
+        self.assertNotIn('data-period="1d"', source)
         self.assertNotIn("Caída desde el máximo del rango (%)", source)
 
 
+    def test_distancia_hasta_maximo_es_retorno_necesario_para_recuperar(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            "const prices={SPY:[100,120,100],QQQ:[100,120,100]};"
+            "const TS=[Date.UTC(2020,0,1),Date.UTC(2021,0,1),Date.UTC(2022,0,1)];"
+            "const get=k=>({s:0,p:prices[k]});const w={S:60,Q:25,B:15};const PX={m:{}};"
+            + funcion
+            + ";console.log(JSON.stringify(stats(['SPY','QQQ'],0,2,'SPY').res));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(math.isclose(valores["SPY"]["dist"], 20.0, abs_tol=1e-9))
+        self.assertTrue(math.isclose(valores["SPY"]["mdd"], -16.6666666667, abs_tol=1e-8))
+
+    def test_antiguedad_bursatil_cuenta_solo_ruedas_y_feriados(self):
+        self.assertEqual(app.dias_habiles_eeuu("2026-11-25", "2026-11-30"), 2)
+        self.assertEqual(app.dias_habiles_eeuu("2026-11-27", "2026-11-29"), 0)
+        self.assertEqual(app.dias_habiles_eeuu("2026-11-25", "2026-11-25"), 0)
+
+    def test_seleccion_optima_toma_menos_operaciones_dentro_de_tolerancia(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function elegirFrecuenciaOptima(W,returns,days,first){")
+        fin = source.index("\nfunction cart(){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const PLANES_EVALUADOS=[];let MUESTRA_OPTIMA=true;"
+            "const PLANES=["
+            "{kind:'months',months:1,label:'Mensual',score:.73,rebalanceCount:12},"
+            "{kind:'months',months:12,label:'Anual',score:.72,rebalanceCount:1},"
+            "{kind:'none',label:'Sin rebalanceo',score:.70,rebalanceCount:0}];"
+            "function evaluarFrecuenciasOptimas(){return PLANES;}"
+            + funcion
+            + ";console.log(JSON.stringify(elegirFrecuenciaOptima([.6,.25,.15],[[.01,.02]],730,0)));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        elegido = json.loads(resultado.stdout)
+        self.assertEqual(elegido["label"], "Anual")
 if __name__ == "__main__":
     unittest.main()
