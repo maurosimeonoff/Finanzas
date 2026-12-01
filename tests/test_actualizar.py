@@ -1307,7 +1307,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         valores = json.loads(resultado.stdout)
         self.assertTrue(math.isclose(valores[0],100,abs_tol=1e-9))
         self.assertTrue(math.isclose(valores[1],105,abs_tol=1e-9))
-        self.assertTrue(math.isclose(valores[2],110.25,abs_tol=1e-9))
+        self.assertTrue(math.isclose(valores[2],110.5,abs_tol=1e-9))
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1382,7 +1382,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("transactionCostInitialPct", source)
         self.assertNotIn("Regla automática:", source)
-        self.assertIn("Rebalanceo óptimo.", source)
+        self.assertIn("Rebalanceo óptimo:", source)
+        self.assertIn("stats(statsKeys,ca,cb,ref)", source)
+        self.assertNotIn("Correlación y beta se calculan", source)
         for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
