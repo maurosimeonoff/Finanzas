@@ -1359,7 +1359,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         caidas = json.loads(resultado.stdout)
         self.assertEqual(caidas[1], 0)
-        self.assertEqual(caidas[2], -10)
+        self.assertTrue(math.isclose(caidas[2], -10.0, abs_tol=1e-12))
 
     def test_etiqueta_del_eje_log_no_muestra_cero_negativo_por_redondeo(self):
         source = open(app.__file__, encoding="utf-8").read()
