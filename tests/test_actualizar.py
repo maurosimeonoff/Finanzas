@@ -1331,7 +1331,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const base=['OPT','CG','SPY','QQQ','BRK-A'];", source)
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertNotIn("ESTADÍSTICOS", source)
-        self.assertIn("fmtSigned0(deltaMargen)+' pp'", source)
+        self.assertNotIn("' pp'", source)
         self.assertIn("+(da-db)+'%'", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
         self.assertIn("const points=[],units=20;", source)
