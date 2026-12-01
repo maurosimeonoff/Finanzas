@@ -2152,8 +2152,14 @@ function drawC(){
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
+  const alturaGrafico=id=>{
+    const panel=$(id).parentElement,cabecera=panel.querySelector('.chart-caption');
+    return Math.max(130,Math.floor(panel.clientHeight-cabecera.offsetHeight-8));
+  };
+  const alturaRetorno=alturaGrafico('cch'),alturaCaidas=alturaGrafico('cdd');
+  $('cch').style.height=alturaRetorno+'px';$('cdd').style.height=alturaCaidas+'px';
   const lay=Object.assign({},L0,{
-    dragmode:'pan',margin:{l:62,r:18,t:12,b:56},hovermode:'x unified',
+    height:alturaRetorno,dragmode:'pan',margin:{l:62,r:18,t:12,b:56},hovermode:'x unified',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,tickvals:lgx?tickvals:undefined,
@@ -2170,7 +2176,7 @@ function drawC(){
   });
   const minCaida=Math.min(0,...seriesCaidas.flatMap(serie=>serie.y.slice(a2,cb+1).filter(Number.isFinite)));
   const layCaidas=Object.assign({},L0,{
-    dragmode:'pan',margin:{l:62,r:18,t:4,b:30},hovermode:'x unified',
+    height:alturaCaidas,dragmode:'pan',margin:{l:62,r:18,t:4,b:30},hovermode:'x unified',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true,tickfont:{size:10}}),
     yaxis:{domain:[0,1],type:'linear',range:[Math.min(-1,minCaida*1.08),0],
       ticksuffix:'%',tickformat:',.1f',title:{text:'',font:{size:10}},
