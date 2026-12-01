@@ -1327,11 +1327,70 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_periodo_1d_usa_las_dos_ultimas_ruedas_y_periodos_se_anclan_al_ultimo_cierre(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
-        fin = source.index("\nfunction aplicarFechas", inicio)
+        fin = source.index("\\nfunction aplicarFechas", inicio)
         funcion = source[inicio:fin]
         self.assertIn("cb=N-1;", funcion)
-        self.assertIn("else if(periodo==='1d')ca=Math.max(N-2", funcion)
+        self.assertIn("periodo==='1d')ca=Math.max(0,N-2", funcion)
         self.assertIn("new Date(PX.f[N-1]+'T00:00:00Z')", funcion)
+        self.assertIn("const activosKeys=[...new Set([", funcion)
+        self.assertNotIn("selK()", funcion)
+        self.assertNotIn("if(cb-ca<1)return;", funcion)
+        self.assertIn("delete cache.CG;delete cache.OPT;delete cache.markowitz;", funcion)
+
+    def test_cambiar_1d_a_1s_refresca_desde_fechas_ancladas_al_ultimo_cierre(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function aplicarPeriodo(periodo,redraw=true){")
+        fin = source.index("\\nfunction aplicarFechas", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const N=40,PX={f:Array.from({length:N},(_,i)=>{const d=new Date(Date.UTC(2026,0,1+i));return d.toISOString().slice(0,10);})};"
+            "const OB=['CG','SPY','QQQ','BRK-A'],OPT_BASE=['SPY','QQQ','BRK-A'];"
+            "let ca=0,cb=N-1,cmpOK=true,redraws=[];"
+            "const C={chk:{CG:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'SPY',period:'all',from:'',to:''};"
+            "const cache={};const ser=k=>({s:0,p:Array(N).fill(100)});"
+            "const idx=(a,b)=>[PX.f.indexOf(a),PX.f.indexOf(b)];"
+            "const syncPeriodControls=()=>{};const drawC=()=>redraws.push({ca,cb,period:C.period,from:C.from,to:C.to});"
+            + funcion
+            + ";aplicarPeriodo('1d');aplicarPeriodo('1w');"
+            + "console.log(JSON.stringify({ca,cb,period:C.period,from:C.from,to:C.to,redraws}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["period"], "1w")
+        self.assertEqual(valores["cb"], 39)
+        self.assertEqual(valores["from"], valores["redraws"][-1]["from"])
+        self.assertEqual(len(valores["redraws"]), 2)
+        self.assertLess(valores["ca"], valores["cb"])
+        self.assertNotEqual(valores["redraws"][0]["from"], valores["redraws"][1]["from"])
+
+    def test_metricas_no_aplicables_se_muestran_como_guion_y_no_como_cero(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function stats(keys,a,b,ref){")
+        fin = source.index("\\nconst OPT_BASE=", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const prices={SPY:[100,101],QQQ:[100,99],'BRK-A':[100,100.5]};"
+            "const TS=[Date.UTC(2026,0,1),Date.UTC(2026,0,2)];"
+            "const get=k=>({s:0,p:prices[k]});"
+            "const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;"
+            "const sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
+            + funcion
+            + ";const corto=stats(['SPY','QQQ','BRK-A'],0,1,'SPY');console.log(JSON.stringify(corto.res));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertAlmostEqual(valores["SPY"]["tot"], 1.0, places=9)
+        for key in ("ann", "dsd", "mdd", "dist", "rr", "cor"):
+            self.assertIsNone(valores["SPY"][key])
+            self.assertIsNone(valores["QQQ"][key])
+        fm_inicio = source.index("function fm(")
+        fm_fin = source.index("\\nfunction selK", fm_inicio)
+        fm = source[fm_inicio:fm_fin]
+        formatted = subprocess.run(["node", "-e", fm + ";console.log(JSON.stringify([fm(NaN,0,'%'),fm(null,0,'%'),fm(0,0,'%')]));"], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(formatted.stdout), ["-","-","0%"])
+        self.assertNotIn("'n/d'", source)
+        self.assertIn("pesos[tipo]===null?'-':", source)
+        self.assertIn("da===null||db===null?'-':", source)
 
     def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
         source = open(app.__file__, encoding="utf-8").read()
