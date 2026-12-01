@@ -1321,6 +1321,8 @@ HTML_T = r'''
 .ctl input[type=number],.ctl select{font-size:14px;border-radius:8px}
 .ctl button{font-size:13px;font-weight:650;border-radius:8px;padding:6px 12px;transition:all .15s}
 .ctl button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.ctl button.preset-selected{border-color:var(--ac)!important;color:#ffe4a3!important;background:rgba(239,189,78,.16)!important;box-shadow:inset 0 0 0 1px rgba(239,189,78,.28),0 0 0 1px rgba(239,189,78,.08)!important}
+.ctl button.preset-selected.save-preset{opacity:1}
 .gr{display:grid;grid-template-columns:minmax(170px,.82fr) minmax(300px,1.45fr) minmax(230px,1fr);gap:9px;margin-top:10px;background:transparent;border:0;padding:0}
 .gr>div{min-width:0;padding:10px 10px 6px;border:1px solid #2b4152;border-radius:13px;background:linear-gradient(150deg,rgba(22,38,50,.98),rgba(14,26,36,.98));box-shadow:0 10px 26px rgba(0,0,0,.15);transition:border-color .18s,transform .18s,box-shadow .18s}
 .gr>div:hover{border-color:#476174;transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.22)}
@@ -1595,6 +1597,20 @@ function render(){
 }
 let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render);};
 function sync(){for(const k of ['S','Q','B']){$('r'+k).value=w[k];$('n'+k).value=w[k];}}
+const PRESET_IDS=['applyOpt','restore','spy100','qqq100','brk100','es'];
+const PRESET_KEY='cg_preset_activo_v1';
+const presetGuardado=LS.get(PRESET_KEY);
+let presetActivo=PRESET_IDS.includes(presetGuardado)?presetGuardado:'restore';
+function marcarPreset(id,guardar=true){
+  if(!PRESET_IDS.includes(id))return;
+  presetActivo=id;
+  PRESET_IDS.forEach(pid=>{
+    const boton=$(pid),activo=pid===id;
+    boton.classList.toggle('preset-selected',activo);
+    boton.setAttribute('aria-pressed',activo?'true':'false');
+  });
+  if(guardar)LS.set(PRESET_KEY,id);
+}
 function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BRK; QQQ solo mueve a BRK; BRK reparte entre SPY y QQQ
   v=Math.max(0,Math.min(100,Math.round(+v||0)));
   if(k==='Q'){v=Math.min(v,100-w.S);w.Q=v;w.B=100-w.S-v;}
@@ -1603,11 +1619,11 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
-$('es').onclick=function(){aviso(this,LS.set('cg_pesos_v1',w));};
-$('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};sync();go();};
-$('spy100').onclick=()=>{w={S:100,Q:0,B:0};sync();go();};
-$('qqq100').onclick=()=>{w={S:0,Q:100,B:0};sync();go();};
-$('brk100').onclick=()=>{w={S:0,Q:0,B:100};sync();go();};
+$('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
+$('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};marcarPreset('restore');sync();go();};
+$('spy100').onclick=()=>{w={S:100,Q:0,B:0};marcarPreset('spy100');sync();go();};
+$('qqq100').onclick=()=>{w={S:0,Q:100,B:0};marcarPreset('qqq100');sync();go();};
+$('brk100').onclick=()=>{w={S:0,Q:0,B:100};marcarPreset('brk100');sync();go();};
 $('applyOpt').onclick=()=>{
   if(!PX||!PX.f)return;
   if(!cmpOK)initC();
@@ -1620,6 +1636,7 @@ $('applyOpt').onclick=()=>{
   if(!resultado||resultado.short||!resultado.best){C.x=otro;return;}
   const pesos=repartirPorcentaje(resultado.best.weights);
   w={S:pesos[resultado.keys.indexOf('SPY')],Q:pesos[resultado.keys.indexOf('QQQ')],B:pesos[resultado.keys.indexOf('BRK-A')]};
+  marcarPreset('applyOpt');
   sync();C.x=otro;
   delete cache.CG;delete cache.OPT;delete cache.markowitz;
   drawC();go();
@@ -2296,7 +2313,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
-sync();render();animarCartera();
+sync();marcarPreset(presetActivo,false);render();animarCartera();
 })();
 </script>
 '''
