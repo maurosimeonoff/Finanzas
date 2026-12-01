@@ -1844,16 +1844,17 @@ function metricasSerie(o,inicio,fin){
   return {tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:dist,
     rr:Number.isFinite(ann)&&dsd>1e-12?ann/dsd:NaN,start:desde,n:fin-desde,dias:dias};
 }
-function stats(keys,a,b,ref){
+function stats(keys,a,b,ref,anchors){
+
   const S=keys.map(get),res={};
   const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<b&&Number.isFinite(x.o.p[b]));
-  const activosBase=disponibles.filter(x=>!['CG','OPT'].includes(x.k));
+  const activosBase=(anchors||keys.filter(k=>!['CG','OPT'].includes(k))).map(get).filter(o=>o&&o.s<b&&Number.isFinite(o.p[b]));
   const anclas=activosBase.length?activosBase:disponibles;
   if(!anclas.length)return null;
   const a2=Math.max(a,...anclas.map(x=>x.o.s));
   if(b-a2<1)return null;
   keys.forEach((k,i)=>{
-    const desde=['CG','OPT'].includes(k)?Math.max(a,S[i]?S[i].s:b):a2;
+    const desde=Math.max(a2,S[i]?S[i].s:b);
     res[k]=metricasSerie(S[i],desde,b);
   });
   const dias=(TS[b]-TS[a2])/864e5;
@@ -2150,14 +2151,18 @@ function syncPeriodControls(){
   $('dateToText').value=fechaISOtoDMY(hasta.value);
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
+function clavesBaseSeleccionadas(){
+  const keys=[...OB.filter(k=>k!=='CG'&&C.chk[k]),C.x,C.dA,C.dB]
+    .filter(k=>k&&!['CG','OPT'].includes(k));
+  if(C.chk.CG||C.dA==='CG'||C.dB==='CG')keys.push(...OPT_BASE);
+  return [...new Set(keys)];
+}
+function seriesBaseSeleccionadas(){return clavesBaseSeleccionadas().map(ser).filter(Boolean);}
 function aplicarPeriodo(periodo,redraw=true){
   if(!cmpOK||!PX||!PX.f||!N)return;
   cb=N-1;
-  const activosKeys=[...new Set([
-    ...OB.filter(k=>k!=='CG'&&C.chk[k]),...OPT_BASE,C.x,C.dA,C.dB
-  ].filter(k=>k&&!['CG','OPT'].includes(k)))];
-  // Lee las series directamente: no dispara cart() con el rango anterior.
-  const inicios=activosKeys.map(ser).filter(o=>o&&o.s<cb).map(o=>o.s);
+  // Solo limitan el rango los activos elegidos y los componentes necesarios de Cartera.
+  const inicios=seriesBaseSeleccionadas().filter(o=>o.s<cb).map(o=>o.s);
   if(periodo==='all')ca=0;
   else if(periodo==='1d')ca=Math.max(0,N-2);
   else{
@@ -2181,8 +2186,9 @@ function aplicarPeriodo(periodo,redraw=true){
 function aplicarFechas(){
   const desde=$('dateFrom').value,hasta=$('dateTo').value;
   if(!desde||!hasta)return;
-  const activos=selK().filter(k=>k!=='CG').map(get).filter(Boolean);
-  if(!activos.length)activos.push(get('SPY'));
+  let activos=seriesBaseSeleccionadas();
+  if(!activos.length)activos=[ser('SPY')].filter(Boolean);
+  if(!activos.length){syncPeriodControls();return;}
   const r=idx(desde,hasta),a=Math.max(r[0],...activos.map(o=>o.s)),b=Math.min(r[1],N-1);
   if(b-a<1){syncPeriodControls();return;}
   ca=a;cb=b;C.period='custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
@@ -2203,12 +2209,7 @@ function drawC(){
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
   const inicioSolicitado=Math.max(0,Math.min(N-1,solicitado[0]));
   cb=Math.max(inicioSolicitado,Math.min(N-1,solicitado[1]));
-  const optimizadas=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
-  const solicitadas=[...new Set([
-    ...OB.filter(k=>k!=='CG'&&C.chk[k]),...(C.x?[C.x]:[]),C.dA,C.dB
-  ].filter(k=>k&&!['CG','OPT'].includes(k)))];
-  const series=solicitadas.map(ser).filter(Boolean),seriesOpt=optimizadas.map(ser).filter(Boolean);
-  const seriesConCierre=[...series,...seriesOpt].filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
+  const seriesConCierre=seriesBaseSeleccionadas().filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
   ca=Math.max(inicioSolicitado,...seriesConCierre.map(x=>x.s));
   if(ca>=cb){
     $('cs').innerHTML='<span class="w">No hay dos cierres comunes para el período seleccionado. Revisar fechas y cobertura de los activos.</span>';
@@ -2226,7 +2227,7 @@ function drawC(){
   }
   const columnasStats=['OPT','CG','SPY','QQQ','BRK-A'];
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
-  const statsKeys=columnasStats.concat(extras),st=stats(statsKeys,ca,cb,ref);
+  const statsKeys=columnasStats.concat(extras),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
