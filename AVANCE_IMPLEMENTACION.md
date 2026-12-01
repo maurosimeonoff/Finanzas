@@ -61,9 +61,18 @@ Implementar el Bloque 1 de la auditoría y los ajustes adicionales pedidos duran
 - **GitHub Actions, corrida 117:** falló una sola aserción que confundía la limpieza de propiedades antiguas de `localStorage` con una exposición pública; el test se separó para validar ambos comportamientos correctamente.
 - **GitHub Actions, corrida 118:** 59 pruebas aprobadas; regeneración desde caché aprobada; recorrido Chromium en 1600×900 y 390×844 aprobado y sin errores de consola.
 - **Revisión manual de capturas de la corrida 118:** escritorio correcto; móvil todavía muestra los problemas anteriores de navegación lateral y superposición de columnas en Estadísticos. Esos defectos motivaron el ajuste CSS incorporado después.
-- **GitHub Actions, corrida 121:** pendiente de inicio al momento de esta actualización. Incluye navegación inferior móvil, tabla de Estadísticos deslizable y aserciones visuales adicionales; deberá volver a generar y capturar ambos tamaños.
+- **GitHub Actions, corrida 121:** 59 pruebas aprobadas; regeneración desde el último caché validado aprobada; captura y recorrido Chromium en 1600×900 y 390×844 aprobados, sin errores de consola.
+- **Revisión de capturas de la corrida 121:** escritorio legible, seis estadísticos y cociente destacado; móvil con navegación inferior y tabla desplazable.
+- **Réplica independiente de frecuencia sobre el caché:** pendiente. El archivo de datos excede el límite de lectura del conector en esta sesión; no se declara validada.
 
-Aún no debe considerarse cerrado el Bloque 1. Después de la corrida 121 falta revisar las capturas nuevas, validar que no haya desbordes visuales relevantes y contrastar el cálculo de frecuencia con una réplica independiente sobre el caché vigente. El PR debe mantener todas las comprobaciones en verde antes de integrar.
+El Bloque 1 tiene pruebas y verificación visual aprobadas sobre el código de la corrida 121, pero queda pendiente la réplica independiente de frecuencia antes de integrarlo. El PR #14 continúa en borrador y `main` no se modificó.
+
+## Segundo avance — escala del gráfico
+- Se reemplazó el selector único de escala por botones `%` y `Log`.
+- El gráfico selecciona automáticamente `Log` cuando el período supera cinco años; al acortar el rango vuelve a `%`, salvo que el usuario haya elegido manualmente una escala.
+- En escala logarítmica, el eje y sus marcas muestran la variación acumulada porcentual y el cursor conserva el mismo formato. El título queda unificado como «Variación acumulada (%)».
+- La escala elegida manualmente se guarda con «Establecer».
+- Este cambio requiere una nueva corrida completa de pruebas, regeneración y capturas antes de considerarlo validado.
 
 No se verificaron en esta rama la extracción en vivo de proveedores, los flujos diarios de Actions, Safari/Firefox ni las solapas Privados y Resultados BRK.
 
