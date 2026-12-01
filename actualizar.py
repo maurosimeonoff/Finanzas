@@ -1968,6 +1968,8 @@ function initC(){
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk&&sv.dA&&sv.dB){C=Object.assign(C,sv);lgx=!!sv.lgx;}
+  // Migración limpia: no conservar parámetros retirados en estados locales antiguos.
+  delete C.fee;delete C.rebalance;delete C.drift;
   C.retencion=Number.isFinite(Number(C.retencion))?Math.max(0,Math.min(100,Number(C.retencion))):65;
   C.period=C.period||'all';$('retencion').value=C.retencion;
   if(C.x&&!PX.a[C.x])C.x='';
