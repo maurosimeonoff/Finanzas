@@ -1700,9 +1700,16 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x0:PX.f[a2],x1:PX.f[a2]", draw)
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
         self.assertIn("annotations:annotations", draw)
-        self.assertIn("Datos de entrenamiento · 70%", draw)
-        self.assertIn("Datos de prueba · 30%", draw)
+        self.assertIn("Datos de entrenamiento<br>70% de la muestra temporal seleccionada", draw)
+        self.assertIn("Datos de prueba<br>30% de la muestra temporal seleccionada", draw)
         self.assertNotIn("(actual/b0-1)*100", draw)
+
+    def test_nota_explica_que_la_frecuencia_se_elige_solo_en_entrenamiento(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("entrenamiento (70%)", source)
+        self.assertIn("Prueba fuera de muestra (30%)", source)
+        self.assertIn("Frecuencia seleccionada en entrenamiento:", source)
+        self.assertIn("no es una regla universal", source)
 
     def test_leyenda_permite_ocultar_y_restaurar_optimo_y_cartera(self):
         source = open(app.__file__, encoding="utf-8").read()
