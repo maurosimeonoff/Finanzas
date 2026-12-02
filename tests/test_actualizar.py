@@ -1285,6 +1285,16 @@ class CacheYRiesgoTests(unittest.TestCase):
             ["Acme Brick Company", "Élan Industries", "MármOn Group", "Zeta Holdings"],
         )
 
+    def test_ordena_alfabeticamente_directorio_ol_ya_numerado(self):
+        lista = (
+            '<li><a href="https://example.com/z">Zeta Holdings</a></li>'
+            '<li><a href="https://example.com/a">Acme Brick Company</a></li>'
+            '<li><a href="https://example.com/m">MármOn Group</a></li>'
+        )
+        resultado = app.normalizar_directorio_html(lista)
+        self.assertLess(resultado.index("Acme Brick Company"), resultado.index("MármOn Group"))
+        self.assertLess(resultado.index("MármOn Group"), resultado.index("Zeta Holdings"))
+
     def test_migra_directorio_de_cache_antiguo_a_ol_numerado(self):
         legado = (
             '<div>1. <a href="https://example.com/acme">Acme Brick Company</a></div>'
@@ -1337,7 +1347,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const D=", html)
         self.assertIn('<ol class="sb">', html)
         self.assertIn("<li><a href=", html)
-        self.assertIn("The Deflated Sharpe Ratio", html)
+        self.assertNotIn("The Deflated Sharpe Ratio", html)
+        self.assertNotIn("Referencia metodológica", html)
+        self.assertIn("5 · Comparativa cuantitativa", html)
         self.assertIn("no es asesoramiento financiero", html)
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
@@ -2040,7 +2052,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('role="tablist"', source)
         self.assertIn('role="tabpanel"', source)
         self.assertIn("Saltar al contenido", source)
-        self.assertIn("Sin afiliación con Accenture", source)
+        self.assertNotIn("Sin afiliación con Accenture", source)
+        self.assertIn("grid-template-columns:188px minmax(0,1fr)", source)
+        self.assertIn("background:#09080F", source)
+        self.assertNotIn("overflow-y:auto", source[source.index("/* Tema nocturno"):source.index("</style>", source.index("/* Tema nocturno"))])
         self.assertIn('<div class="brand">Finanzas</div>', source)
         self.assertNotIn("PORTFOLIO LAB", source)
         self.assertIn('nav-heading">Global', source)
