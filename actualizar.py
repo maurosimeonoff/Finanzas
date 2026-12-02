@@ -197,7 +197,13 @@ def _completar_posicion_sin_tna(df, fuente, qqq=False):
     if residual < -TOL_FUENTE or residual > 100.0:
         raise RuntimeError(f"{fuente}: las posiciones conocidas suman {suma_pesos:.4f}% y dejan una diferencia incompatible.")
     if residual <= 1e-9 and sin_tna_mv > 0:
-        raise RuntimeError(f"{fuente}: una posición sin %TNA es material y los pesos conocidos ya cierran en 100%; no se oculta la posición.")
+        faltantes = df.loc[faltan, [c for c in ("Ticker", "Empresa", "Tipo", cv) if c in df]].to_dict("records")
+        peso_mercado = 100.0 * sin_tna_mv / total_mv if total_mv > 0 else None
+        raise RuntimeError(
+            f"{fuente}: una posición sin %TNA es material y los pesos conocidos ya cierran en 100%; "
+            f"no se oculta la posición. Diagnóstico: peso por valor de mercado={peso_mercado:.8f}%; "
+            f"posiciones sin %TNA={faltantes}"
+        )
     pct_derivado = residual
     ajustado = peso.copy()
     ajustado.loc[~faltan] = peso.loc[~faltan]
