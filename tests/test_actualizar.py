@@ -557,7 +557,7 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertIn('d.get_log("performance")  # descartar la respuesta inicial del top 10', source)
 
 class CNBCWebTests(unittest.TestCase):
-    def test_recarga_hasta_capturar_la_tabla_completa_en_el_mismo_contexto(self):
+    def test_espera_y_revalida_hasta_tabla_completa_sin_recargar(self):
         class Locator:
             async def click(self, **kwargs):
                 return None
@@ -575,7 +575,7 @@ class CNBCWebTests(unittest.TestCase):
         class Page:
             def __init__(self):
                 self.reloads = 0
-                self.waits = 0
+                self.waits = []
                 self.mouse = Mouse()
 
             async def goto(self, *_args, **_kwargs):
@@ -587,13 +587,8 @@ class CNBCWebTests(unittest.TestCase):
             async def wait_for_selector(self, *_args, **_kwargs):
                 return None
 
-            async def wait_for_timeout(self, _timeout):
-                return None
-
-            async def wait_for_function(self, *_args, **_kwargs):
-                self.waits += 1
-                if self.waits == 1:
-                    raise RuntimeError("tabla todavía incompleta")
+            async def wait_for_timeout(self, timeout):
+                self.waits.append(timeout)
 
             async def evaluate(self, _script):
                 return "Berkshire Cash and Market Capitalization"
@@ -613,21 +608,28 @@ class CNBCWebTests(unittest.TestCase):
                 self.closed = True
 
         context = Context()
+        validaciones = []
 
         async def abrir_contexto(_nav):
             return context
 
+        def validar(tablas, cuerpo):
+            validaciones.append((tablas, cuerpo))
+            if len(validaciones) == 1:
+                raise RuntimeError("tabla todavía incompleta")
+            return {"valid": True}
+
         with patch.object(app, "contexto", side_effect=abrir_contexto), patch.object(
-            app, "proc_brk", return_value={"valid": True}
-        ) as validar:
+            app, "proc_brk", side_effect=validar
+        ):
             tablas, cuerpo = asyncio.run(app.brk_web(object()))
 
-        self.assertEqual(context.page.reloads, 1)
+        self.assertEqual(context.page.reloads, 0)
         self.assertTrue(context.closed)
-        validar.assert_called_once()
+        self.assertEqual(len(validaciones), 2)
+        self.assertIn(1000, context.page.waits)
         self.assertIn("TOTAL", tablas[0])
         self.assertIn("Market Capitalization", cuerpo)
-
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the embedded optimizer")
 class FronteraTests(unittest.TestCase):

@@ -339,31 +339,54 @@ async def qqq_web(nav):
 
 async def brk_web(nav):
     err = None
-    espera = "() => { const t = document.body.innerText; const rows = [...document.querySelectorAll('table tr')].map(r => r.innerText); return /Berkshire Cash/i.test(t) && /Market Capitali[sz]ation/i.test(t) && rows.length > 25 && rows.some(r => /^\\s*TOTAL\\b/i.test(r)); }"
     ctx = await contexto(nav)
     try:
         pg = await ctx.new_page()
-        for i in range(4):                               # carga inicial y hasta tres recargas de CNBC
+        for intento in range(4):                       # carga inicial y hasta tres recargas
             try:
-                if i == 0:
-                    await pg.goto("https://www.cnbc.com/berkshire-hathaway-portfolio/", wait_until="domcontentloaded", timeout=45000)
+                if intento == 0:
+                    await pg.goto("https://www.cnbc.com/berkshire-hathaway-portfolio/",
+                                  wait_until="domcontentloaded", timeout=45000)
                 else:
                     await pg.reload(wait_until="domcontentloaded", timeout=45000)
-                try: await pg.locator("#onetrust-accept-btn-handler").click(timeout=3000)
-                except Exception: pass
+                try:
+                    await pg.locator("#onetrust-accept-btn-handler").click(timeout=3000)
+                except Exception:
+                    pass
                 await pg.wait_for_selector("table", timeout=25000, state="attached")
-                for _ in range(4): await pg.mouse.wheel(0, 1200); await pg.wait_for_timeout(600)
-                async def leer(): return await pg.locator("table").evaluate_all("t => t.map(x => x.outerHTML)"), await pg.locator("body").inner_text() + "\n" + (await pg.evaluate("document.body.textContent") or "")
-                await pg.wait_for_function(espera, timeout=30000)   # tabla completa y líneas de balance cargadas
-                tablas, cuerpo = await leer()
-                proc_brk(tablas, cuerpo)
-                return tablas, cuerpo
+                for _ in range(4):
+                    await pg.mouse.wheel(0, 1200)
+                    await pg.wait_for_timeout(600)
+
+                async def leer():
+                    tablas = await pg.locator("table").evaluate_all("t => t.map(x => x.outerHTML)")
+                    cuerpo = await pg.locator("body").inner_text()
+                    cuerpo += "\n" + (await pg.evaluate("document.body.textContent") or "")
+                    return tablas, cuerpo
+
+                # CNBC muestra primero un DOM parcial. La presencia de filas y de
+                # alguna fila TOTAL no garantiza que todas las posiciones estén cargadas.
+                # Se acepta únicamente cuando el parser completo concilia posiciones,
+                # TOTAL, efectivo, capitalización y fechas; mientras tanto se espera
+                # en la misma página para dar tiempo a que termine la carga asíncrona.
+                for segundo in range(15):
+                    tablas, cuerpo = await leer()
+                    try:
+                        proc_brk(tablas, cuerpo)
+                        return tablas, cuerpo
+                    except Exception as e:
+                        err = e
+                    if segundo < 14:
+                        await pg.wait_for_timeout(1000)
             except Exception as e:
                 err = e
-                if i < 3: await pg.wait_for_timeout(2000 * (i + 1))
+
+            if intento < 3:
+                print(f"CNBC: la tabla todavía no está completa; se recarga ({intento + 1}/3).")
+                await pg.wait_for_timeout(1500)
     finally:
         await ctx.close()
-    raise RuntimeError(f"CNBC no entregó la tabla de Berkshire: {err}")
+    raise RuntimeError(f"CNBC no entregó una tabla válida tras 4 intentos y hasta 60 s de espera: {err}")
 
 URL_SUBS = "https://www.berkshirehathaway.com/subs/sublinks.html"
 SUBS_MIN_ENLACES = 20
