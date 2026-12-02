@@ -2689,7 +2689,7 @@ function clavesBaseSeleccionadas(permitirOptimizacion=true){
   });
   return [...new Set(keys)].filter(k=>ser(k));
 }
-function seriesBaseSeleccionadas(){return clavesBaseSeleccionadas().map(ser).filter(Boolean);}
+function seriesBaseSeleccionadas(permitirOptimizacion=true){return clavesBaseSeleccionadas(permitirOptimizacion).map(ser).filter(Boolean);}
 function aplicarPeriodo(periodo,redraw=true){
   if(!cmpOK||!PX||!PX.f||!N)return;
   cb=N-1;
@@ -2749,7 +2749,8 @@ function drawC(permitirOptimizacion=true){
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
   const inicioSolicitado=Math.max(0,Math.min(N-1,solicitado[0]));
   cb=Math.max(inicioSolicitado,Math.min(N-1,solicitado[1]));
-  const seriesConCierre=seriesBaseSeleccionadas().filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
+  const seriesBase=seriesBaseSeleccionadas(permitirOptimizacion);
+  const seriesConCierre=seriesBase.filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
   ca=Math.max(inicioSolicitado,...seriesConCierre.map(x=>x.s));
   if(ca>cb){
     $('cs').innerHTML='<span class="w">No hay dos cierres comunes para el período seleccionado. Revisar fechas y cobertura de los activos.</span>';
@@ -2760,6 +2761,10 @@ function drawC(permitirOptimizacion=true){
   if(!permitirOptimizacion){
     const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
     permitirOptimizacion=cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz');
+    if(permitirOptimizacion){
+      const seriesConOptimo=seriesBaseSeleccionadas(true).filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
+      ca=Math.max(inicioSolicitado,...seriesConOptimo.map(x=>x.s));
+    }
   }
   get('CG');
   const resultado=permitirOptimizacion?resultadoOptimizacion():null,keys=selK(permitirOptimizacion),ref=C.dB||C.dA||'SPY';
