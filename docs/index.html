@@ -1,6 +1,6 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cartera: SPY + QQQ + BRK</title><style>html,body{height:100%;margin:0;overflow:hidden}body{background:#0b1116;padding:0}</style></head><body>
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Tablero independiente de análisis, exposición y comparación histórica de SPY, QQQ y Berkshire Hathaway."><meta property="og:type" content="website"><meta property="og:title" content="Finanzas · Cartera global"><meta property="og:description" content="Análisis de exposición, rendimiento y riesgo de SPY, QQQ y Berkshire Hathaway."><meta property="og:url" content="https://maurosimeonoff.github.io/Finanzas/"><meta name="theme-color" content="#000000"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet"><title>Finanzas · Cartera global SPY + QQQ + BRK</title><style>html,body{height:100%;margin:0;overflow:hidden}body{background:#fff;padding:0;color:#202020;color-scheme:light}</style></head><body>
 <style>
-#w{--bg:#0b1116;--sf:#111a20;--bd:#293841;--tx:#f3f7f8;--t2:#d0dbe0;--t3:#a5b4bc;--ac:#e5b940;--active:#80e28e;color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);padding:8px;box-sizing:border-box;width:100%;height:100vh;min-height:0;overflow:hidden;margin:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px}
+#w{--bg:#FFFFFF;--sf:#FFFFFF;--bd:#E5E5E5;--tx:#f3f7f8;--t2:#202020;--t3:#666666;--ac:#A100FF;--active:#80e28e;color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);padding:8px;box-sizing:border-box;width:100%;height:100vh;min-height:0;overflow:hidden;margin:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px}
 #w *{box-sizing:border-box}
 #w .nav{position:sticky;top:8px;align-self:start;height:calc(100vh - 16px);display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--sf);border:1px solid var(--bd);border-radius:12px}
 #w .brand{font:600 20px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:5px 8px 14px;color:var(--tx)}
@@ -20,7 +20,7 @@
 .ctl .it{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
 .ctl input[type=range]{width:120px;accent-color:var(--ac)}
 .ctl .S input[type=range],.ctl .Q input[type=range],.ctl .B input[type=range]{accent-color:currentColor}
-.ctl input[type=number]{width:58px;padding:4px 6px;border:1px solid var(--bd);border-radius:7px;font-size:14px;background:#0b1116!important;color:var(--tx)!important}
+.ctl input[type=number]{width:58px;padding:4px 6px;border:1px solid var(--bd);border-radius:7px;font-size:14px;background:#FFFFFF!important;color:var(--tx)!important}
 .ctl button{font-size:13px;border:1px solid var(--bd);background:var(--bg)!important;color:var(--t2)!important;border-radius:7px;padding:5px 11px;cursor:pointer}
 .ctl button:hover{border-color:var(--ac);color:var(--tx)!important}
 .gr{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(280px,1.4fr) minmax(220px,1fr);gap:6px;margin-top:8px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:7px 6px 4px}
@@ -38,7 +38,7 @@
 .w{color:#ff8585}.nt{font-size:12px;color:var(--t3);line-height:1.4;margin-top:14px;border-top:1px solid var(--bd);padding-top:8px}
 .S{color:#6FA3DB}.Q{color:#F5973A}.B{color:#6CBF6A}.S,.Q,.B{font-weight:650}
 
-.ctl select{background:#0b1116!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:7px;padding:4px 6px;font-size:13px;max-width:190px}
+.ctl select{background:#FFFFFF!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:7px;padding:4px 6px;font-size:13px;max-width:190px}
 .ctl label.it{font-weight:600;color:var(--t2)}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;margin-right:5px}
 .delta-col{font-weight:750!important;border-left:1px solid rgba(229,185,64,.35);background:rgba(229,185,64,.035)}
@@ -76,8 +76,8 @@
 
 /* Identidad visual: terminal financiero independiente, con jerarquía y contraste más claros */
 #w{
-  --bg:#09131c;--sf:#111e29;--bd:#2a3d4d;--tx:#f4f7fa;--t2:#cbd7e1;--t3:#94a8b8;
-  --ac:#efbd4e;--active:#b7e58c;--glow:rgba(239,189,78,.10);
+  --bg:#09131c;--sf:#111e29;--bd:#2a3d4d;--tx:#202020;--t2:#cbd7e1;--t3:#94a8b8;
+  --ac:#A100FF;--active:#b7e58c;--glow:rgba(239,189,78,.10);
   font-size:15px;grid-template-columns:168px minmax(0,1fr);gap:10px;padding:10px;
   background:radial-gradient(ellipse at 85% 0%,rgba(47,81,104,.18),transparent 38%),var(--bg)
 }
@@ -86,7 +86,7 @@
   background:linear-gradient(180deg,#142431 0%,#101c26 100%);
   border-color:#2c4252;box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)
 }
-#w .brand{display:block;padding:9px 8px 17px;color:#f4f7fa;font-size:22px;font-weight:750;letter-spacing:-.5px}
+#w .brand{display:block;padding:9px 8px 17px;color:#202020;font-size:22px;font-weight:750;letter-spacing:-.5px}
 #w .brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#f2c861,#c08b2a);color:#101923;font:800 17px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(239,189,78,.18)}
 #w .brand small{display:block;margin-top:3px;color:var(--t3);font:700 9px/1.1 Inter,system-ui,sans-serif;letter-spacing:.16em}
 #w .nav button{position:relative;padding:11px 10px 11px 13px;border:1px solid transparent;border-radius:9px;font-size:14px;letter-spacing:.01em;transition:background .16s,border-color .16s,color .16s,transform .16s}
@@ -111,7 +111,7 @@
 .gr>div{min-width:0;padding:10px 10px 6px;border:1px solid #2b4152;border-radius:13px;background:linear-gradient(150deg,rgba(22,38,50,.98),rgba(14,26,36,.98));box-shadow:0 10px 26px rgba(0,0,0,.15);transition:border-color .18s,transform .18s,box-shadow .18s}
 .gr>div:hover{border-color:#476174;transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.22)}
 .gr h3{font-size:16px;font-weight:700;letter-spacing:.01em}
-.gr p{font-size:13px;color:#aebfcb;margin:4px 0 0}
+.gr p{font-size:13px;color:#666666;margin:4px 0 0}
 #w table{font-size:14px}
 #w th{font-size:13px;padding:7px 8px;background:#13212c;border-bottom-color:var(--ac)}
 #w td{font-size:13.5px;padding:6px 8px}
@@ -130,7 +130,7 @@
 #p3 h1,#p4 h1,#p5 h1{margin-bottom:8px}
 #p3 .method-grid{padding-bottom:10px}
 .cmp{grid-template-columns:minmax(345px,.92fr) minmax(0,1.4fr);gap:10px;margin-top:8px}
-.cmp>div{padding:9px 10px;border-radius:12px;border-color:#2c4354;background:linear-gradient(150deg,#14232e,#101c26);box-shadow:0 9px 24px rgba(0,0,0,.16)}
+.cmp>div{padding:9px 10px;border-radius:12px;border-color:#E5E5E5;background:linear-gradient(150deg,#14232e,#101c26);box-shadow:0 9px 24px rgba(0,0,0,.16)}
 .cmp>div:first-child>h2{font-size:14px;letter-spacing:.07em;color:#d2dde5!important}
 #ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
 #ct th:first-child,#ct td:first-child{width:39%;white-space:nowrap;overflow-wrap:normal}
@@ -138,7 +138,7 @@
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
 
 
-#optNote{font-size:11.5px;line-height:1.3;color:#aebfcb}
+#optNote{font-size:11.5px;line-height:1.3;color:#666666}
 #p2{display:flex;flex-direction:column;overflow:hidden}
 #p2>h1,#p2>.sub,#p2>.ctl,#p2>.nt{flex:0 0 auto}
 #p2>.sub{margin-bottom:6px}
@@ -148,14 +148,14 @@
 .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
 .range-controls{display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;padding:0 0 7px;scrollbar-width:none}
 .range-controls::-webkit-scrollbar{display:none}
-.range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 11.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:5px 7px;cursor:pointer;transition:all .14s}
+.range-controls button{flex:0 0 auto;border:1px solid #BDBDBD;border-radius:6px;background:#FFFFFF;color:#adbdca;font:650 11.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:5px 7px;cursor:pointer;transition:all .14s}
 .range-controls button:hover{border-color:#6c8192;color:#f1f5f8;transform:translateY(-1px)}
 .range-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.12);box-shadow:0 0 0 1px rgba(239,189,78,.08)}
 #cch{width:100%;height:0;min-height:0;flex:1 1 auto}
 #opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
 #optNote{flex:0 0 auto;min-height:26px;max-height:none;overflow:visible;white-space:normal}
 #brkFinSub{font-size:14px;color:#c4d2dd}
-#brkFinNote{font-size:13px;line-height:1.45;color:#aebfcb;margin:5px 0 9px}
+#brkFinNote{font-size:13px;line-height:1.45;color:#666666;margin:5px 0 9px}
 
 #brkFinNote.brk-stale{color:#f2bf5e;font-weight:600}
 #p5>.sub{margin-bottom:8px}
@@ -165,7 +165,7 @@
 
 
 
-#brkFinNote{margin:0 0 9px;padding:9px 12px;border:1px solid #293f50;border-left:3px solid #647f92;border-radius:9px;background:rgba(17,30,41,.82);font-size:12px;line-height:1.45;color:#aebfcb}
+#brkFinNote{margin:0 0 9px;padding:9px 12px;border:1px solid #293f50;border-left:3px solid #647f92;border-radius:9px;background:rgba(17,30,41,.82);font-size:12px;line-height:1.45;color:#666666}
 #brkFinNote a{color:#efc65b;font-weight:700;text-decoration:none}
 #brkFinNote a:hover{text-decoration:underline}
 #p5{padding-bottom:14px}
@@ -226,13 +226,13 @@
 
 .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap;padding:0 0 7px;min-width:0}
 .date-controls{display:flex;align-items:center;gap:14px;white-space:nowrap;flex:0 0 auto}
-.date-controls label{display:flex;align-items:center;gap:6px;color:#aebfcb;font-size:10px;font-weight:650}
+.date-controls label{display:flex;align-items:center;gap:6px;color:#666666;font-size:10px;font-weight:650}
 .date-field{position:relative;display:inline-flex;align-items:center;gap:5px}
-.date-controls .date-text{box-sizing:border-box;width:91px;min-width:91px;padding:5px 7px;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#eaf0f4;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.02em}
+.date-controls .date-text{box-sizing:border-box;width:91px;min-width:91px;padding:5px 7px;border:1px solid #BDBDBD;border-radius:6px;background:#FFFFFF;color:#eaf0f4;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.02em}
 .date-controls .date-text::placeholder{color:#748b9b;opacity:1}
-.calendar-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid #304657;border-radius:6px;background:#132331;color:#c8d5de;cursor:pointer}
-.calendar-button:hover{border-color:#e5b940;color:#e5b940}
-.calendar-button:focus-visible{outline:2px solid #e5b940;outline-offset:2px}
+.calendar-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid #BDBDBD;border-radius:6px;background:#F5F5F5;color:#c8d5de;cursor:pointer}
+.calendar-button:hover{border-color:#A100FF;color:#A100FF}
+.calendar-button:focus-visible{outline:2px solid #A100FF;outline-offset:2px}
 .date-native{position:absolute!important;right:0;top:0;left:auto;width:27px!important;min-width:27px!important;height:27px!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;color-scheme:dark}
 #fee{width:64px;max-width:64px!important;padding:3px 4px}#drift{width:42px;max-width:42px!important;padding:3px 4px}#rebalance{max-width:132px!important}
 #optControls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;padding:4px 6px;margin:0 0 4px;box-shadow:none}
@@ -241,8 +241,8 @@
 #optControls input{font-size:10.5px}
 #optControls label{white-space:nowrap}
 .range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:2px;overflow:hidden;white-space:nowrap;padding:0;scrollbar-width:none}
-.range-controls button{flex:0 0 auto;border:1px solid #304657;border-radius:6px;background:#0e1a24;color:#adbdca;font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:4px 5px;cursor:pointer;transition:all .14s}
-#optNote{flex:0 0 auto;min-height:30px;max-height:none;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#aebfcb}
+.range-controls button{flex:0 0 auto;border:1px solid #BDBDBD;border-radius:6px;background:#FFFFFF;color:#adbdca;font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;padding:4px 5px;cursor:pointer;transition:all .14s}
+#optNote{flex:0 0 auto;min-height:30px;max-height:none;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#666666}
 .opt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
 .opt-head>h2{margin:2px 0 4px!important}
 @media(max-width:1180px){.chart-tools{gap:5px}.date-controls{gap:11px}.date-controls .date-text{width:91px;min-width:91px}.range-controls button{padding:4px 4px;font-size:10px}}
@@ -259,11 +259,11 @@
   
   
 }
-.brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
+.brk-fallback{height:100%;overflow:auto;border:1px solid #E5E5E5;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
 .brk-fallback table{width:100%;border-collapse:collapse}
 .brk-fallback th,.brk-fallback td{padding:7px 9px;border-bottom:1px solid #2a3d4d;text-align:right}
 .brk-fallback th:first-child,.brk-fallback td:first-child{text-align:left}
-.brk-fallback td strong{color:#f4f7fa}
+.brk-fallback td strong{color:#202020}
 #p3 .method-grid .mt{border-left:2px solid rgba(239,189,78,.38);position:relative}
 #p3 .method-grid .mt:hover{border-left-color:var(--ac);box-shadow:0 10px 26px rgba(0,0,0,.18)}
 .gr>div:hover{transform:none!important}
@@ -274,25 +274,121 @@
 
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #p5>.brk-fin-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}
-#brkFinNote{display:inline;margin:0;padding:0;border:0;background:none;box-shadow:none;font-size:12px;line-height:1.4;color:#aebfcb}
+#brkFinNote{display:inline;margin:0;padding:0;border:0;background:none;box-shadow:none;font-size:12px;line-height:1.4;color:#666666}
 #brkFinNote.brk-stale{color:#f2bf5e;font-weight:600}
 #brkFinNote a{color:#efc65b;font-weight:700;text-decoration:none}
 #brkFinNote a:hover{text-decoration:underline}
-#brkFlow{width:100%;height:calc(100vh - 220px);min-height:420px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
+#brkFlow{width:100%;height:calc(100vh - 220px);min-height:420px;border:1px solid #E5E5E5;border-radius:13px;background:linear-gradient(145deg,#13232e,#FFFFFF);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
 #p5{padding-bottom:14px}
+/* Identidad editorial inspirada en consultoría global: negro, blanco y violeta. */
+:root{--acn-black:#000000;--acn-white:#FFFFFF;--acn-violet:#A100FF;--acn-purple:#7500C0;--acn-indigo:#460073;--accent:#A100FF;--ink:#202020;--muted:#666666;--line:#E5E5E5;--paper:#FFFFFF;--surface:#F5F5F5;--font-display:"Source Serif 4",Georgia,serif;--font-ui:"Inter","Helvetica Neue",Arial,sans-serif}
+html{scroll-behavior:smooth}
+#w{--bg:#FFFFFF;--sf:#FFFFFF;--bd:#E5E5E5;--tx:#202020;--t2:#444444;--t3:#666666;--ac:#A100FF;--active:#A100FF;--glow:rgba(161,0,255,.08);display:flex;flex-direction:column;gap:0;width:100%;height:100vh;min-height:0;overflow:hidden;padding:0;background:#FFFFFF;color:#202020;color-scheme:light;font:14px/1.5 var(--font-ui),sans-serif}
+#w *{box-sizing:border-box}
+#w .skip-link{position:absolute;z-index:1000;left:12px;top:-60px;padding:10px 14px;background:#A100FF;color:#FFFFFF;font-weight:700;text-decoration:none}
+#w .skip-link:focus{top:12px}
+#w .nav{position:relative;top:auto;align-self:stretch;display:flex;flex:0 0 auto;flex-direction:row;align-items:center;gap:22px;width:100%;height:auto;min-height:72px;padding:10px clamp(18px,3vw,48px);border:0;border-bottom:1px solid #333;border-radius:0;background:#000000;color:#FFFFFF;box-shadow:none}
+#w .brand{display:block;flex:0 0 auto;padding:0 20px 0 0;color:#FFFFFF;font:500 25px/1.1 var(--font-display),Georgia,serif;letter-spacing:-.02em}
+#w .brand-mark{display:none}
+#w .brand small{display:block;margin-top:4px;color:#C7C7C7;font:600 9px/1 var(--font-ui),sans-serif;letter-spacing:.15em}
+#w .nav-group{display:flex;flex-direction:row;align-items:center;gap:5px;margin:0}
+#w .nav-heading{padding:0 8px 0 0;color:#AFAFAF;font:600 9px/1.2 var(--font-ui),sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+#w .nav button,#w .nav-group button,#w .nav-bottom button{position:relative;width:auto;min-width:0;padding:15px 11px 14px;border:0;border-radius:0;background:transparent;color:#FFFFFF;font:600 12px/1.2 var(--font-ui),sans-serif;text-align:left;white-space:nowrap;cursor:pointer;transition:color .18s ease,background .18s ease}
+#w .nav button:hover{transform:none;border-color:transparent;background:rgba(255,255,255,.08);color:#FFFFFF}
+#w .nav button.on{border:0;border-radius:0;background:transparent;color:#FFFFFF;box-shadow:none}
+#w .nav button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;top:auto;width:auto;height:3px;border-radius:0;background:#A100FF;transform:none;box-shadow:none}
+#w .nav-bottom{margin:0 0 0 auto;padding:0;border:0}
+#w .nav-bottom button{padding-right:0}
+#w .pages{flex:1 1 auto;min-width:0;width:100%;max-width:1680px;height:auto;min-height:0;margin:0 auto;padding:24px clamp(18px,3vw,48px);overflow:hidden}
+#w .view{width:100%;height:100%;min-width:0;overflow-x:hidden;overflow-y:auto;scrollbar-color:#A100FF #F5F5F5;scrollbar-width:thin}
+#w .view::-webkit-scrollbar{width:8px}
+#w .view::-webkit-scrollbar-thumb{background:#BFA0D0;border:2px solid #FFFFFF;border-radius:0}
+#w h1{margin:0 0 7px;color:#000000!important;font:400 clamp(32px,4vw,52px)/1.08 var(--font-display),Georgia,serif;letter-spacing:-.025em}
+#w h2{margin:20px 0 9px;color:#202020!important;font:600 13px/1.3 var(--font-ui),sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#w .sub{margin-bottom:14px;color:#666666;font-size:14px;line-height:1.5}
+#w .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border:0;border-top:1px solid #E5E5E5;border-bottom:1px solid #E5E5E5;border-radius:0;background:#FFFFFF;box-shadow:none}
+#w .ctl .it{gap:7px;color:#202020;font-size:13px;font-weight:600}
+#w .ctl input[type=range]{accent-color:#A100FF}
+#w .ctl input[type=number],#w .ctl select{padding:6px 8px;border:1px solid #BDBDBD;border-radius:0;background:#FFFFFF!important;color:#202020!important;font:13px var(--font-ui),sans-serif}
+#w .ctl button,#w button:not(.calendar-button){border:1px solid #202020;border-radius:0;background:#FFFFFF!important;color:#202020!important;font:600 12px/1.2 var(--font-ui),sans-serif;transition:background .18s ease,color .18s ease,border-color .18s ease}
+#w .ctl button{padding:8px 12px}
+#w .ctl button:hover,#w button:not(.calendar-button):hover{border-color:#A100FF;background:#A100FF!important;color:#FFFFFF!important;transform:none;box-shadow:none}
+#w .ctl button.preset-selected{border-color:#A100FF!important;background:#A100FF!important;color:#FFFFFF!important;box-shadow:none!important;opacity:1}
+#w .gr{display:grid;grid-template-columns:minmax(170px,.82fr) minmax(290px,1.45fr) minmax(230px,1fr);gap:14px;margin-top:15px;padding:0;border:0;border-radius:0;background:transparent}
+#w .gr>div{min-width:0;padding:14px 12px 9px;border:1px solid #E5E5E5;border-radius:0;background:#FFFFFF;box-shadow:none;transition:border-color .18s ease,background .18s ease}
+#w .gr>div:hover{border-color:#A100FF;background:#FFFFFF;transform:none;box-shadow:none}
+#w .gr h3{color:#202020!important;font:600 15px/1.3 var(--font-ui),sans-serif}
+#w .gr p{color:#666666;font-size:12px}
+#w table{width:100%;border-collapse:collapse;background:#FFFFFF;color:#202020;font:13px/1.4 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
+#w th{position:sticky;top:0;padding:8px 9px;border:0;border-bottom:2px solid #A100FF;background:#000000;color:#FFFFFF;font-size:11px;font-weight:600}
+#w td{padding:7px 9px;border:0;border-bottom:1px solid #E5E5E5;color:#333333}
+#w .tf tbody tr:hover td{background:#F5F5F5}
+#w .tf td b,#w .kp td b{color:#000000}
+#w .sc{max-height:440px;overflow:auto;border:0;border-top:1px solid #E5E5E5;border-radius:0;background:#FFFFFF}
+#w .sb{columns:2;column-gap:42px;column-fill:balance;margin:12px 0;padding:0 0 0 30px;color:#202020;font:13px/1.5 var(--font-ui),sans-serif}
+#w .sb li{break-inside:avoid;padding:5px 7px;border-bottom:1px solid #E5E5E5}
+#w .sb li::marker{color:#A100FF;font-weight:700}
+#w .sb a{color:#202020;text-decoration:none;font-weight:500}
+#w .sb a:hover{color:#7500C0;text-decoration:underline;text-underline-offset:3px}
+#w .w{color:#B42318}
+#w .nt{margin-top:14px;padding-top:9px;border-top:1px solid #E5E5E5;color:#666666;font-size:12px;line-height:1.45}
+#w .S{color:#3974B9}.Q{color:#BB6500}.B{color:#31804A}
+#w .ctl select{max-width:190px;background:#FFFFFF!important;color:#202020!important;border:1px solid #BDBDBD;border-radius:0}
+#w .ctl label.it{color:#333333}
+#w .chip{border:1px solid #BDBDBD;border-radius:0;background:#FFFFFF;color:#202020}
+#w .chip input{accent-color:#A100FF}
+#w .delta-col{border-left:1px solid #A100FF;background:rgba(161,0,255,.045);font-weight:700!important}
+#w .cmp{grid-template-columns:minmax(345px,.92fr) minmax(0,1.4fr);gap:14px;margin-top:14px}
+#w .cmp>div{min-width:0;padding:13px;border:1px solid #E5E5E5;border-radius:0;background:#FFFFFF;box-shadow:none}
+#w .cmp>div:first-child>h2{color:#202020!important}
+#w #ct th,#w #ct td{font-size:11.5px;line-height:1.3;padding:5px 4px}
+#w #ct tr.metric-first td{border-top:2px solid #A100FF}
+#w #cd{color:#666666}
+#w #cf .rebalance-note,#w #optNote{color:#666666}
+#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#w .mt{min-width:0;padding:15px 16px;border:1px solid #E5E5E5;border-left:2px solid #E5E5E5;border-radius:0;background:#FFFFFF;color:#444444;box-shadow:none;font:13px/1.55 var(--font-ui),sans-serif}
+#w .mt:hover,#w #p3 .method-grid .mt:hover{border-color:#A100FF;border-left-color:#A100FF;background:#FFFFFF;box-shadow:none}
+#w .mt h4{margin:0 0 9px;color:#7500C0;font:700 11px/1.3 var(--font-ui),sans-serif;letter-spacing:.1em}
+#w .mt p{margin:0}
+#w .mt li{margin:4px 0}
+#w .mt b{color:#202020}
+#w .method-intro{list-style:none;margin-left:-17px;margin-bottom:8px;font-weight:700;color:#202020}
+#w .method-reference a{color:#7500C0;text-decoration:underline;text-underline-offset:3px}
+#w #brkSummary>div{padding:12px 14px;border:1px solid #E5E5E5;border-radius:0;background:#FFFFFF;color:#444444;font-size:12px;box-shadow:none}
+#w #brkSummary b{color:#202020;font-size:15px}
+#w .flow-note,#w #brkFinSub{color:#666666}
+#w #brkFinNote{padding:0;border:0;border-radius:0;background:transparent;color:#666666}
+#w #brkFinNote a,#w #p5 .flow-note a{color:#7500C0}
+#w #brkFlow{border:1px solid #E5E5E5;border-radius:0;background:#FFFFFF;box-shadow:none}
+#w .brk-fallback{border:1px solid #E5E5E5;border-radius:0;background:#FFFFFF;color:#202020}
+#w .brk-fallback th{background:#000000;color:#FFFFFF}
+#w .date-controls label{color:#444444}
+#w .date-controls .date-text{border:1px solid #BDBDBD;border-radius:0;background:#FFFFFF;color:#202020;font:600 11px var(--font-ui),sans-serif}
+#w .calendar-button{border:1px solid #BDBDBD;border-radius:0;background:#FFFFFF;color:#202020}
+#w .calendar-button:hover,#w .calendar-button:focus-visible{border-color:#A100FF;color:#7500C0;outline-color:#A100FF}
+#w .range-controls button{border:1px solid #BDBDBD;border-radius:0;background:#FFFFFF;color:#202020;font:600 11px/1.2 var(--font-ui),sans-serif}
+#w .range-controls button:hover,#w .range-controls button.active{border-color:#A100FF;background:#A100FF;color:#FFFFFF}
+#w .site-footer{flex:0 0 auto;padding:8px clamp(18px,3vw,48px);border-top:1px solid #333;background:#000000;color:#BDBDBD;font:11px/1.4 var(--font-ui),sans-serif}
+#w ::selection{background:#A100FF;color:#FFFFFF}
+#w :focus-visible{outline:2px solid #A100FF;outline-offset:3px}
+@media(max-width:1180px){#w .nav{gap:10px;padding-inline:18px}#w .nav-heading{display:none}#w .gr{grid-template-columns:minmax(150px,.8fr) minmax(260px,1.4fr)}#w .gr>div:nth-child(3){grid-column:1/-1}}
+@media(max-width:900px){#w .nav{min-height:62px;gap:8px;padding:8px 12px}#w .brand{font-size:22px;padding-right:6px}#w .nav button{font-size:11px;padding:13px 7px}#w .nav-group{gap:0}#w .pages{padding:18px 16px}#w h1{font-size:36px}#w .method-grid{grid-template-columns:1fr}#w .cmp{grid-template-columns:1fr}}
+@media(max-width:680px){#w .nav{flex-wrap:wrap;gap:3px;padding:8px 10px}#w .brand{flex:0 0 100%;padding:2px 4px 5px;font-size:21px}#w .nav-group{display:contents}#w .nav-heading{display:none}#w .nav button,#w .nav-bottom button{flex:1 1 18%;min-width:0;padding:10px 3px;font-size:10.5px;text-align:center}#w .nav-bottom{display:contents}#w .nav button.on::after{left:4px;right:4px;height:2px}#w .pages{padding:14px 12px}#w h1{font-size:29px}#w .sub{font-size:12.5px}#w .gr{grid-template-columns:1fr}#w .gr>div:nth-child(3){grid-column:auto}#w .ctl{gap:6px;padding:7px 0}#w .ctl input[type=range]{width:70px}#w #ct th,#w #ct td{font-size:10.5px;padding:4px 2px}#w .range-controls{justify-content:flex-start;overflow-x:auto}#w .chart-tools{flex-wrap:wrap;overflow:visible}#w .date-controls{width:100%;justify-content:flex-start;gap:10px}#w .sb{columns:2;column-gap:20px;font-size:11px}#w .site-footer{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){#w *,#w *::before,#w *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <div id="w">
-<aside class="nav" aria-label="Secciones de la cartera">
+<a class="skip-link" href="#p1">Saltar al contenido</a>
+<aside class="nav" role="tablist" aria-label="Secciones de la cartera">
  <div class="brand">Finanzas</div>
  <div class="nav-group"><div class="nav-heading">Global</div>
-  <button id="nav1" class="on" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
-  <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
+  <button id="nav1" class="on" role="tab" aria-selected="true" aria-controls="p1" tabindex="0" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
+  <button id="nav2" role="tab" aria-selected="false" aria-controls="p2" tabindex="-1" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
-  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
-  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
+  <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
+  <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
- <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
+ <div class="nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view">
@@ -317,7 +413,7 @@
  <label class="it">Otro <select id="cx"></select></label>
  <label class="it">Entrenamiento <select id="trainPct"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70" selected>70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
- <label class="it"><input type="checkbox" id="lg" style="accent-color:#e5b940"> Escala log</label>
+ <label class="it"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
 <div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha desde, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha hasta, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
@@ -331,13 +427,14 @@
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp"><tr><td>SPY · State Street</td><td>01/12/2026 · 1 d</td><td>Posiciones diarias oficiales</td></tr><tr><td>QQQ · Invesco</td><td>01/12/2026 · 1 d</td><td>Fecha efectiva informada por la fuente</td></tr><tr><td>BRK · acciones</td><td>cantidades al 30/09/2026 (13F presentado el 16/11/2026), valuadas al cierre del 01/12/2026</td><td>Excepciones de fecha: Bending Spoons 14/10/2026, DaVita 27/10/2026, Itochu 27/02/2026, Lennar 02/10/2026, Marubeni 01/05/2026, Mitsubishi 30/04/2026, Mitsui 30/09/2025, Sirius XM Holdings 03/11/2026, Sumitomo 12/05/2026, Tokio Marine 23/03/2026</td></tr><tr><td>BRK · efectivo bruto</td><td>30/09/2026 · 63 d</td><td>US$ 377.4 mil millones · +3.3% vs. 30/06/2026 · incluye Rail; usado en el desglose</td></tr><tr><td>BRK · efectivo neto</td><td>30/09/2026</td><td>US$ 352.3 mil millones · -1.9% vs. 30/06/2026 · excluye Rail y resta T-Bills a pagar</td></tr><tr><td>BRK · capitalización</td><td>01/12/2026 (último cierre hábil)</td><td>US$ 1,210.7 mil millones</td></tr><tr><td>Precios de la comparativa</td><td>Yahoo Finance · ajustados</td><td>Descarga diaria completa; la fecha de consulta figura arriba</td></tr></table></div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4><ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li><li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li><li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li><li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados.</li><li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li><li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li><li><b>Vista:</b> gráficos muestran los 10 principales e incluyen Efectivo y Residual; los selectores siempre suman 100.</li></ul></div>
  <div class="mt"><h4>4 · Controles y salvedades</h4><ul><li><b>Efectivo BRK:</b> el desglose usa el bruto consolidado (incluye Rail); el neto sin Rail y menos T-Bills a pagar es informativo.</li><li><b>Fechas BRK:</b> efectivo del último balance y acciones al último cierre; el residual absorbe el desfase.</li><li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li><li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li><li><b>Control de posiciones CNBC:</b> 36 registros; valor agregado US$ 360.3 mil millones. Se verificó Holdings × Mkt. price contra Value en cada fila (desvío máximo 0.041%; tolerancia 0.15%). CNBC dejó TOTAL sin importe; no se usa su columna Pct of portfolio porque no constituye una ponderación válida de la cartera.</li><li><b>SPY:</b> 0.10% quedó explícito como brecha de fuente sin asignar.</li><li><b>SPY:</b> 0.00% corresponde a posiciones especiales; se conserva como categoría explícita.</li><li><b>QQQ:</b> 0.1052% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li><li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul></div>
- <div class="mt"><h4>5 · Comparativa cuantitativa</h4><ul><li><b>Fuentes:</b> precios históricos en USD de Yahoo Finance (SPY, QQQ y BRK-A; cierre ajustado por splits y distribuciones). Las tenencias se extraen de las fuentes oficiales de State Street e Invesco; las posiciones de Berkshire se concilian con CNBC y presentaciones 13F. Cada proveedor conserva su fecha efectiva: una diferencia de uno o más días no invalida por sí sola la actualización y se informa por separado.</li><li><b>Dividendos:</b> se utiliza Adj Close de Yahoo Finance, que refleja el retorno total bruto ajustado por distribuciones y splits. No se descuenta una retención del 35% ni otra carga fiscal estimada; cualquier retención se incorporará cuando exista una serie homogénea y explícita para cada activo.</li><li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. En períodos de al menos un año, los activos individuales se reindexan para converger en 100 en la fecha de corte; Cartera y Óptimo comienzan allí en 100. En períodos menores, los activos individuales se indexan a 100 al inicio del gráfico y se oculta la línea de corte. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; si la muestra no alcanza, se conserva una Cartera descriptiva con rebalanceo trimestral y no se presenta un Óptimo no confiable.</li><li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío del 5%, 7.5%, 10%, 15% y 20%; se excluyen las reglas diarias y semanales. La selección es histórica y dentro de muestra; puede sobreajustarse.</li><li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li><li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo requieren al menos dos rendimientos diarios; volatilidad negativa requiere 20. Con muestras menores, la métrica se muestra como «-» y no como 0%. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Δ se calcula en el período común entre los activos elegidos.</li><li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por rendimiento anual / volatilidad negativa anualizada. Con menos de 20 ruedas, la estimación es muy ruidosa.</li><li>La página actualiza precios diariamente; otros símbolos se agregan en Colab mediante Otro_activo.</li><li>Una acción BRK-A equivale a 1.500 BRK-B; la comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul></div>
+ <div class="mt"><h4>5 · Comparativa cuantitativa</h4><ul><li><b>Fuentes:</b> precios históricos en USD de Yahoo Finance (SPY, QQQ y BRK-A; cierre ajustado por splits y distribuciones). Las tenencias se extraen de las fuentes oficiales de State Street e Invesco; las posiciones de Berkshire se concilian con CNBC y presentaciones 13F. Cada proveedor conserva su fecha efectiva: una diferencia de uno o más días no invalida por sí sola la actualización y se informa por separado.</li><li><b>Dividendos:</b> se utiliza Adj Close de Yahoo Finance, que refleja el retorno total bruto ajustado por distribuciones y splits. No se descuenta una retención del 35% ni otra carga fiscal estimada; cualquier retención se incorporará cuando exista una serie homogénea y explícita para cada activo.</li><li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. En períodos de al menos un año, los activos individuales se reindexan para converger en 100 en la fecha de corte; Cartera y Óptimo comienzan allí en 100. En períodos menores, los activos individuales se indexan a 100 al inicio del gráfico y se oculta la línea de corte. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; si la muestra no alcanza, se conserva una Cartera descriptiva con rebalanceo trimestral y no se presenta un Óptimo no confiable.</li><li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío del 5%, 7.5%, 10%, 15% y 20%; se excluyen las reglas diarias y semanales. La selección es histórica y dentro de muestra; puede sobreajustarse.</li><li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li><li><b>Convención numérica:</b> coma para separar miles y punto para decimales en toda la interfaz, tablas, ejes y etiquetas. Los valores internos permanecen numéricos; las fechas se muestran como dd/mm/aaaa.</li><li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo requieren al menos dos rendimientos diarios; volatilidad negativa requiere 20. Con muestras menores, la métrica se muestra como «-» y no como 0%. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Δ se calcula en el período común entre los activos elegidos.</li><li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por rendimiento anual / volatilidad negativa anualizada. Con menos de 20 ruedas, la estimación es muy ruidosa.</li><li>La página actualiza precios diariamente; otros símbolos se agregan en Colab mediante Otro_activo.</li><li>Una acción BRK-A equivale a 1.500 BRK-B; la comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul></div>
+ <div class="mt method-reference"><h4>6 · Referencia metodológica</h4><p><b>Bailey, David H. y López de Prado, Marcos (2014).</b> <i>The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality.</i> Journal of Portfolio Management, 40(5), 94–107.</p><p><a href="https://ssrn.com/abstract=2460551" target="_blank" rel="noopener">Consultar el trabajo en SSRN</a></p><p>La referencia fundamenta el análisis del sesgo de selección y sobreajuste de backtests. No implica que esta aplicación calcule el Deflated Sharpe Ratio.</p></div>
 </div>
 </section>
 <section id="p4" class="view" style="display:none">
 <h1 id="privadosTitle">Privados: 67 negocios privados de Berkshire Hathaway</h1>
 <div class="sub">Directorio del sitio oficial; conteo por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener">Sitio oficial de Berkshire Hathaway</a>.</div>
-<div class="sb"><div>1. <a href="http://www.brick.com/" target="_blank" rel="noopener">Acme Brick Company</a></div><div>2. <a href="http://www.dairyqueen.com/" target="_blank" rel="noopener">International Dairy Queen, Inc.</a></div><div>3. <a href="https://www.alleghany.com/about-alleghany/default.aspx" target="_blank" rel="noopener">Alleghany Corporation</a></div><div>4. <a href="https://www.ipsdb.com/" target="_blank" rel="noopener">IPS</a></div><div>5. <a href="https://www.belllabs.com/" target="_blank" rel="noopener">Bell Laboratories</a></div><div>6. <a href="https://www.jazwares.com/" target="_blank" rel="noopener">Jazwares</a></div><div>7. <a href="http://www.benbridge.com/" target="_blank" rel="noopener">Ben Bridge Jeweler</a></div><div>8. <a href="http://www.jm.com/" target="_blank" rel="noopener">Johns Manville</a></div><div>9. <a href="http://www.benjaminmoore.com/" target="_blank" rel="noopener">Benjamin Moore &amp; Co.</a></div><div>10. <a href="http://www.jordans.com/" target="_blank" rel="noopener">Jordan&#x27;s Furniture</a></div><div>11. <a href="http://www.berkshirehathawayautomotive.com/" target="_blank" rel="noopener">Berkshire Hathaway Automotive</a></div><div>12. <a href="https://threeinsurance.com/" target="_blank" rel="noopener">Berkshire Hathaway Direct Insurance Company</a></div><div>13. <a href="http://www.larsonjuhl.com/" target="_blank" rel="noopener">Larson-Juhl</a></div><div>14. <a href="http://www.berkshirehathawayenergyco.com/" target="_blank" rel="noopener">Berkshire Hathaway Energy Company</a></div><div>15. <a href="https://www.liquidpower.com/" target="_blank" rel="noopener">LiquidPower Specialty Products Inc. (LSPI)</a></div><div>16. <a href="http://www.guard.com/" target="_blank" rel="noopener">Berkshire Hathaway GUARD Insurance Companies</a></div><div>17. <a href="https://www.louis-moto.com/en" target="_blank" rel="noopener">Louis - Motorcycle &amp; Leisure</a></div><div>18. <a href="http://www.bhhc.com/" target="_blank" rel="noopener">Berkshire Hathaway Homestate Companies</a></div><div>19. <a href="http://www.lubrizol.com/" target="_blank" rel="noopener">Lubrizol Corporation</a></div><div>20. <a href="https://bhspecialty.com/" target="_blank" rel="noopener">Berkshire Hathaway Specialty Insurance</a></div><div>21. <a href="http://www.marmon.com/" target="_blank" rel="noopener">Marmon Holdings, Inc.</a></div><div>22. <a href="https://www.biberk.com/" target="_blank" rel="noopener">biBERK Business Insurance</a></div><div>23. <a href="http://www.mclaneco.com/" target="_blank" rel="noopener">McLane Company</a></div><div>24. <a href="http://www.bnsf.com/" target="_blank" rel="noopener">BNSF</a></div><div>25. <a href="http://www.medpro.com/" target="_blank" rel="noopener">MedPro Group</a></div><div>26. <a href="http://www.boatus.com/" target="_blank" rel="noopener">BoatU.S .</a></div><div>27. <a href="http://www.mii.com/" target="_blank" rel="noopener">MiTek Inc.</a></div><div>28. <a href="http://www.borsheims.com/" target="_blank" rel="noopener">Borsheims Fine Jewelry</a></div><div>29. <a href="https://www.mlmic.com/" target="_blank" rel="noopener">MLMIC Insurance Company</a></div><div>30. <a href="http://www.brooksrunning.com/" target="_blank" rel="noopener">Brooks</a></div><div>31. <a href="http://www.nationalindemnity.com/" target="_blank" rel="noopener">National Indemnity Company</a></div><div>32. <a href="http://www.businesswire.com/" target="_blank" rel="noopener">Business Wire</a></div><div>33. <a href="http://www.netjets.com/" target="_blank" rel="noopener">NetJets ®</a></div><div>34. <a href="http://www.csi-omaha.com/" target="_blank" rel="noopener">Central States Indemnity Company</a></div><div>35. <a href="http://www.nfm.com/" target="_blank" rel="noopener">NFM</a></div><div>36. <a href="http://charterbrokerage.net/" target="_blank" rel="noopener">Charter Brokerage</a></div><div>37. <a href="http://www.oxychem.com/" target="_blank" rel="noopener">OxyChem - Occidental Chemical Corp.</a></div><div>38. <a href="http://www.claytonhomes.com/" target="_blank" rel="noopener">Clayton Homes</a></div><div>39. <a href="http://www.orientaltrading.com/" target="_blank" rel="noopener">Oriental Trading Company</a></div><div>40. <a href="http://www.cort.com/" target="_blank" rel="noopener">CORT Business Services</a></div><div>41. <a href="http://www.pamperedchef.com/" target="_blank" rel="noopener">Pampered Chef ®</a></div><div>42. <a href="http://www.ctbinc.com/" target="_blank" rel="noopener">CTB Inc.</a></div><div>43. <a href="https://pilotflyingj.com/" target="_blank" rel="noopener">Pilot Travel Centers</a></div><div>44. <a href="https://www.duracell.com/en-us/" target="_blank" rel="noopener">Duracell</a></div><div>45. <a href="http://www.precast.com/" target="_blank" rel="noopener">Precision Castparts Corp.</a></div><div>46. <a href="http://www.fechheimer.com/" target="_blank" rel="noopener">Fechheimer Brothers Company</a></div><div>47. <a href="http://www.rcwilley.com/" target="_blank" rel="noopener">RC Willey Home Furnishings</a></div><div>48. <a href="http://www.flightsafety.com/" target="_blank" rel="noopener">FlightSafety</a></div><div>49. <a href="http://www.richlinegroup.com/" target="_blank" rel="noopener">Richline Group</a></div><div>50. <a href="http://www.forestriverinc.com/" target="_blank" rel="noopener">Forest River</a></div><div>51. <a href="http://www.sees.com/" target="_blank" rel="noopener">See&#x27;s Candies</a></div><div>52. <a href="http://www.garanimals.com/" target="_blank" rel="noopener">Garan Incorporated</a></div><div>53. <a href="http://www.shawinc.com/" target="_blank" rel="noopener">Shaw Industries</a></div><div>54. <a href="http://www.gua-stl.com/" target="_blank" rel="noopener">Gateway Underwriters Agency</a></div><div>55. <a href="http://www.starfurniture.com/" target="_blank" rel="noopener">Star Furniture</a></div><div>56. <a href="http://www.geico.com/" target="_blank" rel="noopener">GEICO Auto Insurance</a></div><div>57. <a href="http://www.taylormorrison.com/" target="_blank" rel="noopener">Taylor Morrison</a></div><div>58. <a href="http://www.genre.com/" target="_blank" rel="noopener">General Re</a></div><div>59. <a href="http://www.tti.com/" target="_blank" rel="noopener">TTI, Inc.</a></div><div>60. <a href="http://www.hhbrown.com/" target="_blank" rel="noopener">H.H. Brown Shoe Group</a></div><div>61. <a href="http://www.usli.com/" target="_blank" rel="noopener">United States Liability Insurance Group</a></div><div>62. <a href="http://www.helzberg.com/" target="_blank" rel="noopener">Helzberg Diamonds</a></div><div>63. <a href="https://www.wwafcosteel.com/" target="_blank" rel="noopener">W&amp;W/AFCO Steel</a></div><div>64. <a href="http://www.homeservices.com/" target="_blank" rel="noopener">HomeServices of America</a></div><div>65. <a href="https://www.local10.com/" target="_blank" rel="noopener">WPLG Local 10</a></div><div>66. <a href="http://www.imc-companies.com/" target="_blank" rel="noopener">IMC International Metalworking Companies</a></div><div>67. <a href="http://www.xtralease.com/" target="_blank" rel="noopener">XTRA Corporation</a></div></div>
+<ol class="sb"><div>1. <a href="http://www.brick.com/" target="_blank" rel="noopener">Acme Brick Company</a></div><div>2. <a href="http://www.dairyqueen.com/" target="_blank" rel="noopener">International Dairy Queen, Inc.</a></div><div>3. <a href="https://www.alleghany.com/about-alleghany/default.aspx" target="_blank" rel="noopener">Alleghany Corporation</a></div><div>4. <a href="https://www.ipsdb.com/" target="_blank" rel="noopener">IPS</a></div><div>5. <a href="https://www.belllabs.com/" target="_blank" rel="noopener">Bell Laboratories</a></div><div>6. <a href="https://www.jazwares.com/" target="_blank" rel="noopener">Jazwares</a></div><div>7. <a href="http://www.benbridge.com/" target="_blank" rel="noopener">Ben Bridge Jeweler</a></div><div>8. <a href="http://www.jm.com/" target="_blank" rel="noopener">Johns Manville</a></div><div>9. <a href="http://www.benjaminmoore.com/" target="_blank" rel="noopener">Benjamin Moore &amp; Co.</a></div><div>10. <a href="http://www.jordans.com/" target="_blank" rel="noopener">Jordan&#x27;s Furniture</a></div><div>11. <a href="http://www.berkshirehathawayautomotive.com/" target="_blank" rel="noopener">Berkshire Hathaway Automotive</a></div><div>12. <a href="https://threeinsurance.com/" target="_blank" rel="noopener">Berkshire Hathaway Direct Insurance Company</a></div><div>13. <a href="http://www.larsonjuhl.com/" target="_blank" rel="noopener">Larson-Juhl</a></div><div>14. <a href="http://www.berkshirehathawayenergyco.com/" target="_blank" rel="noopener">Berkshire Hathaway Energy Company</a></div><div>15. <a href="https://www.liquidpower.com/" target="_blank" rel="noopener">LiquidPower Specialty Products Inc. (LSPI)</a></div><div>16. <a href="http://www.guard.com/" target="_blank" rel="noopener">Berkshire Hathaway GUARD Insurance Companies</a></div><div>17. <a href="https://www.louis-moto.com/en" target="_blank" rel="noopener">Louis - Motorcycle &amp; Leisure</a></div><div>18. <a href="http://www.bhhc.com/" target="_blank" rel="noopener">Berkshire Hathaway Homestate Companies</a></div><div>19. <a href="http://www.lubrizol.com/" target="_blank" rel="noopener">Lubrizol Corporation</a></div><div>20. <a href="https://bhspecialty.com/" target="_blank" rel="noopener">Berkshire Hathaway Specialty Insurance</a></div><div>21. <a href="http://www.marmon.com/" target="_blank" rel="noopener">Marmon Holdings, Inc.</a></div><div>22. <a href="https://www.biberk.com/" target="_blank" rel="noopener">biBERK Business Insurance</a></div><div>23. <a href="http://www.mclaneco.com/" target="_blank" rel="noopener">McLane Company</a></div><div>24. <a href="http://www.bnsf.com/" target="_blank" rel="noopener">BNSF</a></div><div>25. <a href="http://www.medpro.com/" target="_blank" rel="noopener">MedPro Group</a></div><div>26. <a href="http://www.boatus.com/" target="_blank" rel="noopener">BoatU.S .</a></div><div>27. <a href="http://www.mii.com/" target="_blank" rel="noopener">MiTek Inc.</a></div><div>28. <a href="http://www.borsheims.com/" target="_blank" rel="noopener">Borsheims Fine Jewelry</a></div><div>29. <a href="https://www.mlmic.com/" target="_blank" rel="noopener">MLMIC Insurance Company</a></div><div>30. <a href="http://www.brooksrunning.com/" target="_blank" rel="noopener">Brooks</a></div><div>31. <a href="http://www.nationalindemnity.com/" target="_blank" rel="noopener">National Indemnity Company</a></div><div>32. <a href="http://www.businesswire.com/" target="_blank" rel="noopener">Business Wire</a></div><div>33. <a href="http://www.netjets.com/" target="_blank" rel="noopener">NetJets ®</a></div><div>34. <a href="http://www.csi-omaha.com/" target="_blank" rel="noopener">Central States Indemnity Company</a></div><div>35. <a href="http://www.nfm.com/" target="_blank" rel="noopener">NFM</a></div><div>36. <a href="http://charterbrokerage.net/" target="_blank" rel="noopener">Charter Brokerage</a></div><div>37. <a href="http://www.oxychem.com/" target="_blank" rel="noopener">OxyChem - Occidental Chemical Corp.</a></div><div>38. <a href="http://www.claytonhomes.com/" target="_blank" rel="noopener">Clayton Homes</a></div><div>39. <a href="http://www.orientaltrading.com/" target="_blank" rel="noopener">Oriental Trading Company</a></div><div>40. <a href="http://www.cort.com/" target="_blank" rel="noopener">CORT Business Services</a></div><div>41. <a href="http://www.pamperedchef.com/" target="_blank" rel="noopener">Pampered Chef ®</a></div><div>42. <a href="http://www.ctbinc.com/" target="_blank" rel="noopener">CTB Inc.</a></div><div>43. <a href="https://pilotflyingj.com/" target="_blank" rel="noopener">Pilot Travel Centers</a></div><div>44. <a href="https://www.duracell.com/en-us/" target="_blank" rel="noopener">Duracell</a></div><div>45. <a href="http://www.precast.com/" target="_blank" rel="noopener">Precision Castparts Corp.</a></div><div>46. <a href="http://www.fechheimer.com/" target="_blank" rel="noopener">Fechheimer Brothers Company</a></div><div>47. <a href="http://www.rcwilley.com/" target="_blank" rel="noopener">RC Willey Home Furnishings</a></div><div>48. <a href="http://www.flightsafety.com/" target="_blank" rel="noopener">FlightSafety</a></div><div>49. <a href="http://www.richlinegroup.com/" target="_blank" rel="noopener">Richline Group</a></div><div>50. <a href="http://www.forestriverinc.com/" target="_blank" rel="noopener">Forest River</a></div><div>51. <a href="http://www.sees.com/" target="_blank" rel="noopener">See&#x27;s Candies</a></div><div>52. <a href="http://www.garanimals.com/" target="_blank" rel="noopener">Garan Incorporated</a></div><div>53. <a href="http://www.shawinc.com/" target="_blank" rel="noopener">Shaw Industries</a></div><div>54. <a href="http://www.gua-stl.com/" target="_blank" rel="noopener">Gateway Underwriters Agency</a></div><div>55. <a href="http://www.starfurniture.com/" target="_blank" rel="noopener">Star Furniture</a></div><div>56. <a href="http://www.geico.com/" target="_blank" rel="noopener">GEICO Auto Insurance</a></div><div>57. <a href="http://www.taylormorrison.com/" target="_blank" rel="noopener">Taylor Morrison</a></div><div>58. <a href="http://www.genre.com/" target="_blank" rel="noopener">General Re</a></div><div>59. <a href="http://www.tti.com/" target="_blank" rel="noopener">TTI, Inc.</a></div><div>60. <a href="http://www.hhbrown.com/" target="_blank" rel="noopener">H.H. Brown Shoe Group</a></div><div>61. <a href="http://www.usli.com/" target="_blank" rel="noopener">United States Liability Insurance Group</a></div><div>62. <a href="http://www.helzberg.com/" target="_blank" rel="noopener">Helzberg Diamonds</a></div><div>63. <a href="https://www.wwafcosteel.com/" target="_blank" rel="noopener">W&amp;W/AFCO Steel</a></div><div>64. <a href="http://www.homeservices.com/" target="_blank" rel="noopener">HomeServices of America</a></div><div>65. <a href="https://www.local10.com/" target="_blank" rel="noopener">WPLG Local 10</a></div><div>66. <a href="http://www.imc-companies.com/" target="_blank" rel="noopener">IMC International Metalworking Companies</a></div><div>67. <a href="http://www.xtralease.com/" target="_blank" rel="noopener">XTRA Corporation</a></div></ol>
 </section>
 <section id="p5" class="view" style="display:none">
 <h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1>
@@ -346,6 +443,7 @@
 
 </section>
 </main>
+<footer class="site-footer">Sitio personal e independiente. Sin afiliación con Accenture.</footer>
 </div>
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -357,10 +455,15 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#111a20',PAL=['#6FA3DB','#F5973A','#6CBF6A','#E8706A','#6CC4BE','#C08BC4','#F2A7B8','#B08968','#E6C84F','#9C86D0','#8FD18F','#5CCBD8'],COL={'Efectivo':'#54cf7c','Privados BRK':'#a5b4bc','Resto':'#52636b'};
+const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#FFFFFF',PAL=['#A100FF','#7500C0','#460073','#202020','#666666','#BDBDBD','#D2A5FF','#9A4DCC','#4D4D4D','#C7A0E6','#7A7A7A','#E0E0E0'],COL={'Efectivo':'#31804A','Privados BRK':'#666666','Resto':'#BDBDBD'};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
-const fmtN=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtCache=new Map(),fmtN=(v,d=0)=>{
+  const n=Number(v);if(!Number.isFinite(n))return '—';
+  let f=fmtCache.get(d);
+  if(!f){f=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});fmtCache.set(d,f);}
+  return f.format(Math.abs(n)<5e-10?0:n);
+};
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 function ajustarAlturas(){
   const filas=window.innerWidth<=680?3:window.innerWidth<=1180?2:1;
@@ -380,7 +483,7 @@ function calc(){
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
-const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false},L0={margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{size:14,color:'#d0dbe0'},hoverlabel:{bgcolor:'#111a20',bordercolor:'#e5b940',font:{color:'#f3f7f8',size:13}}};
+const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#202020'},hoverlabel:{bgcolor:'#202020',bordercolor:'#A100FF',font:{color:'#FFFFFF',size:13}}};
 const pie=(lb,vl,cl,t,rot,dom)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'%{label}: %{value:.1f}%<extra></extra>'});
 function render(){
@@ -395,9 +498,9 @@ function render(){
   const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
     hovertemplate:'%{customdata}<br>'+{S:'Vía SPY',Q:'Vía QQQ',B:'Vía BRK'}[k]+': %{x:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#d0dbe0',size:13},showlegend:false,hoverinfo:'skip',cliponaxis:false});
+  tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#202020',size:13},showlegend:false,hoverinfo:'skip',cliponaxis:false});
   Plotly.react('g2',tr,Object.assign({},L0,{barmode:'stack',margin:{l:8,r:36,t:8,b:28},
-    xaxis:{ticksuffix:'%',gridcolor:'#293841',linecolor:'#293841',zeroline:false,range:[0,mx*1.16],fixedrange:true},
+    xaxis:{ticksuffix:'%',gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
     yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);
   const lb=c.sel.map(r=>r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
   Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]})],L0,cfg);
@@ -469,7 +572,7 @@ window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
   const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
-  return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#a5b4bc';
+  return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#666666';
 };
 function puntajeFila(k,v){
   if(k==='cor')return-Math.abs(v);                 // menor correlación absoluta = más diversificación
@@ -880,9 +983,9 @@ function drawMarkowitz(a,b){
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
-      text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#e4edf3'},
+      text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#202020'},
       mode:'markers+text',type:'scatter',cliponaxis:false,
-      marker:{size:[C.dA,C.dB].includes(codigo)?15:(nombre==='Cartera'?13:10),color:color,symbol:symbol,line:{color:'#0b1116',width:1.2}},
+      marker:{size:[C.dA,C.dB].includes(codigo)?15:(nombre==='Cartera'?13:10),color:color,symbol:symbol,line:{color:'#FFFFFF',width:1.2}},
       hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
     };
   };
@@ -890,7 +993,7 @@ function drawMarkowitz(a,b){
   const carteraPesos=result.keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
   const trazas=[
     {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.38)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100)).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#d0dbe0',width:2.5},marker:{size:5,color:'#d0dbe0'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100)).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#202020',width:2.5},marker:{size:5,color:'#202020'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
   ];
   const posiciones={SPY:'top left',QQQ:'bottom left','BRK-A':'top right'};
   result.keys.forEach((k,i)=>{
@@ -904,7 +1007,7 @@ function drawMarkowitz(a,b){
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
     text:['Óptimo'],textposition:'top center',textfont:{size:10,color:'#ffb3b3'},
     mode:'markers+text',type:'scatter',cliponaxis:false,
-    marker:{size:[C.dA,C.dB].includes('OPT')?18:14,color:'#ff8585',symbol:'star',line:{color:'#0b1116',width:1.2}},
+    marker:{size:[C.dA,C.dB].includes('OPT')?18:14,color:'#ff8585',symbol:'star',line:{color:'#FFFFFF',width:1.2}},
     customdata:[mejorPesos],
     hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
   };
@@ -912,8 +1015,8 @@ function drawMarkowitz(a,b){
   reactOpt(trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.08,xanchor:'left',font:{size:9}},
     margin:{l:44,r:12,t:30,b:48},
-    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}},
-    yaxis:{title:{text:'Rendimiento anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#293841',tickfont:{size:10}}
+    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#E5E5E5',tickfont:{size:10}},
+    yaxis:{title:{text:'Rendimiento anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#E5E5E5',tickfont:{size:10}}
   }),{displayModeBar:false,responsive:true});
 }
 function initC(){
@@ -1034,7 +1137,7 @@ function limpiarGraficoComparativa(){
   chartRenderQueue=chartRenderQueue.catch(()=>{}).then(()=>{
     if(version!==chartRenderVersion)return;
     return Plotly.react('cch',[],{...L0,height:$('cch').clientHeight||320,margin:{l:62,r:18,t:12,b:44},
-      xaxis:{gridcolor:'#293841'},yaxis:{gridcolor:'#293841'}},cfg);
+      xaxis:{gridcolor:'#E5E5E5'},yaxis:{gridcolor:'#E5E5E5'}},cfg);
   }).then(()=>{if(version===chartRenderVersion)busy=false;}).catch(()=>{
     if(version===chartRenderVersion)busy=false;
   });
@@ -1107,16 +1210,16 @@ function drawC(){
   if(mostrarCorte&&TS[cb]>TS[ca]){
     const splitX=Math.max(0,Math.min(1,(TS[splitIdx]-TS[ca])/(TS[cb]-TS[ca]))),testPct=100-trainPct;
     if(splitX>.06&&splitX<.94){
-      const yEtiqueta=-.19,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#82939d',
-        font:{size:9,color:'#aebdc5'},bgcolor:'rgba(9,19,28,.72)',borderpad:2,
+      const yEtiqueta=-.19,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#666666',
+        font:{size:9,color:'#666666'},bgcolor:'rgba(255,255,255,.94)',borderpad:2,
         y:yEtiqueta,ay:yEtiqueta,xref:'paper',yref:'paper',axref:'paper',ayref:'paper',
         xanchor:'center',yanchor:'top'};
       annotations.push(Object.assign({},estilo,{x:splitX*.48,ax:splitX,text:'Datos de entrenamiento · '+trainPct+'%'}));
       annotations.push(Object.assign({},estilo,{x:splitX+(1-splitX)*.52,ax:splitX,text:'Datos de prueba · '+testPct+'%'}));
     }
   }
-  const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
-    spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
+  const ax={gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,showspikes:true,spikemode:'across',
+    spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
   const lay=Object.assign({},L0,{
     dragmode:'pan',margin:{l:62,r:18,t:34,b:86},hovermode:'x unified',showlegend:false,
@@ -1125,7 +1228,7 @@ function drawC(){
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',
       tickformat:',.0f',title:{text:'Valor de 100 invertidos',font:{size:12}},
-      gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
+      gridcolor:'#E5E5E5',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
     },
     shapes:[
       ...(mostrarCorte?[{type:'line',xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.4,dash:'dot'}}]:[]),
@@ -1158,17 +1261,32 @@ function drawC(){
 }
 function animarCartera(){['g1','g2','g3'].forEach(id=>{const el=$(id);el.classList.remove('color-load');void el.offsetWidth;el.classList.add('color-load');el.addEventListener('animationend',()=>el.classList.remove('color-load'),{once:true});});}
 function show(n){
-  tab=n;for(let i=1;i<=5;i++){$('p'+i).style.display=i===n?'':'none';$('nav'+i).className=i===n?'on':'';}
+  tab=n;
+  for(let i=1;i<=5;i++){
+    const activo=i===n,boton=$('nav'+i);
+    $('p'+i).style.display=activo?'':'none';
+    boton.className=activo?'on':'';
+    boton.setAttribute('aria-selected',activo?'true':'false');
+    boton.tabIndex=activo?0:-1;
+  }
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
 }
+document.querySelectorAll('.nav [role="tab"]').forEach((boton,i)=>{
+  boton.addEventListener('keydown',e=>{
+    if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const destino=e.key==='Home'?0:e.key==='End'?4:(i+(e.key==='ArrowRight'?1:4))%5;
+    const siguiente=$('nav'+(destino+1));siguiente.focus();siguiente.click();
+  });
+});
 function renderObjetivo(){
   const areas=[...document.querySelectorAll('.nav button[data-purpose]')]
     .map(b=>{const p=b.dataset.purpose.trim();return p?'<li><b>'+b.textContent.trim()+':</b> '+p+'</li>':'';}).filter(Boolean);
   $('objectiveText').innerHTML=areas.length
-    ?'Este desarrollo permite sintetizar el siguiente conjunto de herramientas:'+areas.join('')
+    ?'<li class="method-intro">Este desarrollo permite sintetizar el siguiente conjunto de herramientas (no es asesoramiento financiero):</li>'+areas.join('')
     :'<li>No hay secciones disponibles para describir.</li>';
 }
 function renderBrkFinanzas(){
@@ -1282,12 +1400,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#e4edf3'},
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#202020'},
     node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?20:28,thickness:compacto?16:20,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:12}}},cfg);
+  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#202020'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
