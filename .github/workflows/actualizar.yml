@@ -2,7 +2,7 @@ name: Actualizar cartera global
 
 on:
   schedule:
-    - cron: "0 21 * * 1-5"    # 18:00 en Buenos Aires: después del cierre de EE. UU.
+    - cron: "30 21 * * 1-5"   # 18:30 en Buenos Aires: después del cierre de EE. UU.
     - cron: "30 23 * * 1-5"   # 20:30 en Buenos Aires: segundo intento si falló la primera actualización
   workflow_dispatch:           # ejecución manual desde la pestaña Actions; conviene hacerlo después del cierre
 
@@ -43,7 +43,7 @@ jobs:
                       publicada = datetime.strptime(coincidencia.group(1), "%d/%m/%Y %H:%M")
                       publicada = publicada.replace(tzinfo=ZoneInfo("America/Argentina/Buenos_Aires"))
                       ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
-                      saltar = publicada.date() == ahora.date() and publicada.time() >= time(18, 0)
+                      saltar = publicada.date() == ahora.date() and publicada.time() >= time(18, 30)
               except (OSError, ValueError, TypeError, json.JSONDecodeError):
                   saltar = False
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as salida:
