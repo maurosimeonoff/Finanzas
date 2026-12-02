@@ -17,7 +17,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
 # Gráficos: Cartera (asignación), Ponderación (10 primeros por fuente, barras apiladas), Consolidado (10 primeros + Resto).
-#           Los 10 incluyen siempre "Efectivo" y "Privados BRK". Colores: SPY #6FA3DB, QQQ #F5973A, BRK #6CBF6A. Nada recortado en ningún ancho.
+#           Los 10 incluyen siempre "Efectivo" y "Privados BRK". Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
@@ -28,12 +28,13 @@ Otro_activo = globals().get("Otro_activo", "")
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
 # Publicación: GitHub Pages desde /docs; los datos se actualizan a las 18:30 y la interfaz puede publicarse por separado desde el último caché validado. Salida siempre en
-#           modo nocturno de alto contraste (azul petróleo, tipografía Inter/system-ui, acento oro y verde),
+#           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
 #           Cartera = SPY/QQQ/BRK con los pesos elegidos y frecuencia de rebalanceo optimizada dentro del período analizado. Siempre precios ajustados (retorno total).
 #           Δ por defecto = Cartera menos Óptimo, pero se elige cualquier par o se desactiva. Incluye retornos, riesgos, correlación y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
+#           porcentaje temporal de entrenamiento (70% por defecto), seleccionable de 0% a 90% en incrementos de 10%; con 0% no se optimiza y se conserva toda la historia.
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
 #           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
