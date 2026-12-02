@@ -758,7 +758,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
             app.proc_brk([sin_nombre], self.cuerpo())
 
         desajustada = self.tabla(total=90_000_000_000)
-        with self.assertRaisesRegex(RuntimeError, r"diferencia=10\\.56%"):
+        with self.assertRaisesRegex(RuntimeError, r"diferencia=10\.56%"):
             app.proc_brk([desajustada], self.cuerpo())
 
     def test_excluye_metadatos_que_cnbc_agrega_despues_de_total(self):
