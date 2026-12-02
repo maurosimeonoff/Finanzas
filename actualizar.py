@@ -2088,7 +2088,7 @@ function initC(){
   C.chk=Object.assign({CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},C.chk||{});
   if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1;
   if(C.dA==='EQ')C.dA='CG';if(C.dB==='EQ')C.dB='SPY';
-  if(C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
+  if(sv&&sv.trainPct===undefined&&C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
   C.trainPct=[50,55,60,65,70,75,80,85,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
   C.fee=.1815;delete C.rebalance;delete C.drift;
   C.period=C.period||'all';
@@ -2150,10 +2150,10 @@ function clavesBaseSeleccionadas(){
   if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);
   const keys=[];
   solicitadas.forEach(k=>{
-    if(k==='CG'||k==='OPT')keys.push(...OPT_BASE);
+    if(k==='CG')keys.push(...OPT_BASE);
+    else if(k==='OPT'){keys.push(...OPT_BASE);if(C.x)keys.push(C.x);}
     else keys.push(k);
   });
-  if(solicitadas.some(k=>k==='CG'||k==='OPT')&&C.x)keys.push(C.x);
   return [...new Set(keys)].filter(k=>ser(k));
 }
 function seriesBaseSeleccionadas(){return clavesBaseSeleccionadas().map(ser).filter(Boolean);}
