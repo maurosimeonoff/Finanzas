@@ -3108,10 +3108,20 @@ def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(payload["meta"]))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
-            .replace("__FECHAS__", payload["fechas"]).replace("__CRITERIOS__", metodologia_criterios())
+            .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
 
+
+def metodologia_fechas(fragmento):
+    # Conserva fechas y fuente; resume la lista de excepciones para que entre en una sola vista.
+    from lxml import etree, html as lxml_html
+    raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
+    for fila in raiz.xpath(".//tr"):
+        celdas = fila.xpath("./td")
+        if len(celdas) >= 3 and celdas[0].text_content().strip() == "BRK · acciones":
+            celdas[2].text = "Tenencias del último 13F; excepciones con fecha particular identificadas en el detalle de datos."
+    return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
 
 def metodologia_criterios():
     return ("<ul>"
