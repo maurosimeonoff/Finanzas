@@ -2253,7 +2253,8 @@ function drawC(){
     ys.push(y);
   });
   const baseNivel=100;
-  if(Number.isFinite(lo)&&Number.isFinite(hi)){lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);}
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=baseNivel*.96;hi=baseNivel*1.04;}
+  lo=Math.min(lo,baseNivel);hi=Math.max(hi,baseNivel);
   const pad=(hi-lo)*.06||1,rg=lgx?[Math.log10(Math.max(Number.MIN_VALUE,lo/1.04)),Math.log10(hi*1.04)]:[lo-pad,hi+pad];
   const tr=keys.map((k,i)=>({
     x:PX.f,y:ys[i],uid:k,name:nmK(k),type:'scatter',mode:cb-ca<2?'lines+markers':'lines',connectgaps:false,
