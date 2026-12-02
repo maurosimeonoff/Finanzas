@@ -1255,6 +1255,22 @@ class CacheYRiesgoTests(unittest.TestCase):
             ["Acme Brick Company", "Alleghany Corporation", "Bell Laboratories",
              "International Dairy Queen, Inc.", "IPS", "Jazwares"],
         )
+        # Las celdas sin hipervínculo se omiten en el directorio, pero no alteran
+        # el orden alfabético de los enlaces que sí se conservan.
+        con_celdas_sin_enlace = [
+            {"texto": "Acme Brick Company", "href": "https://example.com/acme"},
+            {"texto": "International Dairy Queen, Inc.", "href": "https://example.com/dq"},
+            {"texto": "Alleghany Corporation", "href": "https://example.com/alleghany"},
+            {"texto": "IMC International Metalworking Companies", "href": "https://example.com/imc"},
+            {"texto": "IPS", "href": "https://example.com/ips"},
+        ]
+        ordenados = app.ordenar_subsidiarias_columnas(con_celdas_sin_enlace)
+        self.assertEqual(
+            [x["texto"] for x in ordenados],
+            ["Acme Brick Company", "Alleghany Corporation",
+             "IMC International Metalworking Companies",
+             "International Dairy Queen, Inc.", "IPS"],
+        )
 
     def test_migra_directorio_de_cache_antiguo_a_ol_numerado(self):
         legado = (
