@@ -1890,6 +1890,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 @media(max-width:460px){#w .gr{grid-template-columns:1fr}#w .gr>div:nth-child(3){grid-column:auto}#w .method-grid{grid-template-columns:1fr}#w .sb{columns:1}#w .ctl{gap:5px}#w .ctl input[type=range]{width:55px}#w #ct th,#w #ct td{font-size:9.5px;padding:3px 1px}}
 @media(prefers-reduced-motion:reduce){#w *,#w *::before,#w *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+/* Ajustes finales de navegación y proporciones del área de trabajo. */
+#w{grid-template-columns:158px minmax(0,1fr)!important}
+#w .nav-heading{max-width:95px;white-space:normal;line-height:1.25}
+#w .nav-bottom{margin:7px 0 0;padding:0;border:0}
+#w .nav-bottom button{padding-right:11px;justify-content:flex-start;text-align:left}
+@media(max-width:1250px){#w{grid-template-columns:150px minmax(0,1fr)!important}}
+@media(max-width:960px){#w{grid-template-columns:138px minmax(0,1fr)!important}}
 </style>
 <div id="w">
 <a class="skip-link" href="#p1">Saltar al contenido</a>
