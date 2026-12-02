@@ -381,10 +381,28 @@ class ProcesamientoQqqTests(unittest.TestCase):
         self.assertEqual(len(tabla), 50)
         self.assertEqual(fecha, self.FECHA)
         self.assertNotIn("loadType", get.call_args.args[0])
+        headers = get.call_args.kwargs["headers"]
+        self.assertEqual(headers["User-Agent"], app.UA_INVESCO)
+        self.assertNotIn("Mozilla", headers["User-Agent"])
+        self.assertIn("finanzas", headers["User-Agent"].lower())
         with self.assertRaisesRegex(RuntimeError, "recuento incompleto"):
             app._tabla_qqq_oficial(
                 {"effectiveDate": self.FECHA, "totalNumberOfHoldings": 106, "holdings": holdings[:10]}
             )
+
+    def test_qqq_prioriza_api_oficial_directa_sobre_navegador(self):
+        async def run():
+            return await app.qqq_total(object(), asyncio.get_running_loop())
+
+        with patch.object(app, "qqq_api", return_value=("tabla", self.FECHA)) as api, patch.object(
+            app, "qqq_web", side_effect=AssertionError("No debe abrir navegador si la API responde")
+        ) as web:
+            tabla, fecha = asyncio.run(run())
+
+        self.assertEqual(tabla, "tabla")
+        self.assertEqual(fecha, self.FECHA)
+        api.assert_called_once()
+        web.assert_not_called()
 
     def test_api_no_infiere_pesos_qqq_solo_desde_valor_de_mercado(self):
         holdings = [
