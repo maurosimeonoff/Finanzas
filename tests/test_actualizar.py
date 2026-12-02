@@ -404,6 +404,42 @@ class ProcesamientoQqqTests(unittest.TestCase):
         api.assert_called_once()
         web.assert_not_called()
 
+    def test_api_deriva_dividendos_pendientes_si_los_pesos_conocidos_ya_suman_100(self):
+        holdings = [
+            {
+                "ticker": f"T{i:02}",
+                "issuerName": f"Company {i}",
+                "percentageOfTotalNetAssets": 2,
+                "securityTypeName": "Common Stock",
+                "marketValueBase": 100,
+            }
+            for i in range(50)
+        ]
+        holdings.append(
+            {
+                "ticker": "USDPDV",
+                "issuerName": "USD Pending Dividends",
+                "percentageOfTotalNetAssets": None,
+                "securityTypeName": "Currency",
+                "marketValueBase": 5.26,
+            }
+        )
+        tabla, fecha = app._tabla_qqq_oficial(
+            {
+                "effectiveDate": self.FECHA,
+                "totalNumberOfHoldings": len(holdings),
+                "holdings": holdings,
+            }
+        )
+        peso_dividendos = 100 * 5.26 / (50 * 100 + 5.26)
+
+        self.assertEqual(fecha, self.FECHA)
+        self.assertEqual(len(tabla), 51)
+        self.assertAlmostEqual(tabla["Weight"].sum(), 100)
+        self.assertAlmostEqual(tabla.iloc[-1]["Weight"], peso_dividendos, places=8)
+        self.assertAlmostEqual(tabla.iloc[:-1]["Weight"].sum(), 100 - peso_dividendos, places=8)
+        self.assertAlmostEqual(tabla.attrs["peso_sin_tna_derivado"], peso_dividendos, places=8)
+
     def test_api_no_infiere_pesos_qqq_solo_desde_valor_de_mercado(self):
         holdings = [
             {
