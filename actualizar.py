@@ -2017,8 +2017,8 @@ function render(){
   tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#F1ECF6',size:12},showlegend:false,hoverinfo:'skip',cliponaxis:false});
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:8,r:36,t:8,b:28},
     xaxis:{ticksuffix:'%',gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
-    yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);
-  const lb=c.sel.map(r=>r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
+    yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);conectarHover('g2','bar');
+  const lb=c.sel.map(r=>r.n||r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
   const infoConsolidado=c.sel.map(r=>r.l==='Efectivo'?'Efectivo y equivalentes':r.l==='Privados BRK'?r.n:r.n||r.l).concat(c.rest>1e-9?['Resto de posiciones no individualizadas']:[]);
   Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]},infoConsolidado)],Object.assign({},L0,{transition:{duration:140}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
@@ -2918,12 +2918,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#F7F1FC'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?20:28,thickness:compacto?16:20,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?14:16,color:'#F7F1FC'},
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?24:32,thickness:compacto?19:23,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
+  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?14:16,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
@@ -3170,7 +3170,7 @@ def metodologia_salvedades():
 def metodologia_comparativa():
     return ("<ul>"
         "<li><b>Precios:</b> series ajustadas de Yahoo Finance en USD; retorno total bruto. No se descuenta una retención del 35% ni se imputan otros impuestos.</li>"
-        "<li><b>Muestra:</b> porcentaje temporal de entrenamiento (70% por defecto); la prueba queda fuera de la calibración.</li>"
+        "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
         "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aaaa.</li>"
