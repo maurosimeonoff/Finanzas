@@ -1818,7 +1818,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .sb a:hover{color:#FFFFFF;text-decoration:underline;text-decoration-color:#A100FF;text-underline-offset:3px}
 #w .w{color:#FF9A9D}
 #w .nt{margin-top:5px;padding-top:5px;border-top:1px solid #30283E;color:#A69DB4;font-size:10.5px;line-height:1.3}
-#w .S{color:#80B8F0}.Q{color:#FFB16E}.B{color:#83D99A}
+#w .S{color:var(--spy)!important}#w .Q{color:var(--qqq)!important}#w .B{color:var(--brk)!important}
 #w .chip{border:1px solid #493653;border-radius:8px;background:#171321;color:#EDE6F4}
 #w .delta-col{border-left:1px solid #B56AF0!important;background:rgba(161,0,255,.18)!important;color:#FFFFFF!important;font-weight:750!important}
 #w .delta-col b{color:#FFFFFF}
@@ -1898,6 +1898,63 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .nav-bottom button{padding-right:11px;justify-content:flex-start;text-align:left}
 @media(max-width:1250px){#w{grid-template-columns:150px minmax(0,1fr)!important}}
 @media(max-width:960px){#w{grid-template-columns:138px minmax(0,1fr)!important}}
+
+/* Escalas, paleta y distribuciones finales. */
+#w{
+  --spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;
+  --gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;
+  --accent-deep:#7500C0;--accent-soft:#C9A6E8;--neutral-mid:#8A8790;--neutral-soft:#D6D3CC;
+  --positive:#8CE1AA;--negative:#FF9A9D;--neutral:#D7C2E8;--cash:#BFA7D5;
+  font:16px/1.5 var(--font-ui),sans-serif
+}
+#w .nav button,#w .nav-group button,#w .nav-bottom button{font-size:13.5px}
+#w h2{font-size:14px}
+#w .sub{font-size:14px;line-height:1.45}
+#w .ctl .it{font-size:14px}
+#w .ctl input[type=number],#w .ctl select{font-size:14px}
+#w .ctl button,#w button:not(.calendar-button){font-size:13px}
+#w table{font-size:14px;line-height:1.4}
+#w th{font-size:13px}
+#w td{font-size:14px}
+#w .gr>div{padding:12px 11px 10px}
+#w .gr h3{display:inline-block;margin:0 8px 0 0;font-size:16px}
+#w .gr p{display:inline-block;margin:0;color:#AAA1B7;font-size:13.5px;line-height:1.35}
+#w .sb{columns:3;column-gap:28px;height:calc(100% - 66px);overflow:auto;font:14px/1.45 var(--font-ui),sans-serif}
+#w .sb li{padding:5px 7px}
+#w .mt{overflow:auto;font:14px/1.42 var(--font-ui),sans-serif}
+#w .mt h4{font-size:13px;margin-bottom:7px}
+#w .mt table,#w .mt td,#w .mt th{font-size:13px!important;line-height:1.32}
+#w .mt td,#w .mt th{padding:4px 5px!important}
+#w .mt details{margin-top:3px}
+#w .mt details summary{color:#D5A9FF;font-size:12.5px;font-weight:700;cursor:pointer}
+#w .mt details small{display:block;margin-top:5px;color:#D4CCDE;font-size:12.5px;line-height:1.4}
+#w #objectiveText li{font-size:13.5px;line-height:1.38;margin:5px 0}
+#w .date-controls{gap:11px}
+#w .date-field{gap:6px}
+#w .date-controls .date-text{width:100px;min-width:100px;flex:0 0 100px;padding:6px 7px;font-size:13px}
+#w .calendar-button{flex:0 0 30px;width:30px;height:30px}
+#w #ct th,#w #ct td{font-size:12px;line-height:1.28;padding:4px 3px}
+#w #brkSummary>div{font-size:14px;line-height:1.45}
+#w #brkSummary b{font-size:15px}
+#w .flow-note,#w #brkFinNote{font-size:13px;line-height:1.4}
+#w #p3 .method-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;height:calc(100% - 42px)}
+#w #p3 .mt{min-height:0}
+@media(max-width:1250px){
+  #w .sb{columns:2}
+  #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  #w .gr h3,#w .gr p{display:block}
+  #w .gr p{margin-top:2px}
+  #w .sb{height:auto;columns:2;overflow:visible}
+  #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;height:auto}
+  #w #p3 .mt{overflow:visible}
+  #w .date-controls .date-text{width:96px;min-width:96px;flex-basis:96px}
+}
+@media(max-width:460px){
+  #w .sb{columns:1}
+  #w #p3 .method-grid{grid-template-columns:1fr}
+}
 </style>
 <div id="w">
 <a class="skip-link" href="#p1">Saltar al contenido</a>
@@ -1977,7 +2034,10 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const CS={S:'#A100FF',Q:'#FF50A0',B:'#E6E6DC'},BG='#12101B',PAL=['#A100FF','#FF50A0','#BE82FF','#E6E6DC','#A2A2A0','#616160','#FFFFFF','#7500C0','#C9A6E8','#8A8790','#D6D3CC','#BDBDBD'],COL={'Efectivo':'#55B887','Privados BRK':'#A2A2A0','Resto':'#616160'};
+const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
+const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
+  PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
+  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Resto':token('--gray-mid')};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
 const fmtCache=new Map(),fmtN=(v,d=0)=>{
@@ -1989,9 +2049,11 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
 function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0),opacity=Array(n).fill(.32);pull[p.pointNumber]=.055;opacity[p.pointNumber]=1;Plotly.restyle(el,{pull:[pull],'marker.opacity':[opacity]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)],'marker.opacity':[Array(n).fill(1)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
 function ajustarAlturas(){
-  const filas=window.innerWidth<=680?3:window.innerWidth<=1180?2:1;
-  const factor=filas===1?.66:filas===2?.49:.39;
-  const h=Math.max(filas===1?210:70,Math.min(560,Math.round((window.innerHeight-170)*factor/filas)));
+  const columnas=window.innerWidth<=460?1:window.innerWidth<=1180?2:3;
+  const filas=Math.ceil(3/columnas);
+  const factor=filas===1?.72:filas===2?.60:.50;
+  const minimo=window.innerWidth<=680?220:filas===1?230:200;
+  const h=Math.max(minimo,Math.min(620,Math.round((window.innerHeight-170)*factor/filas)));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
 }
 ajustarAlturas();
@@ -2006,7 +2068,7 @@ function calc(){
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
-const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:13,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:12}}};
+const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 const pie=(lb,vl,cl,t,rot,dom,info)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function render(){
@@ -2089,7 +2151,7 @@ $('applyOpt').onclick=()=>{
   drawC();go();
 };
 // ---------------- comparativa cuantitativa ----------------
-const CP={OPT:'#BE82FF',CG:'#FFFFFF',SPY:'#A100FF',QQQ:'#FF50A0','BRK-A':'#E6E6DC'},LB={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
+const CP={OPT:token('--optimal'),CG:token('--portfolio'),SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
@@ -2100,7 +2162,7 @@ window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
   const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
-  return visible>1e-10?'#8CE1AA':visible< -1e-10?'#FF9A9D':'#D7C2E8';
+  return visible>1e-10?token('--positive'):visible< -1e-10?token('--negative'):token('--neutral');
 };
 function puntajeFila(k,v){
   if(k==='cor')return-Math.abs(v);                 // menor correlación absoluta = más diversificación
@@ -2271,9 +2333,9 @@ function get(k){
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
-function selK(){
+function selK(permitirOptimizacion=true){
   const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];if(C.x)disponibles.push(C.x);
-  return disponibles.filter(k=>C.chk[k]&&get(k));
+  return disponibles.filter(k=>C.chk[k]&&(permitirOptimizacion||k!=='OPT')&&get(k));
 }
 function metricasSerie(o,inicio,fin){
   if(!o||o.s>fin)return null;
@@ -2492,14 +2554,15 @@ function reactOpt(traces,layout,options=cfg){
     if(version===optRenderVersion&&$('optNote'))$('optNote').textContent+=' No se pudo refrescar la frontera.';
   });
 }
-function drawMarkowitz(a,b){
-  const result=resultadoOptimizacion();
+function drawMarkowitz(a,b,permitirOptimizacion=true){
+  const result=permitirOptimizacion?resultadoOptimizacion():null;
   $('opt').style.height='auto';
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
   const h=Math.max(220,Math.floor(bottom-top-10));
   $('opt').style.height=h+'px';
   const trainPct=result&&Number.isFinite(result.trainPct)?result.trainPct:C.trainPct,testPct=100-trainPct;
   if(Number(C.trainPct)===0){if($('optNote'))$('optNote').textContent='Entrenamiento 0%: optimización desactivada. Se muestra la historia completa de las series históricas disponibles.';reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;}
+  if(!permitirOptimizacion){if($('optNote'))$('optNote').textContent='Óptimo no recalculado al aplicar Portafolio. Cambiá un criterio de análisis para ejecutar la optimización.';reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;}
   if(!result||result.short){
     const fechas=result&&Number.isInteger(result.first)&&Number.isInteger(result.trainLast)
       ?' · entrenamiento '+trainPct+'%: '+fd(result.first)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.trainLast)+'–'+fd(result.last):'';
@@ -2585,7 +2648,7 @@ function initC(){
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
   document.querySelectorAll('.calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
   $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
-  $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};C=Object.assign({chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'OPT'},keep);delete cache.CG;renderSelector();drawC();};
+  $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};C=Object.assign({chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'OPT'},keep);delete cache.CG;renderSelector();drawC(false);};
   $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};C=Object.assign({chk:{CG:0,OPT:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'OPT'},keep);renderSelector();drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   $('cch').style.height='0px';
@@ -2614,8 +2677,8 @@ function syncPeriodControls(){
   $('dateToText').value=fechaISOtoDMY(hasta.value);
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
-function clavesBaseSeleccionadas(){
-  const solicitadas=['CG','OPT','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]);
+function clavesBaseSeleccionadas(permitirOptimizacion=true){
+  const solicitadas=['CG','OPT','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(permitirOptimizacion||k!=='OPT'));
   if(C.x&&C.chk[C.x])solicitadas.push(C.x);
   if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);
   const keys=[];
@@ -2680,7 +2743,7 @@ function sincronizarOptimo(){
   if(desactivado){if(C.dA==='OPT')C.dA='CG';if(C.dB==='OPT')C.dB='';}
   if($('da'))$('da').value=C.dA;if($('db'))$('db').value=C.dB;
 }
-function drawC(){
+function drawC(permitirOptimizacion=true){
   if(!cmpOK||!PX||!PX.f)return;
   sincronizarOptimo();
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
@@ -2690,12 +2753,16 @@ function drawC(){
   ca=Math.max(inicioSolicitado,...seriesConCierre.map(x=>x.s));
   if(ca>cb){
     $('cs').innerHTML='<span class="w">No hay dos cierres comunes para el período seleccionado. Revisar fechas y cobertura de los activos.</span>';
-    renderEstadisticos(null,null);drawMarkowitz(ca,cb);
+    renderEstadisticos(null,null);drawMarkowitz(ca,cb,permitirOptimizacion);
     limpiarGraficoComparativa();
     return;
   }
+  if(!permitirOptimizacion){
+    const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
+    permitirOptimizacion=cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz');
+  }
   get('CG');
-  const resultado=resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
+  const resultado=permitirOptimizacion?resultadoOptimizacion():null,keys=selK(permitirOptimizacion),ref=C.dB||C.dA||'SPY';
   const seriesCorte=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
   const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
@@ -2703,14 +2770,14 @@ function drawC(){
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
-    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
+    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb,permitirOptimizacion);limpiarGraficoComparativa();return;
   }
   const columnasStats=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
-  const statsKeys=columnasStats.concat(extras),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
+  const statsKeys=columnasStats.concat(extras).filter(k=>permitirOptimizacion||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas(permitirOptimizacion));
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
-    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
+    renderEstadisticos(resultado,null);drawMarkowitz(ca,cb,permitirOptimizacion);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
   const tipoRango=mostrarCorte?'Rango con corte de entrenamiento y prueba para estadísticos':'Rango descriptivo';
@@ -2721,7 +2788,7 @@ function drawC(){
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
     (new Set(keys.filter(k=>!['CG','OPT'].includes(k)).map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
-  drawMarkowitz(ca,cb);
+  drawMarkowitz(ca,cb,permitirOptimizacion);
   const ys=[];let lo=Infinity,hi=-Infinity;
   keys.forEach(k=>{
     const o=get(k),y=new Array(N).fill(null);
@@ -2937,8 +3004,8 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?14:16,color:'#F7F1FC'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?24:32,thickness:compacto?19:23,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?16:18,color:'#F7F1FC'},
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?27:36,thickness:compacto?22:27,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
@@ -3162,13 +3229,29 @@ def renderizar_payload(payload):
 
 
 def metodologia_fechas(fragmento):
-    # Conserva fechas y fuente; resume la lista de excepciones para que entre en una sola vista.
+    # Resume la fila extensa de BRK sin perder las fechas ni el detalle de las excepciones.
     from lxml import etree, html as lxml_html
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
     for fila in raiz.xpath(".//tr"):
         celdas = fila.xpath("./td")
-        if len(celdas) >= 3 and celdas[0].text_content().strip() == "BRK · acciones":
-            celdas[2].text = "Tenencias del último 13F; excepciones con fecha particular identificadas en el detalle de datos."
+        if len(celdas) < 3 or celdas[0].text_content().strip() != "BRK · acciones":
+            continue
+        fecha = celdas[1].text_content().strip()
+        m = re.search(r"cantidades al (\d{2}/\d{2}/\d{4}) \(13F presentado el (\d{2}/\d{2}/\d{4})\), valuadas al cierre del (\d{2}/\d{2}/\d{4})", fecha)
+        if m:
+            celdas[1].text = f"13F: {m.group(1)} · presentado {m.group(2)} · valuado {m.group(3)}"
+        detalle = celdas[2].text_content().strip()
+        m = re.search(r"Excepciones de fecha:\s*(.*)", detalle)
+        if m:
+            excepciones = [x.strip() for x in m.group(1).split(",") if x.strip()]
+            celdas[2].clear()
+            desplegable = etree.SubElement(celdas[2], "details")
+            resumen = etree.SubElement(desplegable, "summary")
+            resumen.text = f"{len(excepciones)} excepciones con fecha propia"
+            lista = etree.SubElement(desplegable, "small")
+            lista.text = " · ".join(excepciones)
+        else:
+            celdas[2].text = "Tenencias del último 13F; excepciones con fecha particular."
     return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
 
 def metodologia_criterios():
