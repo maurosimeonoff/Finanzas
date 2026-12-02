@@ -196,17 +196,23 @@ def _completar_posicion_sin_tna(df, fuente, qqq=False):
     residual = 100.0 - suma_pesos
     if residual < -TOL_FUENTE or residual > 100.0:
         raise RuntimeError(f"{fuente}: las posiciones conocidas suman {suma_pesos:.4f}% y dejan una diferencia incompatible.")
-    if residual <= 1e-9 and sin_tna_mv > 0:
-        faltantes = df.loc[faltan, [c for c in ("Ticker", "Empresa", "Tipo", cv) if c in df]].to_dict("records")
-        peso_mercado = 100.0 * sin_tna_mv / total_mv if total_mv > 0 else None
-        raise RuntimeError(
-            f"{fuente}: una posición sin %TNA es material y los pesos conocidos ya cierran en 100%; "
-            f"no se oculta la posición. Diagnóstico: peso por valor de mercado={peso_mercado:.8f}%; "
-            f"posiciones sin %TNA={faltantes}"
-        )
-    pct_derivado = residual
     ajustado = peso.copy()
-    ajustado.loc[~faltan] = peso.loc[~faltan]
+    if residual <= 1e-9:
+        # Si el emisor publica %TNA redondeados a 100% pero omite el peso de
+        # efectivo/dividendos identificados, se deriva ese saldo por valor de
+        # mercado y se reescala proporcionalmente el resto, sin alterar sus
+        # relaciones relativas ni inventar una posición.
+        residual = 100.0 * sin_tna_mv / total_mv
+        if not (0 < residual <= 100.0) or suma_pesos <= 0:
+            faltantes = df.loc[faltan, [c for c in ("Ticker", "Empresa", "Tipo", cv) if c in df]].to_dict("records")
+            raise RuntimeError(
+                f"{fuente}: no se puede derivar una ponderación coherente desde el valor de mercado; "
+                f"posiciones sin %TNA={faltantes}"
+            )
+        ajustado.loc[~faltan] = peso.loc[~faltan] * ((100.0 - residual) / suma_pesos)
+    else:
+        ajustado.loc[~faltan] = peso.loc[~faltan]
+    pct_derivado = residual
     ajustado.loc[faltan] = mv.loc[faltan] / sin_tna_mv * residual
     resultado = _pesos_qqq(df.assign(Weight=ajustado), fuente) if qqq else _pesos(ajustado, fuente)
     if abs(float(resultado.sum()) - 100) > TOL_FUENTE:
