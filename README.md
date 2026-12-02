@@ -12,6 +12,9 @@ Hay dos procesos independientes de GitHub Actions:
 
 La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El cuaderno de Colab descarga y ejecuta el mismo `actualizar.py`: no hay dos copias del programa.
 
+## Interfaz
+La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografías libres Inter y Source Serif 4. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
+
 ## Archivos
 | Archivo | Uso |
 |---|---|
