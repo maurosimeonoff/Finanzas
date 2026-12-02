@@ -2130,5 +2130,59 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."', source)
 
 
+    def test_metodologia_resume_fuentes_sin_perder_excepciones_de_fecha(self):
+        fragmento = (
+            "<table><tr><td>BRK · acciones</td>"
+            "<td>cantidades al 30/09/2026 (13F presentado el 16/11/2026), "
+            "valuadas al cierre del 01/12/2026</td>"
+            "<td>Excepciones de fecha: BNSF 14/10/2026, DaVita 27/10/2026</td></tr></table>"
+        )
+        resultado = app.metodologia_fechas(fragmento)
+        self.assertIn("13F: 30/09/2026 · presentado 16/11/2026 · valuado 01/12/2026", resultado)
+        self.assertIn("<details>", resultado)
+        self.assertIn("<summary>2 excepciones con fecha propia</summary>", resultado)
+        self.assertIn("BNSF 14/10/2026", resultado)
+        self.assertIn("DaVita 27/10/2026", resultado)
+
+    def test_portafolio_no_dispara_una_optimizacion_por_el_cambio_de_preset(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("renderSelector();drawC(false);", source)
+        inicio = source.index("function drawC(permitirOptimizacion=true){")
+        fin = source.index("\\nfunction animarCartera", inicio)
+        draw = source[inicio:fin]
+        self.assertIn("seriesBaseSeleccionadas(permitirOptimizacion)", draw)
+        self.assertIn("cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz')", draw)
+        self.assertIn("resultado=permitirOptimizacion?resultadoOptimizacion():null", draw)
+        self.assertIn("drawMarkowitz(ca,cb,permitirOptimizacion)", draw)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the comparison selector")
+    def test_portafolio_excluye_optimo_si_no_hay_resultado_en_cache(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function selK(permitirOptimizacion=true){")
+        fin = source.index("\\nfunction metricasSerie", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const C={trainPct:70,x:'',chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1}};"
+            "const get=k=>({s:0,p:[100,101]});"
+            + funcion
+            + ";console.log(JSON.stringify({sin:selK(false),con:selK(true)}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["sin"], ["CG", "SPY", "QQQ", "BRK-A"])
+        self.assertEqual(valores["con"], ["CG", "OPT", "SPY", "QQQ", "BRK-A"])
+
+    def test_diseno_aplica_escala_legible_y_tokens_compartidos(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC", source)
+        self.assertIn("--optimal:#BE82FF;--portfolio:#FFFFFF", source)
+        self.assertIn("--positive:#8CE1AA;--negative:#FF9A9D", source)
+        self.assertIn("font:16px/1.5 var(--font-ui),sans-serif", source)
+        self.assertIn("#w .sb{columns:3;column-gap:28px", source)
+        self.assertIn("#w .mt{overflow:auto;font:14px/1.42", source)
+        self.assertIn("#w .date-controls .date-text{width:100px;min-width:100px", source)
+        self.assertIn("size:compacto?16:18", source)
+
+
 if __name__ == "__main__":
     unittest.main()
