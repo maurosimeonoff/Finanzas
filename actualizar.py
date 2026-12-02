@@ -1238,7 +1238,7 @@ HTML_T = r'''
 .mt h4{margin:0 0 5px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);font-weight:700}
 .mt ol,.mt ul{margin:0;padding-left:17px}.mt li{margin:2px 0}.mt b{color:var(--tx)}
 .mt td,.mt th{padding:3px 5px!important;font-size:12px}#w .mt th{position:static}
-#brkFlow{width:100%;height:calc(100vh - 220px);min-height:320px}
+
 #brkSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin-top:8px}
 #brkSummary>div{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;color:var(--t2);font-size:12px;line-height:1.35}
 #brkSummary b{display:block;color:var(--tx);font-size:14px;margin-bottom:3px}
@@ -1332,15 +1332,15 @@ HTML_T = r'''
 #optNote{flex:0 0 auto;min-height:26px;max-height:none;overflow:visible;white-space:normal}
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #brkFinNote{font-size:13px;line-height:1.45;color:#aebfcb;margin:5px 0 9px}
-#brkFlow{width:100%;height:calc(100vh - 410px);min-height:320px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
+
 #brkFinNote.brk-stale{color:#f2bf5e;font-weight:600}
 #p5>.sub{margin-bottom:8px}
-#brkMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 10px}
-#brkMetrics .brk-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;min-width:0;min-height:94px;padding:12px 16px;border:1px solid #2b4253;border-left:3px solid #e5b940;border-radius:12px;background:linear-gradient(145deg,#172936,#101d27);box-shadow:0 8px 22px rgba(0,0,0,.14)}
-#brkMetrics .brk-metric:nth-child(2){border-left-color:#42b883}
-#brkMetrics .brk-metric-label{grid-column:1;color:#aebfcb;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-#brkMetrics strong{grid-column:1;grid-row:2;color:#f4f7fa;font-size:30px;line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-#brkMetrics small{grid-column:2;grid-row:1/3;max-width:260px;color:#9fb2bf;font-size:11.5px;line-height:1.4;text-align:right}
+
+
+
+
+
+
 #brkFinNote{margin:0 0 9px;padding:9px 12px;border:1px solid #293f50;border-left:3px solid #647f92;border-radius:9px;background:rgba(17,30,41,.82);font-size:12px;line-height:1.45;color:#aebfcb}
 #brkFinNote a{color:#efc65b;font-weight:700;text-decoration:none}
 #brkFinNote a:hover{text-decoration:underline}
@@ -1366,7 +1366,7 @@ HTML_T = r'''
   #p2 #cch{height:420px;min-height:420px;flex:0 0 auto}
   #opt{height:260px;min-height:260px;flex:0 0 auto}
   #p2>.nt{max-height:none}
-  #brkFlow{height:420px;min-height:360px}
+  
 }
 @media(max-width:680px){
   #w{grid-template-columns:105px minmax(0,1fr);gap:6px;padding:6px}
@@ -1423,17 +1423,17 @@ HTML_T = r'''
 .opt-head>h2{margin:2px 0 4px!important}
 @media(max-width:1180px){.chart-tools{gap:5px}.date-controls{gap:11px}.date-controls .date-text{width:91px;min-width:91px}.range-controls button{padding:4px 4px;font-size:10px}}
 @media(max-width:900px){.chart-tools{overflow-x:auto;justify-content:flex-start}.range-controls{flex:0 0 auto;overflow:visible}.date-controls{flex:0 0 auto}}
-#brkFlow{height:calc(100vh - 175px);min-height:420px}
+
 @media(max-width:900px){
-  #brkMetrics .brk-metric{min-height:106px;padding:10px 12px}
-  #brkMetrics small{grid-column:1/3;grid-row:3;text-align:left;max-width:none}
-  #brkMetrics strong{font-size:27px}
+  
+  
+  
 }
 @media(max-width:680px){
-  #brkMetrics{grid-template-columns:1fr;gap:7px}
-  #brkMetrics .brk-metric{min-height:84px}
-  #brkMetrics small{grid-column:2;grid-row:1/3;text-align:right}
-  #brkMetrics strong{font-size:27px}
+  
+  
+  
+  
 }
 .brk-fallback{height:100%;overflow:auto;border:1px solid #2b4253;border-radius:12px;background:rgba(13,25,35,.55);padding:12px}
 .brk-fallback table{width:100%;border-collapse:collapse}
@@ -1447,19 +1447,28 @@ HTML_T = r'''
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
 @media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:91px;min-width:91px}}
+
+#brkFinSub{font-size:14px;color:#c4d2dd}
+#p5>.brk-fin-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}
+#brkFinNote{display:inline;margin:0;padding:0;border:0;background:none;box-shadow:none;font-size:12px;line-height:1.4;color:#aebfcb}
+#brkFinNote.brk-stale{color:#f2bf5e;font-weight:600}
+#brkFinNote a{color:#efc65b;font-weight:700;text-decoration:none}
+#brkFinNote a:hover{text-decoration:underline}
+#brkFlow{width:100%;height:calc(100vh - 220px);min-height:420px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
+#p5{padding-bottom:14px}
 </style>
 <div id="w">
 <aside class="nav" aria-label="Secciones de la cartera">
  <div class="brand">Finanzas</div>
  <div class="nav-group"><div class="nav-heading">Global</div>
-  <button id="nav1" class="on" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada">Cartera</button>
-  <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas">Comparativa</button>
+  <button id="nav1" class="on" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
+  <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
-  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway">Resultados</button>
-  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
+  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
+  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
- <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales">Metodología</button></div>
+ <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view">
@@ -1507,10 +1516,8 @@ HTML_T = r'''
 <div class="sb">__SUBS__</div>
 </section>
 <section id="p5" class="view" style="display:none">
-<h1 id="brkFinTitle">Resultados BRK</h1>
-<div class="sub" id="brkFinSub"></div>
-<div id="brkMetrics" class="brk-metrics" aria-live="polite"></div>
-<div class="flow-note" id="brkFinNote"></div>
+<h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1>
+<div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div>
 <div id="brkFlow"></div>
 
 </section>
@@ -1691,7 +1698,7 @@ function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   const activosOpt=['SPY','QQQ','BRK-A'].concat(C.x&&!['SPY','QQQ','BRK-A'].includes(C.x)?[C.x]:[]);
   const window=ventanaOptimizacion(inicio,hasta,activosOpt.map(ser)),calibrar=!!window&&!window.short;
   const trainFirst=window?window.first:s,trainLast=window?window.trainLast:hasta;
-  const validationFirst=window?window.trainLast:s;
+  const validationFirst=window&&TS[window.last]-TS[window.first]>=365.25*864e5?window.trainLast:s;
   const returns=A.map(o=>{const r=[];for(let i=trainFirst+1;i<=trainLast;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[trainLast]-TS[trainFirst])/864e5;
   const planElegido=calibrar
@@ -2043,7 +2050,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent='Óptimo: entrenamiento '+trainPct+'%: '+fd(result.trainFirst)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.validationFirst)+'–'+fd(result.validationLast)+' · frecuencia: '+result.best.plan.label+avisoMuestra;
+  if($('optNote'))$('optNote').textContent='Óptimo: entrenamiento '+trainPct+'%: '+fd(result.trainFirst)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.validationFirst)+'–'+fd(result.validationLast)+' · frecuencia de rebalanceo: '+result.best.plan.label+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
@@ -2225,6 +2232,7 @@ function drawC(){
   const resultado=resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
   const seriesCorte=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
+  const mostrarCorte=Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);$('lg').checked=lgx;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
@@ -2239,7 +2247,7 @@ function drawC(){
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
-  const tipoRango=Number.isInteger(splitIdx)?'Rango con corte de entrenamiento y prueba':'Rango descriptivo';
+  const tipoRango=mostrarCorte?'Rango con corte de entrenamiento y prueba para estadísticos':'Rango descriptivo';
   $('cs').textContent=st.n<1
     ?'Rango descriptivo: un solo cierre común ('+fd(a2)+'); métricas de retorno no aplicables.'
     :tipoRango+': '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
@@ -2252,9 +2260,9 @@ function drawC(){
   keys.forEach(k=>{
     const o=get(k),y=new Array(N).fill(null);
     if(!o){ys.push(y);return;}
-    const compuesta=k==='CG'||k==='OPT',baseIdx=compuesta?o.s:Math.max(ca,o.s),b0=o.p[baseIdx];
-    if(baseIdx>cb||!(Number.isFinite(b0)&&b0>0)){ys.push(y);return;}
-    for(let i=baseIdx;i<=cb;i++){
+    const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx];
+    if(inicioSerie>cb||baseIdx>cb||!(Number.isFinite(b0)&&b0>0)){ys.push(y);return;}
+    for(let i=inicioSerie;i<=cb;i++){
       const actual=o.p[i];if(!(Number.isFinite(actual)&&actual>0)){y[i]=null;continue;}
       const valor=100*actual/b0;y[i]=valor;
       if(i>=ca&&i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
@@ -2272,7 +2280,7 @@ function drawC(){
     hovertemplate:'%{fullData.name}: %{y:,.2f}<extra></extra>'
   }));
   const annotations=[];
-  if(Number.isInteger(splitIdx)&&TS[cb]>TS[ca]){
+  if(mostrarCorte&&TS[cb]>TS[ca]){
     const splitX=Math.max(0,Math.min(1,(TS[splitIdx]-TS[ca])/(TS[cb]-TS[ca]))),testPct=100-trainPct;
     if(splitX>.06&&splitX<.94){
       const yEtiqueta=-.19,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#82939d',
@@ -2296,7 +2304,7 @@ function drawC(){
       gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
     },
     shapes:[
-      ...(Number.isInteger(splitIdx)?[{type:'line',xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.4,dash:'dot'}}]:[]),
+      ...(mostrarCorte?[{type:'line',xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.4,dash:'dot'}}]:[]),
       {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8798a5',width:1,dash:'dot'}}
     ],
     annotations:annotations
@@ -2345,7 +2353,7 @@ function renderBrkFinanzas(){
   if(!BF||BF.err){
     $('brkFinSub').textContent='Datos trimestrales no disponibles.';
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
-    $('brkMetrics').innerHTML='';Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
+    Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
   const [anio,mes,dia]=BF.corte.split('-');
   $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD';
@@ -2371,13 +2379,14 @@ function renderBrkFinanzas(){
   const operativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
-  const variacionMargen=Number.isFinite(margenActual)&&Number.isFinite(margenAnterior)&&Math.abs(margenAnterior)>1e-10
-    ?(margenActual-margenAnterior)/Math.abs(margenAnterior)*100:null;
-  const fmtPct0=v=>{const n=Math.round(v);return (n<0?'−':'')+fmtN(Math.abs(n),0)+'%';};
-  $('brkMetrics').innerHTML=
-    '<div class="brk-metric"><span class="brk-metric-label">Margen operativo · '+BF.periodo+'</span><strong>'+(margenActual===null?'—':fmtN(margenActual,0)+'%')+'</strong><small>Resultado operativo / ingresos; antes de ganancias de inversión y participadas</small></div>'+
-    '<div class="brk-metric"><span class="brk-metric-label">Variación vs. '+BF.comparacion+'</span><strong>'+(variacionMargen===null?'s/d':fmtPct0(variacionMargen))+'</strong><small>'+(margenAnterior===null?'Margen comparable no disponible':'Margen del mismo trimestre del año anterior: '+fmtN(margenAnterior,0)+'%')+'</small></div>';
-  const height=Math.max(compacto?380:460,Math.min(compacto?560:690,window.innerHeight-(compacto?490:340)));
+  const deltaMargenPp=margenActual!==null&&margenAnterior!==null?margenActual-margenAnterior:null;
+  const fmtPp=v=>{const n=Math.round(v);return (n<0?'−':n>0?'+':'')+fmtN(Math.abs(n),0)+' pp i.a.';};
+  const detalleMargen=margenActual===null
+    ?'Margen operativo s/d'
+    :margenAnterior===null
+      ?'Margen '+fmtN(margenActual,0)+'% · comparación s/d'
+      :'Margen '+fmtN(margenActual,0)+'% vs '+fmtN(margenAnterior,0)+'% · '+fmtPp(deltaMargenPp);
+  const height=Math.max(compacto?400:520,Math.min(compacto?650:820,window.innerHeight-(compacto?220:210)));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
   const fmtPct=(c,p)=>{
     if(p===0)return 'i.a. s/d';
@@ -2406,9 +2415,9 @@ function renderBrkFinanzas(){
     'Atribuible a accionistas BRK':'Atribuible a accionistas BRK'
   };
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
-  const addNode=(label,current,prior,color,x,y)=>{
+  const addNode=(label,current,prior,color,x,y,detalle)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior));
+    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+(detalle||fmtPct(current,prior)));
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -2427,7 +2436,7 @@ function renderBrkFinanzas(){
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75);
+    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75,detalleMargen);
     addFlow(revenue,operating,BF.operativo,operativoAnterior);
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5eaa83',.53,.12);
@@ -2449,12 +2458,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#e4edf3'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?18:25,thickness:compacto?14:18,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#e4edf3'},
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?20:28,thickness:compacto?16:20,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:12}}},cfg);
+  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:12}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
@@ -2654,7 +2663,7 @@ def renderizar_payload(payload):
 def metodologia_comparativa():
     return ("<ul><li><b>Fuentes:</b> precios históricos en USD de Yahoo Finance (SPY, QQQ y BRK-A; cierre ajustado por splits y distribuciones). Las tenencias se extraen de las fuentes oficiales de State Street e Invesco; las posiciones de Berkshire se concilian con CNBC y presentaciones 13F. Cada proveedor conserva su fecha efectiva: una diferencia de uno o más días no invalida por sí sola la actualización y se informa por separado.</li>"
         "<li><b>Dividendos:</b> se utiliza Adj Close de Yahoo Finance, que refleja el retorno total bruto ajustado por distribuciones y splits. No se descuenta una retención del 35% ni otra carga fiscal estimada; cualquier retención se incorporará cuando exista una serie homogénea y explícita para cada activo.</li>"
-        "<li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. Los activos individuales se indexan a 100 al inicio del período seleccionado; Cartera y Óptimo comienzan en 100 en la fecha de corte. La línea punteada divide ambos tramos. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; en muestras menores se mantiene el corte visual y Cartera, pero no se presenta un óptimo no confiable.</li>"
+        "<li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. En períodos de al menos un año, los activos individuales se reindexan para converger en 100 en la fecha de corte; Cartera y Óptimo comienzan allí en 100. En períodos menores, los activos individuales se indexan a 100 al inicio del gráfico y se oculta la línea de corte. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; si la muestra no alcanza, se conserva una Cartera descriptiva con rebalanceo trimestral y no se presenta un Óptimo no confiable.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío del 5%, 7.5%, 10%, 15% y 20%; se excluyen las reglas diarias y semanales. La selección es histórica y dentro de muestra; puede sobreajustarse.</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo requieren al menos dos rendimientos diarios; volatilidad negativa requiere 20. Con muestras menores, la métrica se muestra como «-» y no como 0%. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Δ se calcula en el período común entre los activos elegidos.</li>"
@@ -2709,7 +2718,7 @@ async def construir():
             for i, (n, u) in enumerate(subs)
         )
         negocios = contar_negocios(subs)
-        titulo_privados = f"Privados: {negocios} {'negocio' if negocios == 1 else 'negocios'}"
+        titulo_privados = f"Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway"
     dif = B["dif_total"]
     ctrl = f"<li><b>Control contra CNBC:</b> posiciones capturadas US$ {B['pub']/1e9:.1f} mil millones; TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; diferencia {dif:.2f}% (tolerancia máxima {TOL_TOTAL_BRK:.1f}%).</li>"
     criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
