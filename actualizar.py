@@ -839,7 +839,7 @@ def proc_brk(htmls, cuerpo):
         n = float(m.group(1)) * mult
         return -n if negativo else n
 
-    tablas, errores = [], []
+    tablas, errores, descuadres = [], [], []
     for tabla in dfs:
         tabla = tabla.copy()
         tabla.columns = [str(c).strip() for c in tabla.columns]
@@ -868,10 +868,19 @@ def proc_brk(htmls, cuerpo):
         pub = float(holdings["Value"].sum())
         dif = abs(pub / total_cnbc - 1) * 100
         if dif > TOL_TOTAL_BRK:
+            muestra = [
+                {"empresa": str(f.Company)[:48], "ticker": str(f.Symbol)[:16],
+                 "valor": round(float(f.Value), 2)}
+                for f in pd.concat([holdings.head(3), holdings.tail(3)]).drop_duplicates().itertuples()
+            ]
+            descuadres.append(
+                f"CNBC: {len(holdings)} posiciones; suma={pub:,.0f}; TOTAL={total_cnbc:,.0f}; "
+                f"diferencia={dif:.2f}%; muestra={muestra}"
+            )
             continue
         tablas.append((tabla, holdings, total_cnbc, pub, dif))
     if not tablas:
-        detalle = (" " + " ".join(errores)) if errores else ""
+        detalle = " " + " ".join(errores + descuadres) if errores or descuadres else ""
         raise RuntimeError(f"CNBC: tabla incompleta o posiciones fuera de tolerancia frente a TOTAL (máximo {TOL_TOTAL_BRK:.1f}%).{detalle}")
     firmas = {tuple((r["Company"], r["Symbol"], float(r["Value"])) for _, r in h.iterrows()) for _, h, _, _, _ in tablas}
     if len(firmas) > 1:
