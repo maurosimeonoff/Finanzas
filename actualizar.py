@@ -1228,7 +1228,6 @@ HTML_T = r'''
 #opt{width:100%;height:0;min-height:220px;flex:1 1 auto;min-width:0}
 #cch{width:100%}
 #cf .rebalance-note{font-size:11.5px;line-height:1.3;color:var(--t2);margin-bottom:3px}
-#cf .source-line{font-size:10.8px;line-height:1.35;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
 .method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mt{min-width:0;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--sf);font-size:13px;line-height:1.35;color:var(--t2)}.mt p{margin:0}
 .mt h4{margin:0 0 5px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);font-weight:700}
@@ -1630,7 +1629,6 @@ const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:
 let chartRenderQueue=Promise.resolve(),chartRenderVersion=0;
 let optRenderQueue=Promise.resolve(),optRenderVersion=0;
 let tab=1,cmpOK=false,C={chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:M.otro||'',dA:'CG',dB:'OPT',trainPct:70,period:'all',fee:.1815,from:'',to:''},lgx=false,ca=0,cb=0,busy=false,bound=false,N=0,TS=[],MO=[],YM=[],WK=[],REBALANCE_PLAN={kind:'months',months:1,label:'Mensual'};const cache={};
-let chartSeriesKeys=[];
 window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}});else if(tab===2&&cmpOK)drawC();});
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
@@ -2268,7 +2266,6 @@ function drawC(){
     line:{color:colK(k),width:k==='CG'?2.8:k==='OPT'?2.4:1.7},
     hovertemplate:'%{fullData.name}: %{y:,.2f}<extra></extra>'
   }));
-  chartSeriesKeys=keys.slice();
   const annotations=[];
   if(Number.isInteger(splitIdx)&&TS[cb]>TS[ca]){
     const splitX=Math.max(0,Math.min(1,(TS[splitIdx]-TS[ca])/(TS[cb]-TS[ca]))),testPct=100-trainPct;
