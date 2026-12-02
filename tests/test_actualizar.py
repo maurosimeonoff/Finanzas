@@ -2151,7 +2151,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         inicio = source.index("function drawC(){")
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
-        self.assertIn("if(omitirOptimizacion)", draw)
+        self.assertIn("if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)", draw)
         self.assertIn("cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz')", draw)
         self.assertIn("resultado=omitirOptimizacion?null:resultadoOptimizacion()", draw)
         self.assertIn("drawMarkowitz(ca,cb)", draw)
