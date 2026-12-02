@@ -1282,7 +1282,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">'
             '<title>Finanzas · Cartera global SPY + QQQ + BRK</title>'
-            '<style>html,body{height:100%;margin:0;overflow:hidden}body{background:#fff;padding:0;color:#202020;color-scheme:light}</style></head><body>'
+            '<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}</style></head><body>'
             + frag + '</body></html>')
 
 
@@ -1741,6 +1741,128 @@ html{scroll-behavior:smooth}
 @media(max-width:900px){#w .nav{min-height:62px;gap:8px;padding:8px 12px}#w .brand{font-size:22px;padding-right:6px}#w .nav button{font-size:11px;padding:13px 7px}#w .nav-group{gap:0}#w .pages{padding:18px 16px}#w h1{font-size:36px}#w .method-grid{grid-template-columns:1fr}#w .cmp{grid-template-columns:1fr}}
 @media(max-width:680px){#w .nav{flex-wrap:wrap;gap:3px;padding:8px 10px}#w .brand{flex:0 0 100%;padding:2px 4px 5px;font-size:21px}#w .nav-group{display:contents}#w .nav-heading{display:none}#w .nav button,#w .nav-bottom button{flex:1 1 18%;min-width:0;padding:10px 3px;font-size:10.5px;text-align:center}#w .nav-bottom{display:contents}#w .nav button.on::after{left:4px;right:4px;height:2px}#w .pages{padding:14px 12px}#w h1{font-size:29px}#w .sub{font-size:12.5px}#w .gr{grid-template-columns:1fr}#w .gr>div:nth-child(3){grid-column:auto}#w .ctl{gap:6px;padding:7px 0}#w .ctl input[type=range]{width:70px}#w #ct th,#w #ct td{font-size:10.5px;padding:4px 2px}#w .range-controls{justify-content:flex-start;overflow-x:auto}#w .chart-tools{flex-wrap:wrap;overflow:visible}#w .date-controls{width:100%;justify-content:flex-start;gap:10px}#w .sb{columns:2;column-gap:20px;font-size:11px}#w .site-footer{padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){#w *,#w *::before,#w *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Tema nocturno y navegación lateral. */
+:root{--acn-black:#08070D;--acn-white:#FFFFFF;--acn-violet:#A100FF;--acn-purple:#7500C0;--accent:#A100FF;--ink:#F5F1FA;--muted:#A69DB4;--line:#30283E;--paper:#09080F;--surface:#15111E;--font-display:"Inter",Arial,sans-serif;--font-ui:"Inter","Helvetica Neue",Arial,sans-serif}
+html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}
+#w{--bg:#09080F;--sf:#12101B;--bd:#30283E;--tx:#F5F1FA;--t2:#CEC6D9;--t3:#9A91A7;--ac:#A100FF;--active:#FFFFFF;display:grid!important;grid-template-columns:188px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:12px;background:radial-gradient(ellipse at 82% 0%,rgba(92,25,131,.16),transparent 38%),var(--bg);color:var(--tx);color-scheme:dark;font:14px/1.45 var(--font-ui),sans-serif}
+#w *{box-sizing:border-box}
+#w .nav{grid-column:1;grid-row:1;position:relative;top:auto;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;min-height:0;gap:7px;padding:16px 10px 18px;border:1px solid #30263D;border-radius:16px;background:linear-gradient(165deg,#171121,#100D17 68%,#0D0A13);box-shadow:0 14px 42px rgba(0,0,0,.28)}
+#w .brand{display:block;flex:0 0 auto;padding:4px 10px 22px;color:#FFFFFF;font:750 23px/1.1 var(--font-ui),sans-serif;letter-spacing:-.7px}
+#w .brand-mark{display:none}
+#w .nav-group{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:8px 0 0}
+#w .nav-heading{padding:7px 10px 5px;color:#92869F;font:750 9px/1.2 var(--font-ui),sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#w .nav button,#w .nav-group button,#w .nav-bottom button{position:relative;display:flex;align-items:center;width:100%;min-width:0;padding:11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#C9C1D3;font:650 13px/1.25 var(--font-ui),sans-serif;text-align:left;white-space:normal;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s}
+#w .nav-group button{padding-left:14px}
+#w .nav button:hover{transform:translateX(3px);border-color:rgba(161,0,255,.42);background:rgba(161,0,255,.13);color:#FFFFFF}
+#w .nav button.on{border-color:#E7D3F7;background:linear-gradient(110deg,#FFFFFF,#F5EBFF);color:#542078;box-shadow:0 5px 20px rgba(161,0,255,.19),inset 3px 0 #A100FF}
+#w .nav button.on::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;border-radius:50%;background:#A100FF;transform:translateY(-50%);box-shadow:0 0 12px rgba(161,0,255,.7)}
+#w .nav-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(166,157,180,.18)}
+#w .pages{grid-column:2;grid-row:1;min-width:0;width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:9px 10px 5px;overflow:hidden}
+#w .view{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;scrollbar-width:none}
+#w .view::-webkit-scrollbar{display:none}
+#w h1{margin:0 0 5px;color:#FFFFFF!important;font:700 clamp(25px,2.2vw,34px)/1.12 var(--font-ui),sans-serif;letter-spacing:-.7px}
+#w h2{margin:13px 0 7px;color:#D9D0E5!important;font:750 12px/1.3 var(--font-ui),sans-serif;letter-spacing:.09em;text-transform:uppercase}
+#w .sub{margin:0 0 8px;color:#AAA1B7;font-size:12.5px;line-height:1.35}
+#w a{color:#D5A9FF}#w a:hover{color:#FFFFFF}
+#w .ctl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:7px 9px;border:1px solid #30283E;border-radius:11px;background:linear-gradient(130deg,#171321,#110E18);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+#w .ctl .it{gap:7px;color:#E8E1EF;font-size:12.5px;font-weight:700}
+#w .ctl input[type=range],#w .chip input{accent-color:#A100FF}
+#w .ctl input[type=number],#w .ctl select{padding:5px 7px;border:1px solid #463650;border-radius:7px;background:#0E0B14!important;color:#F5F1FA!important;font:650 12px var(--font-ui),sans-serif}
+#w .ctl button,#w button:not(.calendar-button){padding:6px 10px;border:1px solid #493653;border-radius:8px;background:#1A1422!important;color:#EDE6F4!important;font:650 11.5px/1.2 var(--font-ui),sans-serif;transition:all .18s}
+#w .ctl button:hover,#w button:not(.calendar-button):hover{transform:translateY(-1px);border-color:#FFFFFF;background:#FFFFFF!important;color:#542078!important;box-shadow:0 5px 16px rgba(161,0,255,.18)}
+#w .ctl button.preset-selected{border-color:#E9D8F7!important;background:#FFFFFF!important;color:#542078!important;box-shadow:0 0 0 1px rgba(161,0,255,.18),0 5px 16px rgba(161,0,255,.17)!important;opacity:1}
+#w .gr{display:grid;grid-template-columns:minmax(150px,.82fr) minmax(270px,1.45fr) minmax(205px,1fr);gap:9px;margin-top:9px;padding:0;border:0;background:transparent}
+#w .gr>div{min-width:0;min-height:0;padding:9px;border:1px solid #30283E;border-radius:12px;background:linear-gradient(150deg,#171321,#100D17);box-shadow:0 8px 22px rgba(0,0,0,.16);transition:border-color .18s,transform .18s}
+#w .gr>div:hover{transform:translateY(-1px);border-color:#76518B;background:linear-gradient(150deg,#1D1729,#130F1C)}
+#w .gr h3{color:#F5F1FA!important;font:700 14px/1.25 var(--font-ui),sans-serif}
+#w .gr p{color:#A69DB4;font-size:11.5px;margin:3px 0 0}
+#w table{width:100%;border-collapse:collapse;background:transparent;color:#F1ECF6;font:12px/1.3 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
+#w th{position:sticky;top:0;padding:6px 7px;border:0;border-bottom:1px solid #A100FF;background:#20172A;color:#F8F3FC;font-size:10.5px;font-weight:750}
+#w td{padding:4px 7px;border:0;border-bottom:1px solid rgba(153,133,171,.18);color:#D4CCDE}
+#w .tf tbody tr:hover td{background:rgba(255,255,255,.045)}
+#w .tf td b,#w .kp td b{color:#FFFFFF}
+#w .sc{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;border:1px solid #30283E;border-radius:10px;background:#100D17}
+#w .sb{columns:4;column-gap:22px;column-fill:balance;height:calc(100% - 66px);overflow:hidden;margin:8px 0 0;padding:0 0 0 23px;color:#E7E0ED;font:12px/1.32 var(--font-ui),sans-serif}
+#w .sb li{break-inside:avoid;padding:3px 5px;border-bottom:1px solid rgba(153,133,171,.17)}
+#w .sb li::marker{color:#C58AFF;font-weight:800}
+#w .sb a{color:#E9D8F7;text-decoration:none;font-weight:550}
+#w .sb a:hover{color:#FFFFFF;text-decoration:underline;text-decoration-color:#A100FF;text-underline-offset:3px}
+#w .w{color:#FF9A9D}
+#w .nt{margin-top:5px;padding-top:5px;border-top:1px solid #30283E;color:#A69DB4;font-size:10.5px;line-height:1.3}
+#w .S{color:#80B8F0}.Q{color:#FFB16E}.B{color:#83D99A}
+#w .chip{border:1px solid #493653;border-radius:8px;background:#171321;color:#EDE6F4}
+#w .delta-col{border-left:1px solid #B56AF0!important;background:rgba(161,0,255,.18)!important;color:#FFFFFF!important;font-weight:750!important}
+#w .delta-col b{color:inherit!important}
+#w #ct th.delta-col{background:#5A267B!important;border-bottom:1px solid #D7A5FF;color:#FFFFFF!important}
+#w .cmp{display:grid;grid-template-columns:minmax(340px,.92fr) minmax(0,1.35fr);gap:9px;margin-top:8px;min-height:0}
+#w .cmp>div{min-width:0;min-height:0;padding:8px 9px;border:1px solid #30283E;border-radius:11px;background:linear-gradient(150deg,#171321,#100D17);box-shadow:0 7px 20px rgba(0,0,0,.16);overflow:hidden}
+#w .cmp>div:first-child{display:flex;flex-direction:column}
+#w .cmp>div:first-child>h2{margin:1px 0 5px;color:#D9D0E5!important}
+#w #ct{flex:0 0 auto;table-layout:fixed;width:100%;background:transparent}
+#w #ct th,#w #ct td{font-size:10.5px;line-height:1.2;padding:3px}
+#w #ct th:first-child,#w #ct td:first-child{width:39%;white-space:nowrap;text-align:left}
+#w #ct th:not(:first-child),#w #ct td:not(:first-child){text-align:center}
+#w #ct th{background:#20172A}
+#w #ct tr.metric-first td{border-top:1px solid #594365}
+#w #cd{color:#C9C0D3}
+#w #cf .rebalance-note,#w #optNote{color:#A69DB4}
+#w #p2{display:flex;flex-direction:column;overflow:hidden}
+#w #p2>h1,#w #p2>.sub,#w #p2>.ctl,#w #p2>.nt{flex:0 0 auto}
+#w #p2>.sub{margin-bottom:5px}
+#w #p2>.ctl{padding:5px 7px;gap:6px}
+#w #p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
+#w #p2>.nt{margin-top:4px;padding:4px 6px;max-height:36px;overflow:hidden;font-size:10px;line-height:1.25}
+#w .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
+#w .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;padding:0 0 5px;min-width:0}
+#w .date-controls{display:flex;align-items:center;gap:9px;white-space:nowrap;flex:0 0 auto}
+#w .date-controls label{display:flex;align-items:center;gap:5px;color:#BEB5CA;font-size:10px;font-weight:650}
+#w .date-controls .date-text{width:85px;min-width:85px;padding:4px 6px;border:1px solid #493653;border-radius:7px;background:#0E0B14;color:#F1ECF6;font:600 10px var(--font-ui),sans-serif}
+#w .date-controls .date-text::placeholder{color:#81758D}
+#w .calendar-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;padding:0;border:1px solid #493653;border-radius:7px;background:#171321;color:#E6DBEF;cursor:pointer}
+#w .calendar-button:hover,#w .calendar-button:focus-visible{border-color:#D9B4F5;background:#FFFFFF;color:#542078;outline-color:#A100FF}
+#w .date-native{color-scheme:dark}
+#w .range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:3px;overflow:hidden;white-space:nowrap;padding:0}
+#w .range-controls button{flex:0 0 auto;padding:4px 6px;border:1px solid #493653;border-radius:7px;background:#171321;color:#D6CDDF;font:650 10px/1.2 var(--font-ui),sans-serif}
+#w .range-controls button:hover,#w .range-controls button.active{border-color:#FFFFFF;background:#FFFFFF;color:#542078}
+#w #cch{width:100%;height:0;min-height:0;flex:1 1 auto}
+#w #opt{width:100%;height:0;min-height:130px;flex:1 1 auto;min-width:0}
+#w .opt-head>h2{margin:1px 0 3px!important}
+#w #optNote{flex:0 0 auto;min-height:22px;max-height:34px;overflow:hidden;white-space:normal;font-size:10px;line-height:1.25}
+#w .method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px;height:calc(100% - 46px);min-height:0}
+#w .mt{min-width:0;min-height:0;overflow:hidden;padding:10px 11px;border:1px solid #30283E;border-left:2px solid #68427B;border-radius:10px;background:linear-gradient(145deg,#171321,#100D17);color:#D4CCDE;box-shadow:0 7px 18px rgba(0,0,0,.14);font:12px/1.32 var(--font-ui),sans-serif}
+#w .mt:hover,#w #p3 .method-grid .mt:hover{border-color:#8F5CAE;border-left-color:#A100FF;background:linear-gradient(145deg,#1C1627,#120E1A)}
+#w .mt h4{margin:0 0 6px;color:#D4A9F5;font:800 10px/1.3 var(--font-ui),sans-serif;letter-spacing:.1em}
+#w .mt p{margin:0 0 5px}
+#w .mt ul,#w .mt ol{margin:0;padding-left:16px}
+#w .mt li{margin:2px 0}
+#w .mt b{color:#FFFFFF}
+#w .mt table{font-size:10px;line-height:1.2}
+#w .mt th,#w .mt td{padding:3px 4px!important;font-size:10px!important}
+#w .mt th{position:static;background:#21182B}
+#w .mt td{color:#D4CCDE}
+#w #objectiveText li{font-size:11.5px;line-height:1.28}
+#w #p4>.sub{margin-bottom:5px}
+#w #p5{display:flex;flex-direction:column;overflow:hidden}
+#w #p5>.sub{margin-bottom:7px}
+#w #brkFinSub{color:#D2C8DD;font-size:12px}
+#w #brkFinNote{padding:0;border:0;border-radius:0;background:transparent;color:#BDB2CA;font-size:11px}
+#w #brkFinNote.brk-stale{color:#FFCC77;font-weight:700}
+#w #brkFinNote a,#w #p5 .flow-note a{color:#D5A9FF}
+#w .flow-note{color:#A69DB4}
+#w #brkSummary>div{padding:9px 11px;border:1px solid #30283E;border-radius:10px;background:#15111E;color:#CFC6D9;font-size:11px}
+#w #brkSummary b{color:#FFFFFF;font-size:14px}
+#w #brkFlow{flex:1 1 auto;width:100%;height:0;min-height:0;border:1px solid #30283E;border-radius:11px;background:#12101B;box-shadow:none;overflow:hidden}
+#w .brk-fallback{border:1px solid #30283E;border-radius:10px;background:#12101B;color:#E7E0ED}
+#w .brk-fallback th{background:#21182B;color:#FFFFFF}
+#w ::selection{background:#A100FF;color:#FFFFFF}
+#w :focus-visible{outline:2px solid #C98AFF;outline-offset:2px}
+@media(max-width:1250px){#w{grid-template-columns:166px minmax(0,1fr);gap:10px;padding:10px}#w .pages{padding:7px}#w .gr{grid-template-columns:minmax(145px,.8fr) minmax(250px,1.4fr)}#w .gr>div:nth-child(3){grid-column:1/-1}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#w .sb{columns:3}}
+@media(max-width:960px){#w{grid-template-columns:142px minmax(0,1fr);gap:8px;padding:8px}#w .nav{padding:12px 7px}#w .brand{font-size:20px;padding:4px 7px 17px}#w .nav button{font-size:12px;padding:10px 8px}#w h1{font-size:25px}#w .cmp{grid-template-columns:minmax(310px,.95fr) minmax(0,1.05fr)}#w .cmp>div{padding:6px}#w .sb{columns:3}}
+@media(max-width:760px){#w{display:flex!important;flex-direction:column;height:auto;min-height:100vh;overflow:visible;padding:7px;gap:7px}#w .nav{position:relative;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px;width:100%;height:auto;min-height:0;padding:7px;border-radius:11px}#w .brand{flex:0 0 100%;padding:2px 5px 5px;font-size:19px}#w .nav-group{display:contents}#w .nav-heading{display:none}#w .nav button,#w .nav-bottom button{flex:1 1 17%;width:auto;min-width:0;padding:9px 4px;font-size:10px;text-align:center;justify-content:center}#w .nav-bottom{display:contents}#w .pages{height:auto;min-height:calc(100vh - 115px);padding:7px 4px;overflow:visible}#w .view{height:auto;min-height:calc(100vh - 125px);overflow:visible}#w #p1,#w #p2,#w #p3,#w #p4,#w #p5{overflow:visible}#w .gr{grid-template-columns:1fr 1fr}#w .gr>div:nth-child(3){grid-column:1/-1}#w .method-grid{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}#w .mt{overflow:visible}#w .sb{height:auto;overflow:visible;columns:2}#w .cmp{grid-template-columns:1fr;height:auto}#w .cmp>div:last-child{min-height:470px}#w #cch{height:410px;min-height:410px;flex:0 0 auto}#w #opt{height:260px;min-height:260px;flex:0 0 auto}#w .chart-tools{flex-wrap:wrap;overflow:visible}#w .date-controls{width:100%;justify-content:flex-start}#w .range-controls{justify-content:flex-start;overflow-x:auto}}
+@media(max-width:460px){#w .gr{grid-template-columns:1fr}#w .gr>div:nth-child(3){grid-column:auto}#w .method-grid{grid-template-columns:1fr}#w .sb{columns:1}#w .ctl{gap:5px}#w .ctl input[type=range]{width:55px}#w #ct th,#w #ct td{font-size:9.5px;padding:3px 1px}}
+@media(prefers-reduced-motion:reduce){#w *,#w *::before,#w *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 <div id="w">
 <a class="skip-link" href="#p1">Saltar al contenido</a>
@@ -1788,13 +1910,12 @@ html{scroll-behavior:smooth}
 <section id="p3" class="view" role="tabpanel" aria-labelledby="nav3" tabindex="-1" style="display:none">
 <h1>Metodología</h1>
 <div class="method-grid">
- <div class="mt"><h4>Objetivo</h4><ul id="objectiveText" aria-live="polite"></ul></div>
- <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table></div>
+ <div class="mt"><h4>Objetivo</h4><p>Herramienta analítica; no es asesoramiento financiero.</p><ol id="objectiveText" aria-live="polite"></ol></div>
+ <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table><p>BRK dentro de SPY se descompone y suma a la exposición directa: cada posición se cuenta una sola vez.</p></div>
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp">__FECHAS__</table></div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4>__CRITERIOS__</div>
  <div class="mt"><h4>4 · Controles y salvedades</h4>__SALVEDADES__</div>
  <div class="mt"><h4>5 · Comparativa cuantitativa</h4>__COMPARATIVA__</div>
- <div class="mt method-reference"><h4>6 · Referencia metodológica</h4><p><b>Bailey, David H. y López de Prado, Marcos (2014).</b> <i>The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality.</i> Journal of Portfolio Management, 40(5), 94–107.</p><p><a href="https://ssrn.com/abstract=2460551" target="_blank" rel="noopener">Consultar el trabajo en SSRN</a></p><p>La referencia fundamenta el análisis del sesgo de selección y sobreajuste de backtests. No implica que esta aplicación calcule el Deflated Sharpe Ratio.</p></div>
 </div>
 </section>
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
@@ -1809,7 +1930,7 @@ html{scroll-behavior:smooth}
 
 </section>
 </main>
-<footer class="site-footer">Sitio personal e independiente. Sin afiliación con Accenture.</footer>
+
 </div>
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -1821,7 +1942,7 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#FFFFFF',PAL=['#A100FF','#7500C0','#460073','#202020','#666666','#BDBDBD','#D2A5FF','#9A4DCC','#4D4D4D','#C7A0E6','#7A7A7A','#E0E0E0'],COL={'Efectivo':'#31804A','Privados BRK':'#666666','Resto':'#BDBDBD'};
+const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#12101B',PAL=['#A100FF','#7500C0','#460073','#202020','#666666','#BDBDBD','#D2A5FF','#9A4DCC','#4D4D4D','#C7A0E6','#7A7A7A','#E0E0E0'],COL={'Efectivo':'#31804A','Privados BRK':'#666666','Resto':'#BDBDBD'};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
 const fmtCache=new Map(),fmtN=(v,d=0)=>{
@@ -1849,7 +1970,7 @@ function calc(){
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
-const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#202020'},hoverlabel:{bgcolor:'#202020',bordercolor:'#A100FF',font:{color:'#FFFFFF',size:13}}};
+const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:13,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:12}}};
 const pie=(lb,vl,cl,t,rot,dom)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'%{label}: %{value:.1f}%<extra></extra>'});
 function render(){
@@ -1864,7 +1985,7 @@ function render(){
   const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
     hovertemplate:'%{customdata}<br>'+{S:'Vía SPY',Q:'Vía QQQ',B:'Vía BRK'}[k]+': %{x:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#202020',size:13},showlegend:false,hoverinfo:'skip',cliponaxis:false});
+  tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#F1ECF6',size:12},showlegend:false,hoverinfo:'skip',cliponaxis:false});
   Plotly.react('g2',tr,Object.assign({},L0,{barmode:'stack',margin:{l:8,r:36,t:8,b:28},
     xaxis:{ticksuffix:'%',gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
     yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);
@@ -1938,7 +2059,7 @@ window.addEventListener('resize',()=>{ajustarAlturas();if(tab===1)['g1','g2','g3
 const colK=k=>CP[k]||'#B79CED',nmK=k=>LB[k]||k;
 const colorDelta=(k,delta,d,a,b)=>{
   const visible=k==='cor'?Math.abs(b)-Math.abs(a):k==='beta'?Math.abs(b-1)-Math.abs(a-1):Number(delta.toFixed(d))*DIRECCION_DELTA[k];
-  return visible>1e-10?'#6CBF6A':visible< -1e-10?'#ff8585':'#666666';
+  return visible>1e-10?'#8CE1AA':visible< -1e-10?'#FF9A9D':'#D7C2E8';
 };
 function puntajeFila(k,v){
   if(k==='cor')return-Math.abs(v);                 // menor correlación absoluta = más diversificación
@@ -2359,7 +2480,7 @@ function drawMarkowitz(a,b){
   const carteraPesos=result.keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
   const trazas=[
     {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.38)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100)).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#202020',width:2.5},marker:{size:5,color:'#202020'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100)).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#C9A5E8',width:2.2},marker:{size:5,color:'#C9A5E8'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
   ];
   const posiciones={SPY:'top left',QQQ:'bottom left','BRK-A':'top right'};
   result.keys.forEach((k,i)=>{
@@ -2371,7 +2492,7 @@ function drawMarkowitz(a,b){
   const mejorPesos=result.best.weights.map(x=>Math.round(x*100)).concat(result.best.plan.label);
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
-    text:['Óptimo'],textposition:'top center',textfont:{size:10,color:'#ffb3b3'},
+    text:['Óptimo'],textposition:'bottom right',textfont:{size:10,color:'#E8C9FF'},
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:[C.dA,C.dB].includes('OPT')?18:14,color:'#ff8585',symbol:'star',line:{color:'#FFFFFF',width:1.2}},
     customdata:[mejorPesos],
@@ -2379,10 +2500,10 @@ function drawMarkowitz(a,b){
   };
   if(cartera)trazas.push(cartera);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
-    height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.08,xanchor:'left',font:{size:9}},
-    margin:{l:44,r:12,t:30,b:48},
-    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#E5E5E5',tickfont:{size:10}},
-    yaxis:{title:{text:'Rendimiento anual',font:{size:11}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#E5E5E5',tickfont:{size:10}}
+    height:h,showlegend:true,legend:{orientation:'h',x:0,y:1.16,xanchor:'left',yanchor:'bottom',font:{size:9,color:'#E8E0EF'}},
+    margin:{l:44,r:12,t:58,b:44},
+    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}},
+    yaxis:{title:{text:'Rendimiento anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}}
   }),{displayModeBar:false,responsive:true,locale:'en'});
 }
 function initC(){
@@ -2576,15 +2697,15 @@ function drawC(){
   if(mostrarCorte&&TS[cb]>TS[ca]){
     const splitX=Math.max(0,Math.min(1,(TS[splitIdx]-TS[ca])/(TS[cb]-TS[ca]))),testPct=100-trainPct;
     if(splitX>.06&&splitX<.94){
-      const yEtiqueta=-.19,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#666666',
-        font:{size:9,color:'#666666'},bgcolor:'rgba(255,255,255,.94)',borderpad:2,
+      const yEtiqueta=-.18,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#A78ABF',
+        font:{size:9,color:'#E9E0F1'},bgcolor:'rgba(31,22,40,.96)',bordercolor:'#5C466D',borderwidth:1,borderpad:3,
         y:yEtiqueta,ay:yEtiqueta,xref:'paper',yref:'paper',axref:'paper',ayref:'paper',
         xanchor:'center',yanchor:'top'};
       annotations.push(Object.assign({},estilo,{x:splitX*.48,ax:splitX,text:'Datos de entrenamiento · '+trainPct+'%'}));
       annotations.push(Object.assign({},estilo,{x:splitX+(1-splitX)*.52,ax:splitX,text:'Datos de prueba · '+testPct+'%'}));
     }
   }
-  const ax={gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,showspikes:true,spikemode:'across',
+  const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
   const lay=Object.assign({},L0,{
@@ -2593,8 +2714,8 @@ function drawC(){
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
     yaxis:{
       domain:[0,1],type:lgx?'log':'linear',range:rg,ticksuffix:'',
-      tickformat:',.0f',title:{text:'Valor de 100 invertidos',font:{size:12}},
-      gridcolor:'#E5E5E5',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
+      tickformat:',.0f',title:{text:'Valor de 100 invertidos',font:{size:11,color:'#D8CEE1'}},
+      tickfont:{color:'#C9C0D3',size:10},gridcolor:'#342B40',zeroline:!lgx,zerolinecolor:'#78658A',fixedrange:true,automargin:true
     },
     shapes:[
       ...(mostrarCorte?[{type:'line',xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.4,dash:'dot'}}]:[]),
@@ -2649,11 +2770,13 @@ document.querySelectorAll('.nav [role="tab"]').forEach((boton,i)=>{
   });
 });
 function renderObjetivo(){
-  const areas=[...document.querySelectorAll('.nav button[data-purpose]')]
-    .map(b=>{const p=b.dataset.purpose.trim();return p?'<li><b>'+b.textContent.trim()+':</b> '+p+'</li>':'';}).filter(Boolean);
-  $('objectiveText').innerHTML=areas.length
-    ?'<li class="method-intro">Este desarrollo permite sintetizar el siguiente conjunto de herramientas (no es asesoramiento financiero):</li>'+areas.join('')
-    :'<li>No hay secciones disponibles para describir.</li>';
+  $('objectiveText').innerHTML=[
+    'Descomponer SPY, QQQ y BRK en exposición económica final.',
+    'Identificar solapamientos y evitar dobles conteos.',
+    'Contrastar retorno, riesgo y liquidez histórica.',
+    'Separar calibración y prueba fuera de muestra.',
+    'Mostrar fuentes, fechas y límites de cada estimación.'
+  ].map((texto,i)=>'<li><b>'+(i+1)+'.</b> '+texto+'</li>').join('');
 }
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
@@ -2726,7 +2849,7 @@ function renderBrkFinanzas(){
   const addNode=(label,current,prior,color,x,y,detalle)=>{
     const i=labels.length;
     labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+(detalle||fmtPct(current,prior)));
-    fullLabels.push(label);values.push(current);previous.push(prior);colors.push('#202020');nodeX.push(x);nodeY.push(y);
+    fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
   const addFlow=(from,to,value,prior)=>{
@@ -2766,7 +2889,7 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#FFFFFF'},
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#F7F1FC'},
     node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?20:28,thickness:compacto?16:20,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
@@ -2961,11 +3084,15 @@ def resultados_brk_con_respaldo(error):
     return {**previo, "actualizacion_error": mensaje}
 
 def normalizar_directorio_html(fragmento):
-    # Compatibilidad con cachés anteriores, que almacenaban <div> numerados por filas.
-    if re.search(r"<li\b", fragmento, re.I) or not re.search(r"<div\b", fragmento, re.I):
+    # Ordena alfabéticamente también los cachés que ya contienen <li>.
+    if not re.search(r"<(?:li|div)\b", fragmento, re.I):
         return fragmento
-    from lxml import html as lxml_html
+    from lxml import etree, html as lxml_html
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
+    items = raiz.xpath(".//li[.//a[@href]]")
+    if items:
+        items.sort(key=lambda nodo: clave_alfabetica_subs(nodo.xpath(".//a[@href]")[0].text_content()))
+        return "".join(etree.tostring(item, encoding="unicode", method="html") for item in items)
     enlaces = [(a.text_content().strip(), a.get("href", "")) for a in raiz.xpath(".//a[@href]")]
     if not enlaces:
         return fragmento
@@ -2981,22 +3108,33 @@ def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(payload["meta"]))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
-            .replace("__FECHAS__", payload["fechas"]).replace("__CRITERIOS__", payload["criterios"])
-            .replace("__SALVEDADES__", payload["salvedades"]).replace("__COMPARATIVA__", payload["comparativa"])
+            .replace("__FECHAS__", payload["fechas"]).replace("__CRITERIOS__", metodologia_criterios())
+            .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
 
 
+def metodologia_criterios():
+    return ("<ul>"
+        "<li>Exposición = peso en la fuente × asignación de SPY, QQQ o BRK.</li>"
+        "<li>Se consolidan clases del mismo emisor y se identifican por separado los activos sin ticker.</li>"
+        "<li>El residual de BRK = capitalización − acciones públicas − efectivo bruto; no es una valuación de privados.</li>"
+        "</ul>")
+
+def metodologia_salvedades():
+    return ("<ul>"
+        "<li>SPY y QQQ deben cerrar cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li>"
+        "<li>Las fuentes pueden tener fechas efectivas distintas; cada fecha se informa por separado.</li>"
+        "<li>Si una fuente falla o no supera los controles, se conserva el último conjunto validado y no se inventan datos.</li>"
+        "</ul>")
+
 def metodologia_comparativa():
-    return ("<ul><li><b>Fuentes:</b> precios históricos en USD de Yahoo Finance (SPY, QQQ y BRK-A; cierre ajustado por splits y distribuciones). Las tenencias se extraen de las fuentes oficiales de State Street e Invesco; las posiciones de Berkshire se concilian con CNBC y presentaciones 13F. Cada proveedor conserva su fecha efectiva: una diferencia de uno o más días no invalida por sí sola la actualización y se informa por separado.</li>"
-        "<li><b>Dividendos:</b> se utiliza Adj Close de Yahoo Finance, que refleja el retorno total bruto ajustado por distribuciones y splits. No se descuenta una retención del 35% ni otra carga fiscal estimada; cualquier retención se incorporará cuando exista una serie homogénea y explícita para cada activo.</li>"
-        "<li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. En períodos de al menos un año, los activos individuales se reindexan para converger en 100 en la fecha de corte; Cartera y Óptimo comienzan allí en 100. En períodos menores, los activos individuales se indexan a 100 al inicio del gráfico y se oculta la línea de corte. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; si la muestra no alcanza, se conserva una Cartera descriptiva con rebalanceo trimestral y no se presenta un Óptimo no confiable.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío del 5%, 7.5%, 10%, 15% y 20%; se excluyen las reglas diarias y semanales. La selección es histórica y dentro de muestra; puede sobreajustarse.</li>"
-        "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
-        "<li><b>Convención numérica:</b> coma para separar miles y punto para decimales en toda la interfaz, tablas, ejes y etiquetas. Los valores internos permanecen numéricos; las fechas se muestran como dd/mm/aaaa.</li>"
-        "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo requieren al menos dos rendimientos diarios; volatilidad negativa requiere 20. Con muestras menores, la métrica se muestra como «-» y no como 0%. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Δ se calcula en el período común entre los activos elegidos.</li>"
-        "<li><b>Optimización:</b> combina SPY, QQQ y BRK; suma el activo elegido en Otro y excluye Cartera para no usarla como componente de sí misma. Sin posiciones cortas; nube long-only en malla 5%, refinamiento local a 1% y óptimo por rendimiento anual / volatilidad negativa anualizada. Con menos de 20 ruedas, la estimación es muy ruidosa.</li>"
-        "<li>La página actualiza precios diariamente; otros símbolos se agregan en Colab mediante Otro_activo.</li>"
-        "<li>Una acción BRK-A equivale a 1.500 BRK-B; la comparativa usa BRK-A y su retorno representa el de BRK-B.</li></ul>")
+    return ("<ul>"
+        "<li><b>Precios:</b> series ajustadas de Yahoo Finance en USD; retorno total bruto, sin imputar retenciones ni impuestos.</li>"
+        "<li><b>Muestra:</b> porcentaje temporal de entrenamiento (70% por defecto); la prueba queda fuera de la calibración.</li>"
+        "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
+        "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
+        "<li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li>"
+        "</ul>")
 
 def construir_desde_cache():
     payload = leer_cache()
