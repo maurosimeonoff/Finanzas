@@ -1562,7 +1562,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),MELI:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
-            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'SPY'};"
+            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'SPY'};let ca=0,cb=N-1;"
             "const w={S:50,Q:30,B:20},table={innerHTML:''},$=()=>table;"
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
             "const coloresFila=(k,v)=>v.map(()=>''),colorDelta=()=>'#eee';"
@@ -1685,6 +1685,58 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x:nodeX,y:nodeY", source)
         self.assertIn("segmentos_no_negativos", source)
         self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.40)')", source)
+
+    def test_historial_comparativo_usa_base_100_y_escala_logaritmica_positiva(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function drawC(){")
+        fin = source.index("\\nfunction animarCartera", inicio)
+        draw = source[inicio:fin]
+        self.assertIn("const inicioSerie=o.s,b0=o.p[a2]", draw)
+        self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
+        self.assertIn("const baseNivel=100;", draw)
+        self.assertIn("Math.log10(Math.max(Number.MIN_VALUE,lo/1.04))", draw)
+        self.assertIn("title:{text:'Valor de 100 invertidos'", draw)
+        self.assertIn("range:rg,ticksuffix:''", draw)
+        self.assertIn("x0:PX.f[a2],x1:PX.f[a2]", draw)
+        self.assertIn("y0:baseNivel,y1:baseNivel", draw)
+        self.assertIn("annotations:annotations", draw)
+        self.assertIn("Datos de entrenamiento · 70%", draw)
+        self.assertIn("Datos de prueba · 30%", draw)
+        self.assertNotIn("(actual/b0-1)*100", draw)
+
+    def test_leyenda_permite_ocultar_y_restaurar_optimo_y_cartera(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function drawC(){")
+        fin = source.index("\\nfunction animarCartera", inicio)
+        draw = source[inicio:fin]
+        self.assertIn("showlegend:true", draw)
+        self.assertIn("visible:hiddenChartSeries.has(k)?'legendonly':true", draw)
+        self.assertIn("plotly_legendclick", draw)
+        self.assertIn("Plotly.restyle('cch',{visible:volverVisible?true:'legendonly'},[e.curveNumber])", draw)
+        self.assertIn("LS.set(HIDDEN_SERIES_KEY,[...hiddenChartSeries])", draw)
+        self.assertIn("if(cb>=ca){const opt=get('OPT');if(opt)s.add('OPT');}", source)
+
+    def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function metricasSerie(o,inicio,fin){")
+        fin = source.index("\\nconst OPT_BASE=", inicio)
+        funciones = source[inicio:fin]
+        script = (
+            "const TS=[Date.UTC(2026,0,1)];"
+            "const data={SPY:{s:0,p:[100]},QQQ:{s:0,p:[100]},'BRK-A':{s:0,p:[100]}};"
+            "const get=k=>data[k]||null;"
+            + funciones
+            + ";const r=stats(['OPT','CG','SPY','QQQ','BRK-A'],0,0,'SPY');"
+            + "console.log(JSON.stringify(r));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertIsNotNone(valores)
+        self.assertEqual(valores["a2"], 0)
+        self.assertEqual(valores["n"], 0)
+        self.assertEqual(valores["res"]["SPY"], None)
+        self.assertEqual(valores["res"]["OPT"], None)
+
     def test_actualizacion_tiene_segundo_intento_diario(self):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
         self.assertIn('cron: "0 21 * * 1-5"', workflow)
