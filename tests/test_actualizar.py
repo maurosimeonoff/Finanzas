@@ -1304,9 +1304,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
         self.assertNotIn("Correlación vs.", source)
-        self.assertIn("metric-target", source)
+        self.assertNotIn("metric-target", source)
         self.assertIn("Rendimiento/Volatilidad negativa", source)
         self.assertNotIn("Beta vs.", source)
+        self.assertNotIn("metric-target", source)
+        self.assertNotIn("max-height:38px;overflow:hidden", source)
+        self.assertIn("#p2>.nt{margin-top:5px;padding:5px 7px;max-height:none;overflow:visible", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
@@ -1575,7 +1578,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const st=stats(keys,0,N-1,db);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.length<1)throw new Error('selección vacía');renderEstadisticos(result,st);"
-            + "if(!table.innerHTML.includes('metric-target')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta');probadas++;"
+            + "if(!table.innerHTML.includes('Rendimiento/Volatilidad negativa')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('<b')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');probadas++;"
             + "}}}"
             + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
         )
@@ -1700,8 +1703,14 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("x0:PX.f[a2],x1:PX.f[a2]", draw)
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
         self.assertIn("annotations:annotations", draw)
-        self.assertIn("Datos de entrenamiento<br>70% de la muestra temporal seleccionada", draw)
-        self.assertIn("Datos de prueba<br>30% de la muestra temporal seleccionada", draw)
+        self.assertIn("if(i<a2){y[i]=null;continue;}", draw)
+        self.assertIn("if(i>=ca&&i<=cb&&!hiddenChartSeries.has(k))", draw)
+        self.assertIn("const yEtiqueta=-.19", draw)
+        self.assertIn("y:yEtiqueta,ay:yEtiqueta,xref:'paper'", draw)
+        self.assertIn("margin:{l:62,r:18,t:34,b:86}", draw)
+        self.assertIn("if(!Number.isFinite(lo)||!Number.isFinite(hi))", draw)
+        self.assertIn("text:'Datos de entrenamiento · 70%'", draw)
+        self.assertIn("text:'Datos de prueba · 30%'", draw)
         self.assertNotIn("(actual/b0-1)*100", draw)
 
     def test_nota_explica_que_la_frecuencia_se_elige_solo_en_entrenamiento(self):
@@ -1805,7 +1814,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("70% para entrenamiento y 30% para validación", source)
         self.assertIn("2*365.25", source)
         self.assertIn(".5*365.25", source)
-        self.assertIn("metric-target", source)
+        self.assertNotIn("metric-target", source)
         self.assertNotIn("Correlación vs.", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertNotIn("punto('Equilibrado'", source)
