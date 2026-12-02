@@ -1698,7 +1698,7 @@ function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   const activosOpt=['SPY','QQQ','BRK-A'].concat(C.x&&!['SPY','QQQ','BRK-A'].includes(C.x)?[C.x]:[]);
   const window=ventanaOptimizacion(inicio,hasta,activosOpt.map(ser)),calibrar=!!window&&!window.short;
   const trainFirst=window?window.first:s,trainLast=window?window.trainLast:hasta;
-  const validationFirst=window?window.trainLast:s;
+  const validationFirst=window&&TS[window.last]-TS[window.first]>=365.25*864e5?window.trainLast:s;
   const returns=A.map(o=>{const r=[];for(let i=trainFirst+1;i<=trainLast;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[trainLast]-TS[trainFirst])/864e5;
   const planElegido=calibrar
@@ -2247,7 +2247,7 @@ function drawC(){
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
-  const tipoRango=Number.isInteger(splitIdx)?'Rango con corte de entrenamiento y prueba para estadísticos':'Rango descriptivo';
+  const tipoRango=mostrarCorte?'Rango con corte de entrenamiento y prueba para estadísticos':'Rango descriptivo';
   $('cs').textContent=st.n<1
     ?'Rango descriptivo: un solo cierre común ('+fd(a2)+'); métricas de retorno no aplicables.'
     :tipoRango+': '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
