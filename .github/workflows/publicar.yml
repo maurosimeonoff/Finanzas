@@ -8,6 +8,7 @@ on:
       - actualizar.py
       - tests/**
       - README.md
+      - docs/index.html
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
   pull_request:
