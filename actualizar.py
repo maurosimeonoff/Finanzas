@@ -1070,9 +1070,14 @@ def contar_negocios(subs):
 GITHUB_OWNER, GITHUB_REPO = "maurosimeonoff", "Finanzas"
 URL_WEB = f"https://{GITHUB_OWNER}.github.io/{GITHUB_REPO}/"
 
-def ult_cierre():  # último día hábil (sin considerar feriados de EE.UU.): hoy si es lunes a viernes, si no el viernes anterior
+def ult_cierre():
+    # Usa el último cierre ya ocurrido en Nueva York; deja 15 minutos de margen operativo.
+    ny = AHORA.astimezone(ZoneInfo("America/New_York"))
     d = AHORA.date()
-    while d.weekday() >= 5: d -= timedelta(days=1)
+    if ny.hour * 60 + ny.minute < 16 * 60 + 15:
+        d -= timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
     return d.strftime("%Y-%m-%d")
 
 def ant(dato, umbral=None):
