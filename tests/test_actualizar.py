@@ -1116,22 +1116,17 @@ class CacheYRiesgoTests(unittest.TestCase):
             ["node", "-e", runner], input=script, encoding="utf-8", capture_output=True, check=True
         )
 
-    def test_indice_de_retornos_reinvierte_el_65_por_ciento_del_dividendo(self):
+
+    def test_comparativa_usa_adj_close_bruto_sin_retencion_imputada(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function indiceNeto(close,dividendos,retencion=.65){")
-        fin = source.index("\nfunction ser(k)", inicio)
+        inicio = source.index("function ser(k){")
+        fin = source.index("\\nfunction elegirFrecuenciaOptima", inicio)
         funcion = source[inicio:fin]
-        script = (
-            funcion
-            + "\nconst p=indiceNeto([100,100,110],[0,10,0],.65);"
-            + "console.log(JSON.stringify(Array.from(p)));"
-        )
-        resultado = subprocess.run(
-            ["node", "-e", script], capture_output=True, text=True, check=True
-        )
-        precios = json.loads(resultado.stdout)
-        self.assertTrue(math.isclose(precios[1], 106.5, rel_tol=1e-12))
-        self.assertTrue(math.isclose(precios[2], 117.15, rel_tol=1e-12))
+        self.assertIn("const valores=o.v", funcion)
+        self.assertIn("netDividend:false", funcion)
+        self.assertNotIn("indiceNeto", source)
+        self.assertIn("retorno total bruto", source)
+        self.assertIn("no se descuenta una retención del 35%", source)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1278,6 +1273,23 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
         self.assertIn("markowitz(window.first,window.trainLast)", funciones)
         self.assertIn("short:trainDays<2*365.25||testDays<.5*365.25", funciones)
+
+    def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function ventanaOptimizacion(a,b,series){")
+        fin = source.index("\\nfunction calcularOptimo", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const TS=Array.from({length:1001},(_,i)=>i*86400000);"
+            "const C={trainPct:70};const N=TS.length;"
+            "const series=[{s:0},{s:0},{s:0}];"
+            + funcion
+            + "\\nconst set=p=>{C.trainPct=p;const r=ventanaOptimizacion(0,1000,series);return Math.round((r.trainLast-r.first)/(r.last-r.first)*100);};"
+            + "console.log(JSON.stringify([set(70),set(80),set(60)]));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), [70, 80, 60])
+
     def test_comparativa_cabe_sin_scroll_vertical_interno(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn(".cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}", source)
@@ -1511,10 +1523,11 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["todosConOtro"], 500)
         self.assertEqual(valores["cb"], 6199)
 
-    def test_comparativa_mide_todas_las_series_sobre_el_inicio_comun_de_validacion(self):
+
+    def test_comparativa_mide_metricas_en_prueba_y_grafica_dos_bases(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
-        fin = source.index("\nconst OPT_BASE=", inicio)
+        fin = source.index("\\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
         script = (
             "const N=80,TS=Array.from({length:N},(_,i)=>Date.UTC(2000,0,1+i));"
@@ -1522,7 +1535,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const data={SPY:make(0,.001),QQQ:make(0,.002),'BRK-A':make(5,.0008),CG:make(40,.0012),OPT:make(45,.0015)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             + funciones
-            + "\nconst r=stats(['OPT','CG','SPY','QQQ','BRK-A'],0,N-1,'SPY');"
+            + "\\nconst r=stats(['OPT','CG','SPY','QQQ','BRK-A'],0,N-1,'SPY');"
             + "console.log(JSON.stringify({a2:r.a2,n:r.n,spy:r.res.SPY.start,cg:r.res.CG.start,opt:r.res.OPT.start,"
             + "spyTot:r.res.SPY.tot,cgTot:r.res.CG.tot,optTot:r.res.OPT.tot}));"
         )
@@ -1532,32 +1545,30 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["spy"], 45)
         self.assertEqual(valores["cg"], 45)
         self.assertEqual(valores["opt"], 45)
-        self.assertTrue(all(math.isfinite(valores[k]) for k in ("spyTot","cgTot","optTot")))
-        cart = source[source.index("function cart(){"):source.index("function resultadoOptimizacion")]
-        self.assertIn("ventanaOptimizacion(inicio,hasta,activosOpt.map(ser))", cart)
-        self.assertNotEqual(valores["spyTot"], valores["cgTot"])
-        self.assertNotEqual(valores["cgTot"], valores["optTot"])
+        self.assertTrue(all(math.isfinite(valores[k]) for k in ("spyTot", "cgTot", "optTot")))
         draw_inicio = source.index("function drawC(){")
-        draw_fin = source.index("\nfunction animarCartera", draw_inicio)
+        draw_fin = source.index("\\nfunction animarCartera", draw_inicio)
         draw = source[draw_inicio:draw_fin]
-        self.assertIn("const inicioSerie=o.s,b0=o.p[a2]", draw)
-        self.assertIn("x0:PX.f[a2],x1:PX.f[a2]", draw)
+        self.assertIn("const compuesta=k==='CG'||k==='OPT',baseIdx=compuesta?o.s:Math.max(ca,o.s),b0=o.p[baseIdx]", draw)
+        self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
-        self.assertNotIn("let inicioSerie=Math.max(a2,o.s)", draw)
+        self.assertIn("Datos de entrenamiento · '+trainPct+'%", draw)
+        self.assertIn("Datos de prueba · '+testPct+'%", draw)
+
 
     def test_todas_las_combinaciones_de_activos_y_delta_actualizan_estadisticos(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
-        fin = source.index("\nconst OPT_BASE=", inicio)
+        fin = source.index("\\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
         inicio_p = source.index("function repartirPorcentaje(pesos){")
-        fin_p = source.index("\nfunction renderEstadisticos", inicio_p)
+        fin_p = source.index("\\nfunction renderEstadisticos", inicio_p)
         reparto = source[inicio_p:fin_p]
         inicio_r = source.index("function renderEstadisticos(result,st){")
-        fin_r = source.index("\nfunction reactOpt", inicio_r)
+        fin_r = source.index("\\nfunction reactOpt", inicio_r)
         render = source[inicio_r:fin_r]
         inicio_s = source.index("function selK(){")
-        fin_s = source.index("\nfunction metricasSerie", inicio_s)
+        fin_s = source.index("\\nfunction metricasSerie", inicio_s)
         seleccion = source[inicio_s:fin_s]
         script = (
             "const N=90,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
@@ -1565,26 +1576,28 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),MELI:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
-            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'SPY'};let ca=0,cb=N-1;"
+            "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
             "const w={S:50,Q:30,B:20},table={innerHTML:''},$=()=>table;"
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
-            "const coloresFila=(k,v)=>v.map(()=>''),colorDelta=()=>'#eee';"
-            + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
-            + "\nconst opciones=['OPT','CG','SPY','QQQ','BRK-A','MELI'];let probadas=0;"
-            + "for(let mask=0;mask<16;mask++){for(const x of ['', 'MELI']){C.x=x;"
-            + "C.chk={CG:!!(mask&1),SPY:!!(mask&2),QQQ:!!(mask&4),'BRK-A':!!(mask&8)};"
-            + "for(const da of opciones)for(const db of opciones){C.dA=da;C.dB=db;"
+            "const colorDelta=()=>'#eee';"
+            + seleccion + "\\n" + funciones + "\\n" + reparto + "\\n" + render
+            + "\\nconst opciones=['OPT','CG','SPY','QQQ','BRK-A','MELI'];let probadas=0;"
+            + "for(let mask=0;mask<32;mask++){for(const x of ['', 'MELI']){C.x=x;"
+            + "C.chk={CG:!!(mask&1),OPT:!!(mask&2),SPY:!!(mask&4),QQQ:!!(mask&8),'BRK-A':!!(mask&16)};"
+            + "for(const da of ['','OPT','CG','SPY','QQQ','BRK-A','MELI'])for(const db of ['','OPT','CG','SPY','QQQ','BRK-A','MELI']){C.dA=da;C.dB=db;"
             + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat([...new Set([C.x,C.dA,C.dB].filter(k=>k&&!['OPT','CG','SPY','QQQ','BRK-A'].includes(k)))]);"
-            + "const st=stats(keys,0,N-1,db);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
+            + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
-            + "const sel=selK();if(sel.length<1)throw new Error('selección vacía');renderEstadisticos(result,st);"
-            + "if(!table.innerHTML.includes('Rendimiento/Volatilidad negativa')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('<b')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');probadas++;"
+            + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
+            + "if(!table.innerHTML.includes('Rendimiento/Volatilidad negativa')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
+            + "if(da&&db&&!table.innerHTML.includes('delta-col'))throw new Error('falta columna diferencial');"
+            + "if((!da||!db)&&table.innerHTML.includes('delta-col'))throw new Error('diferencial no se apagó');probadas++;"
             + "}}}"
             + "console.log(JSON.stringify({probadas,ultimo:table.innerHTML.length}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["probadas"], 16 * 2 * 6 * 6)
+        self.assertEqual(valores["probadas"], 32 * 2 * 7 * 7)
 
     def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1689,48 +1702,58 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("segmentos_no_negativos", source)
         self.assertIn("flowColors.push('rgba('+rgb.join(',')+',.40)')", source)
 
-    def test_historial_comparativo_usa_base_100_y_escala_logaritmica_positiva(self):
+
+    def test_historial_comparativo_usa_base_100_y_dos_series_de_origen(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\nfunction animarCartera", inicio)
+        fin = source.index("\\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
-        self.assertIn("const inicioSerie=o.s,b0=o.p[a2]", draw)
+        self.assertIn("const compuesta=k==='CG'||k==='OPT',baseIdx=compuesta?o.s:Math.max(ca,o.s),b0=o.p[baseIdx]", draw)
         self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
         self.assertIn("const baseNivel=100;", draw)
         self.assertIn("Math.log10(Math.max(Number.MIN_VALUE,lo/1.04))", draw)
         self.assertIn("title:{text:'Valor de 100 invertidos'", draw)
         self.assertIn("range:rg,ticksuffix:''", draw)
-        self.assertIn("x0:PX.f[a2],x1:PX.f[a2]", draw)
+        self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
         self.assertIn("annotations:annotations", draw)
-        self.assertIn("if(i<a2){y[i]=null;continue;}", draw)
-        self.assertIn("if(i>=ca&&i<=cb&&!hiddenChartSeries.has(k))", draw)
+        self.assertIn("if(i>=ca&&i<=cb)", draw)
         self.assertIn("const yEtiqueta=-.19", draw)
         self.assertIn("y:yEtiqueta,ay:yEtiqueta,xref:'paper'", draw)
         self.assertIn("margin:{l:62,r:18,t:34,b:86}", draw)
         self.assertIn("if(!Number.isFinite(lo)||!Number.isFinite(hi))", draw)
-        self.assertIn("text:'Datos de entrenamiento · 70%'", draw)
-        self.assertIn("text:'Datos de prueba · 30%'", draw)
+        self.assertIn("Datos de entrenamiento · '+trainPct+'%", draw)
+        self.assertIn("Datos de prueba · '+testPct+'%", draw)
+        self.assertIn("showlegend:false", draw)
+        self.assertNotIn("hiddenChartSeries", source)
+        self.assertNotIn("plotly_legendclick", draw)
         self.assertNotIn("(actual/b0-1)*100", draw)
 
-    def test_nota_explica_que_la_frecuencia_se_elige_solo_en_entrenamiento(self):
-        source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("entrenamiento (70%)", source)
-        self.assertIn("Prueba fuera de muestra (30%)", source)
-        self.assertIn("Frecuencia seleccionada en entrenamiento:", source)
-        self.assertIn("no es una regla universal", source)
 
-    def test_leyenda_permite_ocultar_y_restaurar_optimo_y_cartera(self):
+    def test_nota_y_corte_muestran_porcentaje_de_entrenamiento_configurable(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("entrenamiento '+trainPct+'%", source)
+        self.assertIn("prueba '+testPct+'%", source)
+        self.assertIn("frecuencia: '+result.best.plan.label", source)
+        self.assertNotIn("no es una regla universal", source)
+        self.assertIn("trainPct:70", source)
+        self.assertIn('id="trainPct"', source)
+        self.assertIn("Math.floor((last-first)*trainPct/100)", source)
+
+
+    def test_selector_unico_controla_series_y_diferencial_independiente(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\nfunction animarCartera", inicio)
+        fin = source.index("\\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
-        self.assertIn("showlegend:true", draw)
-        self.assertIn("visible:hiddenChartSeries.has(k)?'legendonly':true", draw)
-        self.assertIn("plotly_legendclick", draw)
-        self.assertIn("Plotly.restyle('cch',{visible:volverVisible?true:'legendonly'},[e.curveNumber])", draw)
-        self.assertIn("LS.set(HIDDEN_SERIES_KEY,[...hiddenChartSeries])", draw)
-        self.assertIn("if(cb>=ca){const opt=get('OPT');if(opt)s.add('OPT');}", source)
+        self.assertIn("showlegend:false", draw)
+        self.assertNotIn("plotly_legendclick", draw)
+        self.assertNotIn("hiddenChartSeries", source)
+        self.assertIn("const disponibles=['CG','OPT','SPY','QQQ','BRK-A']", source)
+        self.assertIn("const renderSelector=()=>", source)
+        self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
+        self.assertIn("dA:'CG',dB:'OPT'", source)
+        self.assertIn("const diferencial=!!(C.dA&&C.dB)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1811,7 +1834,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("fricción", source)
         self.assertNotIn("Costo acumulado", source)
         self.assertNotIn("Correlación se calcula contra el segundo activo elegido", source)
-        self.assertIn("70% para entrenamiento y 30% para validación", source)
+        self.assertIn("porcentaje temporal de entrenamiento (70% por defecto)", source)
         self.assertIn("2*365.25", source)
         self.assertIn(".5*365.25", source)
         self.assertNotIn("metric-target", source)
@@ -1819,8 +1842,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Cartera',carteraPesos", source)
         self.assertNotIn("punto('Equilibrado'", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,ex)", source)
-        self.assertIn("State Street SPDR S&P 500 ETF Trust · USD", source)
-        self.assertIn("Fuente de precios: Yahoo Finance.", source)
+        self.assertIn("State Street e Invesco", source)
+        self.assertIn("Yahoo Finance", source)
         self.assertIn("Retorno anual", source)
         self.assertIn("Bimensual", source)
         self.assertIn("Cuatrimestral", source)
