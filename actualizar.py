@@ -839,11 +839,16 @@ def proc_brk(htmls, cuerpo):
         n = float(m.group(1)) * mult
         return -n if negativo else n
 
-    tablas, errores, descuadres = [], [], []
-    for tabla in dfs:
+    tablas, errores, descuadres, observadas = [], [], [], []
+    for numero, tabla in enumerate(dfs, start=1):
         tabla = tabla.copy()
         tabla.columns = [str(c).strip() for c in tabla.columns]
-        if not {"Company", "Symbol", "Value"} <= set(tabla.columns): continue
+        if not {"Company", "Symbol", "Value"} <= set(tabla.columns):
+            muestra = tabla.head(3).fillna("").astype(str).to_dict("records")
+            observadas.append(
+                f"tabla #{numero}: filas={len(tabla)}; columnas={list(tabla.columns)[:12]}; muestra={muestra}"
+            )
+            continue
         tabla["Company"] = tabla["Company"].fillna("").astype(str).str.strip()
         tabla["Symbol"] = tabla["Symbol"].fillna("").astype(str).str.strip()
         tabla.loc[tabla["Symbol"].str.lower().isin(("nan", "none", "n/a", "-")), "Symbol"] = ""
@@ -880,7 +885,8 @@ def proc_brk(htmls, cuerpo):
             continue
         tablas.append((tabla, holdings, total_cnbc, pub, dif))
     if not tablas:
-        detalle = " " + " ".join(errores + descuadres) if errores or descuadres else ""
+        detalle_items = errores + descuadres + observadas
+        detalle = " " + " ".join(detalle_items) if detalle_items else ""
         raise RuntimeError(f"CNBC: tabla incompleta o posiciones fuera de tolerancia frente a TOTAL (máximo {TOL_TOTAL_BRK:.1f}%).{detalle}")
     firmas = {tuple((r["Company"], r["Symbol"], float(r["Value"])) for _, r in h.iterrows()) for _, h, _, _, _ in tablas}
     if len(firmas) > 1:

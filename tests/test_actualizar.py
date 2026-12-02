@@ -761,6 +761,10 @@ class ProcesamientoBrkTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, r"diferencia=10\.56%"):
             app.proc_brk([desajustada], self.cuerpo())
 
+        esquema_nuevo = self.tabla().replace("Symbol", "Ticker")
+        with self.assertRaisesRegex(RuntimeError, "Ticker"):
+            app.proc_brk([esquema_nuevo], self.cuerpo())
+
     def test_excluye_metadatos_que_cnbc_agrega_despues_de_total(self):
         tabla = self.tabla().replace(
             "</table>",
