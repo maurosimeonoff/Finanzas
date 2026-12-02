@@ -1729,6 +1729,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx]", draw)
         self.assertIn("for(let i=inicioSerie;i<=cb;i++)", draw)
         self.assertIn("const mostrarCorte=Number.isInteger(splitIdx)&&", draw)
+        self.assertIn("const validationFirst=window&&TS[window.last]-TS[window.first]>=365.25*864e5?window.trainLast:s;", source)
+        self.assertIn("const tipoRango=mostrarCorte?", draw)
         self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
         self.assertIn("const baseNivel=100;", draw)
         self.assertIn("Math.log10(Math.max(Number.MIN_VALUE,lo/1.04))", draw)
