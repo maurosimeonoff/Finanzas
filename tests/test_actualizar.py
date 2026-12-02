@@ -1240,6 +1240,54 @@ class SubsidiariasTests(unittest.TestCase):
 
 
 class CacheYRiesgoTests(unittest.TestCase):
+    def test_directorio_reconstruye_primero_la_columna_izquierda_y_luego_la_derecha(self):
+        enlaces = [
+            {"texto": "Acme Brick Company", "href": "https://example.com/acme"},
+            {"texto": "International Dairy Queen, Inc.", "href": "https://example.com/dq"},
+            {"texto": "Alleghany Corporation", "href": "https://example.com/alleghany"},
+            {"texto": "IPS", "href": "https://example.com/ips"},
+            {"texto": "Bell Laboratories", "href": "https://example.com/bell"},
+            {"texto": "Jazwares", "href": "https://example.com/jazwares"},
+        ]
+        ordenados = app.ordenar_subsidiarias_columnas(enlaces)
+        self.assertEqual(
+            [x["texto"] for x in ordenados],
+            ["Acme Brick Company", "Alleghany Corporation", "Bell Laboratories",
+             "International Dairy Queen, Inc.", "IPS", "Jazwares"],
+        )
+
+    def test_migra_directorio_de_cache_antiguo_a_ol_numerado(self):
+        legado = (
+            '<div>1. <a href="https://example.com/acme">Acme Brick Company</a></div>'
+            '<div>2. <a href="https://example.com/dq">International Dairy Queen, Inc.</a></div>'
+            '<div>3. <a href="https://example.com/alleghany">Alleghany Corporation</a></div>'
+            '<div>4. <a href="https://example.com/ips">IPS</a></div>'
+        )
+        resultado = app.normalizar_directorio_html(legado)
+        self.assertEqual(resultado.count("<li>"), 4)
+        self.assertLess(resultado.index("Acme Brick Company"), resultado.index("Alleghany Corporation"))
+        self.assertLess(resultado.index("Alleghany Corporation"), resultado.index("International Dairy Queen"))
+        self.assertLess(resultado.index("International Dairy Queen"), resultado.index(">IPS<"))
+        self.assertNotIn("<div>", resultado)
+
+    def test_convencion_numerica_usa_coma_miles_y_punto_decimal_en_todas_las_vistas(self):
+        self.assertEqual(f"{1234567.89:,.2f}", "1,234,567.89")
+        self.assertEqual(app.fmt_mil_millones(1_234_567_890_000), "US$ 1,234.6 mil millones")
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("new Intl.NumberFormat('en-US'", source)
+        self.assertIn("locale:'en'", source)
+        self.assertIn("%{y:,.2f}", source)
+        self.assertIn("tickformat:',.1f'", source)
+        self.assertIn("coma para separar miles y punto para decimales", source)
+
+    def test_documento_tiene_idioma_y_metadatos_sociales(self):
+        documento = app.pagina("<main>Finanzas</main>")
+        self.assertIn('<html lang="es-AR">', documento)
+        self.assertIn('name="viewport"', documento)
+        self.assertIn('property="og:title"', documento)
+        self.assertIn('property="og:description"', documento)
+        self.assertIn('property="og:url"', documento)
+
     def test_extrae_datos_de_la_pagina_publicada_para_iniciar_el_cache(self):
         payload = app.extraer_cache_pagina()
 
@@ -1257,6 +1305,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Volatilidad negativa anual", html)
         self.assertNotIn("['Volatilidad anual','vol'", html)
         self.assertIn("const D=", html)
+        self.assertIn('<ol class="sb">', html)
+        self.assertIn("<li><a href=", html)
+        self.assertIn("The Deflated Sharpe Ratio", html)
+        self.assertIn("no es asesoramiento financiero", html)
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
         payload = app.leer_cache()
@@ -1949,7 +2001,16 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("--bg:#09131c;--sf:#111e29", source)
+        self.assertIn("--accent:#A100FF", source)
+        self.assertIn("--font-display:\"Source Serif 4\"", source)
+        self.assertIn("columns:2", source)
+        self.assertIn("prefers-reduced-motion:reduce", source)
+        self.assertIn("lang=\"es-AR\"", source)
+        self.assertIn('property="og:type"', source)
+        self.assertIn('role="tablist"', source)
+        self.assertIn('role="tabpanel"', source)
+        self.assertIn("Saltar al contenido", source)
+        self.assertIn("Sin afiliación con Accenture", source)
         self.assertIn('<div class="brand">Finanzas</div>', source)
         self.assertNotIn("PORTFOLIO LAB", source)
         self.assertIn('nav-heading">Global', source)
