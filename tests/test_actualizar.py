@@ -1802,7 +1802,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         draw = source[draw_inicio:draw_fin]
         self.assertIn("const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx]", draw)
         self.assertIn("for(let i=inicioSerie;i<=cb;i++)", draw)
-        self.assertIn("const mostrarCorte=Number.isInteger(splitIdx)&&", draw)
+        self.assertIn("const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&", draw)
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("if(mostrarCorte&&TS[cb]>TS[ca])", draw)
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
@@ -1923,24 +1923,25 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("rangeslider:{", source)
         self.assertNotIn("rangeselector:{", source)
 
-    def test_sankey_de_resultados_muestra_margen_en_puntos_porcentuales(self):
+    def test_resultado_operativo_separa_variacion_interanual_y_margen_actual(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertNotIn('id="brkSummary"', source)
+        self.assertIn('id="brkSummary"', source)
         self.assertNotIn('class="brk-kpi"', source)
         self.assertNotIn('id="brkMetrics"', source)
         self.assertIn("importes en miles de millones de USD", source)
         self.assertIn("BF.operativo/BF.actual.ingresos*100", source)
-        self.assertIn("margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null", source)
-        self.assertIn("deltaMargenPp=margenActual!==null&&margenAnterior!==null?margenActual-margenAnterior:null", source)
-        self.assertIn("const fmtPp=", source)
+        self.assertIn("variacionOperativo=operativoAnterior!==0?(BF.operativo-operativoAnterior)/Math.abs(operativoAnterior)*100:null", source)
+        self.assertIn("margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null", source)
+        self.assertIn("Margen operativo actual:", source)
+        self.assertIn("Variación interanual:", source)
         self.assertIn("detalleMargen", source)
         self.assertNotIn("(margenActual-margenAnterior)/Math.abs(margenAnterior)*100", source)
         self.assertIn("fmtN(Math.abs(v/1000),0)", source)
         self.assertNotIn("fmtN(Math.abs(v/1000),1)", source)
         self.assertIn("textContent='informe oficial'", source)
-        self.assertIn("window.innerHeight-(compacto?220:210)", source)
-        self.assertIn("pad:compacto?20:28", source)
-        self.assertIn("size:compacto?12:14", source)
+        self.assertIn("window.innerHeight-(compacto?180:155)", source)
+        self.assertIn("pad:compacto?24:32", source)
+        self.assertIn("size:compacto?14:16", source)
         self.assertIn("'Resultado operativo':'Resultado operativo'", source)
         self.assertIn("const operating=addNode('Resultado operativo'", source)
         self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+(detalle||fmtPct(current,prior)))", source)
@@ -1955,7 +1956,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         draw = source[inicio:fin]
         self.assertIn("const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx]", draw)
         self.assertIn("for(let i=inicioSerie;i<=cb;i++)", draw)
-        self.assertIn("const mostrarCorte=Number.isInteger(splitIdx)&&", draw)
+        self.assertIn("const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&", draw)
         self.assertIn("const validationFirst=window&&TS[window.last]-TS[window.first]>=365.25*864e5?window.trainLast:s;", source)
         self.assertIn("const tipoRango=mostrarCorte?", draw)
         self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
@@ -1991,6 +1992,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("trainPct:70", source)
         self.assertIn('id="trainPct"', source)
         self.assertIn("Math.floor((last-first)*trainPct/100)", source)
+        self.assertIn("if(Number(C.trainPct)===0)", source)
+        self.assertIn("if(trainPct===0)return null", source)
+        self.assertIn("0% · sin optimización", source)
+        self.assertIn("Entrenamiento 0%: optimización desactivada", source)
 
 
     def test_selector_unico_controla_series_y_diferencial_independiente(self):

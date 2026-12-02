@@ -1282,7 +1282,31 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">'
             '<title>Finanzas · Cartera global SPY + QQQ + BRK</title>'
-            '<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}</style></head><body>'
+            '<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}
+/* Tokens visuales Accenture sobre tema oscuro */
+#w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
+#w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}
+#w .nav-bottom{margin-top:auto;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
+#w .nav button{font-size:13.5px;padding:11px 9px}#w .pages{padding:8px 10px 5px}
+#w .view>h1{display:inline-block;vertical-align:baseline;margin:0 12px 7px 0}#w .view>.sub{display:inline-block;vertical-align:baseline;margin:0 0 9px;color:#A2A2A0;font-size:14px;line-height:1.45}
+#w h2{font-size:14px}#w .ctl .it,#w .ctl input[type=number],#w .ctl select{font-size:14px}#w .ctl button{font-size:13px}
+#w table{font-size:14px}#w th{font-size:13px}#w td{font-size:14px}#w .cmp #ct th,#w .cmp #ct td{font-size:12.5px;line-height:1.3}
+#w .date-controls{gap:12px}#w .date-field{gap:6px;flex:0 0 auto}#w .date-controls .date-text{width:96px;min-width:96px;flex:0 0 96px;font-size:11.5px}#w .calendar-button{flex:0 0 28px;width:28px;height:28px}
+#w .method-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:calc(100% - 46px)}
+#w .mt{padding:12px 13px;overflow:auto;font-size:14px;line-height:1.45}#w .mt h4{font-size:12.5px;margin-bottom:8px}#w .mt li{margin:4px 0}#w .mt table,#w .mt td,#w .mt th{font-size:13px!important;line-height:1.35}
+#w #objectiveText li{font-size:13px;line-height:1.4;margin:5px 0}
+#w #p4{display:flex;flex-direction:column}#w #p4 .sb{flex:1 1 auto;height:calc(100% - 62px);min-height:0;overflow:auto;columns:3;font-size:14px;line-height:1.45}
+#w #p5{display:flex;flex-direction:column;min-height:0}#w #brkSummary{flex:0 0 auto;margin:0 0 7px;grid-template-columns:minmax(240px,1fr)}
+#w #brkSummary>div{font-size:14px;line-height:1.45;padding:9px 12px}#w #brkSummary b{font-size:15px}#w #brkSummary strong{display:inline-block;font-size:17px;color:#FFFFFF;margin-right:14px}#w #brkSummary div div{display:inline-block;margin-right:16px}
+#w #brkFlow{height:auto!important;min-height:0;flex:1 1 auto}#w .S{color:var(--spy)!important}#w .Q{color:var(--qqq)!important}#w .B{color:var(--brk)!important}
+#w .chip{font-size:13px}#w .range-controls button{font-size:11.5px}#w .flow-note,#w #brkFinNote{font-size:12.5px}
+@media(max-width:1250px){#w{grid-template-columns:150px minmax(0,1fr)}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#w #p4 .sb{columns:2}}
+@media(max-width:960px){#w{grid-template-columns:138px minmax(0,1fr)}#w .nav-heading{font-size:9px}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;height:auto}#w .mt{min-height:180px}}
+@media(max-width:760px){#w .view>h1,#w .view>.sub{display:block;margin-right:0}#w .view>.sub{font-size:13px;margin-bottom:8px}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#w .mt{min-height:0}#w #p4 .sb{height:auto;columns:2}#w #brkSummary>div{display:block}#w #brkSummary strong,#w #brkSummary div div{display:block;margin:3px 0}#w #brkFlow{height:620px!important;min-height:620px}}
+@media(max-width:460px){#w .method-grid{grid-template-columns:1fr}#w .mt{min-height:0}#w #p4 .sb{columns:1}#w .date-controls{flex-wrap:wrap;gap:8px}#w .date-controls .date-text{width:92px;min-width:92px;flex-basis:92px}}
+@media(prefers-reduced-motion:reduce){#w .gr>div,#w .nav button,#w button{transition:none!important}}
+
+</style></head><body>'
             + frag + '</body></html>')
 
 
@@ -1875,7 +1899,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   <button id="nav1" class="on" role="tab" aria-selected="true" aria-controls="p1" tabindex="0" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
   <button id="nav2" role="tab" aria-selected="false" aria-controls="p2" tabindex="-1" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
  </div>
- <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
+ <div class="nav-group"><div class="nav-heading">Berkshire<br>Hathaway</div>
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
@@ -1902,7 +1926,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <div class="ctl" id="cc">
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
- <label class="it">Entrenamiento <select id="trainPct"><option value="50">50%</option><option value="55">55%</option><option value="60">60%</option><option value="65">65%</option><option value="70" selected>70%</option><option value="75">75%</option><option value="80">80%</option><option value="85">85%</option><option value="90">90%</option></select></label>
+ <label class="it">Entrenamiento <select id="trainPct"><option value="0">0% · sin optimización</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
@@ -1929,7 +1953,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
 <h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1>
 <div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div>
-<div id="brkFlow"></div>
+<div id="brkSummary"></div><div id="brkFlow"></div>
 
 </section>
 </main>
@@ -1945,7 +1969,7 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const CS={S:'#6FA3DB',Q:'#F5973A',B:'#6CBF6A'},BG='#12101B',PAL=['#A100FF','#7500C0','#460073','#202020','#666666','#BDBDBD','#D2A5FF','#9A4DCC','#4D4D4D','#C7A0E6','#7A7A7A','#E0E0E0'],COL={'Efectivo':'#31804A','Privados BRK':'#666666','Resto':'#BDBDBD'};
+const CS={S:'#A100FF',Q:'#FF50A0',B:'#E6E6DC'},BG='#12101B',PAL=['#A100FF','#FF50A0','#BE82FF','#E6E6DC','#A2A2A0','#616160','#FFFFFF','#7500C0','#C9A6E8','#8A8790','#D6D3CC','#BDBDBD'],COL={'Efectivo':'#55B887','Privados BRK':'#A2A2A0','Resto':'#616160'};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
 const fmtCache=new Map(),fmtN=(v,d=0)=>{
@@ -1955,10 +1979,11 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
   return f.format(Math.abs(n)<5e-10?0:n);
 };
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
+function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0);pull[p.pointNumber]=.045;Plotly.restyle(el,{pull:[pull]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
 function ajustarAlturas(){
   const filas=window.innerWidth<=680?3:window.innerWidth<=1180?2:1;
-  const factor=filas===1?.58:filas===2?.44:.34;
-  const h=Math.max(filas===1?180:50,Math.min(480,Math.round((window.innerHeight-200)*factor/filas)));
+  const factor=filas===1?.66:filas===2?.49:.39;
+  const h=Math.max(filas===1?210:70,Math.min(560,Math.round((window.innerHeight-170)*factor/filas)));
   ['g1','g2','g3'].forEach(i=>$(i).style.height=h+'px');
 }
 ajustarAlturas();
@@ -1974,8 +1999,8 @@ function calc(){
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:13,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:12}}};
-const pie=(lb,vl,cl,t,rot,dom)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
-  texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'%{label}: %{value:.1f}%<extra></extra>'});
+const pie=(lb,vl,cl,t,rot,dom,info)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+  texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function render(){
   const c=calc(),ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
   $('tt').innerHTML='Cartera: <span class="S">SPY '+w.S+'%</span> + <span class="Q">QQQ '+w.Q+'%</span> + <span class="B">BRK '+w.B+'%</span>';
@@ -1984,16 +2009,18 @@ function render(){
   $('s2').textContent=c.sel.length+' primeros activos';
   $('s3').textContent=c.nres?c.sel.length+' primeros y '+c.nres+' en resto':'todos los activos';
   const ks=['S','Q','B'].filter(k=>w[k]>0);
-  Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,{x:[.04,.96],y:[.04,.96]})],L0,cfg);
+  const asignacionInfo={S:'SPDR S&P 500 ETF Trust · Administrado por State Street Global Advisors · Exposición al índice S&P 500',Q:'Invesco QQQ Trust · Administrado por Invesco · Exposición al Nasdaq-100',B:'Berkshire Hathaway Inc. · Holding con negocios operativos y cartera de inversiones'};
+   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,{x:[.04,.96],y:[.04,.96]},ks.map(k=>asignacionInfo[k]))],Object.assign({},L0,{transition:{duration:140}}),cfg);conectarHover('g1','pie');
   const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
-    hovertemplate:'%{customdata}<br>'+{S:'Vía SPY',Q:'Vía QQQ',B:'Vía BRK'}[k]+': %{x:.1f}%<extra></extra>'});
+    hovertemplate:'<b>%{customdata}</b><br>Exposición vía '+{S:'SPY · State Street',Q:'QQQ · Invesco',B:'Berkshire Hathaway'}[k]+'<extra></extra>'});
   tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#F1ECF6',size:12},showlegend:false,hoverinfo:'skip',cliponaxis:false});
-  Plotly.react('g2',tr,Object.assign({},L0,{barmode:'stack',margin:{l:8,r:36,t:8,b:28},
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:8,r:36,t:8,b:28},
     xaxis:{ticksuffix:'%',gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
-    yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);
+    yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);conectarHover('g2','bar');
   const lb=c.sel.map(r=>r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
-  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]})],L0,cfg);
+  const infoConsolidado=c.sel.map(r=>r.l==='Efectivo'?'Efectivo y equivalentes':r.l==='Privados BRK'?r.n:r.n||r.l).concat(c.rest>1e-9?['Resto de posiciones no individualizadas']:[]);
+  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]},infoConsolidado)],Object.assign({},L0,{transition:{duration:140}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
@@ -2034,7 +2061,7 @@ $('spy100').onclick=()=>{w={S:100,Q:0,B:0};marcarPreset('spy100');sync();go();};
 $('qqq100').onclick=()=>{w={S:0,Q:100,B:0};marcarPreset('qqq100');sync();go();};
 $('brk100').onclick=()=>{w={S:0,Q:0,B:100};marcarPreset('brk100');sync();go();};
 $('applyOpt').onclick=()=>{
-  if(!PX||!PX.f)return;
+  if(Number(C.trainPct)===0||!PX||!PX.f)return;
   if(!cmpOK)initC();
   if(!cmpOK||!N)return;
   const otro=C.x;
@@ -2051,7 +2078,7 @@ $('applyOpt').onclick=()=>{
   drawC();go();
 };
 // ---------------- comparativa cuantitativa ----------------
-const CP={OPT:'#B28DFF',CG:'#35C6B2',SPY:'#6FA3DB',QQQ:'#F5973A','BRK-A':'#6CBF6A'},LB={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
+const CP={OPT:'#BE82FF',CG:'#FFFFFF',SPY:'#A100FF',QQQ:'#FF50A0','BRK-A':'#E6E6DC'},LB={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
 const TONO_RANK={mejor:'rgba(112,220,139,.24)',medio:'rgba(229,185,64,.2)',peor:'rgba(255,117,117,.24)'};
@@ -2146,6 +2173,7 @@ function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   return fin({s:validationFirst,p:p,rebalance:REBALANCE_PLAN,netDividends:A.every(x=>x.netDividend)});
 }
 function resultadoOptimizacion(){
+  if(Number(C.trainPct)===0){delete cache.markowitz;delete cache.OPT;return null;}
   const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
   if(cache.claveOpt!==clave){
     delete cache.markowitz;delete cache.OPT;cache.claveOpt=clave;
@@ -2157,7 +2185,8 @@ function ventanaOptimizacion(a,b,series){
   if(!series.length||series.some(x=>!x))return null;
   const first=Math.max(a,...series.map(x=>x.s)),last=Math.min(b,N-1);
   if(last<=first)return null;
-  const trainPct=Math.max(50,Math.min(90,Number(C.trainPct)||70));
+  const trainPct=Number(C.trainPct);
+  if(trainPct===0)return null;
   const trainLast=first+Math.floor((last-first)*trainPct/100);
   const trainDays=(TS[trainLast]-TS[first])/864e5,testDays=(TS[last]-TS[trainLast])/864e5;
   return {first:first,trainLast:trainLast,last:last,trainPct:trainPct,trainDays:trainDays,testDays:testDays,
@@ -2459,6 +2488,7 @@ function drawMarkowitz(a,b){
   const h=Math.max(220,Math.floor(bottom-top-10));
   $('opt').style.height=h+'px';
   const trainPct=result&&Number.isFinite(result.trainPct)?result.trainPct:C.trainPct,testPct=100-trainPct;
+  if(Number(C.trainPct)===0){if($('optNote'))$('optNote').textContent='Entrenamiento 0%: optimización desactivada. Se muestra la historia completa de las series históricas disponibles.';reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;}
   if(!result||result.short){
     const fechas=result&&Number.isInteger(result.first)&&Number.isInteger(result.trainLast)
       ?' · entrenamiento '+trainPct+'%: '+fd(result.first)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.trainLast)+'–'+fd(result.last):'';
@@ -2518,7 +2548,7 @@ function initC(){
   if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1;
   if(C.dA==='EQ')C.dA='CG';if(C.dB==='EQ')C.dB='SPY';
   if(sv&&sv.trainPct===undefined&&C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
-  C.trainPct=[50,55,60,65,70,75,80,85,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
+  C.trainPct=[0,10,20,30,40,50,60,70,80,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
   C.fee=.1815;delete C.rebalance;delete C.drift;
   C.period=C.period||'all';
   if(C.x&&!PX.a[C.x])C.x='';
@@ -2649,7 +2679,7 @@ function drawC(){
   const resultado=resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
   const seriesCorte=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
-  const mostrarCorte=Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
+  const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);$('lg').checked=lgx;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
@@ -2774,12 +2804,12 @@ document.querySelectorAll('.nav [role="tab"]').forEach((boton,i)=>{
 });
 function renderObjetivo(){
   $('objectiveText').innerHTML=[
-    'Descomponer SPY, QQQ y BRK en exposición económica final.',
-    'Identificar solapamientos y evitar dobles conteos.',
-    'Contrastar retorno, riesgo y liquidez histórica.',
-    'Separar calibración y prueba fuera de muestra.',
-    'Mostrar fuentes, fechas y límites de cada estimación.'
-  ].map((texto,i)=>'<li><b>'+(i+1)+'.</b> '+texto+'</li>').join('');
+    '<b>Cartera:</b> ajustá los pesos SPY, QQQ y BRK; los gráficos y la tabla muestran la exposición consolidada sin doble conteo.',
+    '<b>Comparativa:</b> contrastá historia, rendimiento, riesgo y diferencias. Con entrenamiento 0% se desactiva la optimización y se ve toda la historia.',
+    '<b>Resultados:</b> explorá ingresos, costos y resultado trimestral de Berkshire Hathaway.',
+    '<b>Privados:</b> consultá el directorio alfabético de negocios vinculados a Berkshire.',
+    '<b>Metodología:</b> revisá fuentes, fechas, fórmulas, controles y limitaciones.'
+  ].map(texto=>'<li>'+texto+'</li>').join('');
 }
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
@@ -2812,21 +2842,17 @@ function renderBrkFinanzas(){
   const compacto=window.innerWidth<900;
   const operativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
-  const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
-  const deltaMargenPp=margenActual!==null&&margenAnterior!==null?margenActual-margenAnterior:null;
-  const fmtPp=v=>{const n=Math.round(v);return (n<0?'−':n>0?'+':'')+fmtN(Math.abs(n),0)+' pp i.a.';};
-  const detalleMargen=margenActual===null
-    ?'Margen operativo s/d'
-    :margenAnterior===null
-      ?'Margen '+fmtN(margenActual,0)+'% · comparación s/d'
-      :'Margen '+fmtN(margenActual,0)+'% vs '+fmtN(margenAnterior,0)+'% · '+fmtPp(deltaMargenPp);
-  const height=Math.max(compacto?400:520,Math.min(compacto?650:820,window.innerHeight-(compacto?220:210)));
+  const variacionOperativo=operativoAnterior!==0?(BF.operativo-operativoAnterior)/Math.abs(operativoAnterior)*100:null;
+  const fmtPct=(c,p)=>{if(p===0)return 's/d';const cambio=(c-p)/Math.abs(p)*100;return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),1)+'%';};
+  const detalleMargen='Variación interanual del resultado operativo: '+(variacionOperativo===null?'s/d':fmtPct(BF.operativo,operativoAnterior))+' · Margen operativo actual: '+(margenActual===null?'s/d':fmtN(margenActual,1)+'%');
+  const height=Math.max(compacto?420:520,window.innerHeight-(compacto?180:155));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
-  const fmtPct=(c,p)=>{
+  const fmtPctAnterior=(c,p)=>{
     if(p===0)return 'i.a. s/d';
     const cambio=Math.round((c-p)/Math.abs(p)*100);
-    return (cambio<0?'−':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
+    return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
   };
+  $('brkSummary').innerHTML='<div><b>Resultado operativo</b><strong>US$ '+fmtG(BF.operativo)+' mil millones</strong><div>Variación interanual: '+(variacionOperativo===null?'s/d':fmtPct(BF.operativo,operativoAnterior))+'</div><div>Margen operativo actual: '+(margenActual===null?'s/d':fmtN(margenActual,1)+'%')+'</div></div>';
   $('brkFlow').style.height=height+'px';
   if(!BF.segmentos_no_negativos){
     const filas=BF.segmentos.map(x=>[x.nombre,x.actual,x.anterior]);
@@ -2835,7 +2861,7 @@ function renderBrkFinanzas(){
       .forEach(([nombre,k])=>filas.push([nombre,BF.actual[k],BF.anterior[k]]));
     Plotly.purge('brkFlow');
     $('brkFlow').innerHTML='<div class="brk-fallback"><table><thead><tr><th>Concepto</th><th>Actual</th><th>Anterior</th><th>Variación i.a.</th></tr></thead><tbody>'+
-      filas.map(x=>'<tr><td><strong>'+x[0]+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPct(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
+      filas.map(x=>'<tr><td><strong>'+x[0]+'</strong></td><td><strong>'+fmtG(x[1])+'</strong></td><td>'+fmtG(x[2])+'</td><td>'+fmtPctAnterior(x[1],x[2])+'</td></tr>').join('')+'</tbody></table></div>';
     return;
   }
   const nombresGrafico={
@@ -2892,12 +2918,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#F7F1FC'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?20:28,thickness:compacto?16:20,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?14:16,color:'#F7F1FC'},
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?24:32,thickness:compacto?19:23,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
+  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?14:16,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
@@ -3144,7 +3170,7 @@ def metodologia_salvedades():
 def metodologia_comparativa():
     return ("<ul>"
         "<li><b>Precios:</b> series ajustadas de Yahoo Finance en USD; retorno total bruto. No se descuenta una retención del 35% ni se imputan otros impuestos.</li>"
-        "<li><b>Muestra:</b> porcentaje temporal de entrenamiento (70% por defecto); la prueba queda fuera de la calibración.</li>"
+        "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
         "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aaaa.</li>"
