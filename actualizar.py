@@ -1293,7 +1293,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w table{font-size:14px}#w th{font-size:13px}#w td{font-size:14px}#w .cmp #ct th,#w .cmp #ct td{font-size:12.5px;line-height:1.3}
 #w .date-controls{gap:12px}#w .date-field{gap:6px;flex:0 0 auto}#w .date-controls .date-text{width:96px;min-width:96px;flex:0 0 96px;font-size:11.5px}#w .calendar-button{flex:0 0 28px;width:28px;height:28px}
 #w .method-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:calc(100% - 46px)}
-#w .mt{padding:12px 13px;overflow:auto;font-size:14px;line-height:1.45}#w .mt h4{font-size:12.5px;margin-bottom:8px}#w .mt li{margin:4px 0}#w .mt table,#w .mt td,#w .mt th{font-size:12px!important;line-height:1.35}
+#w .mt{padding:12px 13px;overflow:auto;font-size:14px;line-height:1.45}#w .mt h4{font-size:12.5px;margin-bottom:8px}#w .mt li{margin:4px 0}#w .mt table,#w .mt td,#w .mt th{font-size:13px!important;line-height:1.35}
 #w #objectiveText li{font-size:13px;line-height:1.4;margin:5px 0}
 #w #p4{display:flex;flex-direction:column}#w #p4 .sb{flex:1 1 auto;height:calc(100% - 62px);min-height:0;overflow:auto;columns:3;font-size:14px;line-height:1.45}
 #w #p5{display:flex;flex-direction:column;min-height:0}#w #brkSummary{flex:0 0 auto;margin:0 0 7px;grid-template-columns:minmax(240px,1fr)}
@@ -2018,7 +2018,7 @@ function render(){
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:8,r:36,t:8,b:28},
     xaxis:{ticksuffix:'%',gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
     yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);conectarHover('g2','bar');
-  const lb=c.sel.map(r=>r.n||r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
+  const lb=c.sel.map(r=>r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
   const infoConsolidado=c.sel.map(r=>r.l==='Efectivo'?'Efectivo y equivalentes':r.l==='Privados BRK'?r.n:r.n||r.l).concat(c.rest>1e-9?['Resto de posiciones no individualizadas']:[]);
   Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]},infoConsolidado)],Object.assign({},L0,{transition:{duration:140}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
