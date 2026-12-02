@@ -1970,7 +1970,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
         self.assertIn("annotations:annotations", draw)
         self.assertIn("if(i>=ca&&i<=cb)", draw)
-        self.assertIn("const yEtiqueta=-.19", draw)
+        self.assertIn("const yEtiqueta=-.18", draw)
         self.assertIn("y:yEtiqueta,ay:yEtiqueta,xref:'paper'", draw)
         self.assertIn("margin:{l:62,r:18,t:34,b:86}", draw)
         self.assertIn("if(!Number.isFinite(lo)||!Number.isFinite(hi))", draw)
