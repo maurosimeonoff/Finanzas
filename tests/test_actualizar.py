@@ -1120,7 +1120,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_comparativa_usa_adj_close_bruto_sin_retencion_imputada(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function ser(k){")
-        fin = source.index("\\nfunction elegirFrecuenciaOptima", inicio)
+        fin = source.index("\nfunction elegirFrecuenciaOptima", inicio)
         funcion = source[inicio:fin]
         self.assertIn("const valores=o.v", funcion)
         self.assertIn("netDividend:false", funcion)
@@ -1277,14 +1277,14 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function ventanaOptimizacion(a,b,series){")
-        fin = source.index("\\nfunction calcularOptimo", inicio)
+        fin = source.index("\nfunction calcularOptimo", inicio)
         funcion = source[inicio:fin]
         script = (
             "const TS=Array.from({length:1001},(_,i)=>i*86400000);"
             "const C={trainPct:70};const N=TS.length;"
             "const series=[{s:0},{s:0},{s:0}];"
             + funcion
-            + "\\nconst set=p=>{C.trainPct=p;const r=ventanaOptimizacion(0,1000,series);return Math.round((r.trainLast-r.first)/(r.last-r.first)*100);};"
+            + "\nconst set=p=>{C.trainPct=p;const r=ventanaOptimizacion(0,1000,series);return Math.round((r.trainLast-r.first)/(r.last-r.first)*100);};"
             + "console.log(JSON.stringify([set(70),set(80),set(60)]));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
@@ -1527,7 +1527,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_comparativa_mide_metricas_en_prueba_y_grafica_dos_bases(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
-        fin = source.index("\\nconst OPT_BASE=", inicio)
+        fin = source.index("\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
         script = (
             "const N=80,TS=Array.from({length:N},(_,i)=>Date.UTC(2000,0,1+i));"
@@ -1535,7 +1535,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const data={SPY:make(0,.001),QQQ:make(0,.002),'BRK-A':make(5,.0008),CG:make(40,.0012),OPT:make(45,.0015)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             + funciones
-            + "\\nconst r=stats(['OPT','CG','SPY','QQQ','BRK-A'],0,N-1,'SPY');"
+            + "\nconst r=stats(['OPT','CG','SPY','QQQ','BRK-A'],0,N-1,'SPY');"
             + "console.log(JSON.stringify({a2:r.a2,n:r.n,spy:r.res.SPY.start,cg:r.res.CG.start,opt:r.res.OPT.start,"
             + "spyTot:r.res.SPY.tot,cgTot:r.res.CG.tot,optTot:r.res.OPT.tot}));"
         )
@@ -1547,7 +1547,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["opt"], 45)
         self.assertTrue(all(math.isfinite(valores[k]) for k in ("spyTot", "cgTot", "optTot")))
         draw_inicio = source.index("function drawC(){")
-        draw_fin = source.index("\\nfunction animarCartera", draw_inicio)
+        draw_fin = source.index("\nfunction animarCartera", draw_inicio)
         draw = source[draw_inicio:draw_fin]
         self.assertIn("const compuesta=k==='CG'||k==='OPT',baseIdx=compuesta?o.s:Math.max(ca,o.s),b0=o.p[baseIdx]", draw)
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
@@ -1559,16 +1559,16 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_todas_las_combinaciones_de_activos_y_delta_actualizan_estadisticos(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
-        fin = source.index("\\nconst OPT_BASE=", inicio)
+        fin = source.index("\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
         inicio_p = source.index("function repartirPorcentaje(pesos){")
-        fin_p = source.index("\\nfunction renderEstadisticos", inicio_p)
+        fin_p = source.index("\nfunction renderEstadisticos", inicio_p)
         reparto = source[inicio_p:fin_p]
         inicio_r = source.index("function renderEstadisticos(result,st){")
-        fin_r = source.index("\\nfunction reactOpt", inicio_r)
+        fin_r = source.index("\nfunction reactOpt", inicio_r)
         render = source[inicio_r:fin_r]
         inicio_s = source.index("function selK(){")
-        fin_s = source.index("\\nfunction metricasSerie", inicio_s)
+        fin_s = source.index("\nfunction metricasSerie", inicio_s)
         seleccion = source[inicio_s:fin_s]
         script = (
             "const N=90,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
@@ -1580,8 +1580,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const w={S:50,Q:30,B:20},table={innerHTML:''},$=()=>table;"
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
             "const colorDelta=()=>'#eee';"
-            + seleccion + "\\n" + funciones + "\\n" + reparto + "\\n" + render
-            + "\\nconst opciones=['OPT','CG','SPY','QQQ','BRK-A','MELI'];let probadas=0;"
+            + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
+            + "\nconst opciones=['OPT','CG','SPY','QQQ','BRK-A','MELI'];let probadas=0;"
             + "for(let mask=0;mask<32;mask++){for(const x of ['', 'MELI']){C.x=x;"
             + "C.chk={CG:!!(mask&1),OPT:!!(mask&2),SPY:!!(mask&4),QQQ:!!(mask&8),'BRK-A':!!(mask&16)};"
             + "for(const da of ['','OPT','CG','SPY','QQQ','BRK-A','MELI'])for(const db of ['','OPT','CG','SPY','QQQ','BRK-A','MELI']){C.dA=da;C.dB=db;"
@@ -1706,7 +1706,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_historial_comparativo_usa_base_100_y_dos_series_de_origen(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\\nfunction animarCartera", inicio)
+        fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertIn("const compuesta=k==='CG'||k==='OPT',baseIdx=compuesta?o.s:Math.max(ca,o.s),b0=o.p[baseIdx]", draw)
         self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
@@ -1744,7 +1744,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_selector_unico_controla_series_y_diferencial_independiente(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\\nfunction animarCartera", inicio)
+        fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertIn("showlegend:false", draw)
         self.assertNotIn("plotly_legendclick", draw)
