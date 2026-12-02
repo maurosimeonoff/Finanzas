@@ -1292,6 +1292,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("new Intl.NumberFormat('en-US'", source)
         self.assertIn("locale:'en'", source)
+        self.assertIn("separators:'.,'", source)
         self.assertIn("%{y:,.2f}", source)
         self.assertIn("tickformat:',.1f'", source)
         self.assertIn("coma para separar miles y punto para decimales", source)
