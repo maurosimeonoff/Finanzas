@@ -2849,7 +2849,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
     salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
     comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
-    directorio = p4.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " sb ")]')
+    directorio = p4.xpath('.//*[contains(concat(" ", normalize-space(@class), " "), " sb ")]')
     titulos_privados = p4.xpath('.//*[@id="privadosTitle"]')
     if not directorio or not titulos_privados:
         raise RuntimeError("La página publicada no contiene el directorio de subsidiarias.")
@@ -2955,7 +2955,7 @@ def resultados_brk_con_respaldo(error):
 
 def normalizar_directorio_html(fragmento):
     # Compatibilidad con cachés anteriores, que almacenaban <div> numerados por filas.
-    if re.search(r"<li\\b", fragmento, re.I) or not re.search(r"<div\\b", fragmento, re.I):
+    if re.search(r"<li\b", fragmento, re.I) or not re.search(r"<div\b", fragmento, re.I):
         return fragmento
     from lxml import html as lxml_html
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
