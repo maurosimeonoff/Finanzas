@@ -1304,8 +1304,6 @@ HTML_T = r'''
 .cmp>div:first-child>h2{font-size:14px;letter-spacing:.07em;color:#d2dde5!important}
 #ct th,#ct td{font-size:12.5px;line-height:1.25;padding:4px 3px}
 #ct th:first-child,#ct td:first-child{width:39%;white-space:nowrap;overflow-wrap:normal}
-#ct tr.metric-target td{font-weight:600!important;background:rgba(229,185,64,.10);border-top:1px solid rgba(229,185,64,.6);border-bottom:1px solid rgba(229,185,64,.6)}
-#ct tr.metric-target td:first-child{color:#ffe4a3;font-weight:500!important;white-space:nowrap;font-size:10.2px!important;letter-spacing:-.35px}
 #ct th:not(:first-child){text-align:center}
 #w .cmp th,#w .cmp td{font-size:12.5px;line-height:1.28;padding:3px 3px}
 
@@ -1316,7 +1314,7 @@ HTML_T = r'''
 #p2>.sub{margin-bottom:6px}
 #p2>.ctl{padding:6px 8px;gap:7px}
 #p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
-#p2>.nt{margin-top:5px;padding-top:4px;max-height:38px;overflow:hidden;font-size:11.5px}
+#p2>.nt{margin-top:5px;padding:5px 7px;max-height:none;overflow:visible;font-size:11.2px;line-height:1.3;flex:0 0 auto}
 .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
 .range-controls{display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;padding:0 0 7px;scrollbar-width:none}
 .range-controls::-webkit-scrollbar{display:none}
@@ -1325,7 +1323,7 @@ HTML_T = r'''
 .range-controls button.active{border-color:var(--ac);color:#ffe4a3;background:rgba(239,189,78,.12);box-shadow:0 0 0 1px rgba(239,189,78,.08)}
 #cch{width:100%;height:0;min-height:0;flex:1 1 auto}
 #opt{width:100%;height:0;min-height:120px;flex:1 1 auto;min-width:0}
-#optNote{flex:0 0 auto;min-height:26px;max-height:38px;overflow:hidden}
+#optNote{flex:0 0 auto;min-height:26px;max-height:none;overflow:visible;white-space:normal}
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #brkFinNote{font-size:13px;line-height:1.45;color:#aebfcb;margin:5px 0 9px}
 #brkFlow{width:100%;height:calc(100vh - 410px);min-height:320px;border:1px solid #2b4253;border-radius:13px;background:linear-gradient(145deg,#13232e,#0e1a24);box-shadow:0 10px 28px rgba(0,0,0,.16);overflow:hidden}
@@ -2020,15 +2018,10 @@ function renderEstadisticos(result,st){
   ];
   metricas.forEach(([label,key,d,u])=>{
     const valores=columnas.map(k=>st&&st.res[k]?st.res[k][key]:NaN);
-    const colores=coloresFila(key,valores,d),objetivo=key==='rr';
-    html+='<tr class="'+(objetivo?'metric-target':'')+'"><td>'+label+'</td>'+columnas.map((k,j)=>{
-      const v=valores[j],estilo=colores[j]?' style="background-color:'+colores[j]+'"':'';
-      return '<td'+estilo+'>'+fm(v,d,u)+'</td>';
-    }).join('');
+    html+='<tr><td>'+label+'</td>'+columnas.map((k,j)=>'<td>'+fm(valores[j],d,u)+'</td>').join('');
     const a=metricasDeltaA?metricasDeltaA[key]:NaN,b=metricasDeltaB?metricasDeltaB[key]:NaN;
     const delta=Number.isFinite(a)&&Number.isFinite(b)?a-b:NaN;
-    const estilo=Number.isFinite(delta)?' style="color:'+colorDelta(key,delta,d,a,b)+'"':'';
-    html+='<td><b'+estilo+'>'+fm(delta,d,u,true)+'</b></td></tr>';
+    html+='<td>'+fm(delta,d,u,true)+'</td></tr>';
   });
   tabla.innerHTML=html+'</tbody>';
 }
@@ -2252,9 +2245,10 @@ function drawC(){
     const inicioSerie=o.s,b0=o.p[a2];
     if(inicioSerie>a2||!(Number.isFinite(b0)&&b0>0)){ys.push(y);return;}
     for(let i=inicioSerie;i<N;i++){
+      if(i<a2){y[i]=null;continue;}
       const actual=o.p[i];if(!(Number.isFinite(actual)&&actual>0)){y[i]=null;continue;}
       const valor=100*actual/b0;y[i]=valor;
-      if(i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
+      if(i>=ca&&i<=cb&&!hiddenChartSeries.has(k)){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
     }
     ys.push(y);
   });
@@ -2269,20 +2263,22 @@ function drawC(){
   }));
   chartSeriesKeys=keys.slice();
   const annotations=[];
-  if(resultado&&!resultado.short&&Number.isInteger(resultado.validationFirst)){
-    const split=resultado.validationFirst,first=resultado.trainFirst,last=resultado.validationLast;
-    const midTrain=Math.floor((first+split)/2),midTest=Math.floor((split+last)/2);
-    const estilo={showarrow:true,arrowhead:2,arrowsize:.7,arrowwidth:1,arrowcolor:'#82939d',
-      font:{size:8.5,color:'#aebdc5'},bgcolor:'rgba(9,19,28,.58)',borderpad:2,y:0.045,ay:0.045,
-      xref:'x',yref:'paper',axref:'x',ayref:'paper'};
-    if(midTrain<split)annotations.push(Object.assign({},estilo,{x:PX.f[midTrain],ax:PX.f[split],text:'Datos de entrenamiento<br>70% de la muestra temporal seleccionada'}));
-    if(midTest>split)annotations.push(Object.assign({},estilo,{x:PX.f[midTest],ax:PX.f[split],text:'Datos de prueba<br>30% de la muestra temporal seleccionada'}));
+  if(resultado&&!resultado.short&&Number.isInteger(resultado.validationFirst)&&TS[cb]>TS[ca]){
+    const split=resultado.validationFirst,splitX=Math.max(0,Math.min(1,(TS[split]-TS[ca])/(TS[cb]-TS[ca])));
+    if(splitX>.10&&splitX<.90){
+      const yEtiqueta=-.19,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#82939d',
+        font:{size:9,color:'#aebdc5'},bgcolor:'rgba(9,19,28,.72)',borderpad:2,
+        y:yEtiqueta,ay:yEtiqueta,xref:'paper',yref:'paper',axref:'paper',ayref:'paper',
+        xanchor:'center',yanchor:'top'};
+      annotations.push(Object.assign({},estilo,{x:splitX*.48,ax:splitX, text:'Datos de entrenamiento · 70%'}));
+      annotations.push(Object.assign({},estilo,{x:splitX+(1-splitX)*.52,ax:splitX,text:'Datos de prueba · 30%'}));
+    }
   }
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
   const lay=Object.assign({},L0,{
-    dragmode:'pan',margin:{l:62,r:18,t:34,b:58},hovermode:'x unified',showlegend:true,
+    dragmode:'pan',margin:{l:62,r:18,t:34,b:86},hovermode:'x unified',showlegend:true,
     legend:{orientation:'h',x:0,y:1.12,xanchor:'left',yanchor:'bottom',font:{size:10,color:'#aebdc5'},bgcolor:'rgba(0,0,0,0)'},
     uirevision:'comparativa-base100-v1',
     xaxis:Object.assign({},ax,{range:[PX.f[ca],PX.f[cb]],automargin:true}),
