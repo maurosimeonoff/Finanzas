@@ -1940,8 +1940,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("fmtN(Math.abs(v/1000),1)", source)
         self.assertIn("textContent='informe oficial'", source)
         self.assertIn("window.innerHeight-(compacto?180:155)", source)
-        self.assertIn("pad:compacto?24:32", source)
-        self.assertIn("size:compacto?14:16", source)
+        self.assertIn("pad:compacto?27:36", source)
+        self.assertIn("size:compacto?16:18", source)
         self.assertIn("'Resultado operativo':'Resultado operativo'", source)
         self.assertIn("const operating=addNode('Resultado operativo'", source)
         self.assertIn("labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+(detalle||fmtPct(current,prior)))", source)
@@ -2146,26 +2146,29 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_portafolio_no_dispara_una_optimizacion_por_el_cambio_de_preset(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("renderSelector();drawC(false);", source)
-        inicio = source.index("function drawC(permitirOptimizacion=true){")
+        self.assertIn("omitirOptimizacion=true;try{", source)
+        self.assertIn("finally{omitirOptimizacion=false;}", source)
+        inicio = source.index("function drawC(){")
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
-        self.assertIn("seriesBaseSeleccionadas(permitirOptimizacion)", draw)
+        self.assertIn("if(omitirOptimizacion)", draw)
         self.assertIn("cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz')", draw)
-        self.assertIn("resultado=permitirOptimizacion?resultadoOptimizacion():null", draw)
-        self.assertIn("drawMarkowitz(ca,cb,permitirOptimizacion)", draw)
+        self.assertIn("resultado=omitirOptimizacion?null:resultadoOptimizacion()", draw)
+        self.assertIn("drawMarkowitz(ca,cb)", draw)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the comparison selector")
     def test_portafolio_excluye_optimo_si_no_hay_resultado_en_cache(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function selK(permitirOptimizacion=true){")
+        inicio = source.index("function selK(){")
         fin = source.index("function metricasSerie", inicio)
         funcion = source[inicio:fin]
         script = (
             "const C={trainPct:70,x:'',chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1}};"
+            "let omitirOptimizacion=true;"
             "const get=k=>({s:0,p:[100,101]});"
             + funcion
-            + ";console.log(JSON.stringify({sin:selK(false),con:selK(true)}));"
+            + ";const sin=selK();omitirOptimizacion=false;const con=selK();"
+            + "console.log(JSON.stringify({sin,con}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
