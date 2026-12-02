@@ -1452,14 +1452,14 @@ HTML_T = r'''
 <aside class="nav" aria-label="Secciones de la cartera">
  <div class="brand">Finanzas</div>
  <div class="nav-group"><div class="nav-heading">Global</div>
-  <button id="nav1" class="on" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada">Cartera</button>
-  <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas">Comparativa</button>
+  <button id="nav1" class="on" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
+  <button id="nav2" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire Hathaway</div>
-  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway">Resultados</button>
-  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway">Privados</button>
+  <button id="nav5" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
+  <button id="nav4" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
- <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales">Metodología</button></div>
+ <div class="nav-bottom"><button id="nav3" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view">
@@ -1507,7 +1507,7 @@ HTML_T = r'''
 <div class="sb">__SUBS__</div>
 </section>
 <section id="p5" class="view" style="display:none">
-<h1 id="brkFinTitle">Resultados BRK</h1>
+<h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1>
 <div class="sub" id="brkFinSub"></div>
 <div id="brkMetrics" class="brk-metrics" aria-live="polite"></div>
 <div class="flow-note" id="brkFinNote"></div>
@@ -2043,7 +2043,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent='Óptimo: entrenamiento '+trainPct+'%: '+fd(result.trainFirst)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.validationFirst)+'–'+fd(result.validationLast)+' · frecuencia: '+result.best.plan.label+avisoMuestra;
+  if($('optNote'))$('optNote').textContent='Óptimo: entrenamiento '+trainPct+'%: '+fd(result.trainFirst)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.validationFirst)+'–'+fd(result.validationLast)+' · frecuencia de rebalanceo: '+result.best.plan.label+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
@@ -2225,6 +2225,7 @@ function drawC(){
   const resultado=resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
   const seriesCorte=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
+  const mostrarCorte=Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
   $('da').value=C.dA;$('db').value=C.dB;$('cx').value=C.x;$('trainPct').value=String(C.trainPct);$('lg').checked=lgx;
   document.querySelectorAll('#chips input').forEach(e=>e.checked=!!C.chk[e.dataset.k]);
   if(!keys.length){
@@ -2239,7 +2240,7 @@ function drawC(){
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const a2=st.a2;
-  const tipoRango=Number.isInteger(splitIdx)?'Rango con corte de entrenamiento y prueba':'Rango descriptivo';
+  const tipoRango=Number.isInteger(splitIdx)?'Rango con corte de entrenamiento y prueba para estadísticos':'Rango descriptivo';
   $('cs').textContent=st.n<1
     ?'Rango descriptivo: un solo cierre común ('+fd(a2)+'); métricas de retorno no aplicables.'
     :tipoRango+': '+fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años · '+st.n+' ruedas';
@@ -2252,9 +2253,9 @@ function drawC(){
   keys.forEach(k=>{
     const o=get(k),y=new Array(N).fill(null);
     if(!o){ys.push(y);return;}
-    const compuesta=k==='CG'||k==='OPT',baseIdx=compuesta?o.s:Math.max(ca,o.s),b0=o.p[baseIdx];
-    if(baseIdx>cb||!(Number.isFinite(b0)&&b0>0)){ys.push(y);return;}
-    for(let i=baseIdx;i<=cb;i++){
+    const inicioSerie=Math.max(ca,o.s),baseIdx=mostrarCorte?Math.max(splitIdx,o.s):inicioSerie,b0=o.p[baseIdx];
+    if(inicioSerie>cb||baseIdx>cb||!(Number.isFinite(b0)&&b0>0)){ys.push(y);return;}
+    for(let i=inicioSerie;i<=cb;i++){
       const actual=o.p[i];if(!(Number.isFinite(actual)&&actual>0)){y[i]=null;continue;}
       const valor=100*actual/b0;y[i]=valor;
       if(i>=ca&&i<=cb){if(valor<lo)lo=valor;if(valor>hi)hi=valor;}
@@ -2272,7 +2273,7 @@ function drawC(){
     hovertemplate:'%{fullData.name}: %{y:,.2f}<extra></extra>'
   }));
   const annotations=[];
-  if(Number.isInteger(splitIdx)&&TS[cb]>TS[ca]){
+  if(mostrarCorte&&TS[cb]>TS[ca]){
     const splitX=Math.max(0,Math.min(1,(TS[splitIdx]-TS[ca])/(TS[cb]-TS[ca]))),testPct=100-trainPct;
     if(splitX>.06&&splitX<.94){
       const yEtiqueta=-.19,estilo={showarrow:true,arrowhead:2,arrowsize:.65,arrowwidth:1,arrowcolor:'#82939d',
@@ -2296,7 +2297,7 @@ function drawC(){
       gridcolor:'#293841',zeroline:!lgx,zerolinecolor:'#52636b',fixedrange:true,automargin:true
     },
     shapes:[
-      ...(Number.isInteger(splitIdx)?[{type:'line',xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.4,dash:'dot'}}]:[]),
+      ...(mostrarCorte?[{type:'line',xref:'x',yref:'paper',x0:PX.f[splitIdx],x1:PX.f[splitIdx],y0:0,y1:1,line:{color:'#C77C82',width:1.4,dash:'dot'}}]:[]),
       {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:baseNivel,y1:baseNivel,line:{color:'#8798a5',width:1,dash:'dot'}}
     ],
     annotations:annotations
@@ -2654,7 +2655,7 @@ def renderizar_payload(payload):
 def metodologia_comparativa():
     return ("<ul><li><b>Fuentes:</b> precios históricos en USD de Yahoo Finance (SPY, QQQ y BRK-A; cierre ajustado por splits y distribuciones). Las tenencias se extraen de las fuentes oficiales de State Street e Invesco; las posiciones de Berkshire se concilian con CNBC y presentaciones 13F. Cada proveedor conserva su fecha efectiva: una diferencia de uno o más días no invalida por sí sola la actualización y se informa por separado.</li>"
         "<li><b>Dividendos:</b> se utiliza Adj Close de Yahoo Finance, que refleja el retorno total bruto ajustado por distribuciones y splits. No se descuenta una retención del 35% ni otra carga fiscal estimada; cualquier retención se incorporará cuando exista una serie homogénea y explícita para cada activo.</li>"
-        "<li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. Los activos individuales se indexan a 100 al inicio del período seleccionado; Cartera y Óptimo comienzan en 100 en la fecha de corte. La línea punteada divide ambos tramos. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; en muestras menores se mantiene el corte visual y Cartera, pero no se presenta un óptimo no confiable.</li>"
+        "<li><b>Entrenamiento y prueba:</b> el usuario define el porcentaje temporal de entrenamiento (70% por defecto); el resto queda fuera de muestra. En períodos de al menos un año, los activos individuales se reindexan para converger en 100 en la fecha de corte; Cartera y Óptimo comienzan allí en 100. En períodos menores, los activos individuales se indexan a 100 al inicio del gráfico y se oculta la línea de corte. Pesos y frecuencia se calibran solo con entrenamiento y no se reajustan en prueba. Se requieren al menos 2 años de entrenamiento y 6 meses de prueba para calcular Óptimo; en muestras menores se mantiene el corte visual y Cartera, pero no se presenta un óptimo no confiable.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, la regla con mejor relación rendimiento anual / volatilidad negativa anualizada. Evalúa ausencia de rebalanceo, periodicidades mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales y anuales, además de reglas por desvío del 5%, 7.5%, 10%, 15% y 20%; se excluyen las reglas diarias y semanales. La selección es histórica y dentro de muestra; puede sobreajustarse.</li>"
         "<li><b>Riesgo y rendimiento:</b> CAGR por días corridos; volatilidad negativa anualizada = raíz de la suma de cuadrados de rendimientos diarios inferiores a 0% dividida por años observados. El ratio es CAGR / volatilidad negativa anual (umbral 0%; no se resta tasa libre de riesgo).</li>"
         "<li><b>Caídas y comparación:</b> caída máxima y distancia hasta máximo requieren al menos dos rendimientos diarios; volatilidad negativa requiere 20. Con muestras menores, la métrica se muestra como «-» y no como 0%. Distancia hasta máximo expresa la suba necesaria para volver al mayor valor del rango. Δ se calcula en el período común entre los activos elegidos.</li>"
@@ -2709,7 +2710,7 @@ async def construir():
             for i, (n, u) in enumerate(subs)
         )
         negocios = contar_negocios(subs)
-        titulo_privados = f"Privados: {negocios} {'negocio' if negocios == 1 else 'negocios'}"
+        titulo_privados = f"Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway"
     dif = B["dif_total"]
     ctrl = f"<li><b>Control contra CNBC:</b> posiciones capturadas US$ {B['pub']/1e9:.1f} mil millones; TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; diferencia {dif:.2f}% (tolerancia máxima {TOL_TOTAL_BRK:.1f}%).</li>"
     criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
