@@ -2153,7 +2153,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         draw = source[inicio:fin]
         self.assertIn("if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)", draw)
         self.assertIn("cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz')", draw)
-        self.assertIn("resultado=omitirOptimizacion?null:resultadoOptimizacion()", draw)
+        self.assertIn("resultado=(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)?null:resultadoOptimizacion()", draw)
         self.assertIn("drawMarkowitz(ca,cb)", draw)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test the comparison selector")
