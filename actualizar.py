@@ -398,10 +398,17 @@ SUBS_ENLACES_GENERICOS = {
     "privacy policy", "terms of use", "terms and conditions",
 }
 
+def clave_alfabetica_subs(nombre):
+    import unicodedata
+    normalizado = unicodedata.normalize("NFKD", str(nombre))
+    return "".join(c for c in normalizado if not unicodedata.combining(c)).casefold()
+
+
 def ordenar_subsidiarias_columnas(enlaces):
-    # La fuente alterna celdas izquierda/derecha por fila; restaurar el orden vertical original.
-    enlaces = list(enlaces)
-    return enlaces[::2] + enlaces[1::2]
+    # Las columnas originales forman una secuencia alfabética continua al concatenarlas:
+    # la izquierda llega hasta IMC y la derecha continúa desde International. Ordenar
+    # por nombre evita errores cuando Berkshire muestra celdas sin hipervínculo.
+    return sorted(enlaces, key=lambda item: clave_alfabetica_subs(item["texto"]))
 
 
 def extraer_subsidiarias(html, pagina=URL_SUBS):
@@ -2962,7 +2969,7 @@ def normalizar_directorio_html(fragmento):
     enlaces = [(a.text_content().strip(), a.get("href", "")) for a in raiz.xpath(".//a[@href]")]
     if not enlaces:
         return fragmento
-    enlaces = enlaces[::2] + enlaces[1::2]
+    enlaces = sorted(enlaces, key=lambda item: clave_alfabetica_subs(item[0]))
     return "".join(
         f'<li><a href="{escape(url, quote=True)}" target="_blank" rel="noopener">{escape(nombre)}</a></li>'
         for nombre, url in enlaces if nombre and url
