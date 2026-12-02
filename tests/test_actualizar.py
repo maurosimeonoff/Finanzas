@@ -1778,10 +1778,10 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_actualizacion_tiene_segundo_intento_diario(self):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
-        self.assertIn('cron: "0 21 * * 1-5"', workflow)
+        self.assertIn('cron: "30 21 * * 1-5"', workflow)
         self.assertIn('cron: "30 23 * * 1-5"', workflow)
         self.assertIn('EVENT_SCHEDULE: ${{ github.event.schedule || \'\' }}', workflow)
-        self.assertIn('time(18, 0)', workflow)
+        self.assertIn('time(18, 30)', workflow)
         self.assertIn('re.match(r"', workflow)
         self.assertIn('salida.write(f"skip=', workflow)
         self.assertIn("steps.gate.outputs.skip != 'true'", workflow)
