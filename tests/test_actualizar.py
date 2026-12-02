@@ -15,6 +15,30 @@ import pandas as pd
 import actualizar as app
 
 
+
+class CierreMercadoTests(unittest.TestCase):
+    def test_ult_cierre_no_usa_una_rueda_de_eeuu_antes_del_cierre(self):
+        original = app.AHORA
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        try:
+            app.AHORA = app.datetime(2026, 12, 2, 10, 11, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2026-12-01")
+
+            app.AHORA = app.datetime(2026, 12, 2, 18, 0, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2026-12-01")
+
+            app.AHORA = app.datetime(2026, 12, 2, 18, 30, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2026-12-02")
+
+            app.AHORA = app.datetime(2026, 12, 5, 10, 0, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2026-12-04")
+
+            app.AHORA = app.datetime(2026, 12, 7, 10, 0, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2026-12-04")
+        finally:
+            app.AHORA = original
+
+
 class PreciosTests(unittest.TestCase):
     def test_volumen_brk_suma_el_valor_negociado_de_las_clases_a_y_b(self):
         fechas = pd.date_range("2026-01-01", periods=60)
