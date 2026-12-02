@@ -1933,7 +1933,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .date-field{gap:6px}
 #w .date-controls .date-text{width:100px;min-width:100px;flex:0 0 100px;padding:6px 7px;font-size:13px}
 #w .calendar-button{flex:0 0 30px;width:30px;height:30px}
-#w #ct th,#w #ct td{font-size:12px;line-height:1.28;padding:4px 3px}
+#w #ct th,#w #ct td{font-size:13px;line-height:1.28;padding:4px 3px}
 #w #brkSummary>div{font-size:14px;line-height:1.45}
 #w #brkSummary b{font-size:15px}
 #w .flow-note,#w #brkFinNote{font-size:13px;line-height:1.4}
@@ -1954,6 +1954,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 @media(max-width:460px){
   #w .sb{columns:1}
   #w #p3 .method-grid{grid-template-columns:1fr}
+  #w .date-controls{flex-wrap:wrap;gap:8px}
+  #w .date-controls .date-text{width:92px;min-width:92px;flex-basis:92px;font-size:12.5px}
+  #w .calendar-button{width:28px;flex-basis:28px;height:28px}
 }
 </style>
 <div id="w">
