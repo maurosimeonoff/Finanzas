@@ -483,7 +483,7 @@ function calc(){
   const tot=all.reduce((s,r)=>s+r.T,0),rest=tot-sel.reduce((s,r)=>s+r.T,0);
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
-const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#202020'},hoverlabel:{bgcolor:'#202020',bordercolor:'#A100FF',font:{color:'#FFFFFF',size:13}}};
+const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#202020'},hoverlabel:{bgcolor:'#202020',bordercolor:'#A100FF',font:{color:'#FFFFFF',size:13}}};
 const pie=(lb,vl,cl,t,rot,dom)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
   texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'%{label}: %{value:.1f}%<extra></extra>'});
 function render(){
