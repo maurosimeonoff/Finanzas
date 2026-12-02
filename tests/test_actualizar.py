@@ -2148,7 +2148,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("renderSelector();drawC(false);", source)
         inicio = source.index("function drawC(permitirOptimizacion=true){")
-        fin = source.index("\\nfunction animarCartera", inicio)
+        fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertIn("seriesBaseSeleccionadas(permitirOptimizacion)", draw)
         self.assertIn("cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz')", draw)
@@ -2159,7 +2159,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_portafolio_excluye_optimo_si_no_hay_resultado_en_cache(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function selK(permitirOptimizacion=true){")
-        fin = source.index("\\nfunction metricasSerie", inicio)
+        fin = source.index("function metricasSerie", inicio)
         funcion = source[inicio:fin]
         script = (
             "const C={trainPct:70,x:'',chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1}};"
