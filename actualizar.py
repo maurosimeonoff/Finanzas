@@ -1508,9 +1508,7 @@ HTML_T = r'''
 </section>
 <section id="p5" class="view" style="display:none">
 <h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1>
-<div class="sub" id="brkFinSub"></div>
-<div id="brkMetrics" class="brk-metrics" aria-live="polite"></div>
-<div class="flow-note" id="brkFinNote"></div>
+<div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div>
 <div id="brkFlow"></div>
 
 </section>
@@ -2346,7 +2344,7 @@ function renderBrkFinanzas(){
   if(!BF||BF.err){
     $('brkFinSub').textContent='Datos trimestrales no disponibles.';
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
-    $('brkMetrics').innerHTML='';Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
+    Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
   const [anio,mes,dia]=BF.corte.split('-');
   $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD';
@@ -2372,13 +2370,14 @@ function renderBrkFinanzas(){
   const operativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
-  const variacionMargen=Number.isFinite(margenActual)&&Number.isFinite(margenAnterior)&&Math.abs(margenAnterior)>1e-10
-    ?(margenActual-margenAnterior)/Math.abs(margenAnterior)*100:null;
-  const fmtPct0=v=>{const n=Math.round(v);return (n<0?'−':'')+fmtN(Math.abs(n),0)+'%';};
-  $('brkMetrics').innerHTML=
-    '<div class="brk-metric"><span class="brk-metric-label">Margen operativo · '+BF.periodo+'</span><strong>'+(margenActual===null?'—':fmtN(margenActual,0)+'%')+'</strong><small>Resultado operativo / ingresos; antes de ganancias de inversión y participadas</small></div>'+
-    '<div class="brk-metric"><span class="brk-metric-label">Variación vs. '+BF.comparacion+'</span><strong>'+(variacionMargen===null?'s/d':fmtPct0(variacionMargen))+'</strong><small>'+(margenAnterior===null?'Margen comparable no disponible':'Margen del mismo trimestre del año anterior: '+fmtN(margenAnterior,0)+'%')+'</small></div>';
-  const height=Math.max(compacto?380:460,Math.min(compacto?560:690,window.innerHeight-(compacto?490:340)));
+  const deltaMargenPp=margenActual!==null&&margenAnterior!==null?margenActual-margenAnterior:null;
+  const fmtPp=v=>{const n=Math.round(v);return (n<0?'−':n>0?'+':'')+fmtN(Math.abs(n),0)+' pp i.a.';};
+  const detalleMargen=margenActual===null
+    ?'Margen operativo s/d'
+    :margenAnterior===null
+      ?'Margen '+fmtN(margenActual,0)+'% · comparación s/d'
+      :'Margen '+fmtN(margenActual,0)+'% vs '+fmtN(margenAnterior,0)+'% · '+fmtPp(deltaMargenPp);
+  const height=Math.max(compacto?400:520,Math.min(compacto?650:820,window.innerHeight-(compacto?220:210)));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
   const fmtPct=(c,p)=>{
     if(p===0)return 'i.a. s/d';
@@ -2407,9 +2406,9 @@ function renderBrkFinanzas(){
     'Atribuible a accionistas BRK':'Atribuible a accionistas BRK'
   };
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
-  const addNode=(label,current,prior,color,x,y)=>{
+  const addNode=(label,current,prior,color,x,y,detalle)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior));
+    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+(detalle||fmtPct(current,prior)));
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -2428,7 +2427,7 @@ function renderBrkFinanzas(){
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75);
+    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75,detalleMargen);
     addFlow(revenue,operating,BF.operativo,operativoAnterior);
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5eaa83',.53,.12);
@@ -2450,12 +2449,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#e4edf3'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?18:25,thickness:compacto?14:18,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#e4edf3'},
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?20:28,thickness:compacto?16:20,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:12}}},cfg);
+  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?12:14,color:'#e4edf3'},hoverlabel:{bgcolor:'#142330',bordercolor:'#efbd4e',font:{color:'#f4f7fa',size:12}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
