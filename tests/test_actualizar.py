@@ -1272,6 +1272,19 @@ class CacheYRiesgoTests(unittest.TestCase):
              "International Dairy Queen, Inc.", "IPS"],
         )
 
+    def test_orden_alfabetico_normaliza_acentos_sin_modificar_nombres(self):
+        enlaces = [
+            {"texto": "Zeta Holdings", "href": "https://example.com/z"},
+            {"texto": "Élan Industries", "href": "https://example.com/e"},
+            {"texto": "Acme Brick Company", "href": "https://example.com/a"},
+            {"texto": "MármOn Group", "href": "https://example.com/m"},
+        ]
+        resultado = app.ordenar_subsidiarias_columnas(enlaces)
+        self.assertEqual(
+            [x["texto"] for x in resultado],
+            ["Acme Brick Company", "Élan Industries", "MármOn Group", "Zeta Holdings"],
+        )
+
     def test_migra_directorio_de_cache_antiguo_a_ol_numerado(self):
         legado = (
             '<div>1. <a href="https://example.com/acme">Acme Brick Company</a></div>'
