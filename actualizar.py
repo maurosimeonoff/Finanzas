@@ -197,11 +197,18 @@ def _completar_posicion_sin_tna(df, fuente, qqq=False):
     if residual < -TOL_FUENTE or residual > 100.0:
         raise RuntimeError(f"{fuente}: las posiciones conocidas suman {suma_pesos:.4f}% y dejan una diferencia incompatible.")
     ajustado = peso.copy()
-    if residual <= 1e-9:
-        # Si el emisor publica %TNA redondeados a 100% pero omite el peso de
-        # efectivo/dividendos identificados, se deriva ese saldo por valor de
-        # mercado y se reescala proporcionalmente el resto, sin alterar sus
-        # relaciones relativas ni inventar una posición.
+    if residual <= 1e-9 and sin_tna_mv > 0:
+        if not qqq:
+            faltantes = df.loc[faltan, [c for c in ("Ticker", "Empresa", "Tipo", cv) if c in df]].to_dict("records")
+            peso_mercado = 100.0 * sin_tna_mv / total_mv if total_mv > 0 else None
+            raise RuntimeError(
+                f"{fuente}: una posición sin %TNA es material y los pesos conocidos ya cierran en 100%; "
+                f"no se oculta la posición. Diagnóstico: peso por valor de mercado={peso_mercado:.8f}%; "
+                f"posiciones sin %TNA={faltantes}"
+            )
+        # QQQ: el emisor puede redondear las posiciones informadas a 100%
+        # y omitir el %TNA de USD Pending Dividends. Se deriva ese saldo por
+        # valor de mercado y se reescala el resto de forma proporcional.
         residual = 100.0 * sin_tna_mv / total_mv
         if not (0 < residual <= 100.0) or suma_pesos <= 0:
             faltantes = df.loc[faltan, [c for c in ("Ticker", "Empresa", "Tipo", cv) if c in df]].to_dict("records")
