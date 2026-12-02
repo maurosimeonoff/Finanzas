@@ -878,6 +878,14 @@ def proc_brk(htmls, cuerpo):
         tabla["Value"] = tabla["Value"].map(monto)
         tr = tabla[tabla["Company"].str.upper().eq("TOTAL")]
         if len(tr) != 1 or pd.isna(tr["Value"].iloc[0]) or float(tr["Value"].iloc[0]) <= 0:
+            muestra = pd.concat([tabla.head(2), tr, tabla.tail(4)]).drop_duplicates()
+            filas_muestra = muestra.fillna("").astype(str).to_dict("records")
+            valor_total = tr["Value"].tolist() if not tr.empty else []
+            observadas.append(
+                f"tabla #{numero}: filas={len(tabla)}; TOTAL filas={len(tr)}; "
+                f"valor TOTAL={valor_total}; columnas={list(tabla.columns)[:12]}; "
+                f"muestra encabezado/cola={filas_muestra}"
+            )
             continue
         pos_total = tabla.index.get_loc(tr.index[0])
         holdings = tabla.iloc[:pos_total].copy()

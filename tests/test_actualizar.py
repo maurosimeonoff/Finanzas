@@ -748,8 +748,9 @@ class ProcesamientoBrkTests(unittest.TestCase):
 
     def test_rechaza_tabla_parcial_total_ausente_y_diferencia_material(self):
         incompleta = self.tabla().replace("<td>TOTAL</td>", "<td>SUMMARY</td>")
-        with self.assertRaisesRegex(RuntimeError, "incompleta"):
+        with self.assertRaisesRegex(RuntimeError, "incompleta") as cm:
             app.proc_brk([incompleta], self.cuerpo())
+        self.assertIn("TOTAL filas=0", str(cm.exception))
 
         parcial = self.tabla(posiciones=[["Apple Inc.", "AAPL", 98_000_000_000]])
         with self.assertRaisesRegex(RuntimeError, "incompleta"):
