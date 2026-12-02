@@ -2782,7 +2782,7 @@ function drawC(){
   }
   const columnasStats=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
-  const statsKeys=columnasStats.concat(extras).filter(k=>!omitirOptimizacion||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
+  const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
