@@ -1703,7 +1703,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="brkMetrics"', source)
         self.assertIn("importes en miles de millones de USD", source)
         self.assertIn("BF.operativo/BF.actual.ingresos*100", source)
-        self.assertIn("(BF.anterior.ingresos-BF.anterior.gastos)/BF.anterior.ingresos*100", source)
+        self.assertIn("margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null", source)
         self.assertIn("deltaMargenPp=margenActual!==null&&margenAnterior!==null?margenActual-margenAnterior:null", source)
         self.assertIn("const fmtPp=", source)
         self.assertIn("detalleMargen", source)
