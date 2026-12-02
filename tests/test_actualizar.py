@@ -676,6 +676,75 @@ process.stdin.on('end', () => {
         )
 
 
+    def test_formato_cnbc_nuevo_reconcilia_cada_posicion_sin_usar_pct_of_portfolio(self):
+        filas = [
+            ["", "Berkshire Market Capitalization:", "", "", "", 200_000_000_000, ""],
+            ["TOTAL", "", "", "", "", None, None],
+        ]
+        for i in range(25):
+            cantidad = 1000 + i
+            precio = 10 + i
+            valor = cantidad * precio
+            # Porcentajes deliberadamente incorrectos: el parser no debe utilizarlos.
+            pct = 432607.8 if i == 0 else 100.0
+            filas.append(
+                [f"Company {i}", f"T{i:02}", cantidad, "1.0%", precio, valor, pct]
+            )
+        filas.extend(
+            [
+                ["Berkshire Cash as of 30 Sep 26:", "", "", "", "", None, None],
+                ["$10 billion (Up 3.3% from 30 Jun 26)", "", "", "", "", None, None],
+                ["Excluding Rail Cash and Subtracting T-Bills Payable:", "", "", "", "", None, None],
+                ["$8 billion (Down 1.9% from 30 Jun 26)", "", "", "", "", None, None],
+            ]
+        )
+        tabla = pd.DataFrame(
+            filas,
+            columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
+        ).to_html(index=False)
+
+        out = app.proc_brk([tabla], self.cuerpo())
+
+        esperado = sum((1000 + i) * (10 + i) for i in range(25))
+        self.assertEqual(out["lineas"], 25)
+        self.assertEqual(out["pub"], esperado)
+        self.assertIsNone(out["total_cnbc"])
+        self.assertIsNone(out["dif_total"])
+        self.assertEqual(out["tipo_control"], "holdings_x_price")
+        self.assertAlmostEqual(out["max_error_valor"], 0)
+        self.assertAlmostEqual(out["w"]["T00"], 1000 * 10 / 200_000_000_000 * 100)
+
+    def test_formato_cnbc_nuevo_rechaza_tabla_top10_y_valor_inconsistente(self):
+        filas = [
+            ["", "Berkshire Market Capitalization:", "", "", "", 200_000_000_000, ""],
+            ["TOTAL", "", "", "", "", None, None],
+        ]
+        for i in range(10):
+            cantidad, precio = 1000 + i, 10 + i
+            filas.append([f"Company {i}", f"T{i:02}", cantidad, "1.0%", precio, cantidad * precio, 100])
+        parcial = pd.DataFrame(
+            filas,
+            columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
+        ).to_html(index=False)
+        with self.assertRaisesRegex(RuntimeError, "incompleta"):
+            app.proc_brk([parcial], self.cuerpo())
+
+        filas = [
+            ["", "Berkshire Market Capitalization:", "", "", "", 200_000_000_000, ""],
+            ["TOTAL", "", "", "", "", None, None],
+        ]
+        for i in range(25):
+            cantidad, precio = 1000 + i, 10 + i
+            valor = cantidad * precio + (5000 if i == 0 else 0)
+            filas.append([f"Company {i}", f"T{i:02}", cantidad, "1.0%", precio, valor, 100])
+        inconsistente = pd.DataFrame(
+            filas,
+            columns=["Company", "Symbol", "Holdings", "Stake", "Mkt. price", "Value", "Pct of portfolio"],
+        ).to_html(index=False)
+        with self.assertRaisesRegex(RuntimeError, "Holdings × Mkt. price no concilia"):
+            app.proc_brk([inconsistente], self.cuerpo())
+
+
 class ProcesamientoBrkTests(unittest.TestCase):
     def cuerpo(self):
         return (

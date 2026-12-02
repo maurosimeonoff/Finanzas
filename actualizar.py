@@ -60,6 +60,8 @@ UNIF = {"GOOGL": "GOOG", "GOOG": "GOOG", "FOXA": "FOX", "FOX": "FOX", "NWSA": "N
 EFEC = {"CASH_USD", "CASH", "USD", "CASH_GLOBAL"}
 TOL_FUENTE = 1.0
 TOL_TOTAL_BRK = 1.0
+TOL_VALOR_BRK = 0.15  # diferencia máxima entre Holdings × Mkt. price y Value, por redondeo del precio
+MIN_POSICIONES_BRK = 25
 UMBRAL_DESCONOCIDO = 1.0
 KT = ["ticker", "symbol", "securityticker", "securitysymbol"]
 KP = ["percentageoftotalnetassets", "weight", "weightpct", "percentoffund", "percentage", "percent", "allocation"]
@@ -877,6 +879,101 @@ def proc_brk(htmls, cuerpo):
         tabla.loc[tabla["Symbol"].str.lower().isin(("nan", "none", "n/a", "-")), "Symbol"] = ""
         tabla["Value"] = tabla["Value"].map(monto)
         tr = tabla[tabla["Company"].str.upper().eq("TOTAL")]
+
+        # CNBC cambió el diseño: la fila TOTAL ahora aparece arriba y sin importe.
+        # La tabla incorpora Holdings, Stake, Mkt. price, Value y un Pct of portfolio
+        # defectuoso. En ese formato no se usa ese porcentaje ni se inventa un TOTAL:
+        # se valida cada registro mediante cantidad × precio = valor.
+        if {"Holdings", "Mkt. price"} <= set(tabla.columns):
+            if len(tr) != 1:
+                observadas.append(
+                    f"tabla #{numero}: formato CNBC nuevo con {len(tr)} filas TOTAL; "
+                    f"columnas={list(tabla.columns)[:12]}"
+                )
+                continue
+
+            tabla["_holdings_num"] = tabla["Holdings"].map(monto)
+            tabla["_precio_num"] = tabla["Mkt. price"].map(monto)
+            tabla["_stake_num"] = tabla["Stake"].map(monto) if "Stake" in tabla.columns else np.nan
+
+            empresa = tabla["Company"].ne("") & ~tabla["Company"].str.upper().eq("TOTAL")
+            con_datos = tabla["_holdings_num"].notna() | tabla["_precio_num"].notna() | tabla["Value"].notna()
+            sin_nombre = tabla["Company"].eq("") & (
+                tabla["_holdings_num"].notna() | tabla["_precio_num"].notna()
+            )
+            if sin_nombre.any():
+                errores.append(f"CNBC: {int(sin_nombre.sum())} posiciones con cantidad/precio y sin nombre.")
+                continue
+
+            posiciones = tabla.loc[empresa & con_datos].copy()
+            if len(posiciones) < MIN_POSICIONES_BRK:
+                observadas.append(
+                    f"tabla #{numero}: solo {len(posiciones)} posiciones detectadas; "
+                    f"se exigen al menos {MIN_POSICIONES_BRK} para descartar el top 10 parcial."
+                )
+                continue
+
+            columnas_numericas = ["_holdings_num", "_precio_num", "Value"]
+            if posiciones[columnas_numericas].isna().any().any():
+                faltantes = posiciones.loc[
+                    posiciones[columnas_numericas].isna().any(axis=1),
+                    ["Company", "Symbol", "Holdings", "Mkt. price", "Value"]
+                ].head(5).fillna("").to_dict("records")
+                errores.append(f"CNBC: posiciones incompletas (faltan cantidad, precio o valor): {faltantes}")
+                continue
+            if (posiciones[columnas_numericas] <= 0).any().any():
+                errores.append("CNBC: cantidad, precio y valor de las posiciones deben ser positivos.")
+                continue
+            if "Stake" in posiciones.columns:
+                stake = posiciones["_stake_num"]
+                if stake.isna().any() or (stake < 0).any() or (stake > 100).any():
+                    errores.append("CNBC: hay participaciones (%) faltantes o fuera de 0–100.")
+                    continue
+
+            try:
+                _duplicados(posiciones, "Symbol", "BRK · CNBC")
+            except RuntimeError as e:
+                errores.append(str(e))
+                continue
+
+            calculado = posiciones["_holdings_num"] * posiciones["_precio_num"]
+            error_valor = (posiciones["Value"] - calculado).abs() / posiciones["Value"] * 100
+            max_error_valor = float(error_valor.max())
+            if max_error_valor > TOL_VALOR_BRK:
+                muestra = posiciones.loc[
+                    error_valor > TOL_VALOR_BRK,
+                    ["Company", "Symbol", "Holdings", "Mkt. price", "Value"]
+                ].head(6).copy()
+                muestra["diferencia_pct"] = error_valor[error_valor > TOL_VALOR_BRK].head(6)
+                errores.append(
+                    f"CNBC: Holdings × Mkt. price no concilia con Value "
+                    f"(máximo {max_error_valor:.3f}%; tolerancia {TOL_VALOR_BRK:.2f}%); "
+                    f"muestra={muestra.fillna('').to_dict('records')}"
+                )
+                continue
+
+            pub = float(posiciones["Value"].sum())
+            valor_total = tr["Value"].iloc[0]
+            if pd.notna(valor_total) and float(valor_total) > 0:
+                total_cnbc = float(valor_total)
+                dif = abs(pub / total_cnbc - 1) * 100
+                if dif > TOL_TOTAL_BRK:
+                    descuadres.append(
+                        f"CNBC: {len(posiciones)} posiciones; suma={pub:,.0f}; "
+                        f"TOTAL={total_cnbc:,.0f}; diferencia={dif:.2f}%."
+                    )
+                    continue
+                tipo_control = "total_cnbc"
+            else:
+                total_cnbc = None
+                dif = None
+                tipo_control = "holdings_x_price"
+
+            tablas.append((tabla, posiciones, total_cnbc, pub, dif, tipo_control, max_error_valor))
+            continue
+
+        # Compatibilidad con la tabla anterior, que publicaba TOTAL numérico debajo
+        # de las posiciones y no incluía las columnas Holdings / Mkt. price.
         if len(tr) != 1 or pd.isna(tr["Value"].iloc[0]) or float(tr["Value"].iloc[0]) <= 0:
             muestra = pd.concat([tabla.head(2), tr, tabla.tail(4)]).drop_duplicates()
             filas_muestra = muestra.fillna("").astype(str).to_dict("records")
@@ -914,15 +1011,15 @@ def proc_brk(htmls, cuerpo):
                 f"diferencia={dif:.2f}%; muestra={muestra}"
             )
             continue
-        tablas.append((tabla, holdings, total_cnbc, pub, dif))
+        tablas.append((tabla, holdings, total_cnbc, pub, dif, "total_cnbc", None))
     if not tablas:
         detalle_items = errores + descuadres + observadas
         detalle = " " + " ".join(detalle_items) if detalle_items else ""
         raise RuntimeError(f"CNBC: tabla incompleta o posiciones fuera de tolerancia frente a TOTAL (máximo {TOL_TOTAL_BRK:.1f}%).{detalle}")
-    firmas = {tuple((r["Company"], r["Symbol"], float(r["Value"])) for _, r in h.iterrows()) for _, h, _, _, _ in tablas}
+    firmas = {tuple((r["Company"], r["Symbol"], float(r["Value"])) for _, r in h.iterrows()) for _, h, *_ in tablas}
     if len(firmas) > 1:
         raise RuntimeError("CNBC: se encontraron varias tablas completas de posiciones; la fuente es ambigua.")
-    df, emp, total_cnbc, pub, dif_total = tablas[0]
+    df, emp, total_cnbc, pub, dif_total, tipo_control, max_error_valor = tablas[0]
     UN = r"(trillion|billion|million|[TBM])(?![A-Za-z])"; esc = {"trillion": 1e12, "t": 1e12, "billion": 1e9, "b": 1e9, "million": 1e6, "m": 1e6}
     def diag():
         ls = [l.strip()[:140] for l in cuerpo.splitlines() if re.search(r"cash|capitali", l, re.I) and l.strip()][:8]
@@ -965,7 +1062,8 @@ def proc_brk(htmls, cuerpo):
                 fecha_efectivo=fc, f13=f13, f13p=f13p, exc=exc, cap=cap, pub=pub, cash=cash, cash_neto=cash_neto,
                 cash_cambio=cash_cambio, cash_cambio_desde=cash_cambio_desde,
                 cash_neto_cambio=cash_neto_cambio, cash_neto_cambio_desde=cash_neto_cambio_desde,
-                total_cnbc=total_cnbc, dif_total=dif_total, lineas=len(emp))
+                total_cnbc=total_cnbc, dif_total=dif_total, tipo_control=tipo_control,
+                max_error_valor=max_error_valor, lineas=len(emp))
 
 BRK_SEGMENTOS = ("BNSF", "Energía (BHE)", "Manufactura", "Servicios y comercio minorista", "Pilot",
                  "McLane", "Seguros, corporativo y otros")
@@ -2787,8 +2885,22 @@ async def construir():
         )
         negocios = contar_negocios(subs)
         titulo_privados = f"Privados: {negocios} {'negocio privado' if negocios == 1 else 'negocios privados'} de Berkshire Hathaway"
-    dif = B["dif_total"]
-    ctrl = f"<li><b>Control contra CNBC:</b> posiciones capturadas US$ {B['pub']/1e9:.1f} mil millones; TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; diferencia {dif:.2f}% (tolerancia máxima {TOL_TOTAL_BRK:.1f}%).</li>"
+    if B["total_cnbc"] is not None:
+        dif = B["dif_total"]
+        ctrl = (
+            f"<li><b>Control contra CNBC:</b> {B['lineas']} posiciones; "
+            f"suma US$ {B['pub']/1e9:.1f} mil millones frente a TOTAL US$ {B['total_cnbc']/1e9:.1f} mil millones; "
+            f"diferencia {dif:.2f}% (tolerancia máxima {TOL_TOTAL_BRK:.1f}%).</li>"
+        )
+    else:
+        ctrl = (
+            f"<li><b>Control de posiciones CNBC:</b> {B['lineas']} registros; "
+            f"valor agregado US$ {B['pub']/1e9:.1f} mil millones. "
+            f"Se verificó Holdings × Mkt. price contra Value en cada fila "
+            f"(desvío máximo {B['max_error_valor']:.3f}%; tolerancia {TOL_VALOR_BRK:.2f}%). "
+            f"CNBC dejó TOTAL sin importe; no se usa su columna Pct of portfolio porque no constituye "
+            f"una ponderación válida de la cartera.</li>"
+        )
     criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
