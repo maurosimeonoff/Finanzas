@@ -27,12 +27,12 @@ Otro_activo = globals().get("Otro_activo", "")
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
 #           hábil de la consulta (si es fin de semana, el viernes); efectivo = último balance trimestral; se verifica contra el TOTAL de CNBC.
 # Eficiencia: descargas en paralelo, un solo navegador, sin recálculo en Python al mover selectores, JSON mínimo, tabla completa solo al abrirla.
-# Publicación: GitHub Pages desde /docs; los datos se actualizan a las 18:00 y la interfaz puede publicarse por separado desde el último caché validado. Salida siempre en
+# Publicación: GitHub Pages desde /docs; los datos se actualizan a las 18:30 y la interfaz puede publicarse por separado desde el último caché validado. Salida siempre en
 #           modo nocturno de alto contraste (azul petróleo, tipografía Inter/system-ui, acento oro y verde),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
 #           Cartera = SPY/QQQ/BRK con los pesos elegidos y frecuencia de rebalanceo optimizada dentro del período analizado. Siempre precios ajustados (retorno total).
-#           Δ por defecto = Cartera menos SPY, pero se elige cualquier par. Incluye retornos, riesgos, correlación y valor negociado en M USD.
+#           Δ por defecto = Cartera menos Óptimo, pero se elige cualquier par o se desactiva. Incluye retornos, riesgos, correlación y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
 #           funciona con una rueda y advierte que anualizar ventanas cortas amplifica el ruido.
 #           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
@@ -2038,7 +2038,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent='Entrenamiento '+trainPct+'%: '+fd(result.trainFirst)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.validationFirst)+'–'+fd(result.validationLast)+' · frecuencia: '+result.best.plan.label+avisoMuestra;
+  if($('optNote'))$('optNote').textContent='Óptimo: entrenamiento '+trainPct+'%: '+fd(result.trainFirst)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.validationFirst)+'–'+fd(result.validationLast)+' · frecuencia: '+result.best.plan.label+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
@@ -2153,8 +2153,8 @@ function clavesBaseSeleccionadas(){
     if(k==='CG'||k==='OPT')keys.push(...OPT_BASE);
     else keys.push(k);
   });
-  if(solicitadas.some(k=>k==='CG'||k==='OPT')&&C.x&&PX.a[C.x])keys.push(C.x);
-  return [...new Set(keys)].filter(k=>PX.a[k]);
+  if(solicitadas.some(k=>k==='CG'||k==='OPT')&&C.x)keys.push(C.x);
+  return [...new Set(keys)].filter(k=>ser(k));
 }
 function seriesBaseSeleccionadas(){return clavesBaseSeleccionadas().map(ser).filter(Boolean);}
 function aplicarPeriodo(periodo,redraw=true){
