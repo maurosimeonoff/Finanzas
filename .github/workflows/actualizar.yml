@@ -18,7 +18,7 @@ concurrency:                   # nunca dos corridas a la vez
 
 jobs:
   actualizar:
-    if: github.event_name != 'push' || contains(github.event.head_commit.added, '.github/refresh-now')
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, 'Forzar refresco excepcional')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

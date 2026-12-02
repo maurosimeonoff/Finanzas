@@ -1811,7 +1811,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('salida.write(f"skip=', workflow)
         self.assertIn("steps.gate.outputs.skip != 'true'", workflow)
         self.assertIn("- .github/refresh-now", workflow)
-        self.assertIn("contains(github.event.head_commit.added, '.github/refresh-now')", workflow)
+        self.assertIn("contains(github.event.head_commit.message, 'Forzar refresco excepcional')", workflow)
         self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
 
     def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
