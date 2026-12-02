@@ -1126,7 +1126,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("netDividend:false", funcion)
         self.assertNotIn("indiceNeto", source)
         self.assertIn("retorno total bruto", source)
-        self.assertIn("no se descuenta una retención del 35%", source)
+        self.assertIn("No se descuenta una retención del 35%", source)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1311,7 +1311,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="deltaHint"', source)
         self.assertNotIn(".delta-help", source)
         self.assertNotIn(".delta-note", source)
-        self.assertIn("<th>Δ</th>", source)
+        self.assertIn('<th class="delta-col">Δ</th>', source)
         self.assertIn("Distancia hasta máximo", source)
         self.assertNotIn("Negociado promedio 60 ruedas (M USD)", source)
         self.assertNotIn("Negociado promedio 60 ruedas", source)
