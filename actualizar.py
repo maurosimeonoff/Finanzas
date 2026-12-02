@@ -1793,7 +1793,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .S{color:#80B8F0}.Q{color:#FFB16E}.B{color:#83D99A}
 #w .chip{border:1px solid #493653;border-radius:8px;background:#171321;color:#EDE6F4}
 #w .delta-col{border-left:1px solid #B56AF0!important;background:rgba(161,0,255,.18)!important;color:#FFFFFF!important;font-weight:750!important}
-#w .delta-col b{color:inherit!important}
+#w .delta-col b{color:#FFFFFF}
 #w #ct th.delta-col{background:#5A267B!important;border-bottom:1px solid #D7A5FF;color:#FFFFFF!important}
 #w .cmp{display:grid;grid-template-columns:minmax(340px,.92fr) minmax(0,1.35fr);gap:9px;margin-top:8px;min-height:0}
 #w .cmp>div{min-width:0;min-height:0;padding:8px 9px;border:1px solid #30283E;border-radius:11px;background:linear-gradient(150deg,#171321,#100D17);box-shadow:0 7px 20px rgba(0,0,0,.16);overflow:hidden}
@@ -2470,7 +2470,7 @@ function drawMarkowitz(a,b){
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
-      text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#202020'},
+      text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#F1ECF6'},
       mode:'markers+text',type:'scatter',cliponaxis:false,
       marker:{size:[C.dA,C.dB].includes(codigo)?15:(nombre==='Cartera'?13:10),color:color,symbol:symbol,line:{color:'#FFFFFF',width:1.2}},
       hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
