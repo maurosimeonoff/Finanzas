@@ -1496,7 +1496,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         funciones = source[inicio:fin]
         script = (
             "const N=3651,TS=Array.from({length:N},(_,i)=>i*86400000);"
-            "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:''};"
+            "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:'',trainPct:70};"
             "const ser=k=>({s:k==='QQQ'?30:0});let llamados=[];"
             "const markowitz=(a,b)=>{llamados.push([a,b]);return {keys:OPT_BASE,best:{weights:[.4,.3,.3]}};};"
             "const cache={};"
@@ -1602,7 +1602,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('<table id="allocTable"></table>', source)
         self.assertIn('<table id="ct"></table>', source)
         self.assertIn("function renderEstadisticos(result,st)", source)
-        self.assertIn("const base=['OPT','CG','SPY','QQQ','BRK-A'];", source)
+        self.assertIn("const base=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];", source)
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertNotIn("ESTADÍSTICOS", source)
         self.assertNotIn("' pp'", source)
@@ -2006,7 +2006,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("showlegend:false", draw)
         self.assertNotIn("plotly_legendclick", draw)
         self.assertNotIn("hiddenChartSeries", source)
-        self.assertIn("const disponibles=['CG','OPT','SPY','QQQ','BRK-A']", source)
+        self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A']", source)
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
@@ -2064,7 +2064,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('<div class="brand">Finanzas</div>', source)
         self.assertNotIn("PORTFOLIO LAB", source)
         self.assertIn('nav-heading">Global', source)
-        self.assertIn('nav-heading">Berkshire Hathaway', source)
+        self.assertIn('nav-heading">Berkshire<br>Hathaway', source)
         self.assertIn("nav-bottom", source)
         self.assertIn('id="restore"', source)
         self.assertIn('id="applyOpt"', source)
@@ -2106,7 +2106,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("fricción", source)
         self.assertNotIn("Costo acumulado", source)
         self.assertNotIn("Correlación se calcula contra el segundo activo elegido", source)
-        self.assertIn("porcentaje temporal de entrenamiento (70% por defecto)", source)
+        self.assertIn('<option value="0">0% · sin optimización</option>', source)
+        self.assertIn('<option value="10">10%</option>', source)
+        self.assertIn('<option value="90">90%</option>', source)
         self.assertIn("2*365.25", source)
         self.assertIn(".5*365.25", source)
         self.assertNotIn("metric-target", source)
