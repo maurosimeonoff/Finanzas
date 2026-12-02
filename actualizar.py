@@ -2053,7 +2053,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' Muestra corta: menos de 3 años de entrenamiento o 1 año de validación; interpretar el óptimo con cautela.':'';
-  if($('optNote'))$('optNote').textContent='Óptimo: pesos y rebalanceo elegidos con datos del '+fd(result.trainFirst)+' al '+fd(result.trainLast)+'. La curva y las métricas se validan después, del '+fd(result.validationFirst)+' al '+fd(result.validationLast)+', sin reajustar; la frontera corresponde al entrenamiento. Frecuencia elegida: '+result.best.plan.label+'. Incluye costos operativos.'+avisoMuestra;
+  if($('optNote'))$('optNote').textContent='Óptimo: entrenamiento (70%) del '+fd(result.trainFirst)+' al '+fd(result.trainLast)+'. Prueba fuera de muestra (30%) del '+fd(result.validationFirst)+' al '+fd(result.validationLast)+', sin reajustar pesos ni frecuencia. Frecuencia seleccionada en entrenamiento: '+result.best.plan.label+'; se aplica durante la prueba. La selección maximiza rendimiento anual / volatilidad negativa anual e incluye costos operativos; no es una regla universal.'+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
@@ -2273,10 +2273,10 @@ function drawC(){
     const split=resultado.validationFirst,first=resultado.trainFirst,last=resultado.validationLast;
     const midTrain=Math.floor((first+split)/2),midTest=Math.floor((split+last)/2);
     const estilo={showarrow:true,arrowhead:2,arrowsize:.7,arrowwidth:1,arrowcolor:'#82939d',
-      font:{size:9,color:'#aebdc5'},bgcolor:'rgba(9,19,28,.58)',borderpad:2,y:0.045,ay:0.045,
+      font:{size:8.5,color:'#aebdc5'},bgcolor:'rgba(9,19,28,.58)',borderpad:2,y:0.045,ay:0.045,
       xref:'x',yref:'paper',axref:'x',ayref:'paper'};
-    if(midTrain<split)annotations.push(Object.assign({},estilo,{x:PX.f[midTrain],ax:PX.f[split],text:'Datos de entrenamiento · 70%'}));
-    if(midTest>split)annotations.push(Object.assign({},estilo,{x:PX.f[midTest],ax:PX.f[split],text:'Datos de prueba · 30%'}));
+    if(midTrain<split)annotations.push(Object.assign({},estilo,{x:PX.f[midTrain],ax:PX.f[split],text:'Datos de entrenamiento<br>70% de la muestra temporal seleccionada'}));
+    if(midTest>split)annotations.push(Object.assign({},estilo,{x:PX.f[midTest],ax:PX.f[split],text:'Datos de prueba<br>30% de la muestra temporal seleccionada'}));
   }
   const ax={gridcolor:'#293841',linecolor:'#293841',zeroline:false,showspikes:true,spikemode:'across',
     spikethickness:1,spikecolor:'#a5b4bc',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
