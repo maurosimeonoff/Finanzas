@@ -15,6 +15,8 @@ La fecha de los datos corresponde al último proceso de actualización exitoso; 
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografías libres Inter y Source Serif 4. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
 
+La solapa Comparativa permite elegir entrenamiento entre 0% y 90% en pasos de 10%. Con 0% se desactiva la optimización y se muestra la historia completa disponible; los demás porcentajes mantienen la calibración y prueba fuera de muestra.
+
 ## Archivos
 | Archivo | Uso |
 |---|---|
