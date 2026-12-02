@@ -3137,15 +3137,17 @@ def metodologia_salvedades():
     return ("<ul>"
         "<li>SPY y QQQ deben cerrar cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li>"
         "<li>Las fuentes pueden tener fechas efectivas distintas; cada fecha se informa por separado.</li>"
+        "<li>Los datos de SPY provienen de State Street e Invesco informa las tenencias de QQQ; BRK se contrasta con CNBC y presentaciones 13F.</li>"
         "<li>Si una fuente falla o no supera los controles, se conserva el último conjunto validado y no se inventan datos.</li>"
         "</ul>")
 
 def metodologia_comparativa():
     return ("<ul>"
-        "<li><b>Precios:</b> series ajustadas de Yahoo Finance en USD; retorno total bruto, sin imputar retenciones ni impuestos.</li>"
+        "<li><b>Precios:</b> series ajustadas de Yahoo Finance en USD; retorno total bruto. No se descuenta una retención del 35% ni se imputan otros impuestos.</li>"
         "<li><b>Muestra:</b> porcentaje temporal de entrenamiento (70% por defecto); la prueba queda fuera de la calibración.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
         "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
+        "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aaaa.</li>"
         "<li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li>"
         "</ul>")
 
