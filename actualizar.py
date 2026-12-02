@@ -2338,7 +2338,7 @@ const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
   const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];if(C.x)disponibles.push(C.x);
-  return disponibles.filter(k=>C.chk[k]&&(!omitirOptimizacion||k!=='OPT')&&get(k));
+  return disponibles.filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT')&&get(k));
 }
 function metricasSerie(o,inicio,fin){
   if(!o||o.s>fin)return null;
@@ -2558,14 +2558,14 @@ function reactOpt(traces,layout,options=cfg){
   });
 }
 function drawMarkowitz(a,b){
-  const result=omitirOptimizacion?null:resultadoOptimizacion();
+  const result=(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)?null:resultadoOptimizacion();
   $('opt').style.height='auto';
   const panel=$('opt').parentElement,top=$('opt').getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
   const h=Math.max(220,Math.floor(bottom-top-10));
   $('opt').style.height=h+'px';
   const trainPct=result&&Number.isFinite(result.trainPct)?result.trainPct:C.trainPct,testPct=100-trainPct;
   if(Number(C.trainPct)===0){if($('optNote'))$('optNote').textContent='Entrenamiento 0%: optimización desactivada. Se muestra la historia completa de las series históricas disponibles.';reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;}
-  if(omitirOptimizacion){if($('optNote'))$('optNote').textContent='Óptimo no recalculado al aplicar Portafolio. Cambiá un criterio de análisis para ejecutar la optimización.';reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;}
+  if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion){if($('optNote'))$('optNote').textContent='Óptimo no recalculado al aplicar Portafolio. Cambiá un criterio de análisis para ejecutar la optimización.';reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;}
   if(!result||result.short){
     const fechas=result&&Number.isInteger(result.first)&&Number.isInteger(result.trainLast)
       ?' · entrenamiento '+trainPct+'%: '+fd(result.first)+'–'+fd(result.trainLast)+' · prueba '+testPct+'%: '+fd(result.trainLast)+'–'+fd(result.last):'';
@@ -2681,7 +2681,7 @@ function syncPeriodControls(){
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
 function clavesBaseSeleccionadas(){
-  const solicitadas=['CG','OPT','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(!omitirOptimizacion||k!=='OPT'));
+  const solicitadas=['CG','OPT','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'));
   if(C.x&&C.chk[C.x])solicitadas.push(C.x);
   if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);
   const keys=[];
@@ -2761,7 +2761,7 @@ function drawC(){
     limpiarGraficoComparativa();
     return;
   }
-  if(omitirOptimizacion){
+  if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion){
     const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
     omitirOptimizacion=!(cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz'));
     if(!omitirOptimizacion){
@@ -2770,7 +2770,7 @@ function drawC(){
     }
   }
   get('CG');
-  const resultado=omitirOptimizacion?null:resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
+  const resultado=(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)?null:resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
   const seriesCorte=OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]).map(ser);
   const ventanaCorte=ventanaOptimizacion(ca,cb,seriesCorte),splitIdx=ventanaCorte?ventanaCorte.trainLast:null,trainPct=ventanaCorte?ventanaCorte.trainPct:C.trainPct;
   const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&(TS[cb]-TS[ca])/864e5>=365.25;
