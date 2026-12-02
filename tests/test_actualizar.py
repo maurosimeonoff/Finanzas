@@ -1689,7 +1689,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_historial_comparativo_usa_base_100_y_escala_logaritmica_positiva(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\\nfunction animarCartera", inicio)
+        fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertIn("const inicioSerie=o.s,b0=o.p[a2]", draw)
         self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
@@ -1707,7 +1707,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_leyenda_permite_ocultar_y_restaurar_optimo_y_cartera(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function drawC(){")
-        fin = source.index("\\nfunction animarCartera", inicio)
+        fin = source.index("\nfunction animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertIn("showlegend:true", draw)
         self.assertIn("visible:hiddenChartSeries.has(k)?'legendonly':true", draw)
@@ -1719,7 +1719,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricasSerie(o,inicio,fin){")
-        fin = source.index("\\nconst OPT_BASE=", inicio)
+        fin = source.index("\nconst OPT_BASE=", inicio)
         funciones = source[inicio:fin]
         script = (
             "const TS=[Date.UTC(2026,0,1)];"
