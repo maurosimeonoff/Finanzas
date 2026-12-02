@@ -1282,11 +1282,11 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">'
             '<title>Finanzas · Cartera global SPY + QQQ + BRK</title>'
-            '<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}
+            """<style>html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;color-scheme:dark}body{padding:0}
 /* Tokens visuales Accenture sobre tema oscuro */
 #w{--bg:#08070D;--sf:#15111E;--bd:#30283E;--tx:#FFFFFF;--t2:#D4CCDE;--t3:#A2A2A0;--ac:#A100FF;--active:#A100FF;--spy:#A100FF;--qqq:#FF50A0;--brk:#E6E6DC;--optimal:#BE82FF;--portfolio:#FFFFFF;--gray-dark:#202020;--gray-mid:#616160;--gray-light:#A2A2A0;font:16px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
 #w .nav{padding:13px 8px}#w .brand{font-size:22px;padding:4px 8px 15px}#w .nav-heading{font-size:10px;line-height:1.25}
-#w .nav-bottom{margin-top:auto;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
+#w .nav-bottom{margin-top:7px;padding-top:0;border:0}#w .nav-bottom button{justify-content:flex-start;text-align:left}
 #w .nav button{font-size:13.5px;padding:11px 9px}#w .pages{padding:8px 10px 5px}
 #w .view>h1{display:inline-block;vertical-align:baseline;margin:0 12px 7px 0}#w .view>.sub{display:inline-block;vertical-align:baseline;margin:0 0 9px;color:#A2A2A0;font-size:14px;line-height:1.45}
 #w h2{font-size:14px}#w .ctl .it,#w .ctl input[type=number],#w .ctl select{font-size:14px}#w .ctl button{font-size:13px}
@@ -1306,7 +1306,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 @media(max-width:460px){#w .method-grid{grid-template-columns:1fr}#w .mt{min-height:0}#w #p4 .sb{columns:1}#w .date-controls{flex-wrap:wrap;gap:8px}#w .date-controls .date-text{width:92px;min-width:92px;flex-basis:92px}}
 @media(prefers-reduced-motion:reduce){#w .gr>div,#w .nav button,#w button{transition:none!important}}
 
-</style></head><body>'
+</style></head><body>"""
             + frag + '</body></html>')
 
 
@@ -1903,7 +1903,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
- <div class="nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
+ <div class="nav-group nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
@@ -1979,7 +1979,7 @@ const fmtCache=new Map(),fmtN=(v,d=0)=>{
   return f.format(Math.abs(n)<5e-10?0:n);
 };
 const p1=v=>fmtN(Math.abs(v)<5e-10?0:v,1)+'%',p2=v=>v>1e-10?fmtN(v,2)+'%':'—';
-function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0);pull[p.pointNumber]=.045;Plotly.restyle(el,{pull:[pull]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
+function conectarHover(id,tipo){const el=$(id);if(!el||el.__finHover)return;el.__finHover=true;el.on('plotly_hover',ev=>{const p=ev&&ev.points&&ev.points[0];if(!p)return;if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;const pull=Array(n).fill(0),opacity=Array(n).fill(.32);pull[p.pointNumber]=.055;opacity[p.pointNumber]=1;Plotly.restyle(el,{pull:[pull],'marker.opacity':[opacity]},[0]);}else{const n=el.data?el.data.length:0;Plotly.restyle(el,{opacity:Array.from({length:n},(_,i)=>i===p.curveNumber?1:.28)});}});el.on('plotly_unhover',()=>{if(tipo==='pie'){const n=el.data&&el.data[0]&&el.data[0].labels?el.data[0].labels.length:0;Plotly.restyle(el,{pull:[Array(n).fill(0)],'marker.opacity':[Array(n).fill(1)]},[0]);}else Plotly.restyle(el,{opacity:1});});}
 function ajustarAlturas(){
   const filas=window.innerWidth<=680?3:window.innerWidth<=1180?2:1;
   const factor=filas===1?.66:filas===2?.49:.39;
@@ -2013,13 +2013,16 @@ function render(){
    Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,{x:[.04,.96],y:[.04,.96]},ks.map(k=>asignacionInfo[k]))],Object.assign({},L0,{transition:{duration:140}}),cfg);conectarHover('g1','pie');
   const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
-    hovertemplate:'<b>%{customdata}</b><br>Exposición vía '+{S:'SPY · State Street',Q:'QQQ · Invesco',B:'Berkshire Hathaway'}[k]+'<extra></extra>'});
+    hovertemplate:'<b>%{customdata}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{x:.1f}%<extra></extra>'});
   tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#F1ECF6',size:12},showlegend:false,hoverinfo:'skip',cliponaxis:false});
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:8,r:36,t:8,b:28},
     xaxis:{ticksuffix:'%',gridcolor:'#E5E5E5',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
     yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);conectarHover('g2','bar');
-  const lb=c.sel.map(r=>r.l).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
-  const infoConsolidado=c.sel.map(r=>r.l==='Efectivo'?'Efectivo y equivalentes':r.l==='Privados BRK'?r.n:r.n||r.l).concat(c.rest>1e-9?['Resto de posiciones no individualizadas']:[]);
+  const nombrePosicion=r=>r.l==='Efectivo'?'Efectivo y equivalentes':r.l==='Privados BRK'?'Privados de Berkshire Hathaway':(r.n||r.l);
+  const lb=c.sel.map(nombrePosicion).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
+  const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
+  const infoConsolidado=c.sel.map(r=>'Aportes por origen: '+detalleOrigen(r));
+  if(c.rest>1e-9){const resto=c.all.filter(r=>!c.sel.includes(r));infoConsolidado.push('Aportes por origen: '+detalleOrigen({S:resto.reduce((a,r)=>a+r.S,0),Q:resto.reduce((a,r)=>a+r.Q,0),B:resto.reduce((a,r)=>a+r.B,0)}));}
   Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,{x:[.16,.84],y:[.1,.9]},infoConsolidado)],Object.assign({},L0,{transition:{duration:140}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
@@ -2261,7 +2264,7 @@ const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
-  const disponibles=['CG','OPT','SPY','QQQ','BRK-A'];if(C.x)disponibles.push(C.x);
+  const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];if(C.x)disponibles.push(C.x);
   return disponibles.filter(k=>C.chk[k]&&get(k));
 }
 function metricasSerie(o,inicio,fin){
@@ -2434,7 +2437,7 @@ function renderEstadisticos(result,st){
   const inicioDelta=st&&serieDeltaA&&serieDeltaB?Math.max(st.a2,serieDeltaA.s,serieDeltaB.s):NaN;
   const metricasDeltaA=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaA,inicioDelta,st.end):null;
   const metricasDeltaB=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaB,inicioDelta,st.end):null;
-  const base=['OPT','CG','SPY','QQQ','BRK-A'];
+  const base=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
   const optimizadas=result&&!result.short?result.keys:OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!base.includes(k)))];
   const columnas=base.concat(extras);
@@ -2662,8 +2665,16 @@ function limpiarGraficoComparativa(){
     if(version===chartRenderVersion)busy=false;
   });
 }
+function sincronizarOptimo(){
+  const desactivado=Number(C.trainPct)===0,check=document.querySelector('#chips input[data-k="OPT"]');
+  if(check){check.disabled=desactivado;if(desactivado){check.checked=false;C.chk.OPT=0;}}
+  for(const id of ['da','db']){const select=$(id),option=select&&select.querySelector('option[value="OPT"]');if(option)option.disabled=desactivado;}
+  if(desactivado){if(C.dA==='OPT')C.dA='CG';if(C.dB==='OPT')C.dB='';}
+  if($('da'))$('da').value=C.dA;if($('db'))$('db').value=C.dB;
+}
 function drawC(){
   if(!cmpOK||!PX||!PX.f)return;
+  sincronizarOptimo();
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
   const inicioSolicitado=Math.max(0,Math.min(N-1,solicitado[0]));
   cb=Math.max(inicioSolicitado,Math.min(N-1,solicitado[1]));
@@ -2686,7 +2697,7 @@ function drawC(){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
-  const columnasStats=['OPT','CG','SPY','QQQ','BRK-A'];
+  const columnasStats=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
   const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
   const statsKeys=columnasStats.concat(extras),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
   if(!st){
