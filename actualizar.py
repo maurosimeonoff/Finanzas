@@ -1750,7 +1750,7 @@ html{scroll-behavior:smooth}
  <div class="nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
 </aside>
 <main class="pages">
-<section id="p1" class="view">
+<section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
 <h1 id="tt"></h1><div class="sub" id="st"></div>
 <div class="ctl">
  <div class="it S">SPY <input id="rS" type="range" min="0" max="100" step="1"><input id="nS" type="number" min="0" max="100" step="1">%</div>
@@ -1765,7 +1765,7 @@ html{scroll-behavior:smooth}
 </div>
 <h2 id="tableTitle">Tabla completa de la cartera global</h2><div class="sc"><table class="tf" id="tf"></table></div>
 </section>
-<section id="p2" class="view" style="display:none">
+<section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
 <h1>Comparativa</h1><div class="sub" id="cs"></div>
 <div class="ctl" id="cc">
  <span id="chips"></span>
@@ -1778,7 +1778,7 @@ html{scroll-behavior:smooth}
 <div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha desde, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha hasta, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 <div class="nt" id="cf"><div class="rebalance-note" id="optNote"></div></div>
 </section>
-<section id="p3" class="view" style="display:none">
+<section id="p3" class="view" role="tabpanel" aria-labelledby="nav3" tabindex="-1" style="display:none">
 <h1>Metodología</h1>
 <div class="method-grid">
  <div class="mt"><h4>Objetivo</h4><ul id="objectiveText" aria-live="polite"></ul></div>
@@ -1790,12 +1790,12 @@ html{scroll-behavior:smooth}
  <div class="mt method-reference"><h4>6 · Referencia metodológica</h4><p><b>Bailey, David H. y López de Prado, Marcos (2014).</b> <i>The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality.</i> Journal of Portfolio Management, 40(5), 94–107.</p><p><a href="https://ssrn.com/abstract=2460551" target="_blank" rel="noopener">Consultar el trabajo en SSRN</a></p><p>La referencia fundamenta el análisis del sesgo de selección y sobreajuste de backtests. No implica que esta aplicación calcule el Deflated Sharpe Ratio.</p></div>
 </div>
 </section>
-<section id="p4" class="view" style="display:none">
+<section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
 <h1 id="privadosTitle">__TITULO_PRIVADOS__</h1>
 <div class="sub">Directorio del sitio oficial; conteo por nombre enlazado único, no por entidad legal. <a href="https://www.berkshirehathaway.com/" target="_blank" rel="noopener">Sitio oficial de Berkshire Hathaway</a>.</div>
 <ol class="sb">__SUBS__</ol>
 </section>
-<section id="p5" class="view" style="display:none">
+<section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
 <h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1>
 <div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div>
 <div id="brkFlow"></div>
