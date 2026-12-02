@@ -676,6 +676,7 @@ process.stdin.on('end', () => {
         )
 
 
+class ProcesamientoBrkTests(unittest.TestCase):
     def test_formato_cnbc_nuevo_reconcilia_cada_posicion_sin_usar_pct_of_portfolio(self):
         filas = [
             ["", "Berkshire Market Capitalization:", "", "", "", 200_000_000_000, ""],
@@ -744,8 +745,6 @@ process.stdin.on('end', () => {
         with self.assertRaisesRegex(RuntimeError, "Holdings × Mkt. price no concilia"):
             app.proc_brk([inconsistente], self.cuerpo())
 
-
-class ProcesamientoBrkTests(unittest.TestCase):
     def cuerpo(self):
         return (
             "Berkshire Cash as of November 1, 2026: $10 billion\n"
