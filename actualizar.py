@@ -85,7 +85,7 @@ def iso(x):
     t = pd.to_datetime(str(x).strip()[:30], errors="coerce")
     return None if pd.isna(t) else t.strftime("%Y-%m-%d")
 
-def dmy(s): return "s/d" if not s else datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%Y")
+def dmy(s): return "s/d" if not s else datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%y")
 def fmt_mil_millones(valor): return f"US$ {valor / 1e9:,.1f} mil millones"
 def fmt_variacion(porcentaje, desde):
     return f" · {porcentaje:+,.1f}% vs. {dmy(desde)}" if porcentaje is not None and desde else " · variación trimestral s/d"
@@ -1296,7 +1296,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w .view>h1{display:inline-block;vertical-align:baseline;margin:0 12px 7px 0}#w .view>.sub{display:inline-block;vertical-align:baseline;margin:0 0 9px;color:#A2A2A0;font-size:14px;line-height:1.45}
 #w h2{font-size:14px}#w .ctl .it,#w .ctl input[type=number],#w .ctl select{font-size:14px}#w .ctl button{font-size:13px}
 #w table{font-size:14px}#w th{font-size:13px}#w td{font-size:14px}#w .cmp #ct th,#w .cmp #ct td{font-size:12.5px;line-height:1.3}
-#w .date-controls{gap:12px}#w .date-field{gap:6px;flex:0 0 auto}#w .date-controls .date-text{width:96px;min-width:96px;flex:0 0 96px;font-size:11.5px}#w .calendar-button{flex:0 0 28px;width:28px;height:28px}
+#w .date-controls{gap:12px}#w .date-field{gap:6px;flex:0 0 auto}#w .date-controls .date-text{width:78px;min-width:78px;flex:0 0 78px;font-size:11.5px}#w .calendar-button{flex:0 0 28px;width:28px;height:28px}
 #w .method-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:calc(100% - 46px)}
 #w .mt{padding:12px 13px;overflow:auto;font-size:14px;line-height:1.45}#w .mt h4{font-size:12.5px;margin-bottom:8px}#w .mt li{margin:4px 0}#w .mt table,#w .mt td,#w .mt th{font-size:13px!important;line-height:1.35}
 #w #objectiveText li{font-size:13px;line-height:1.4;margin:5px 0}
@@ -1308,7 +1308,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 @media(max-width:1250px){#w{grid-template-columns:150px minmax(0,1fr)}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#w #p4 .sb{columns:2}}
 @media(max-width:960px){#w{grid-template-columns:138px minmax(0,1fr)}#w .nav-heading{font-size:9px}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;height:auto}#w .mt{min-height:180px}}
 @media(max-width:760px){#w .view>h1,#w .view>.sub{display:block;margin-right:0}#w .view>.sub{font-size:13px;margin-bottom:8px}#w .method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#w .mt{min-height:0}#w #p4 .sb{height:auto;columns:2}#w #brkSummary>div{display:block}#w #brkSummary strong,#w #brkSummary div div{display:block;margin:3px 0}#w #brkFlow{height:620px!important;min-height:620px}}
-@media(max-width:460px){#w .method-grid{grid-template-columns:1fr}#w .mt{min-height:0}#w #p4 .sb{columns:1}#w .date-controls{flex-wrap:wrap;gap:8px}#w .date-controls .date-text{width:92px;min-width:92px;flex-basis:92px}}
+@media(max-width:460px){#w .method-grid{grid-template-columns:1fr}#w .mt{min-height:0}#w #p4 .sb{columns:1}#w .date-controls{flex-wrap:wrap;gap:8px}#w .date-controls .date-text{width:78px;min-width:78px;flex-basis:78px}}
 @media(prefers-reduced-motion:reduce){#w .gr>div,#w .nav button,#w button{transition:none!important}}
 
 
@@ -1684,7 +1684,7 @@ HTML_T = r'''
 #optNote{flex:0 0 auto;min-height:30px;max-height:none;overflow:visible;white-space:normal;font-size:10.8px;line-height:1.28;margin:4px 0 0;color:#666666}
 .opt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
 .opt-head>h2{margin:2px 0 4px!important}
-@media(max-width:1180px){.chart-tools{gap:5px}.date-controls{gap:11px}.date-controls .date-text{width:91px;min-width:91px}.range-controls button{padding:4px 4px;font-size:10px}}
+@media(max-width:1180px){.chart-tools{gap:5px}.date-controls{gap:11px}.date-controls .date-text{width:78px;min-width:78px}.range-controls button{padding:4px 4px;font-size:10px}}
 @media(max-width:900px){.chart-tools{overflow-x:auto;justify-content:flex-start}.range-controls{flex:0 0 auto;overflow:visible}.date-controls{flex:0 0 auto}}
 
 @media(max-width:900px){
@@ -1709,7 +1709,7 @@ HTML_T = r'''
 .gr>div{transition:border-color .18s,box-shadow .18s}
 .gr .color-load{animation:cartera-color-load .72s ease-out both}
 @keyframes cartera-color-load{0%{filter:saturate(.08);opacity:.58}65%{filter:saturate(.72);opacity:.9}100%{filter:saturate(1);opacity:1}}
-@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:91px;min-width:91px}}
+@media(max-width:680px){#w .brand{font-size:18px;padding:6px 3px 12px}.nav-heading{font-size:8px;letter-spacing:.06em;padding:7px 4px 2px}.date-controls{width:100%;justify-content:flex-start;gap:14px}.date-controls .date-text{width:78px;min-width:78px}}
 
 #brkFinSub{font-size:14px;color:#c4d2dd}
 #p5>.brk-fin-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}
@@ -1979,7 +1979,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #objectiveText li{font-size:13.5px;line-height:1.38;margin:5px 0}
 #w .date-controls{gap:11px}
 #w .date-field{gap:6px}
-#w .date-controls .date-text{width:100px;min-width:100px;flex:0 0 100px;padding:6px 7px;font-size:13px}
+#w .date-controls .date-text{width:78px;min-width:78px;flex:0 0 78px;padding:6px 7px;font-size:13px}
 #w .calendar-button{flex:0 0 30px;width:30px;height:30px}
 #w #ct th,#w #ct td{font-size:13px;line-height:1.28;padding:4px 3px}
 #w #brkSummary>div{font-size:14px;line-height:1.45}
@@ -2003,7 +2003,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .sb{columns:1}
   #w #p3 .method-grid{grid-template-columns:1fr}
   #w .date-controls{flex-wrap:wrap;gap:8px}
-  #w .date-controls .date-text{width:92px;min-width:92px;flex-basis:92px;font-size:12.5px}
+  #w .date-controls .date-text{width:78px;min-width:78px;flex-basis:78px;font-size:12.5px}
   #w .calendar-button{width:28px;flex-basis:28px;height:28px}
 }
 
@@ -2011,9 +2011,17 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #w h1,#w h2,#w h3,#w h4,#w button,#w input,#w select,#w table{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #w .pages{max-width:2400px;margin:0 auto}
-#w .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;min-width:0;min-height:37px;margin:0 0 5px}
+#w .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:nowrap;min-width:0;min-height:37px;margin:0 0 5px}
 #w .section-head h1{flex:0 0 auto;margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(24px,2vw,31px);line-height:1.12;letter-spacing:-.55px;white-space:nowrap}
-#w .section-head>.sub{flex:0 1 72%;min-width:0;max-width:72%;margin:0 0 3px auto;color:#AAA1B7;font-size:11.5px;line-height:1.25;text-align:right}\n#w .cmp-meta{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}\n#w #cs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#w #cf{display:inline-flex;flex:0 1 auto;align-items:baseline;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;font-size:10.5px;line-height:1.2;color:#77717F}\n#w #cf .rebalance-note{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.2;color:inherit;margin:0}\n#w #cf .w{font-size:10.5px;line-height:1.2;white-space:nowrap}
+#w .section-head>.sub{flex:1 1 auto;min-width:0;max-width:none;margin:0 0 3px auto;color:#AAA1B7;font-size:11.5px;line-height:1.25;text-align:right}
+#w .cmp-meta{display:flex;flex-direction:row;align-items:baseline;justify-content:flex-end;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-width:0}
+#w #cs{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#w #cf{display:inline-flex;flex:0 1 58%;align-items:baseline;gap:6px;min-width:0;max-width:58%;overflow:hidden;white-space:nowrap;font-size:10.5px;line-height:1.2;color:#77717F}
+#w #cf .rebalance-note{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.2;color:inherit;margin:0}
+#w #cf .w{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#w .kp .source-link{color:#D5A9FF;text-decoration:none;font-weight:700}
+#w .kp .source-link:hover{text-decoration:underline;text-underline-offset:2px}
+#w .date-controls .date-text{width:78px;min-width:78px;flex-basis:78px}
 #w .section-head .header-alloc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:700}
 #w .section-head .header-plus,#w .section-head .header-sep{color:#776A83}
 #w .section-head .header-meta{color:#AAA1B7;font-size:11.5px;font-weight:500;white-space:nowrap}
@@ -2160,7 +2168,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
-<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha desde, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha hasta, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
+<div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
 
 </section>
 
@@ -2503,7 +2511,7 @@ function get(k){
   return ser(k);
 }
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
-const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0];};
+const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0].slice(-2);};
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
   const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];if(C.x)disponibles.push(C.x);
@@ -2830,14 +2838,16 @@ function initC(){
   drawC();
 }
 function fechaDMYtoISO(valor){
-  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(valor||'').trim());if(!m)return null;
-  const d=Number(m[1]),mes=Number(m[2]),anio=Number(m[3]),fecha=new Date(Date.UTC(anio,mes-1,d));
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(valor||'').trim());if(!m)return null;
+  const d=Number(m[1]),mes=Number(m[2]);let anio=Number(m[3]);
+  if(m[3].length===2)anio+=anio>=70?1900:2000;
+  const fecha=new Date(Date.UTC(anio,mes-1,d));
   if(fecha.getUTCFullYear()!==anio||fecha.getUTCMonth()!==mes-1||fecha.getUTCDate()!==d)return null;
   return String(anio).padStart(4,'0')+'-'+String(mes).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
 function fechaISOtoDMY(valor){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(valor||'')))return '';
-  const [anio,mes,dia]=valor.split('-');return dia+'/'+mes+'/'+anio;
+  const [anio,mes,dia]=valor.split('-');return dia+'/'+mes+'/'+anio.slice(-2);
 }
 function syncPeriodControls(){
   if(!N)return;
@@ -2991,7 +3001,7 @@ function drawC(){
   }));
   const annotations=[];
   const ax={gridcolor:'#342B40',linecolor:'#5A4B67',zeroline:false,showspikes:true,spikemode:'across',
-    spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%Y',type:'date',
+    spikethickness:1,spikecolor:'#666666',spikedash:'dot',hoverformat:'%d/%m/%y',type:'date',
     minallowed:PX.f[0],maxallowed:PX.f[N-1]};
   const lay=Object.assign({},L0,{
     dragmode:'pan',margin:{l:62,r:18,t:34,b:86},hovermode:'x unified',showlegend:false,
@@ -3410,8 +3420,15 @@ def normalizar_directorio_html(fragmento):
 
 def renderizar_payload(payload):
     subs_html = normalizar_directorio_html(payload["subs"])
+    meta_ui = dict(payload["meta"])
+    if meta_ui.get("consulta"):
+        meta_ui["consulta"] = re.sub(
+            r"(?<!\d)(\d{2}/\d{2}/)(\d{4})(?!\d)",
+            lambda m: m.group(1) + m.group(2)[-2:],
+            str(meta_ui["consulta"])
+        )
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(payload["meta"]))
+    return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(meta_ui))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
@@ -3419,15 +3436,59 @@ def renderizar_payload(payload):
 
 
 def metodologia_fechas(fragmento):
-    # Resume la fila extensa de BRK sin perder las fechas ni el detalle de las excepciones.
+    # Reduce años visibles, recupera la antigüedad dinámica desde el caché y enlaza cada fuente una sola vez.
     from lxml import etree, html as lxml_html
+
+    fragmento = re.sub(
+        r"(?<!\d)(\d{2}/\d{2}/)(\d{4})(?!\d)",
+        lambda m: m.group(1) + m.group(2)[-2:],
+        fragmento
+    )
     raiz = lxml_html.fragment_fromstring(fragmento, create_parent="div")
+    enlaces = {
+        "SPY · State Street": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy",
+        "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/home.html",
+        "BRK · acciones": "https://www.cnbc.com/berkshire-hathaway-portfolio/",
+    }
     for fila in raiz.xpath(".//tr"):
         celdas = fila.xpath("./td")
-        if len(celdas) < 3 or celdas[0].text_content().strip() != "BRK · acciones":
+        if len(celdas) < 3:
+            continue
+        fuente = celdas[0].text_content().strip()
+        if fuente in enlaces:
+            celdas[0].clear()
+            ancla = etree.SubElement(celdas[0], "a")
+            ancla.set("class", "source-link")
+            ancla.set("href", enlaces[fuente])
+            ancla.set("target", "_blank")
+            ancla.set("rel", "noopener")
+            ancla.text = fuente
+
+        # El caché conserva el texto pero no los atributos; reconstruir la antigüedad dinámica.
+        if fuente in ("SPY · State Street", "QQQ · Invesco"):
+            fecha_texto = celdas[1].text_content().strip()
+            m_fecha = re.match(r"(\d{2}/\d{2}/\d{2})", fecha_texto)
+            if m_fecha:
+                fecha = datetime.strptime(m_fecha.group(1), "%d/%m/%y").date()
+                fecha_iso = fecha.strftime("%Y-%m-%d")
+                dias = max(0, (AHORA.date() - fecha).days)
+                umbral = 4
+                celdas[1].clear()
+                celdas[1].text = m_fecha.group(1)
+                edad = etree.SubElement(celdas[1], "span")
+                edad.set("class", "w data-age" if dias > umbral else "data-age")
+                edad.set("data-date", fecha_iso)
+                edad.set("data-threshold", str(umbral))
+                edad.text = f" · {dias} d" + (": verificar" if dias > umbral else "")
+
+        if fuente != "BRK · acciones":
             continue
         fecha = celdas[1].text_content().strip()
-        m = re.search(r"cantidades al (\d{2}/\d{2}/\d{4}) \(13F presentado el (\d{2}/\d{2}/\d{4})\), valuadas al cierre del (\d{2}/\d{2}/\d{4})", fecha)
+        m = re.search(
+            r"cantidades al (\d{2}/\d{2}/\d{2}) \(13F presentado el (\d{2}/\d{2}/\d{2})\), "
+            r"valuadas al cierre del (\d{2}/\d{2}/\d{2})",
+            fecha
+        )
         if m:
             celdas[1].text = f"13F: {m.group(1)} · presentado {m.group(2)} · valuado {m.group(3)}"
         detalle = celdas[2].text_content().strip()
@@ -3443,7 +3504,6 @@ def metodologia_fechas(fragmento):
         else:
             celdas[2].text = "Tenencias del último 13F; excepciones con fecha particular."
     return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
-
 def metodologia_criterios():
     return ("<ul>"
         "<li>Exposición = peso en la fuente × asignación de SPY, QQQ o BRK.</li>"
@@ -3465,7 +3525,7 @@ def metodologia_comparativa():
         "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
         "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
-        "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aaaa.</li>"
+        "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li>"
         "<li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li>"
         "</ul>")
 
@@ -3553,7 +3613,7 @@ async def construir():
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = metodologia_comparativa()
-    meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%Y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())
+    meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())
     payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
                     subs=subs_h, titulo_privados=titulo_privados)
