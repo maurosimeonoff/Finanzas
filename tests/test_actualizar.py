@@ -1590,6 +1590,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("#w .cmp-meta{display:flex;flex-direction:row", source)
         self.assertIn("flex-wrap:wrap;white-space:normal;overflow:visible", source)
         self.assertIn("#w #cf{max-width:none;overflow:visible;white-space:normal", source)
+        self.assertIn("#w #p2 .opt-head{justify-content:flex-start;gap:8px;flex-wrap:nowrap}", source)
+        self.assertIn("min-height:0;overflow:visible;text-overflow:clip;white-space:normal", source)
         self.assertIn("flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:3px 7px", source)
         self.assertIn("#w #p2 .cmp-panel-meta{font-size:10.5px;line-height:1.3}", source)
         self.assertIn("#w .opt-head{margin:1px 0 0!important}", source)
