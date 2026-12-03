@@ -1935,7 +1935,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         script = (
             "const N=90,TS=Array.from({length:N},(_,i)=>Date.UTC(2020,0,1+i));"
             "const make=(s,r)=>{const p=Array(N).fill(NaN);let v=100;for(let i=s;i<N;i++){p[i]=v;v*=1+r+(i%7)*.00001;}return {s,p};};"
-            "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),MELI:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
+            "const data={SPY:make(0,.001),QQQ:make(0,.0015),'BRK-A':make(4,.0008),IWM:make(8,.002),CG:make(45,.0011),OPT:make(50,.0013)};"
             "const get=k=>data[k]||null;const sd=x=>{const m=x.reduce((s,v)=>s+v,0)/x.length;return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};"
             "const OB=['CG','SPY','QQQ','BRK-A'],C={chk:{},x:'',dA:'CG',dB:'OPT'};let ca=0,cb=N-1;"
@@ -1943,11 +1943,11 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const colK=k=>k,nmK=k=>k,fmtN=(v,d)=>Number(v).toFixed(d),fm=(v,d,u)=>Number.isFinite(v)?Number(v).toFixed(d)+(u||''):'-';"
             "const colorDelta=()=>'#eee';"
             + seleccion + "\n" + funciones + "\n" + reparto + "\n" + render
-            + "\nconst opciones=['OPT','CG','SPY','QQQ','BRK-A','MELI'];let probadas=0;"
-            + "for(let mask=0;mask<32;mask++){for(const x of ['', 'MELI']){C.x=x;"
+            + "\nlet probadas=0;"
+            + "for(let mask=0;mask<32;mask++){for(const x of ['', 'IWM']){C.x=x;"
             + "C.chk={CG:!!(mask&1),OPT:!!(mask&2),SPY:!!(mask&4),QQQ:!!(mask&8),'BRK-A':!!(mask&16)};"
-            + "for(const da of ['','OPT','CG','SPY','QQQ','BRK-A','MELI'])for(const db of ['','OPT','CG','SPY','QQQ','BRK-A','MELI']){C.dA=da;C.dB=db;"
-            + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat([...new Set([C.x,C.dA,C.dB].filter(k=>k&&!['OPT','CG','SPY','QQQ','BRK-A'].includes(k)))]);"
+            + "const deltaOptions=['','OPT','CG','SPY','QQQ','BRK-A'].concat(x?[x]:[]);for(const da of deltaOptions)for(const db of deltaOptions){C.dA=da;C.dB=db;"
+            + "const keys=['OPT','CG','SPY','QQQ','BRK-A'].concat(C.x?[C.x]:[]);"
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
@@ -1959,7 +1959,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["probadas"], 32 * 2 * 7 * 7)
+        self.assertEqual(valores["probadas"], 32 * (6 * 6 + 7 * 7))
 
     def test_cache_de_comparativa_no_reoptimiza_por_cambios_de_presentacion(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2232,7 +2232,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Correlación vs.", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertNotIn("punto('Equilibrado'", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,ex)", source)
+        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[])", source)
         self.assertIn("State Street e Invesco", source)
         self.assertIn("Yahoo Finance", source)
         self.assertIn("Retorno anual", source)
