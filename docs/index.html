@@ -745,6 +745,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   background:rgba(161,0,255,.08);color:#FFFFFF;
 }
 #w .nav button.brand:active{background:rgba(161,0,255,.16)}
+#w .nav-bottom #audioToggle{display:flex;align-items:center;gap:8px;color:#AAA1B7;font-size:12px}
+#w .nav-bottom #audioToggle svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#w .nav-bottom #audioToggle:hover{color:#FFFFFF}
+#w .nav-bottom #audioToggle[aria-pressed="false"]{opacity:.62}
+@media(max-width:760px){#w .nav-bottom #audioToggle{gap:3px;font-size:10px}}
 @media(max-width:960px){
   #w .nav button.brand{min-height:60px;gap:8px;padding:8px 6px;font-size:15px}
   #w .nav button.brand img{flex-basis:38px;width:38px;height:38px}
@@ -782,7 +787,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
- <div class="nav-group nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
+ <div class="nav-group nav-bottom">
+<button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button>
+<button id="audioToggle" type="button" aria-pressed="true" title="Sonido de inicio activado. Si el navegador bloquea la reproducción automática, tocá para probarlo." aria-label="Probar o silenciar el sonido de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"></path></svg><span>Sonido</span></button>
+</div>
 </aside>
 <main class="pages">
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
@@ -1853,6 +1861,55 @@ function renderBrkFinanzas(){
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
   }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
+const audioToggle=$('audioToggle');
+let sonidoInicio=LS.get('ir_sonido_inicio_v1')!==false,sonidoInicioEmitido=false,contextoAudio=null;
+function actualizarControlAudio(){
+  audioToggle.setAttribute('aria-pressed',String(sonidoInicio));
+  audioToggle.querySelector('span').textContent=sonidoInicio?'Sonido':'Silenciado';
+  audioToggle.title=sonidoInicio
+    ?'Sonido de inicio activado. Si el navegador bloquea la reproducción automática, tocá para probarlo.'
+    :'Sonido de inicio desactivado.';
+}
+function reproducirClink(){
+  if(!sonidoInicio||sonidoInicioEmitido)return;
+  const AudioWeb=window.AudioContext||window.webkitAudioContext;
+  if(!AudioWeb)return;
+  try{
+    contextoAudio=contextoAudio||new AudioWeb();
+    const ctx=contextoAudio;
+    const emitir=()=>{
+      if(!sonidoInicio||sonidoInicioEmitido||ctx.state!=='running')return;
+      sonidoInicioEmitido=true;
+      const mezcla=ctx.createGain();
+      mezcla.gain.setValueAtTime(.68,ctx.currentTime);
+      mezcla.connect(ctx.destination);
+      // Tres parciales sinusoidales breves: un tintineo de moneda original, sin samples externos.
+      [{f:1760,a:.052,d:.19,t:0},{f:2637,a:.021,d:.13,t:.006},{f:2093,a:.024,d:.14,t:.042}].forEach(n=>{
+        const osc=ctx.createOscillator(),vol=ctx.createGain(),inicio=ctx.currentTime+n.t;
+        osc.type='sine';
+        osc.frequency.setValueAtTime(n.f*1.06,inicio);
+        osc.frequency.exponentialRampToValueAtTime(n.f,inicio+.035);
+        vol.gain.setValueAtTime(.0001,inicio);
+        vol.gain.exponentialRampToValueAtTime(n.a,inicio+.006);
+        vol.gain.exponentialRampToValueAtTime(.0001,inicio+n.d);
+        osc.connect(vol);vol.connect(mezcla);
+        osc.start(inicio);osc.stop(inicio+n.d+.015);
+      });
+      setTimeout(()=>{try{mezcla.disconnect();}catch(e){}},350);
+    };
+    if(ctx.state==='running')emitir();
+    else ctx.resume().then(emitir).catch(()=>{});
+  }catch(e){}
+}
+audioToggle.addEventListener('click',()=>{
+  if(sonidoInicio&&!sonidoInicioEmitido){reproducirClink();return;}
+  sonidoInicio=!sonidoInicio;
+  LS.set('ir_sonido_inicio_v1',sonidoInicio);
+  if(sonidoInicio){sonidoInicioEmitido=false;reproducirClink();}
+  actualizarControlAudio();
+});
+actualizarControlAudio();
+if(sonidoInicio)setTimeout(reproducirClink,180);
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
