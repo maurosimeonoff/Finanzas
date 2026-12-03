@@ -856,14 +856,15 @@ function calc(){
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
 function donutDomain(id){
   const el=$(id),ancho=el?el.clientWidth:320;
-  const inset=Math.max(.14,Math.min(.22,.22-Math.max(0,ancho-220)*.00028));
+  // Dominio cuadrado y simétrico: las etiquetas largas no desplazan el anillo del centro.
+  const inset=Math.max(.06,Math.min(.10,.10-Math.max(0,ancho-220)*.00012));
   return {x:[inset,1-inset],y:[inset,1-inset]};
 }
 function donutLabelSize(id){
   const el=$(id),ancho=el?el.clientWidth:320;
-  return Math.max(9,Math.min(12,ancho/27));
+  return Math.max(10,Math.min(11.5,ancho/32));
 }
-const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+const pie=(lb,vl,cl,t,rot,dom,info,labelSize=11)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[.08,.92],y:[.08,.92]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   textfont:{size:labelSize},texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function render(){
   const c=calc(),ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
@@ -887,7 +888,7 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   const infoConsolidado=c.sel.map(r=>'Aportes por origen: '+detalleOrigen(r));
   if(c.rest>1e-9){const resto=c.all.filter(r=>!c.sel.includes(r));infoConsolidado.push('Aportes por origen: '+detalleOrigen({S:resto.reduce((a,r)=>a+r.S,0),Q:resto.reduce((a,r)=>a+r.Q,0),B:resto.reduce((a,r)=>a+r.B,0)}));}
-  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoConsolidado,donutLabelSize('g3'))],Object.assign({},L0,{transition:{duration:0}}),cfg);conectarHover('g3','pie');
+  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoConsolidado,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:2,r:2,t:8,b:8},transition:{duration:0}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
