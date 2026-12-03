@@ -2073,12 +2073,27 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .fin-splash,#w .fin-splash-content{animation-duration:.01ms!important;animation-delay:0ms!important}
   #w .fin-splash-content::before{filter:none}
 }
+/* Marca principal: botón de recarga con estilo de identidad, sin aspecto de control. */
+#w .nav button.brand{
+  display:block;width:auto;min-width:0;margin:0;padding:4px 10px 22px;
+  border:1px solid transparent;border-radius:8px;background:transparent;
+  color:#FFFFFF;font:750 23px/1.1 var(--font-ui),sans-serif;letter-spacing:-.7px;
+  text-align:left;white-space:normal;cursor:pointer;
+  transition:color .18s ease,background .18s ease,border-color .18s ease;
+}
+#w .nav button.brand:hover{
+  transform:none;border-color:rgba(161,0,255,.35);
+  background:rgba(161,0,255,.08);color:#FFFFFF;
+}
+#w .nav button.brand:active{background:rgba(161,0,255,.16)}
+@media(max-width:960px){#w .nav button.brand{font-size:20px;padding:4px 7px 17px}}
+@media(max-width:760px){#w .nav button.brand{flex:0 0 100%;width:100%;padding:2px 5px 5px;font-size:19px}}
 </style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261202" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de la cartera">
- <div class="brand">Finanzas</div>
+ <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio">Inversión racional</button>
  <div class="nav-group"><div class="nav-heading">Global</div>
   <button id="nav1" class="on" role="tab" aria-selected="true" aria-controls="p1" tabindex="0" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
   <button id="nav2" role="tab" aria-selected="false" aria-controls="p2" tabindex="-1" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
@@ -3135,6 +3150,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
+document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
 sync();marcarPreset(presetActivo,false);render();animarCartera();
 })();
 </script>
