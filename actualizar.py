@@ -1352,6 +1352,14 @@ NOMBRES_ETF = {"SPY": "State Street SPDR S&P 500 ETF Trust", "QQQ": "Invesco QQQ
                "IWM": "iShares Russell 2000 ETF", "EFA": "iShares MSCI EAFE ETF", "EEM": "iShares MSCI Emerging Markets ETF",
                "TLT": "iShares 20+ Year Treasury Bond ETF", "GLD": "SPDR Gold Shares", "VNQ": "Vanguard Real Estate ETF"}
 
+
+def pagina_404():
+    # GitHub Pages sirve este archivo al abrir o refrescar una ruta interna.
+    return """<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abriendo sección…</title></head><body><script>
+(function(){var destino='/Finanzas/?__ruta='+encodeURIComponent(location.pathname+location.search+location.hash);location.replace(destino);})();
+</script></body></html>"""
+
+
 def _yf():  # usa yfinance si está instalado y es reciente; si no, lo instala/actualiza una sola vez
     try:
         import yfinance as yf
@@ -3014,7 +3022,13 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-function show(n){
+const RUTA_BASE='/Finanzas/',RUTAS={1:'cartera',2:'comparativa',3:'metodologia',4:'privados',5:'resultados'};
+const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
+if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
+function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/Finanzas')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
+function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
+function show(n,actualizarUrl=true){
+  if(actualizarUrl)actualizarRuta(n);
   tab=n;
   for(let i=1;i<=5;i++){
     const activo=i===n,boton=$('nav'+i);
@@ -3028,6 +3042,7 @@ function show(n){
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
 }
+window.addEventListener('popstate',()=>show(rutaNumero(),false));
 document.querySelectorAll('.nav [role="tab"]').forEach((boton,i)=>{
   boton.addEventListener('keydown',e=>{
     if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
@@ -3170,8 +3185,8 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
-document.querySelector('.brand').addEventListener('click',()=>window.location.reload());
-sync();marcarPreset(presetActivo,false);render();animarCartera();
+document.querySelector('.brand').addEventListener('click',()=>{window.location.href=RUTA_BASE;});
+sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
 })();
 </script>
 '''
@@ -3537,6 +3552,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)
         open("docs/index.html", "w", encoding="utf-8").write(pagina(frag))
+        open("docs/404.html", "w", encoding="utf-8").write(pagina_404())
         modo = "caché validado" if "--build-from-cache" in sys.argv else "datos actualizados"
         print("docs/index.html actualizado desde", modo, AHORA.strftime("%d/%m/%Y %H:%M"))
 
