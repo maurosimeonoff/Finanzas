@@ -1874,7 +1874,26 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
+
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
+// Grabación real "Vintage cash register" de Tompalompa, Freesound, CC0 1.0.
+const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
+sonidoInicio.preload='auto';sonidoInicio.volume=.30;
+let sonidoInicioEmitido=false,intentoSonidoInicio=false;
+function reproducirSonidoInicio(){
+  if(sonidoInicioEmitido||intentoSonidoInicio)return;
+  intentoSonidoInicio=true;
+  try{
+    sonidoInicio.currentTime=0;
+    const promesa=sonidoInicio.play();
+    if(promesa&&typeof promesa.then==='function'){
+      promesa.then(()=>{sonidoInicioEmitido=true;}).catch(()=>{}).finally(()=>{intentoSonidoInicio=false;});
+    }else{sonidoInicioEmitido=true;intentoSonidoInicio=false;}
+  }catch(e){intentoSonidoInicio=false;}
+}
+window.addEventListener('pointerdown',reproducirSonidoInicio,{passive:true});
+window.addEventListener('keydown',reproducirSonidoInicio);
+setTimeout(reproducirSonidoInicio,180);
 function actualizarAntiguedad(){
   const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
