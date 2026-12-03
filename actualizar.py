@@ -2231,11 +2231,9 @@ function calc(){
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
-function donutDomain(id){
-  const el=$(id),ancho=el?el.clientWidth:320;
-  // Dominio cuadrado y simétrico: las etiquetas largas no desplazan el anillo del centro.
-  const inset=Math.max(.06,Math.min(.10,.10-Math.max(0,ancho-220)*.00012));
-  return {x:[inset,1-inset],y:[inset,1-inset]};
+function donutDomain(){
+  // Ambos anillos usan el mismo dominio y márgenes: igual diámetro visual.
+  return {x:[.10,.90],y:[.10,.90]};
 }
 function donutLabelSize(id){
   const el=$(id),ancho=el?el.clientWidth:320;
@@ -2252,7 +2250,7 @@ function render(){
   $('s3').textContent=c.nres?c.sel.length+' primeros y '+c.nres+' en resto':'todos los activos';
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
-   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
+   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain(),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
   const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
     hovertemplate:'<b>%{customdata}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{x:.1f}%<extra></extra>'});
@@ -2265,7 +2263,7 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   const infoConsolidado=c.sel.map(r=>'Aportes por origen: '+detalleOrigen(r));
   if(c.rest>1e-9){const resto=c.all.filter(r=>!c.sel.includes(r));infoConsolidado.push('Aportes por origen: '+detalleOrigen({S:resto.reduce((a,r)=>a+r.S,0),Q:resto.reduce((a,r)=>a+r.Q,0),B:resto.reduce((a,r)=>a+r.B,0)}));}
-  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoConsolidado,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:2,r:2,t:8,b:8},transition:{duration:0}}),cfg);conectarHover('g3','pie');
+  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain(),infoConsolidado,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
