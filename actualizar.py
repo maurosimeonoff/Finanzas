@@ -2075,29 +2075,29 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .fin-splash,#w .fin-splash-content{animation-duration:.01ms!important;animation-delay:0ms!important}
   #w .fin-splash-content::before{filter:none}
 }
-/* Marca principal: isotipo y título centrados dentro de la tarjeta; conserva la recarga. */
+/* Marca principal: isotipo degradado a la izquierda y título blanco, centrados como conjunto. */
 #w .nav button.brand{
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  width:100%;min-width:0;min-height:66px;margin:0;padding:10px 6px;
+  display:flex;align-items:center;justify-content:center;gap:11px;
+  width:100%;min-width:0;min-height:66px;margin:0;padding:10px 9px;
   border:1px solid transparent;border-radius:9px;background:transparent;
   color:#FFFFFF;font:750 16px/1.15 var(--font-ui),sans-serif;letter-spacing:-.35px;
-  text-align:center;white-space:normal;cursor:pointer;
+  text-align:left;white-space:normal;cursor:pointer;
   transition:color .18s ease,background .18s ease,border-color .18s ease;
 }
 #w .nav button.brand img{
-  display:block;flex:0 0 38px;width:38px;height:38px;object-fit:contain;
+  display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;
   filter:drop-shadow(0 0 7px rgba(161,0,255,.28)) drop-shadow(0 0 15px rgba(255,80,160,.16));
 }
-#w .nav button.brand span{display:block;min-width:0;max-width:112px;text-align:center}
+#w .nav button.brand span{display:block;flex:0 1 auto;min-width:0;max-width:145px;text-align:left}
 #w .nav button.brand:hover{
   transform:none;border-color:rgba(161,0,255,.35);
   background:rgba(161,0,255,.08);color:#FFFFFF;
 }
 #w .nav button.brand:active{background:rgba(161,0,255,.16)}
 @media(max-width:960px){
-  #w .nav button.brand{min-height:60px;gap:7px;padding:8px 5px;font-size:15px}
-  #w .nav button.brand img{flex-basis:34px;width:34px;height:34px}
-  #w .nav button.brand span{max-width:100px}
+  #w .nav button.brand{min-height:60px;gap:8px;padding:8px 6px;font-size:15px}
+  #w .nav button.brand img{flex-basis:38px;width:38px;height:38px}
+  #w .nav button.brand span{max-width:125px}
 }
 @media(max-width:760px){
   #w .nav button.brand{flex:0 0 100%;width:100%;min-height:54px;padding:6px 5px;font-size:17px}
