@@ -1465,6 +1465,10 @@ HTML_T = r'''
 
 .ctl select{background:#FFFFFF!important;color:var(--tx)!important;border:1px solid var(--bd);border-radius:7px;padding:4px 6px;font-size:13px;max-width:190px}
 .ctl label.it{font-weight:600;color:var(--t2)}
+/* Comparativa: etiquetas y texto auxiliar con contraste alto; los desplegables conservan texto oscuro sobre fondo blanco. */
+#w .ctl label.it{color:#FFFFFF!important}
+#w .ctl label.it select{color:#202020!important;background:#FFFFFF!important}
+#w .ctl label.it input[type=checkbox]{accent-color:#A100FF}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;cursor:pointer;margin-right:5px}
 .delta-col{font-weight:750!important;border-left:1px solid rgba(229,185,64,.35);background:rgba(229,185,64,.035)}
 #trainPct{min-width:62px}
