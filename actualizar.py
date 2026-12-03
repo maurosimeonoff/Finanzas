@@ -3320,22 +3320,33 @@ function reproducirClink(){
     const emitir=()=>{
       if(!sonidoInicio||sonidoInicioEmitido||ctx.state!=='running')return;
       sonidoInicioEmitido=true;
-      const mezcla=ctx.createGain();
-      mezcla.gain.setValueAtTime(.68,ctx.currentTime);
+      const mezcla=ctx.createGain(),ahora=ctx.currentTime;
+      mezcla.gain.setValueAtTime(.62,ahora);
       mezcla.connect(ctx.destination);
-      // Tres parciales sinusoidales breves: un tintineo de moneda original, sin samples externos.
-      [{f:1760,a:.052,d:.19,t:0},{f:2637,a:.021,d:.13,t:.006},{f:2093,a:.024,d:.14,t:.042}].forEach(n=>{
-        const osc=ctx.createOscillator(),vol=ctx.createGain(),inicio=ctx.currentTime+n.t;
-        osc.type='sine';
-        osc.frequency.setValueAtTime(n.f*1.06,inicio);
-        osc.frequency.exponentialRampToValueAtTime(n.f,inicio+.035);
+
+      // Ataque seco de metal y modos resonantes inarmónicos: un único clink, no una secuencia de notas.
+      const duracion=.018,buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duracion),ctx.sampleRate);
+      const ruido=buffer.getChannelData(0);
+      for(let i=0;i<ruido.length;i++)ruido[i]=(Math.random()*2-1)*Math.pow(1-i/ruido.length,3);
+      const golpe=ctx.createBufferSource(),filtro=ctx.createBiquadFilter(),volGolpe=ctx.createGain();
+      golpe.buffer=buffer;filtro.type='highpass';filtro.frequency.value=1750;filtro.Q.value=.7;
+      volGolpe.gain.setValueAtTime(.0001,ahora);
+      volGolpe.gain.exponentialRampToValueAtTime(.035,ahora+.001);
+      volGolpe.gain.exponentialRampToValueAtTime(.0001,ahora+.022);
+      golpe.connect(filtro);filtro.connect(volGolpe);volGolpe.connect(mezcla);
+      golpe.start(ahora);golpe.stop(ahora+.024);
+
+      // Resonancias metálicas con frecuencias fijas y caídas distintas, como una moneda al golpear.
+      [{f:1180,a:.020,d:.23},{f:2380,a:.036,d:.29},{f:3970,a:.024,d:.22},{f:5740,a:.014,d:.16},{f:7860,a:.008,d:.11}].forEach((n,i)=>{
+        const osc=ctx.createOscillator(),vol=ctx.createGain(),inicio=ahora+i*.0015;
+        osc.type='sine';osc.frequency.setValueAtTime(n.f,inicio);
         vol.gain.setValueAtTime(.0001,inicio);
-        vol.gain.exponentialRampToValueAtTime(n.a,inicio+.006);
+        vol.gain.exponentialRampToValueAtTime(n.a,inicio+.0015);
         vol.gain.exponentialRampToValueAtTime(.0001,inicio+n.d);
         osc.connect(vol);vol.connect(mezcla);
-        osc.start(inicio);osc.stop(inicio+n.d+.015);
+        osc.start(inicio);osc.stop(inicio+n.d+.01);
       });
-      setTimeout(()=>{try{mezcla.disconnect();}catch(e){}},350);
+      setTimeout(()=>{try{mezcla.disconnect();}catch(e){}},360);
     };
     if(ctx.state==='running')emitir();
     else ctx.resume().then(emitir).catch(()=>{});
