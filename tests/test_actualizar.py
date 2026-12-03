@@ -1575,7 +1575,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Beta vs.", source)
         self.assertNotIn("metric-target", source)
         self.assertNotIn("max-height:38px;overflow:hidden", source)
-        self.assertIn("#p2>.nt{margin-top:5px;padding:5px 7px;max-height:none;overflow:visible", source)
+        self.assertIn('<span id="cf" class="cmp-meta-extra">', source)
+        self.assertNotIn('<div class="nt" id="cf">', source)
+        self.assertIn("#w .cmp-meta{display:flex", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
 
