@@ -3185,7 +3185,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
-document.querySelector('.brand').addEventListener('click',()=>{window.location.href=RUTA_BASE;});
+document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
 sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
 })();
 </script>
