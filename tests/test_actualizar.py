@@ -2145,19 +2145,46 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."', source)
 
 
-    def test_metodologia_resume_fuentes_sin_perder_excepciones_de_fecha(self):
+    def test_metodologia_resume_fuentes_enlaza_una_vez_y_actualiza_antiguedad(self):
         fragmento = (
-            "<table><tr><td>BRK · acciones</td>"
+            "<table>"
+            "<tr><td>SPY · State Street</td><td>01/12/2026 · 1 d</td><td>Posiciones diarias oficiales</td></tr>"
+            "<tr><td>QQQ · Invesco</td><td>01/12/2026 · 1 d</td><td>Fecha efectiva informada por la fuente</td></tr>"
+            "<tr><td>BRK · acciones</td>"
             "<td>cantidades al 30/09/2026 (13F presentado el 16/11/2026), "
             "valuadas al cierre del 01/12/2026</td>"
-            "<td>Excepciones de fecha: BNSF 14/10/2026, DaVita 27/10/2026</td></tr></table>"
+            "<td>Excepciones de fecha: BNSF 14/10/2026, DaVita 27/10/2026</td></tr>"
+            "<tr><td>BRK · efectivo bruto</td><td>30/09/2026</td><td>Incluye Rail</td></tr>"
+            "<tr><td>BRK · efectivo neto</td><td>30/09/2026</td><td>Excluye Rail</td></tr>"
+            "<tr><td>BRK · capitalización</td><td>01/12/2026</td><td>Último cierre</td></tr>"
+            "</table>"
         )
-        resultado = app.metodologia_fechas(fragmento)
-        self.assertIn("13F: 30/09/2026 · presentado 16/11/2026 · valuado 01/12/2026", resultado)
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        with patch.object(app, "AHORA", app.datetime(2026, 12, 3, 12, 0, tzinfo=zona)):
+            resultado = app.metodologia_fechas(fragmento)
+        self.assertIn("13F: 30/09/26 · presentado 16/11/26 · valuado 01/12/26", resultado)
         self.assertIn("<details>", resultado)
         self.assertIn("<summary>2 excepciones con fecha propia</summary>", resultado)
-        self.assertIn("BNSF 14/10/2026", resultado)
-        self.assertIn("DaVita 27/10/2026", resultado)
+        self.assertIn("BNSF 14/10/26", resultado)
+        self.assertIn("DaVita 27/10/26", resultado)
+        self.assertIn('data-date="2026-12-01"', resultado)
+        self.assertEqual(resultado.count("· 2 d"), 2)
+        self.assertIn('href="https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy"', resultado)
+        self.assertIn('href="https://www.invesco.com/qqq-etf/en/home.html"', resultado)
+        self.assertEqual(resultado.count('href="https://www.cnbc.com/berkshire-hathaway-portfolio/"'), 1)
+        self.assertEqual(app.dmy("2026-12-01"), "01/12/26")
+
+    def test_selector_fechas_acepta_anios_de_dos_y_cuatro_digitos(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function fechaDMYtoISO(")
+        fin = source.index("function fechaISOtoDMY(", inicio)
+        funcion = source[inicio:fin]
+        script = funcion + """
+console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoISO)));
+"""
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(resultado.stdout), ["1999-12-01", "2026-12-01", "2026-12-01"])
+
 
     def test_portafolio_no_dispara_una_optimizacion_por_el_cambio_de_preset(self):
         source = open(app.__file__, encoding="utf-8").read()
