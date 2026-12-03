@@ -2134,6 +2134,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .nav button.brand img{flex-basis:36px;width:36px;height:36px}
   #w .nav button.brand span{max-width:none}
 }
+
+/* Berkshire: metadatos compactos en una sola línea y Sankey limitado al espacio disponible. */
+#w #p5 .section-head h1 .brk-title-margin{display:inline;font-size:clamp(11px,.78vw,14px);font-weight:500;letter-spacing:0;color:#776A83;white-space:normal}
+#w #p5 .brk-fin-meta{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-end;gap:0;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+#w #p5 #brkFinSub,#w #p5 #brkFinNote{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;font-size:clamp(8.5px,.55vw,10.5px);line-height:1.25}
+#w #p5 #brkFinNote{overflow:hidden;text-overflow:ellipsis}
+#w #p5 #brkFinNote a{color:#7500C0;white-space:nowrap}
+#w #p5 #brkFlow{flex:1 1 0;height:0;min-height:0;max-height:calc(100vh - 120px);margin:0;overflow:hidden}
+@media(max-width:760px){
+  #w #p5 .brk-fin-meta{width:100%;justify-content:flex-start;overflow:hidden}
+  #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:8.5px}
+  #w #p5 #brkFlow{height:clamp(360px,calc(100vh - 210px),520px)!important;min-height:360px!important;max-height:none;flex:0 0 auto}
+}
 </style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
@@ -2186,8 +2199,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <ol class="sb">__SUBS__</ol>
 </section>
 <section id="p5" class="view" role="tabpanel" aria-labelledby="nav5" tabindex="-1" style="display:none">
-<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway</h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
-<div id="brkSummary"></div><div id="brkFlow"></div>
+<div class="section-head"><h1 id="brkFinTitle">Resultados de Berkshire Hathaway<span id="brkFinMargin" class="brk-title-margin"></span></h1><div class="sub brk-fin-meta"><span id="brkFinSub"></span><span class="flow-note" id="brkFinNote"></span></div></div>
+<div id="brkFlow"></div>
 
 </section>
 <section id="p3" class="view" role="tabpanel" aria-labelledby="nav3" tabindex="-1" style="display:none">
@@ -3114,8 +3127,7 @@ function renderBrkFinanzas(){
     box.textContent='No se pudo validar el informe oficial: '+((BF&&BF.err)||'respuesta vacía');
     Plotly.purge('brkFlow');$('brkFlow').innerHTML='';return;
   }
-  const [anio,mes,dia]=BF.corte.split('-');
-  $('brkFinSub').textContent=BF.periodo+' · cierre '+dia+'/'+mes+'/'+anio+' · comparación '+BF.comparacion+' · importes en miles de millones de USD';
+  $('brkFinSub').textContent=BF.periodo+' versus '+BF.comparacion+' · importes en miles de millones de USD · ';
   const puedeMostrarOperacion=BF.actual.ingresos>=0&&BF.actual.gastos>=0&&BF.operativo>=0;
   let nota=BF.puente_completo
     ?'Ingresos segmentados y resultado consolidado, conciliados con el '
@@ -3138,20 +3150,17 @@ function renderBrkFinanzas(){
   const operativoAnterior=BF.anterior.ingresos-BF.anterior.gastos;
   const margenActual=BF.actual.ingresos>0?BF.operativo/BF.actual.ingresos*100:null;
   const margenAnterior=BF.anterior.ingresos>0?operativoAnterior/BF.anterior.ingresos*100:null;
-  const variacionOperativo=operativoAnterior!==0?(BF.operativo-operativoAnterior)/Math.abs(operativoAnterior)*100:null;
-  const variacionMargen=margenAnterior!==null&&margenActual!==null&&Math.abs(margenAnterior)>1e-9?(margenActual-margenAnterior)/Math.abs(margenAnterior)*100:null;
   const fmtPct=(c,p)=>{if(p===0)return 's/d';const cambio=(c-p)/Math.abs(p)*100;return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'%';};
-  const fmtCambioMargen=v=>v===null?'s/d':(v<0?'−':v>0?'+':'')+fmtN(Math.abs(v),0)+'%';
-  const detalleMargen='Variación interanual del resultado operativo: '+(variacionOperativo===null?'s/d':fmtPct(BF.operativo,operativoAnterior))+' · Margen operativo actual: '+(margenActual===null?'s/d':fmtN(margenActual,1)+'%')+' · Variación interanual del margen operativo: '+fmtCambioMargen(variacionMargen);
-  const height=Math.max(compacto?420:520,window.innerHeight-(compacto?180:155));
+  $('brkFinMargin').textContent=': margen operativo (actual '+(margenActual===null?'s/d':fmtN(margenActual,0)+'%')+' versus '+(margenAnterior===null?'s/d':fmtN(margenAnterior,0)+'%')+')';
+  const flow=$('brkFlow');
+  const height=Math.max(320,flow.clientHeight||Math.max(320,window.innerHeight-180));
   const fmtG=v=>(v<0?'−':'')+fmtN(Math.abs(v/1000),0);
   const fmtPctAnterior=(c,p)=>{
     if(p===0)return 'i.a. s/d';
     const cambio=Math.round((c-p)/Math.abs(p)*100);
     return (cambio<0?'−':cambio>0?'+':'')+fmtN(Math.abs(cambio),0)+'% i.a.';
   };
-  $('brkSummary').innerHTML='<div class="brk-operating-summary"><div class="brk-summary-heading"><b>Resultado operativo</b></div><div class="brk-summary-amount"><strong>US$ '+fmtG(BF.operativo)+' mil millones</strong></div><div class="brk-summary-change">Variación interanual: '+(variacionOperativo===null?'s/d':fmtPct(BF.operativo,operativoAnterior))+'</div><div class="brk-summary-spacer" aria-hidden="true"></div><div class="brk-summary-margin">Margen operativo actual: '+(margenActual===null?'s/d':fmtN(margenActual,1)+'%')+'</div><div class="brk-summary-margin-change">Variación interanual del margen operativo: '+fmtCambioMargen(variacionMargen)+'</div></div>';
-  $('brkFlow').style.height=height+'px';
+
   if(!BF.segmentos_no_negativos){
     const filas=BF.segmentos.map(x=>[x.nombre,x.actual,x.anterior]);
     [['Ingresos totales','ingresos'],['Costos y gastos','gastos'],['Ganancias de inversión','ganancias_inversion'],
@@ -3167,15 +3176,15 @@ function renderBrkFinanzas(){
     'Servicios y comercio minorista':'Servicios y comercio minorista','Pilot':'Pilot','McLane':'McLane',
     'Seguros, corporativo y otros':'Seguros, corporativo y otros','Ingresos totales':'Ingresos totales',
     'Costos y gastos':'Costos y gastos','Resultado operativo':'Resultado operativo',
-    'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Resultado antes de\\nparticipadas',
-    'Método de participación':'Método de participación','Resultado antes de impuestos':'Resultado antes de\\nimpuestos',
+    'Ganancias de inversión':'Ganancias de inversión','Resultado antes de participadas':'Resultado antes de<br>participadas',
+    'Método de participación':'Método de participación','Resultado antes de impuestos':'Resultado antes de<br>impuestos',
     'Ganancia neta':'Ganancia neta','No controlantes':'No controlantes',
     'Atribuible a accionistas BRK':'Atribuible a accionistas BRK'
   };
   const labels=[],fullLabels=[],values=[],previous=[],colors=[],nodeX=[],nodeY=[],sources=[],targets=[],flows=[],flowColors=[],flowComparisons=[];
-  const addNode=(label,current,prior,color,x,y,detalle)=>{
+  const addNode=(label,current,prior,color,x,y)=>{
     const i=labels.length;
-    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+(detalle||fmtPct(current,prior)));
+    labels.push('<b>'+(nombresGrafico[label]||label)+'</b><br>'+fmtG(current)+'<br>'+fmtPct(current,prior));
     fullLabels.push(label);values.push(current);previous.push(prior);colors.push(color);nodeX.push(x);nodeY.push(y);
     return i;
   };
@@ -3194,7 +3203,7 @@ function renderBrkFinanzas(){
   if(puedeMostrarOperacion){
     const cost=addNode('Costos y gastos',BF.actual.gastos,BF.anterior.gastos,'#c96c70',.36,.26);
     addFlow(revenue,cost,BF.actual.gastos,BF.anterior.gastos);
-    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75,detalleMargen);
+    const operating=addNode('Resultado operativo',BF.operativo,operativoAnterior,'#27966d',.36,.75);
     addFlow(revenue,operating,BF.operativo,operativoAnterior);
     if(BF.puente_completo){
       const gains=addNode('Ganancias de inversión',BF.actual.ganancias_inversion,BF.anterior.ganancias_inversion,'#5eaa83',.53,.12);
@@ -3216,12 +3225,12 @@ function renderBrkFinanzas(){
     }
   }
   const cd=values.map((v,i)=>[fullLabels[i],fmtG(v),fmtG(previous[i]),fmtPct(v,previous[i])]);
-  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?16:18,color:'#F7F1FC'},
-    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?27:36,thickness:compacto?22:27,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
+  Plotly.react('brkFlow',[{type:'sankey',arrangement:'fixed',textfont:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?10:12,color:'#F7F1FC'},
+    node:{label:labels,customdata:cd,x:nodeX,y:nodeY,pad:compacto?10:14,thickness:compacto?15:18,line:{color:'rgba(190,211,225,.28)',width:1},color:colors,
       hovertemplate:'<b>%{customdata[0]}</b><br>Actual: <b>%{customdata[1]}</b><br>Anterior: %{customdata[2]}<br>Variación: %{customdata[3]}<extra></extra>'},
     link:{source:sources,target:targets,value:flows,customdata:flowComparisons,color:flowColors,
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
-  }],{...L0,height:height,margin:{l:20,r:20,t:20,b:18},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?14:16,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
+  }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
