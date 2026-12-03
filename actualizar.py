@@ -2185,11 +2185,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   background:rgba(161,0,255,.08);color:#FFFFFF;
 }
 #w .nav button.brand:active{background:rgba(161,0,255,.16)}
-#w .nav-bottom #audioToggle{display:flex;align-items:center;gap:8px;color:#AAA1B7;font-size:12px}
-#w .nav-bottom #audioToggle svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#w .nav-bottom #audioToggle:hover{color:#FFFFFF}
-#w .nav-bottom #audioToggle[aria-pressed="false"]{opacity:.62}
-@media(max-width:760px){#w .nav-bottom #audioToggle{gap:3px;font-size:10px}}
 @media(max-width:960px){
   #w .nav button.brand{min-height:60px;gap:8px;padding:8px 6px;font-size:15px}
   #w .nav button.brand img{flex-basis:38px;width:38px;height:38px}
@@ -2227,10 +2222,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway.">Resultados</button>
   <button id="nav4" role="tab" aria-selected="false" aria-controls="p4" tabindex="-1" data-purpose="ver las empresas enlazadas en el directorio oficial de Berkshire Hathaway.">Privados</button>
  </div>
- <div class="nav-group nav-bottom">
-<button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button>
-<button id="audioToggle" type="button" aria-pressed="true" title="Sonido de inicio activado. Si el navegador bloquea la reproducción automática, tocá para probarlo." aria-label="Probar o silenciar el sonido de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"></path></svg><span>Sonido</span></button>
-</div>
+ <div class="nav-group nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales.">Metodología</button></div>
 </aside>
 <main class="pages">
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
@@ -3301,66 +3293,66 @@ function renderBrkFinanzas(){
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
   }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
-const audioToggle=$('audioToggle');
-let sonidoInicio=LS.get('ir_sonido_inicio_v1')!==false,sonidoInicioEmitido=false,contextoAudio=null;
-function actualizarControlAudio(){
-  audioToggle.setAttribute('aria-pressed',String(sonidoInicio));
-  audioToggle.querySelector('span').textContent=sonidoInicio?'Sonido':'Silenciado';
-  audioToggle.title=sonidoInicio
-    ?'Sonido de inicio activado. Si el navegador bloquea la reproducción automática, tocá para probarlo.'
-    :'Sonido de inicio desactivado.';
-}
-function reproducirClink(){
-  if(!sonidoInicio||sonidoInicioEmitido)return;
+let sonidoInicioEmitido=false,contextoAudio=null;
+function reproducirCajaRegistradora(){
+  if(sonidoInicioEmitido)return;
   const AudioWeb=window.AudioContext||window.webkitAudioContext;
   if(!AudioWeb)return;
   try{
     contextoAudio=contextoAudio||new AudioWeb();
     const ctx=contextoAudio;
     const emitir=()=>{
-      if(!sonidoInicio||sonidoInicioEmitido||ctx.state!=='running')return;
+      if(sonidoInicioEmitido||ctx.state!=='running')return;
       sonidoInicioEmitido=true;
-      const mezcla=ctx.createGain(),ahora=ctx.currentTime;
-      mezcla.gain.setValueAtTime(.62,ahora);
+      const ahora=ctx.currentTime,mezcla=ctx.createGain();
+      mezcla.gain.setValueAtTime(.42,ahora);
       mezcla.connect(ctx.destination);
 
-      // Ataque seco de metal y modos resonantes inarmónicos: un único clink, no una secuencia de notas.
-      const duracion=.018,buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duracion),ctx.sampleRate);
-      const ruido=buffer.getChannelData(0);
-      for(let i=0;i<ruido.length;i++)ruido[i]=(Math.random()*2-1)*Math.pow(1-i/ruido.length,3);
-      const golpe=ctx.createBufferSource(),filtro=ctx.createBiquadFilter(),volGolpe=ctx.createGain();
-      golpe.buffer=buffer;filtro.type='highpass';filtro.frequency.value=1750;filtro.Q.value=.7;
-      volGolpe.gain.setValueAtTime(.0001,ahora);
-      volGolpe.gain.exponentialRampToValueAtTime(.035,ahora+.001);
-      volGolpe.gain.exponentialRampToValueAtTime(.0001,ahora+.022);
-      golpe.connect(filtro);filtro.connect(volGolpe);volGolpe.connect(mezcla);
-      golpe.start(ahora);golpe.stop(ahora+.024);
+      // Teclas y mecanismo: dos golpes secos, sin barrido tonal ni sonido de pájaro.
+      const crearRuido=(desfase,duracion,frecuencia,amplitud,tipo='bandpass')=>{
+        const inicio=ahora+desfase;
+        const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duracion),ctx.sampleRate);
+        const datos=buffer.getChannelData(0);
+        for(let i=0;i<datos.length;i++)datos[i]=(Math.random()*2-1)*Math.pow(1-i/datos.length,2.4);
+        const fuente=ctx.createBufferSource(),filtro=ctx.createBiquadFilter(),volumen=ctx.createGain();
+        fuente.buffer=buffer;
+        filtro.type=tipo;filtro.frequency.setValueAtTime(frecuencia,inicio);filtro.Q.value=.85;
+        volumen.gain.setValueAtTime(.0001,inicio);
+        volumen.gain.exponentialRampToValueAtTime(amplitud,inicio+.002);
+        volumen.gain.exponentialRampToValueAtTime(.0001,inicio+duracion);
+        fuente.connect(filtro);filtro.connect(volumen);volumen.connect(mezcla);
+        fuente.start(inicio);fuente.stop(inicio+duracion+.005);
+      };
+      const crearResonancia=(desfase,frecuencia,amplitud,duracion)=>{
+        const inicio=ahora+desfase,osc=ctx.createOscillator(),volumen=ctx.createGain();
+        osc.type='sine';osc.frequency.setValueAtTime(frecuencia,inicio);
+        volumen.gain.setValueAtTime(.0001,inicio);
+        volumen.gain.exponentialRampToValueAtTime(amplitud,inicio+.002);
+        volumen.gain.exponentialRampToValueAtTime(.0001,inicio+duracion);
+        osc.connect(volumen);volumen.connect(mezcla);
+        osc.start(inicio);osc.stop(inicio+duracion+.01);
+      };
 
-      // Resonancias metálicas con frecuencias fijas y caídas distintas, como una moneda al golpear.
-      [{f:1180,a:.020,d:.23},{f:2380,a:.036,d:.29},{f:3970,a:.024,d:.22},{f:5740,a:.014,d:.16},{f:7860,a:.008,d:.11}].forEach((n,i)=>{
-        const osc=ctx.createOscillator(),vol=ctx.createGain(),inicio=ahora+i*.0015;
-        osc.type='sine';osc.frequency.setValueAtTime(n.f,inicio);
-        vol.gain.setValueAtTime(.0001,inicio);
-        vol.gain.exponentialRampToValueAtTime(n.a,inicio+.0015);
-        vol.gain.exponentialRampToValueAtTime(.0001,inicio+n.d);
-        osc.connect(vol);vol.connect(mezcla);
-        osc.start(inicio);osc.stop(inicio+n.d+.01);
-      });
-      setTimeout(()=>{try{mezcla.disconnect();}catch(e){}},360);
+      crearRuido(0,.035,1250,.075);
+      crearRuido(.034,.055,630,.045);
+
+      // Campanilla clásica: parciales metálicos inarmónicos con caída larga y brillante.
+      const campana=[{f:1450,a:.035,d:.52},{f:2185,a:.021,d:.43},{f:3670,a:.011,d:.34},{f:5120,a:.0055,d:.25},{f:6860,a:.0025,d:.18}];
+      campana.forEach((n,i)=>crearResonancia(.075+i*.0015,n.f,n.a,n.d));
+
+      // Apertura del cajón: golpe grave y breve resonancia de la corredera.
+      crearRuido(.39,.075,420,.052,'lowpass');
+      [{f:165,a:.016,d:.12},{f:245,a:.009,d:.09}].forEach(n=>crearResonancia(.39,n.f,n.a,n.d));
+      setTimeout(()=>{try{mezcla.disconnect();}catch(e){}},650);
     };
     if(ctx.state==='running')emitir();
     else ctx.resume().then(emitir).catch(()=>{});
   }catch(e){}
 }
-audioToggle.addEventListener('click',()=>{
-  if(sonidoInicio&&!sonidoInicioEmitido){reproducirClink();return;}
-  sonidoInicio=!sonidoInicio;
-  LS.set('ir_sonido_inicio_v1',sonidoInicio);
-  if(sonidoInicio){sonidoInicioEmitido=false;reproducirClink();}
-  actualizarControlAudio();
-});
-actualizarControlAudio();
-if(sonidoInicio)setTimeout(reproducirClink,180);
+const activarAudioInicio=()=>{if(!sonidoInicioEmitido)reproducirCajaRegistradora();};
+window.addEventListener('pointerdown',activarAudioInicio,{once:true,passive:true});
+window.addEventListener('keydown',activarAudioInicio,{once:true});
+setTimeout(reproducirCajaRegistradora,180);
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
