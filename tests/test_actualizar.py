@@ -2275,7 +2275,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertIn("#w .sb{columns:3;column-gap:28px", source)
         self.assertIn("#w .mt{overflow:auto;font:14px/1.42", source)
         self.assertIn("#w .date-controls .date-text{width:78px;min-width:78px", source)
-        self.assertIn("size:compacto?16:18", source)
+        self.assertIn("size:compacto?10:12", source)
 
 
 if __name__ == "__main__":
