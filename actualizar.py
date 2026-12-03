@@ -2075,27 +2075,41 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .fin-splash,#w .fin-splash-content{animation-duration:.01ms!important;animation-delay:0ms!important}
   #w .fin-splash-content::before{filter:none}
 }
-/* Marca principal: botón de recarga con estilo de identidad, sin aspecto de control. */
+/* Marca principal: isotipo y título centrados dentro de la tarjeta; conserva la recarga. */
 #w .nav button.brand{
-  display:block;width:auto;min-width:0;margin:0;padding:4px 10px 22px;
-  border:1px solid transparent;border-radius:8px;background:transparent;
-  color:#FFFFFF;font:750 23px/1.1 var(--font-ui),sans-serif;letter-spacing:-.7px;
-  text-align:left;white-space:normal;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;min-width:0;min-height:66px;margin:0;padding:10px 6px;
+  border:1px solid transparent;border-radius:9px;background:transparent;
+  color:#FFFFFF;font:750 16px/1.15 var(--font-ui),sans-serif;letter-spacing:-.35px;
+  text-align:center;white-space:normal;cursor:pointer;
   transition:color .18s ease,background .18s ease,border-color .18s ease;
 }
+#w .nav button.brand img{
+  display:block;flex:0 0 38px;width:38px;height:38px;object-fit:contain;
+  filter:drop-shadow(0 0 7px rgba(161,0,255,.28)) drop-shadow(0 0 15px rgba(255,80,160,.16));
+}
+#w .nav button.brand span{display:block;min-width:0;max-width:112px;text-align:center}
 #w .nav button.brand:hover{
   transform:none;border-color:rgba(161,0,255,.35);
   background:rgba(161,0,255,.08);color:#FFFFFF;
 }
 #w .nav button.brand:active{background:rgba(161,0,255,.16)}
-@media(max-width:960px){#w .nav button.brand{font-size:20px;padding:4px 7px 17px}}
-@media(max-width:760px){#w .nav button.brand{flex:0 0 100%;width:100%;padding:2px 5px 5px;font-size:19px}}
+@media(max-width:960px){
+  #w .nav button.brand{min-height:60px;gap:7px;padding:8px 5px;font-size:15px}
+  #w .nav button.brand img{flex-basis:34px;width:34px;height:34px}
+  #w .nav button.brand span{max-width:100px}
+}
+@media(max-width:760px){
+  #w .nav button.brand{flex:0 0 100%;width:100%;min-height:54px;padding:6px 5px;font-size:17px}
+  #w .nav button.brand img{flex-basis:36px;width:36px;height:36px}
+  #w .nav button.brand span{max-width:none}
+}
 </style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de la cartera">
- <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio">Inversión racional</button>
+ <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261203" alt="" aria-hidden="true"><span>Inversión racional</span></button>
  <div class="nav-group"><div class="nav-heading">Global</div>
   <button id="nav1" class="on" role="tab" aria-selected="true" aria-controls="p1" tabindex="0" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada.">Cartera</button>
   <button id="nav2" role="tab" aria-selected="false" aria-controls="p2" tabindex="-1" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas.">Comparativa</button>
