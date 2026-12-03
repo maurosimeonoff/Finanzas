@@ -2053,7 +2053,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p3 .mt td,#w #p3 .mt th{padding:3px 5px!important}
 #w #ct th:not(:first-child),#w #ct td:not(:first-child){text-align:right!important}
 #w #ct th:first-child,#w #ct td:first-child{text-align:left!important}
-#w .opt-head{margin:8px 0 0!important}
+#w .opt-head{margin:16px 0 0!important}
 #w #opt{min-height:0;flex:1 1 auto}
 #w .cmp>div:last-child{position:relative;min-height:0}
 #w #p2 .cmp{height:auto;min-height:0;flex:1 1 auto}
