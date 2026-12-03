@@ -1881,6 +1881,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #ct th:not(:first-child),#w #ct td:not(:first-child){text-align:center}
 #w #ct th{background:#20172A}
 #w #ct tr.metric-first td{border-top:1px solid #594365}
+#w #ct tr.metric-highlight td{font-weight:700}
 #w #cd{color:#C9C0D3}
 #w #cf .rebalance-note,#w #optNote{color:#A69DB4}
 #w #p2{display:flex;flex-direction:column;overflow:hidden}
@@ -2728,7 +2729,7 @@ function renderEstadisticos(result,st){
   ];
   metricas.forEach(([label,key,d,u])=>{
     const valores=columnas.map(k=>st&&st.res[k]?st.res[k][key]:NaN);
-    html+='<tr><td>'+label+'</td>'+columnas.map((k,j)=>'<td>'+fm(valores[j],d,u)+'</td>').join('');
+    html+='<tr'+(key==='rr'?' class="metric-highlight"':'')+'><td>'+label+'</td>'+columnas.map((k,j)=>'<td>'+fm(valores[j],d,u)+'</td>').join('');
     const a=metricasDeltaA?metricasDeltaA[key]:NaN,b=metricasDeltaB?metricasDeltaB[key]:NaN;
     const delta=Number.isFinite(a)&&Number.isFinite(b)?a-b:NaN;
     const estilo=diferencial&&Number.isFinite(delta)?' style="color:'+colorDelta(key,delta,d,a,b)+'"':'';
@@ -2810,7 +2811,7 @@ function drawMarkowitz(a,b){
   if(cartera)trazas.push(cartera);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:.985,y:.985,xanchor:'right',yanchor:'top',bgcolor:'rgba(21,17,30,.76)',bordercolor:'#594365',borderwidth:1,font:{size:9,color:'#E8E0EF'}},
-    margin:{l:42,r:8,t:6,b:30},
+    margin:{l:42,r:8,t:6,b:46},
     xaxis:{title:{text:'Volatilidad negativa anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}},
     yaxis:{title:{text:'Rendimiento anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}}
   }),{displayModeBar:false,responsive:true,locale:'en'});
