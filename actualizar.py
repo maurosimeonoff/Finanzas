@@ -2017,10 +2017,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .cmp-meta{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:9px;flex-wrap:wrap;white-space:normal;overflow:visible;min-width:0}
 #w .cmp-panel-head{min-height:20px;margin:1px 0 5px;justify-content:flex-start;gap:8px;flex-wrap:nowrap}
 #w .cmp-panel-head h2,#w .opt-head h2{flex:0 0 auto;margin:0!important}
+#w #p2 .opt-head{justify-content:flex-start;gap:8px;flex-wrap:nowrap}
 #w .cmp-panel-meta{display:flex;flex:1 1 auto;align-items:baseline;justify-content:flex-start;gap:6px;min-width:0;color:#AAA1B7;font-size:10.5px;line-height:1.25;text-align:left}
 #w #cs{display:block;overflow:visible;white-space:normal;text-overflow:clip}
 #w #cf{max-width:none;overflow:visible;white-space:normal;font-size:10.5px;line-height:1.25;color:#AAA1B7;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:3px 7px}
-#w #cf .rebalance-note{display:block;flex:0 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;font-size:10.5px;line-height:1.25;color:inherit;text-align:left;margin:0}
+#w #cf .rebalance-note{display:block;flex:0 1 auto;min-width:0;min-height:0;overflow:visible;text-overflow:clip;white-space:normal;font-size:10.5px;line-height:1.25;color:inherit;text-align:left;margin:0}
 #w #cf .w{flex:1 1 100%;font-size:10.5px;line-height:1.25;white-space:normal;overflow:visible;text-align:left;margin:0}
 #w .kp .source-link{color:#D5A9FF;text-decoration:none;font-weight:700}
 #w .kp .source-link:hover{text-decoration:underline;text-underline-offset:2px}
