@@ -1415,7 +1415,7 @@ def migrar_px_a_retorno_neto(px):
         return False
     actual = px.get("retencion_dividendos")
     try:
-        if actual is not None and math.isclose(float(actual), RETENCION_DIVIDENDOS, abs_tol=1e-12):
+        if actual is not None and abs(float(actual) - RETENCION_DIVIDENDOS) <= 1e-12:
             return False
     except (TypeError, ValueError):
         pass
