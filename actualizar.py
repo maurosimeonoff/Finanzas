@@ -1309,6 +1309,38 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 @media(max-width:460px){#w .method-grid{grid-template-columns:1fr}#w .mt{min-height:0}#w #p4 .sb{columns:1}#w .date-controls{flex-wrap:wrap;gap:8px}#w .date-controls .date-text{width:92px;min-width:92px;flex-basis:92px}}
 @media(prefers-reduced-motion:reduce){#w .gr>div,#w .nav button,#w button{transition:none!important}}
 
+
+/* Metodología: sección independiente, anclada al pie de la navegación. */
+#w .nav-bottom{
+  display:block!important;
+  flex:0 0 auto;
+  width:100%;
+  margin: auto 0 0!important;
+  padding:12px 0 0!important;
+  border-top:1px solid rgba(166,157,180,.24)!important;
+}
+#w .nav-bottom button{
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+}
+@media(max-width:760px){
+  #w .nav-bottom{
+    display:block!important;
+    flex:0 0 100%;
+    width:100%;
+    margin:5px 0 0!important;
+    padding:7px 0 0!important;
+    border-top:1px solid rgba(166,157,180,.24)!important;
+  }
+  #w .nav-bottom button{
+    flex:0 0 100%;
+    width:100%;
+    justify-content:flex-start;
+    text-align:left;
+  }
+}
+
 </style></head><body>"""
             + frag + '</body></html>')
 
