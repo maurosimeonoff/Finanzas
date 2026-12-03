@@ -2219,7 +2219,7 @@ function calc(){
   return {pb,all,sel,tot,rest,nres:all.length-sel.length};
 }
 const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:false,showAxisDragHandles:false,locale:'en'},L0={separators:'.,',margin:{l:8,r:8,t:8,b:8},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',showlegend:false,dragmode:false,font:{family:'Inter, sans-serif',size:14,color:'#F1ECF6'},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13}}};
-const pie=(lb,vl,cl,t,rot,dom,info)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:true,
+const pie=(lb,vl,cl,t,rot,dom,info)=>({type:'pie',hole:.58,rotation:rot||0,pull:0,domain:dom||{x:[0,1],y:[0,1]},labels:lb,values:vl,customdata:info||lb,marker:{colors:cl,line:{color:BG,width:2}},sort:false,direction:'clockwise',automargin:false,
   texttemplate:'%{label}<br>%{value:.'+t+'f}%',textposition:'outside',hovertemplate:'<b>%{customdata}</b><extra></extra>'});
 function render(){
   const c=calc(),ov=c.all.filter(r=>r.k>1).length,n=[w.S,w.Q,w.B].filter(x=>x>0).length;
@@ -2229,8 +2229,8 @@ function render(){
   $('s2').textContent=c.sel.length+' primeros activos';
   $('s3').textContent=c.nres?c.sel.length+' primeros y '+c.nres+' en resto':'todos los activos';
   const ks=['S','Q','B'].filter(k=>w[k]>0);
-  const asignacionInfo={S:'SPDR S&P 500 ETF Trust · Administrado por State Street Global Advisors · Exposición al índice S&P 500',Q:'Invesco QQQ Trust · Administrado por Invesco · Exposición al Nasdaq-100',B:'Berkshire Hathaway Inc. · Holding con negocios operativos y cartera de inversiones'};
-   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,{x:[.04,.96],y:[.04,.96]},ks.map(k=>asignacionInfo[k]))],Object.assign({},L0,{transition:{duration:0}}),cfg);conectarHover('g1','pie');
+  const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
+   Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,{x:[.04,.96],y:[.04,.96]},ks.map(k=>asignacionInfo[k]))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
   const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
   for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
     hovertemplate:'<b>%{customdata}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{x:.1f}%<extra></extra>'});
