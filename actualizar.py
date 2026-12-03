@@ -1280,7 +1280,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<meta property="og:url" content="https://maurosimeonoff.github.io/Finanzas/">'
             '<meta name="theme-color" content="#000000">'
             '<meta name="application-name" content="Inversión Racional">'
-            '<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261202">'
+            '<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261203">'
             '<link rel="preconnect" href="https://fonts.googleapis.com">'
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">'
@@ -2036,13 +2036,15 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
-#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#000000;pointer-events:none;opacity:1;animation:fin-splash-out .22s ease .48s forwards}
-#w .fin-splash-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:17px;animation:fin-splash-in .48s cubic-bezier(.2,.75,.25,1) both}
-#w .fin-splash-content::before{content:"";position:absolute;z-index:-1;width:210px;height:210px;top:-15px;border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.18),rgba(255,80,160,.07) 48%,transparent 72%);filter:blur(10px)}
-#w .fin-splash img{display:block;width:clamp(76px,10vw,112px);height:auto;border-radius:23%;box-shadow:0 0 34px rgba(161,0,255,.16)}
+#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 44%,rgba(161,0,255,.11),transparent 44%),#08070D;pointer-events:none;opacity:1;animation:fin-splash-out .22s ease .48s forwards}
+#w .fin-splash-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:19px;animation:fin-splash-in .48s cubic-bezier(.2,.75,.25,1) both}
+#w .fin-splash-content::before{content:"";position:absolute;z-index:-1;width:clamp(340px,54vw,560px);height:clamp(340px,54vw,560px);top:-32px;border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.23),rgba(255,80,160,.12) 48%,transparent 72%);filter:blur(17px);animation:fin-splash-glow 2.4s ease-in-out infinite alternate}
+#w .fin-splash img{display:block;width:clamp(245px,34vw,380px);max-width:76vw;max-height:48vh;height:auto;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 15px rgba(161,0,255,.28)) drop-shadow(0 0 42px rgba(255,80,160,.2))}
 #w .fin-splash span{color:#FFFFFF;font:600 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.24em;text-align:center}
 @keyframes fin-splash-in{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fin-splash-out{to{opacity:0;visibility:hidden}}
+@keyframes fin-splash-glow{from{opacity:.58;transform:scale(.93)}to{opacity:1;transform:scale(1.07)}}
+@media(max-width:760px){#w .fin-splash img{width:clamp(220px,66vw,315px);max-height:46vh}#w .fin-splash-content::before{width:clamp(270px,82vw,390px);height:clamp(270px,82vw,390px)}}
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
   #w #p3 .mt{padding:9px 11px;font-size:13px;line-height:1.3}
@@ -2090,7 +2092,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 @media(max-width:760px){#w .nav button.brand{flex:0 0 100%;width:100%;padding:2px 5px 5px;font-size:19px}}
 </style>
 <div id="w">
-<div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261202" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
+<div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de la cartera">
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio">Inversión racional</button>
