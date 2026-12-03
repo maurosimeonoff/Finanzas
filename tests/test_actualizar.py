@@ -1351,6 +1351,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Referencia metodológica", html)
         self.assertIn("5 · Comparativa cuantitativa", html)
         self.assertIn("no es asesoramiento financiero", html)
+        # La bienvenida debe estar dentro de #w para activar su overlay y animación.
+        self.assertLess(html.index('<div id="w">'), html.index('<div class="fin-splash"'))
+        self.assertIn("#w .fin-splash{position:fixed", html)
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
         payload = app.leer_cache()

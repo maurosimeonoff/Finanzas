@@ -2042,8 +2042,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w .fin-splash-content::before{filter:none}
 }
 </style>
-<div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261202" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <div id="w">
+<div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261202" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de la cartera">
  <div class="brand">Finanzas</div>
