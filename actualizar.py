@@ -1881,6 +1881,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #ct th:not(:first-child),#w #ct td:not(:first-child){text-align:center}
 #w #ct th{background:#20172A}
 #w #ct tr.metric-first td{border-top:1px solid #594365}
+#w #ct tr.metric-highlight td{font-weight:700}
 #w #cd{color:#C9C0D3}
 #w #cf .rebalance-note,#w #optNote{color:#A69DB4}
 #w #p2{display:flex;flex-direction:column;overflow:hidden}
@@ -2521,7 +2522,7 @@ const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0].slice(-2);};
 function formatoTramoComparativa(desde,hasta){
   const dias=(TS[hasta]-TS[desde])/864e5;
-  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años ('+(hasta-desde)+' ruedas)';
+  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años';
 }
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
@@ -2728,7 +2729,7 @@ function renderEstadisticos(result,st){
   ];
   metricas.forEach(([label,key,d,u])=>{
     const valores=columnas.map(k=>st&&st.res[k]?st.res[k][key]:NaN);
-    html+='<tr><td>'+label+'</td>'+columnas.map((k,j)=>'<td>'+fm(valores[j],d,u)+'</td>').join('');
+    html+='<tr'+(key==='rr'?' class="metric-highlight"':'')+'><td>'+label+'</td>'+columnas.map((k,j)=>'<td>'+fm(valores[j],d,u)+'</td>').join('');
     const a=metricasDeltaA?metricasDeltaA[key]:NaN,b=metricasDeltaB?metricasDeltaB[key]:NaN;
     const delta=Number.isFinite(a)&&Number.isFinite(b)?a-b:NaN;
     const estilo=diferencial&&Number.isFinite(delta)?' style="color:'+colorDelta(key,delta,d,a,b)+'"':'';
@@ -2773,7 +2774,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Frecuencia de rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
+  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
@@ -2810,7 +2811,7 @@ function drawMarkowitz(a,b){
   if(cartera)trazas.push(cartera);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:.985,y:.985,xanchor:'right',yanchor:'top',bgcolor:'rgba(21,17,30,.76)',bordercolor:'#594365',borderwidth:1,font:{size:9,color:'#E8E0EF'}},
-    margin:{l:42,r:8,t:6,b:30},
+    margin:{l:42,r:8,t:6,b:46},
     xaxis:{title:{text:'Volatilidad negativa anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}},
     yaxis:{title:{text:'Rendimiento anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}}
   }),{displayModeBar:false,responsive:true,locale:'en'});
@@ -2995,7 +2996,7 @@ function drawC(){
   $('cs').textContent=st.n<1
     ?'Un solo cierre común: '+fd(a2)+'; métricas de retorno no aplicables.'
     :(esPrueba?'Prueba '+(100-Number(C.trainPct))+'%: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
-      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años ('+st.n+' ruedas)';
+      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años';
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
