@@ -1247,7 +1247,7 @@ def contar_negocios(subs):
     return len({re.sub(r"\s+", " ", str(nombre)).strip().casefold()
                 for nombre, _ in subs if str(nombre).strip()})
 
-GITHUB_OWNER, GITHUB_REPO = "maurosimeonoff", "Finanzas"
+GITHUB_OWNER, GITHUB_REPO = "maurosimeonoff", "InversionRacional"
 URL_WEB = f"https://{GITHUB_OWNER}.github.io/{GITHUB_REPO}/"
 
 def ult_cierre():
@@ -1277,7 +1277,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
             '<meta property="og:type" content="website">'
             '<meta property="og:title" content="Inversión Racional · Finanzas">'
             '<meta property="og:description" content="Análisis de exposición, rendimiento y riesgo de SPY, QQQ y Berkshire Hathaway.">'
-            '<meta property="og:url" content="https://maurosimeonoff.github.io/Finanzas/">'
+            '<meta property="og:url" content="https://maurosimeonoff.github.io/InversionRacional/">'
             '<meta name="theme-color" content="#000000">'
             '<meta name="application-name" content="Inversión Racional">'
             '<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261203">'
@@ -1356,7 +1356,7 @@ NOMBRES_ETF = {"SPY": "State Street SPDR S&P 500 ETF Trust", "QQQ": "Invesco QQQ
 def pagina_404():
     # GitHub Pages sirve este archivo al abrir o refrescar una ruta interna.
     return """<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abriendo sección…</title></head><body><script>
-(function(){var destino='/Finanzas/?__ruta='+encodeURIComponent(location.pathname+location.search+location.hash);location.replace(destino);})();
+(function(){var destino='/InversionRacional/?__ruta='+encodeURIComponent(location.pathname+location.search+location.hash);location.replace(destino);})();
 </script></body></html>"""
 
 
@@ -3022,10 +3022,10 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/Finanzas/',RUTAS={1:'cartera',2:'comparativa',3:'metodologia',4:'privados',5:'resultados'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',3:'metodologia',4:'privados',5:'resultados'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
-function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/Finanzas')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
+function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
