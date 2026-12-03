@@ -1263,7 +1263,9 @@ def ult_cierre():
 def ant(dato, umbral=None):
     if not dato: return ""
     n = (AHORA.date() - datetime.strptime(dato, "%Y-%m-%d").date()).days
-    return f' <span class="w">· {n} d: verificar</span>' if umbral and n > umbral else f" · {n} d"
+    clase = "w data-age" if umbral else "data-age"
+    aviso = ": verificar" if umbral and n > umbral else ""
+    return f' <span class="{clase}" data-date="{dato}" data-threshold="{umbral or ""}">· {n} d{aviso}</span>'
 
 def enteros(v):  # reparte 100 en enteros (método del mayor resto)
     v = np.array(v, float); v = v / v.sum() * 100; f = np.floor(v)
@@ -3194,6 +3196,19 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
 });});
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
+function actualizarAntiguedad(){
+  const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
+  const hoy=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));
+  document.querySelectorAll('[data-age][data-date]').forEach(el=>{
+    const [y,m,d]=el.dataset.date.split('-').map(Number);
+    const dias=Math.max(0,Math.floor((hoy-Date.UTC(y,m-1,d))/864e5));
+    const umbral=Number(el.dataset.threshold||0);
+    el.textContent='· '+dias+' d'+(umbral&&dias>umbral?': verificar':'');
+    el.classList.toggle('w',!!umbral&&dias>umbral);
+  });
+}
+actualizarAntiguedad();
 sync();marcarPreset(presetActivo,false);show(rutaNumero(),false);
 })();
 </script>
