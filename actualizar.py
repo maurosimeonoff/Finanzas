@@ -1481,7 +1481,7 @@ HTML_T = r'''
 .delta-col{font-weight:750!important;border-left:1px solid rgba(229,185,64,.35);background:rgba(229,185,64,.035)}
 #trainPct{min-width:62px}
 .chip input{accent-color:var(--ac)}
-.cmp{display:grid;grid-template-columns:minmax(500px,1.08fr) minmax(0,1fr);gap:10px;margin-top:8px;height:calc(100vh - 245px);min-height:0}
+.cmp{display:grid;grid-template-columns:minmax(500px,1.08fr) minmax(0,1fr);gap:10px;margin-top:8px;height:calc(100vh - 205px);min-height:0}
 .cmp>div{min-width:0;min-height:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:7px 8px;overflow:hidden}
 .cmp>div:first-child{display:flex;flex-direction:column;overflow:hidden}
 .cmp>div:first-child>h2{flex:0 0 auto;margin:2px 0 5px!important}
@@ -1577,11 +1577,11 @@ HTML_T = r'''
 
 #optNote{font-size:11.5px;line-height:1.3;color:#666666}
 #p2{display:flex;flex-direction:column;overflow:hidden}
-#p2>h1,#p2>.sub,#p2>.ctl,#p2>.nt{flex:0 0 auto}
+#p2>h1,#p2>.sub,#p2>.ctl{flex:0 0 auto}
 #p2>.sub{margin-bottom:6px}
 #p2>.ctl{padding:6px 8px;gap:7px}
 #p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
-#p2>.nt{margin-top:5px;padding:5px 7px;max-height:none;overflow:visible;font-size:11.2px;line-height:1.3;flex:0 0 auto}
+
 .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
 .range-controls{display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;padding:0 0 7px;scrollbar-width:none}
 .range-controls::-webkit-scrollbar{display:none}
@@ -1882,11 +1882,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #cd{color:#C9C0D3}
 #w #cf .rebalance-note,#w #optNote{color:#A69DB4}
 #w #p2{display:flex;flex-direction:column;overflow:hidden}
-#w #p2>h1,#w #p2>.sub,#w #p2>.ctl,#w #p2>.nt{flex:0 0 auto}
+#w #p2>h1,#w #p2>.sub,#w #p2>.ctl{flex:0 0 auto}
 #w #p2>.sub{margin-bottom:5px}
 #w #p2>.ctl{padding:5px 7px;gap:6px}
 #w #p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
-#w #p2>.nt{margin-top:4px;padding:4px 6px;max-height:36px;overflow:hidden;font-size:10px;line-height:1.25}
+
 #w .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
 #w .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;padding:0 0 5px;min-width:0}
 #w .date-controls{display:flex;align-items:center;gap:9px;white-space:nowrap;flex:0 0 auto}
@@ -2011,7 +2011,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .pages{max-width:2400px;margin:0 auto}
 #w .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;min-width:0;min-height:37px;margin:0 0 5px}
 #w .section-head h1{flex:0 0 auto;margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(24px,2vw,31px);line-height:1.12;letter-spacing:-.55px;white-space:nowrap}
-#w .section-head>.sub{flex:0 1 auto;min-width:0;max-width:68%;margin:0 0 3px auto;color:#AAA1B7;font-size:12.5px;line-height:1.3;text-align:right}
+#w .section-head>.sub{flex:0 1 72%;min-width:0;max-width:72%;margin:0 0 3px auto;color:#AAA1B7;font-size:11.5px;line-height:1.25;text-align:right}\n#w .cmp-meta{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;flex-wrap:wrap}\n#w #cs,#w #cf{min-width:0}\n#w #cf{display:inline-flex;align-items:baseline;gap:6px;font-size:10.5px;line-height:1.2;color:#77717F}\n#w #cf .rebalance-note{font-size:10.5px;line-height:1.2;color:inherit;margin:0}\n#w #cf .w{font-size:10.5px;line-height:1.2}
 #w .section-head .header-alloc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:700}
 #w .section-head .header-plus,#w .section-head .header-sep{color:#776A83}
 #w .section-head .header-meta{color:#AAA1B7;font-size:11.5px;font-weight:500;white-space:nowrap}
@@ -2149,7 +2149,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <h2 id="tableTitle">Detalle</h2><div class="sc"><table class="tf" id="tf"></table></div>
 </section>
 <section id="p2" class="view" role="tabpanel" aria-labelledby="nav2" tabindex="-1" style="display:none">
-<div class="section-head"><h1>Comparativa</h1><div class="sub" id="cs"></div></div>
+<div class="section-head"><h1>Comparativa</h1><div class="sub cmp-meta"><span id="cs"></span><span id="cf" class="cmp-meta-extra"><span class="rebalance-note" id="optNote"></span></span></div></div>
 <div class="ctl" id="cc">
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
@@ -2159,7 +2159,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
 </div>
 <div class="cmp" id="cmp"><div><h2>Estadísticos</h2><table id="ct"></table><div class="opt-head"><h2>HISTÓRICO</h2></div><div id="opt"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha desde, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" aria-label="Fecha hasta, formato día/mes/año"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div id="cch"></div></div></div>
-<div class="nt" id="cf"><div class="rebalance-note" id="optNote"></div></div>
+
 </section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
