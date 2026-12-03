@@ -1575,11 +1575,53 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Beta vs.", source)
         self.assertNotIn("metric-target", source)
         self.assertNotIn("max-height:38px;overflow:hidden", source)
-        self.assertIn('<span id="cf" class="cmp-meta-extra">', source)
+        self.assertIn('<div id="cf" class="cmp-panel-meta"></div>', source)
+        self.assertNotIn("cmp-meta-extra", source)
         self.assertNotIn('<div class="nt" id="cf">', source)
         self.assertIn("#w .cmp-meta{display:flex", source)
         self.assertNotIn('id="cd"', source)
         self.assertNotIn("Verde: mejor, amarillo: medio", source)
+
+    def test_comparativa_muestra_metadatos_junto_a_cada_titulo_y_expande_graficos(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('<div class="section-head"><h1>Comparativa</h1></div>', source)
+        self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS</h2><span id="cs" class="cmp-panel-meta"></span></div>', source)
+        self.assertIn('<div class="opt-head cmp-meta"><h2>HISTÓRICO</h2><div id="cf" class="cmp-panel-meta"></div></div>', source)
+        self.assertIn("#w .cmp-meta{display:flex;flex-direction:row", source)
+        self.assertIn("flex-wrap:wrap;white-space:normal;overflow:visible", source)
+        self.assertIn("#w #p2 .cmp-panel-meta{font-size:10.5px;line-height:1.3}", source)
+        self.assertIn("#w .opt-head{margin:5px 0 4px!important}", source)
+        self.assertIn("margin:{l:62,r:14,t:24,b:52}", source)
+        self.assertIn("margin:{l:44,r:12,t:24,b:34}", source)
+        inicio = source.index("function drawC(){")
+        fin = source.index("function animarCartera", inicio)
+        draw = source[inicio:fin]
+        self.assertIn("Prueba '+(100-Number(C.trainPct))+'%: '", draw)
+        self.assertIn("(st.dias/365.25).toFixed(1)+' años ('+st.n+' ruedas)'", draw)
+        inicio = source.index("function drawMarkowitz(a,b){")
+        fin = source.index("  const punto=(nombre,pesos,color,symbol,position)=>{", inicio)
+        historic = source[inicio:fin]
+        self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", historic)
+        self.assertIn("Frecuencia de rebalanceo: '+result.best.plan.label.toLowerCase()", historic)
+        self.assertIn("sin tramo de entrenamiento ni frecuencia de rebalanceo", historic)
+        self.assertIn("Óptimo no recalculado al aplicar Portafolio", historic)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to test comparison date ranges")
+    def test_formato_tramo_comparativa_muestra_fechas_anios_y_ruedas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function formatoTramoComparativa(desde,hasta){")
+        fin = source.index("function fm(", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const inicio=Date.UTC(1999,2,10),fin=Date.UTC(2018,7,3);"
+            "const TS=Array.from({length:2094},(_,i)=>inicio+(fin-inicio)*i/2093);"
+            "const PX={f:TS.map(x=>new Date(x).toISOString().slice(0,10))};"
+            "const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0].slice(-2);};"
+            + funcion
+            + ";console.log(formatoTramoComparativa(0,2093));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        self.assertEqual(resultado.stdout.strip(), "10/03/99 a 03/08/18 · 19.4 años (2093 ruedas)")
 
     def test_distancia_hasta_maximo_mide_la_suba_necesaria_para_recuperar_el_pico(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1810,7 +1852,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&", draw)
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
-        self.assertIn("Rango con corte de entrenamiento y prueba para estadísticos", draw)
+        self.assertIn("const esPrueba=!!(mostrarCorte&&resultado&&!resultado.short", draw)
+        self.assertIn("'Prueba '+(100-Number(C.trainPct))+'%: '", draw)
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
         self.assertNotIn("arrowhead:", draw)
         self.assertNotIn("Datos de entrenamiento", draw)
@@ -1964,7 +2007,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("for(let i=inicioSerie;i<=cb;i++)", draw)
         self.assertIn("const mostrarCorte=Number(C.trainPct)>0&&Number.isInteger(splitIdx)&&", draw)
         self.assertIn("const validationFirst=window&&TS[window.last]-TS[window.first]>=365.25*864e5?window.trainLast:s;", source)
-        self.assertIn("const tipoRango=mostrarCorte?", draw)
+        self.assertIn("const esPrueba=!!(mostrarCorte&&resultado&&!resultado.short", draw)
         self.assertIn("const valor=100*actual/b0;y[i]=valor;", draw)
         self.assertIn("const baseNivel=100;", draw)
         self.assertIn("Math.log10(Math.max(Number.MIN_VALUE,lo/1.04))", draw)
@@ -1972,7 +2015,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("range:rg,ticksuffix:''", draw)
         self.assertIn("x0:PX.f[splitIdx],x1:PX.f[splitIdx]", draw)
         self.assertIn("...(mostrarCorte?[{type:'line'", draw)
-        self.assertIn("Rango con corte de entrenamiento y prueba para estadísticos", draw)
+        self.assertIn("const esPrueba=!!(mostrarCorte&&resultado&&!resultado.short", draw)
+        self.assertIn("'Prueba '+(100-Number(C.trainPct))+'%: '", draw)
         self.assertIn("y0:baseNivel,y1:baseNivel", draw)
         self.assertIn("annotations:annotations", draw)
         self.assertIn("if(i>=ca&&i<=cb)", draw)
@@ -1980,7 +2024,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("const yEtiqueta", draw)
         self.assertNotIn("Datos de entrenamiento", draw)
         self.assertNotIn("Datos de prueba", draw)
-        self.assertIn("margin:{l:62,r:18,t:34,b:86}", draw)
+        self.assertIn("margin:{l:62,r:14,t:24,b:52}", draw)
         self.assertIn("if(!Number.isFinite(lo)||!Number.isFinite(hi))", draw)
         self.assertNotIn("Datos de entrenamiento", draw)
         self.assertNotIn("Datos de prueba", draw)
@@ -1992,9 +2036,10 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nota_y_corte_muestran_porcentaje_de_entrenamiento_configurable(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("entrenamiento '+trainPct+'%", source)
-        self.assertIn("prueba '+testPct+'%", source)
-        self.assertIn("frecuencia de rebalanceo: '+result.best.plan.label", source)
+        self.assertIn("Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'')", source)
+        self.assertIn("Frecuencia de rebalanceo: '+result.best.plan.label.toLowerCase()", source)
+        self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", source)
+        self.assertIn("sin tramo de entrenamiento ni frecuencia de rebalanceo", source)
         self.assertNotIn("no es una regla universal", source)
         self.assertIn("trainPct:70", source)
         self.assertIn('id="trainPct"', source)
