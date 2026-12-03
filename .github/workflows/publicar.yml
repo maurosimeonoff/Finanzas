@@ -10,6 +10,7 @@ on:
       - README.md
       - docs/index.html
       - docs/404.html
+      - docs/sounds/**
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
   pull_request:
@@ -39,6 +40,13 @@ jobs:
           python-version: "3.11"
       - name: Dependencias de generación y pruebas
         run: pip install -q pandas numpy requests openpyxl lxml pypdf
+      - name: Descargar sonido vintage CC0
+        run: |
+          mkdir -p docs/sounds
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://slapalert.com/assets/sounds/register.823bc1a7.mp3" \
+            -o docs/sounds/cash-register.mp3
+          test "$(wc -c < docs/sounds/cash-register.mp3)" -ge 8000
       - name: Pruebas
         run: python -m unittest discover -s tests -v
       - name: Regenerar interfaz con el último conjunto de datos validado
@@ -48,7 +56,7 @@ jobs:
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/index.html docs/404.html data/ultima_publicacion.json
+          git add docs/index.html docs/404.html docs/sounds/cash-register.mp3 data/ultima_publicacion.json
           git commit -m "Publicar cambios de interfaz" || echo "Sin cambios"
           git pull --rebase origin main
           git push
