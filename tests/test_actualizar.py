@@ -2113,6 +2113,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
+        self.assertIn("const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();", source)
+        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[])", source)
         self.assertIn("const diferencial=!!(C.dA&&C.dB)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
@@ -2176,14 +2178,6 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("audioToggle", source)
         self.assertNotIn("ir_sonido_inicio_v1", source)
         self.assertNotIn("reproducirClink", source)
-        self.assertIn("function reproducirCajaRegistradora()", source)
-        self.assertIn("window.AudioContext||window.webkitAudioContext", source)
-        self.assertIn("const campana=", source)
-        self.assertIn("crearRuido(.39,.075,420,.052,'lowpass')", source)
-        self.assertIn("parciales metálicos inarmónicos", source)
-        self.assertIn("window.addEventListener('pointerdown',activarAudioInicio", source)
-        self.assertIn("window.addEventListener('keydown',activarAudioInicio", source)
-        self.assertIn("setTimeout(reproducirCajaRegistradora,180)", source)
         self.assertNotIn("PORTFOLIO LAB", source)
         self.assertIn('nav-heading">Global', source)
         self.assertIn('nav-heading">Berkshire<br>Hathaway', source)
@@ -2338,6 +2332,33 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertIn("#w .date-controls .date-text{width:78px;min-width:78px", source)
         self.assertIn("size:compacto?10:12", source)
 
+
+class UniversoComparativaTests(unittest.TestCase):
+    def test_otro_solo_incluye_el_universo_etf_ordenado(self):
+        esperado = [
+            "BIL", "BND", "BTC-USD", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC",
+            "GLD", "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP",
+            "TLT", "VNQ", "VWO",
+        ]
+        self.assertEqual(app.ETFS_EXTRA, esperado)
+        self.assertEqual(app.ETFS_EXTRA, sorted(app.ETFS_EXTRA))
+        self.assertNotIn("AAPL", app.ETFS_EXTRA)
+        self.assertIn("no ETF", app.NOMBRES_ETF["BTC-USD"])
+        self.assertIn("Bitcoin Trust ETF", app.NOMBRES_ETF["GBTC"])
+
+    def test_otro_no_puede_agregar_series_individuales_ni_multiples(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("const OTHER_ETFS=__OTROS_ETF__;", source)
+        self.assertIn(
+            "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
+            source,
+        )
+        self.assertIn("const extras=[C.x].filter(k=>k&&!base.includes(k));", source)
+        self.assertIn("const extras=[C.x].filter(k=>k&&!columnasStats.includes(k));", source)
+        self.assertNotIn("[C.x,C.dA,C.dB]", source)
+        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[])", source)
+        self.assertNotIn("function reproducirCajaRegistradora()", source)
+        self.assertNotIn("AudioContext", source)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1348,11 +1348,39 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 
 
 BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
-ETFS_EXTRA = ["IWM", "EFA", "EEM", "TLT", "GLD", "VNQ"]
-NOMBRES_ETF = {"SPY": "State Street SPDR S&P 500 ETF Trust", "QQQ": "Invesco QQQ Trust, Series 1", "BRK-A": "Berkshire Hathaway Inc. (Clase A)",
-               "BRK-B": "Berkshire Hathaway Inc. (Clase B)",
-               "IWM": "iShares Russell 2000 ETF", "EFA": "iShares MSCI EAFE ETF", "EEM": "iShares MSCI Emerging Markets ETF",
-               "TLT": "iShares 20+ Year Treasury Bond ETF", "GLD": "SPDR Gold Shares", "VNQ": "Vanguard Real Estate ETF"}
+# Universo permitido en «Otro». BTC-USD es una referencia spot, no un ETF.
+ETFS_EXTRA = [
+    "BIL", "BND", "BTC-USD", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC",
+    "GLD", "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP",
+    "TLT", "VNQ", "VWO",
+]
+NOMBRES_ETF = {
+    "SPY": "State Street SPDR S&P 500 ETF Trust",
+    "QQQ": "Invesco QQQ Trust, Series 1",
+    "BRK-A": "Berkshire Hathaway Inc. (Clase A)",
+    "BRK-B": "Berkshire Hathaway Inc. (Clase B)",
+    "BIL": "SPDR Bloomberg 1-3 Month T-Bill ETF",
+    "BND": "Vanguard Total Bond Market ETF",
+    "BTC-USD": "Bitcoin · precio spot (referencia, no ETF)",
+    "CWB": "SPDR Bloomberg Convertible Securities ETF",
+    "DBC": "Invesco DB Commodity Index Tracking Fund",
+    "EEM": "iShares MSCI Emerging Markets ETF",
+    "EFA": "iShares MSCI EAFE ETF",
+    "EMB": "iShares J.P. Morgan USD Emerging Markets Bond ETF",
+    "GBTC": "Grayscale Bitcoin Trust ETF",
+    "GLD": "SPDR Gold Shares",
+    "HYG": "iShares iBoxx $ High Yield Corporate Bond ETF",
+    "IWD": "iShares Russell 1000 Value ETF",
+    "IWF": "iShares Russell 1000 Growth ETF",
+    "IWM": "iShares Russell 2000 ETF",
+    "LQD": "iShares iBoxx $ Investment Grade Corporate Bond ETF",
+    "MDY": "SPDR S&P MidCap 400 ETF Trust",
+    "PFF": "iShares Preferred and Income Securities ETF",
+    "TIP": "iShares TIPS Bond ETF",
+    "TLT": "iShares 20+ Year Treasury Bond ETF",
+    "VNQ": "Vanguard Real Estate ETF",
+    "VWO": "Vanguard FTSE Emerging Markets ETF",
+}
 
 
 def pagina_404():
@@ -2413,6 +2441,7 @@ $('applyOpt').onclick=()=>{
   drawC();go();
 };
 // ---------------- comparativa cuantitativa ----------------
+const OTHER_ETFS=__OTROS_ETF__;
 const CP={OPT:token('--optimal'),CG:token('--portfolio'),SPY:CS.S,QQQ:CS.Q,'BRK-A':CS.B},LB={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'},OB=['CG','SPY','QQQ','BRK-A'];
 const DIRECCION_DELTA={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1,cor:-1,beta:-1};
 const DIRECCION_VALOR={tot:1,ann:1,dsd:-1,mdd:1,dist:-1,rr:1};
@@ -2775,7 +2804,7 @@ function renderEstadisticos(result,st){
   const metricasDeltaB=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaB,inicioDelta,st.end):null;
   const base=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
   const optimizadas=result&&!result.short?result.keys:OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
-  const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!base.includes(k)))];
+  const extras=[C.x].filter(k=>k&&!base.includes(k));
   const columnas=base.concat(extras);
   const activos=[...new Set(['SPY','QQQ','BRK-A',...optimizadas.filter(k=>!['SPY','QQQ','BRK-A'].includes(k)),...extras])];
   const peso=(tipo,activo)=>{
@@ -2902,21 +2931,32 @@ function initC(){
   C.trainPct=[0,10,20,30,40,50,60,70,80,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
   C.fee=.1815;delete C.rebalance;delete C.drift;
   C.period=C.period||'all';
-  if(C.x&&!PX.a[C.x])C.x='';
+  const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();
+  if(!ex.includes(C.x))C.x='';
   if(C.x&&C.chk[C.x]===undefined)C.chk[C.x]=1;
-  const ex=Object.keys(PX.a).filter(k=>!OB.includes(k)).sort(),deltaKeys=['OPT'].concat(OB,ex);
-  if(C.dA&&!deltaKeys.includes(C.dA))C.dA='CG';
-  if(C.dB&&!deltaKeys.includes(C.dB))C.dB='OPT';
-  const opts='<option value="">—</option>'+deltaKeys.map(k=>'<option value="'+k+'">'+nmK(k)+'</option>').join('');
   const renderSelector=()=>{
     const variables=['CG','OPT','SPY','QQQ','BRK-A'];if(C.x&&!variables.includes(C.x))variables.push(C.x);
     $('chips').innerHTML=variables.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
     document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   };
+  const actualizarDeltas=()=>{
+    const deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[]);
+    if(C.dA&&!deltaKeys.includes(C.dA))C.dA='CG';
+    if(C.dB&&!deltaKeys.includes(C.dB))C.dB='OPT';
+    const opts='<option value="">—</option>'+deltaKeys.map(k=>'<option value="'+k+'">'+(LB[k]||(k===C.x?'Otro · '+k:nmK(k)))+'</option>').join('');
+    $('da').innerHTML=opts;$('db').innerHTML=opts;
+    $('da').value=C.dA;$('db').value=C.dB;
+  };
   renderSelector();
-  $('cx').innerHTML='<option value="">ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,26):'')+'</option>').join('');
-  $('da').innerHTML=opts;$('db').innerHTML=opts;$('trainPct').value=String(C.trainPct);
-  $('cx').onchange=e=>{C.x=e.target.value;if(C.x)C.chk[C.x]=1;renderSelector();drawC();};
+  $('cx').innerHTML='<option value="">ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,34):'')+'</option>').join('');
+  $('cx').value=C.x;
+  actualizarDeltas();$('trainPct').value=String(C.trainPct);
+  $('cx').onchange=e=>{
+    const anterior=C.x;C.x=e.target.value;
+    if(C.x)C.chk[C.x]=1;
+    if(C.dA===anterior)C.dA='CG';if(C.dB===anterior)C.dB='OPT';
+    actualizarDeltas();renderSelector();drawC();
+  };
   $('da').onchange=e=>{C.dA=e.target.value;drawC();};$('db').onchange=e=>{C.dB=e.target.value;drawC();};
   $('trainPct').onchange=e=>{C.trainPct=Number(e.target.value);delete cache.CG;delete cache.OPT;delete cache.markowitz;drawC();};
   $('lg').onchange=e=>{lgx=e.target.checked;drawC();};
@@ -3059,7 +3099,7 @@ function drawC(){
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const columnasStats=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
-  const extras=[...new Set([C.x,C.dA,C.dB].filter(k=>k&&!columnasStats.includes(k)))];
+  const extras=[C.x].filter(k=>k&&!columnasStats.includes(k));
   const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
@@ -3293,66 +3333,7 @@ function renderBrkFinanzas(){
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
   }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
-let sonidoInicioEmitido=false,contextoAudio=null;
-function reproducirCajaRegistradora(){
-  if(sonidoInicioEmitido)return;
-  const AudioWeb=window.AudioContext||window.webkitAudioContext;
-  if(!AudioWeb)return;
-  try{
-    contextoAudio=contextoAudio||new AudioWeb();
-    const ctx=contextoAudio;
-    const emitir=()=>{
-      if(sonidoInicioEmitido||ctx.state!=='running')return;
-      sonidoInicioEmitido=true;
-      const ahora=ctx.currentTime,mezcla=ctx.createGain();
-      mezcla.gain.setValueAtTime(.42,ahora);
-      mezcla.connect(ctx.destination);
-
-      // Teclas y mecanismo: dos golpes secos, sin barrido tonal ni sonido de pájaro.
-      const crearRuido=(desfase,duracion,frecuencia,amplitud,tipo='bandpass')=>{
-        const inicio=ahora+desfase;
-        const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duracion),ctx.sampleRate);
-        const datos=buffer.getChannelData(0);
-        for(let i=0;i<datos.length;i++)datos[i]=(Math.random()*2-1)*Math.pow(1-i/datos.length,2.4);
-        const fuente=ctx.createBufferSource(),filtro=ctx.createBiquadFilter(),volumen=ctx.createGain();
-        fuente.buffer=buffer;
-        filtro.type=tipo;filtro.frequency.setValueAtTime(frecuencia,inicio);filtro.Q.value=.85;
-        volumen.gain.setValueAtTime(.0001,inicio);
-        volumen.gain.exponentialRampToValueAtTime(amplitud,inicio+.002);
-        volumen.gain.exponentialRampToValueAtTime(.0001,inicio+duracion);
-        fuente.connect(filtro);filtro.connect(volumen);volumen.connect(mezcla);
-        fuente.start(inicio);fuente.stop(inicio+duracion+.005);
-      };
-      const crearResonancia=(desfase,frecuencia,amplitud,duracion)=>{
-        const inicio=ahora+desfase,osc=ctx.createOscillator(),volumen=ctx.createGain();
-        osc.type='sine';osc.frequency.setValueAtTime(frecuencia,inicio);
-        volumen.gain.setValueAtTime(.0001,inicio);
-        volumen.gain.exponentialRampToValueAtTime(amplitud,inicio+.002);
-        volumen.gain.exponentialRampToValueAtTime(.0001,inicio+duracion);
-        osc.connect(volumen);volumen.connect(mezcla);
-        osc.start(inicio);osc.stop(inicio+duracion+.01);
-      };
-
-      crearRuido(0,.035,1250,.075);
-      crearRuido(.034,.055,630,.045);
-
-      // Campanilla clásica: parciales metálicos inarmónicos con caída larga y brillante.
-      const campana=[{f:1450,a:.035,d:.52},{f:2185,a:.021,d:.43},{f:3670,a:.011,d:.34},{f:5120,a:.0055,d:.25},{f:6860,a:.0025,d:.18}];
-      campana.forEach((n,i)=>crearResonancia(.075+i*.0015,n.f,n.a,n.d));
-
-      // Apertura del cajón: golpe grave y breve resonancia de la corredera.
-      crearRuido(.39,.075,420,.052,'lowpass');
-      [{f:165,a:.016,d:.12},{f:245,a:.009,d:.09}].forEach(n=>crearResonancia(.39,n.f,n.a,n.d));
-      setTimeout(()=>{try{mezcla.disconnect();}catch(e){}},650);
-    };
-    if(ctx.state==='running')emitir();
-    else ctx.resume().then(emitir).catch(()=>{});
-  }catch(e){}
-}
-const activarAudioInicio=()=>{if(!sonidoInicioEmitido)reproducirCajaRegistradora();};
-window.addEventListener('pointerdown',activarAudioInicio,{once:true,passive:true});
-window.addEventListener('keydown',activarAudioInicio,{once:true});
-setTimeout(reproducirCajaRegistradora,180);
+// El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
@@ -3588,7 +3569,8 @@ def renderizar_payload(payload):
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
-            .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"]))
+            .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
+             .replace("__OTROS_ETF__", json.dumps(ETFS_EXTRA, ensure_ascii=False, separators=(",", ":"))))
 
 
 def metodologia_fechas(fragmento):
@@ -3682,6 +3664,7 @@ def metodologia_comparativa():
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
         "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li>"
+        "<li><b>Universo Otro:</b> un único activo elegido por vez; el optimizador lo incorpora como cuarto activo junto con SPY, QQQ y BRK. BTC-USD es Bitcoin spot (no ETF); GBTC es un vehículo cotizado.</li>"
         "<li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li>"
         "</ul>")
 
