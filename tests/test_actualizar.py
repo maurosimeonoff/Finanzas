@@ -2180,7 +2180,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("window.AudioContext||window.webkitAudioContext", source)
         self.assertIn("const campana=", source)
         self.assertIn("crearRuido(.39,.075,420,.052,'lowpass')", source)
-        self.assertIn("frecuencias metálicas inarmónicas", source)
+        self.assertIn("parciales metálicos inarmónicos", source)
         self.assertIn("window.addEventListener('pointerdown',activarAudioInicio", source)
         self.assertIn("window.addEventListener('keydown',activarAudioInicio", source)
         self.assertIn("setTimeout(reproducirCajaRegistradora,180)", source)
