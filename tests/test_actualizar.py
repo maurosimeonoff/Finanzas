@@ -811,7 +811,7 @@ class ProcesamientoBrkTests(unittest.TestCase):
         self.assertEqual(out["cash_neto_cambio_desde"], "2026-06-30")
         self.assertEqual(
             app.fmt_variacion(3.3, "2026-06-30"),
-            " · +3.3% vs. 30/06/2026",
+            " · +3.3% vs. 30/06/26",
         )
 
     def test_rechaza_tabla_parcial_total_ausente_y_diferencia_material(self):
@@ -1885,21 +1885,21 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(valores["llamadasCartera"], 2)
         self.assertEqual(valores["llamadasOptimo"], 3)
 
-    def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_yyyy(self):
+    def test_fechas_desde_hasta_se_muestran_y_parsean_dd_mm_aa(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn('id="dateFromText"', source)
         self.assertIn('id="dateToText"', source)
-        self.assertIn('placeholder="dd/mm/yyyy"', source)
+        self.assertIn('placeholder="dd/mm/aa"', source)
         self.assertIn('class="calendar-button"', source)
         self.assertIn("gap:14px", source[source.index(".date-controls{"):source.index(".date-controls label")])
         inicio = source.index("function fechaDMYtoISO(valor){")
         fin = source.index("\nfunction syncPeriodControls", inicio)
         funciones = source[inicio:fin]
-        script = funciones + ";console.log(JSON.stringify({fechas:['01/12/2026','29/02/2024','31/02/2024','1/2/2026'].map(fechaDMYtoISO),display:fechaISOtoDMY('2026-12-01')}));"
+        script = funciones + ";console.log(JSON.stringify({fechas:['01/12/2026','29/02/2024','31/02/2024','1/2/2026','01/12/99'].map(fechaDMYtoISO),display:fechaISOtoDMY('2026-12-01')}));"
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
-        self.assertEqual(valores["fechas"], ["2026-12-01","2024-02-29",None,"2026-02-01"])
-        self.assertEqual(valores["display"], "01/12/2026")
+        self.assertEqual(valores["fechas"], ["2026-12-01","2024-02-29",None,"2026-02-01","1999-12-01"])
+        self.assertEqual(valores["display"], "01/12/26")
 
     def test_controles_de_periodo_y_escala_logaritmica_persistente(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2225,7 +2225,7 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertIn("font:16px/1.5 var(--font-ui),sans-serif", source)
         self.assertIn("#w .sb{columns:3;column-gap:28px", source)
         self.assertIn("#w .mt{overflow:auto;font:14px/1.42", source)
-        self.assertIn("#w .date-controls .date-text{width:100px;min-width:100px", source)
+        self.assertIn("#w .date-controls .date-text{width:78px;min-width:78px", source)
         self.assertIn("size:compacto?16:18", source)
 
 
