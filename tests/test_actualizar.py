@@ -2178,7 +2178,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("window.AudioContext||window.webkitAudioContext", source)
         self.assertIn("ir_sonido_inicio_v1", source)
         self.assertIn("setTimeout(reproducirClink,180)", source)
-        self.assertIn("tres parciales sinusoidales breves", source)
+        self.assertIn("Tres parciales sinusoidales breves", source)
         self.assertNotIn("PORTFOLIO LAB", source)
         self.assertIn('nav-heading">Global', source)
         self.assertIn('nav-heading">Berkshire<br>Hathaway', source)
