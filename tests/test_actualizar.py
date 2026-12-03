@@ -1596,7 +1596,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("min-height:0;overflow:visible;text-overflow:clip;white-space:normal", source)
         self.assertIn("flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:3px 7px", source)
         self.assertIn("#w #p2 .cmp-panel-meta{font-size:10.5px;line-height:1.3}", source)
-        self.assertIn("#w .opt-head{margin:1px 0 0!important}", source)
+        self.assertIn("#w .opt-head{margin:8px 0 0!important}", source)
         self.assertIn("margin:{l:62,r:14,t:18,b:32}", source)
         self.assertIn("margin:{l:42,r:8,t:6,b:46}", source)
         inicio = source.index("function drawC(){")
