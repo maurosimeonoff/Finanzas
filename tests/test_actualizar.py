@@ -1601,17 +1601,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         fin = source.index("function animarCartera", inicio)
         draw = source[inicio:fin]
         self.assertIn("Prueba '+(100-Number(C.trainPct))+'%: '", draw)
-        self.assertIn("(st.dias/365.25).toFixed(1)+' años ('+st.n+' ruedas)'", draw)
+        self.assertIn("(st.dias/365.25).toFixed(1)+' años'", draw)
+        self.assertNotIn("st.n+' ruedas'", draw)
         inicio = source.index("function drawMarkowitz(a,b){")
         fin = source.index("  const punto=(nombre,pesos,color,symbol,position)=>{", inicio)
         historic = source[inicio:fin]
         self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", historic)
-        self.assertIn("Frecuencia de rebalanceo: '+result.best.plan.label.toLowerCase()", historic)
+        self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", historic)
         self.assertIn("sin tramo de entrenamiento ni frecuencia de rebalanceo", historic)
         self.assertIn("Óptimo no recalculado al aplicar Portafolio", historic)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to test comparison date ranges")
-    def test_formato_tramo_comparativa_muestra_fechas_anios_y_ruedas(self):
+    def test_formato_tramo_comparativa_muestra_fechas_y_anios_sin_ruedas(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function formatoTramoComparativa(desde,hasta){")
         fin = source.index("function fm(", inicio)
@@ -1625,7 +1626,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + ";console.log(formatoTramoComparativa(0,2093));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-        self.assertEqual(resultado.stdout.strip(), "10/03/99 a 03/08/18 · 19.4 años (2093 ruedas)")
+        self.assertEqual(resultado.stdout.strip(), "10/03/99 a 03/08/18 · 19.4 años")
 
     def test_distancia_hasta_maximo_mide_la_suba_necesaria_para_recuperar_el_pico(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -2041,7 +2042,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_nota_y_corte_muestran_porcentaje_de_entrenamiento_configurable(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'')", source)
-        self.assertIn("Frecuencia de rebalanceo: '+result.best.plan.label.toLowerCase()", source)
+        self.assertIn("Rebalanceo: '+result.best.plan.label.toLowerCase()", source)
         self.assertIn("formatoTramoComparativa(ventana.first,ventana.trainLast)", source)
         self.assertIn("sin tramo de entrenamiento ni frecuencia de rebalanceo", source)
         self.assertNotIn("no es una regla universal", source)
