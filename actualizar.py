@@ -2521,7 +2521,7 @@ const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math
 const fd=i=>{const z=PX.f[i].split('-');return z[2]+'/'+z[1]+'/'+z[0].slice(-2);};
 function formatoTramoComparativa(desde,hasta){
   const dias=(TS[hasta]-TS[desde])/864e5;
-  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años ('+(hasta-desde)+' ruedas)';
+  return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años';
 }
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
@@ -2773,7 +2773,7 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Frecuencia de rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
+  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
     const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
@@ -2995,7 +2995,7 @@ function drawC(){
   $('cs').textContent=st.n<1
     ?'Un solo cierre común: '+fd(a2)+'; métricas de retorno no aplicables.'
     :(esPrueba?'Prueba '+(100-Number(C.trainPct))+'%: ':Number(C.trainPct)===0?'Historia completa: ':'Rango disponible: ')
-      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años ('+st.n+' ruedas)';
+      +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años';
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
     keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
