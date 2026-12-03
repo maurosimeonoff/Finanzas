@@ -2018,8 +2018,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .cmp-panel-head{min-height:20px;margin:1px 0 5px}
 #w .cmp-panel-head h2,#w .opt-head h2{flex:0 0 auto;margin:0!important}
 #w .cmp-panel-meta{display:flex;flex:1 1 auto;align-items:baseline;justify-content:flex-end;gap:6px;min-width:0;color:#AAA1B7;font-size:11.5px;line-height:1.3;text-align:right}
-#w #cs{overflow:visible;white-space:normal;text-overflow:clip}
-#w #cf{max-width:none;overflow:visible;white-space:normal;font-size:11.5px;line-height:1.3;color:#AAA1B7}
+#w #cs{display:block;overflow:visible;white-space:normal;text-overflow:clip}
+#w #cf{max-width:none;overflow:visible;white-space:normal;font-size:11.5px;line-height:1.3;color:#AAA1B7;flex-direction:column;align-items:flex-end;gap:3px}
 #w #cf .rebalance-note{display:block;flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;font-size:11.5px;line-height:1.3;color:inherit;text-align:right;margin:0}
 #w #cf .w{font-size:10.5px;line-height:1.25;white-space:normal;overflow:visible;text-align:right}
 #w .kp .source-link{color:#D5A9FF;text-decoration:none;font-weight:700}
