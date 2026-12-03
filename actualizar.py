@@ -1378,7 +1378,63 @@ def leer_extras():  # símbolo adicional opcional: parámetro Otro_activo (Colab
     if (Otro_activo or "").strip(): ex.append(Otro_activo.strip().upper())
     return list(dict.fromkeys(ex))
 
-def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividendos diarios, alineados al calendario de SPY
+RETENCION_DIVIDENDOS = 0.35
+FRACCION_DIVIDENDO_NETA = 1.0 - RETENCION_DIVIDENDOS
+
+def indice_retorno_total_neto(cierre, dividendos, ganancias_capital=None, fraccion_neta=FRACCION_DIVIDENDO_NETA):
+    """Índice de retorno total: Close (splits) + distribuciones netas reinvertidas en fecha ex."""
+    if not 0 <= float(fraccion_neta) <= 1:
+        raise ValueError("La fracción neta de distribuciones debe estar entre 0 y 1.")
+    c = cierre.copy() if isinstance(cierre, pd.Series) else pd.Series(cierre)
+    d = dividendos.copy() if isinstance(dividendos, pd.Series) else pd.Series(dividendos, index=c.index)
+    g = (ganancias_capital.copy() if isinstance(ganancias_capital, pd.Series)
+         else pd.Series(ganancias_capital if ganancias_capital is not None else 0.0, index=c.index))
+    c = c[~c.index.duplicated(keep="last")]
+    d = d.groupby(level=0).sum()
+    g = g.groupby(level=0).sum()
+    indices = c.index.union(d.index).union(g.index).sort_values()
+    c = pd.to_numeric(c.reindex(indices), errors="coerce").ffill()
+    d = pd.to_numeric(d.reindex(indices), errors="coerce").fillna(0.0)
+    g = pd.to_numeric(g.reindex(indices), errors="coerce").fillna(0.0)
+    valido = c.notna() & np.isfinite(c.to_numpy(dtype=float)) & c.gt(0)
+    c, distribuciones = c.loc[valido], (d + g).loc[valido]
+    if c.empty:
+        return pd.Series(dtype=float)
+    if not np.isfinite(distribuciones.to_numpy(dtype=float)).all() or (distribuciones < -1e-9).any():
+        raise RuntimeError("Yahoo Finance informó distribuciones no válidas.")
+    factores = (c + distribuciones * float(fraccion_neta)) / c.shift(1)
+    factores.iloc[0] = 1.0
+    if not np.isfinite(factores.to_numpy(dtype=float)).all() or (factores <= 0).any():
+        raise RuntimeError("No se pudo construir un índice de retorno total coherente.")
+    return c.iloc[0] * factores.cumprod()
+
+
+def migrar_px_a_retorno_neto(px):
+    """Migra el caché histórico desde Adj Close bruto usando Close y distribuciones guardadas."""
+    if not isinstance(px, dict) or not isinstance(px.get("a"), dict) or not px["a"]:
+        return False
+    actual = px.get("retencion_dividendos")
+    try:
+        if actual is not None and math.isclose(float(actual), RETENCION_DIVIDENDOS, abs_tol=1e-12):
+            return False
+    except (TypeError, ValueError):
+        pass
+    for ticker, activo in px["a"].items():
+        cierre, dividendos = activo.get("c"), activo.get("d")
+        if not isinstance(cierre, list) or not isinstance(dividendos, list) or len(cierre) != len(dividendos) or not cierre:
+            raise RuntimeError(f"{ticker}: el caché no contiene Close y dividendos completos; no se puede aplicar la retención neta.")
+        ganancias = activo.get("cg", [0.0] * len(cierre))
+        if not isinstance(ganancias, list) or len(ganancias) != len(cierre):
+            raise RuntimeError(f"{ticker}: la serie de ganancias de capital no coincide con Close.")
+        indice = indice_retorno_total_neto(pd.Series(cierre), pd.Series(dividendos), pd.Series(ganancias))
+        if len(indice) != len(cierre):
+            raise RuntimeError(f"{ticker}: el índice neto no conserva la longitud de la serie original.")
+        activo["v"] = np.round(indice.to_numpy(dtype=float), 8).tolist()
+        activo["cg"] = [float(x or 0.0) for x in ganancias]
+    px["retencion_dividendos"] = RETENCION_DIVIDENDOS
+    return True
+
+def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribuciones netas, alineados al calendario de SPY
     yf = _yf()
     df = yf.download(tks, period="max", interval="1d", auto_adjust=False, actions=True,
                      group_by="ticker", progress=False, threads=True)
@@ -1386,25 +1442,27 @@ def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividen
     if "SPY" not in cols: raise RuntimeError("Yahoo Finance no entregó datos de SPY")
     def serie(t):
         x = df[t]
-        p = (x["Adj Close"] if "Adj Close" in x else x["Close"]).dropna()
         c = x["Close"].dropna()
         d = x["Dividends"] if "Dividends" in x.columns else pd.Series(0.0, index=c.index)
-        p.index = pd.to_datetime(p.index).tz_localize(None).normalize()
-        c.index = pd.to_datetime(c.index).tz_localize(None).normalize()
-        d.index = pd.to_datetime(d.index).tz_localize(None).normalize()
-        p = p[~p.index.duplicated(keep="last")]
+        cg = x["Capital Gains"] if "Capital Gains" in x.columns else pd.Series(0.0, index=c.index)
+        for s in (c, d, cg):
+            s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
         c = c[~c.index.duplicated(keep="last")]
-        d = d[~d.index.duplicated(keep="last")]
-        return x, p[p > 0], c[c > 0], pd.to_numeric(d, errors="coerce").fillna(0)
+        d = d.groupby(level=0).sum()
+        cg = cg.groupby(level=0).sum()
+        p = indice_retorno_total_neto(c, d, cg)
+        return x, p[p > 0], c[c > 0], pd.to_numeric(d, errors="coerce").fillna(0), pd.to_numeric(cg, errors="coerce").fillna(0)
     cal = serie("SPY")[1].index
     A, M, DV = {}, {}, {}
     for t in tks:
         if t not in cols: continue
-        x, p, c, d = serie(t)
+        x, p, c, d, cg = serie(t)
         if len(p) < 30: continue
-        pcal = p.reindex(p.index.union(cal)).ffill().reindex(cal)
-        ccal = c.reindex(c.index.union(cal)).ffill().reindex(cal)
-        dcal = d.reindex(d.index.union(cal)).reindex(cal).fillna(0)
+        calendario = p.index.union(cal)
+        pcal = p.reindex(calendario).ffill().reindex(cal)
+        ccal = c.reindex(calendario).ffill().reindex(cal)
+        dcal = d.reindex(calendario).fillna(0).reindex(cal).fillna(0)
+        cgcal = cg.reindex(calendario).fillna(0).reindex(cal).fillna(0)
         valid = pcal.notna() & ccal.notna()
         indices = np.flatnonzero(valid.to_numpy())
         if not len(indices): continue
@@ -1412,6 +1470,7 @@ def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividen
         v = pcal.iloc[i0:].to_numpy()
         cierre = ccal.iloc[i0:].to_numpy()
         dividendos = dcal.iloc[i0:].to_numpy()
+        ganancias_capital = cgcal.iloc[i0:].to_numpy()
         dv = (x["Close"] * x["Volume"]).dropna().tail(60).mean() / 1e6 if "Volume" in x else np.nan
         DV[t] = float(dv) if np.isfinite(dv) else None
         nom, mon = nombres.get(t), "USD"
@@ -1422,15 +1481,17 @@ def bajar_precios(tks, nombres, extras):  # cierre ajustado por splits y dividen
         if t != "BRK-B" or t in extras:                           # BRK-B puede ser auxiliar para sumar el volumen de BRK-A
             A[t] = {
                 "s": i0,
-                "v": np.round(v, 3).tolist(),                     # Adj Close: respaldo bruto para cachés y fuentes sin acciones
+                "v": np.round(v, 8).tolist(),                     # índice de retorno total con 65% de distribuciones reinvertidas
                 "c": np.round(cierre, 6).tolist(),                # Close, con ajustes por splits
-                "d": np.round(dividendos, 8).tolist(),            # distribución por acción en fecha ex-dividendo
+                "d": np.round(dividendos, 8).tolist(),            # dividendos por acción en fecha ex
+                "cg": np.round(ganancias_capital, 8).tolist(),    # distribuciones de ganancias de capital, si Yahoo las informa
             }
         M[t] = {"n": nom or t, "c": mon, "v": None if not np.isfinite(dv) else round(float(dv), 0), "w": "índice de precios: no incluye dividendos" if t.startswith("^") else ""}
     if "BRK-A" in M:
         va, vb = DV.get("BRK-A"), DV.get("BRK-B")
         M["BRK-A"]["v"] = round(va + vb, 0) if va is not None and vb is not None else None
-    return {"f": [d.strftime("%Y-%m-%d") for d in cal], "a": A, "m": M}
+    return {"f": [d.strftime("%Y-%m-%d") for d in cal], "a": A, "m": M,
+            "retencion_dividendos": RETENCION_DIVIDENDOS}
 
 # ---------- salida ----------
 HTML_T = r'''
@@ -2381,7 +2442,7 @@ function ser(k){
   if(cache[k])return cache[k];const o=PX.a[k];if(!o)return null;
   const valores=o.v,p=new Float64Array(N).fill(NaN);
   for(let i=0;i<valores.length;i++)p[o.s+i]=valores[i];
-  return cache[k]=fin({s:o.s,p:p,netDividend:false});
+  return cache[k]=fin({s:o.s,p:p,netDividend:true});
 }
 function elegirFrecuenciaOptima(W,returns,days,first){
   const candidatos=[
@@ -3556,7 +3617,7 @@ def metodologia_salvedades():
 
 def metodologia_comparativa():
     return ("<ul>"
-        "<li><b>Precios:</b> series ajustadas de Yahoo Finance en USD; retorno total bruto. No se descuenta una retención del 35% ni se imputan otros impuestos.</li>"
+        "<li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). No se modelan otros impuestos ni costos.</li>"
         "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
         "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
@@ -3566,6 +3627,8 @@ def metodologia_comparativa():
 
 def construir_desde_cache():
     payload = leer_cache()
+    if migrar_px_a_retorno_neto(payload.get("PX")):
+        guardar_cache(payload)
     payload["comparativa"] = metodologia_comparativa()
     return renderizar_payload(payload)
 

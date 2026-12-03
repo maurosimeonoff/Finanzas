@@ -79,13 +79,17 @@ class PreciosTests(unittest.TestCase):
         activos = {}
         for ticker, precio in (("SPY", 100), ("QQQ", 200), ("BRK-A", 300)):
             dividendos = np.zeros(60)
+            ganancias = np.zeros(60)
             if ticker == "SPY":
                 dividendos[40] = 1.25
+            if ticker == "QQQ":
+                ganancias[30] = 0.50
             activos[ticker] = pd.DataFrame(
                 {
                     "Adj Close": np.full(60, precio),
                     "Close": np.full(60, precio),
                     "Dividends": dividendos,
+                    "Capital Gains": ganancias,
                     "Volume": np.full(60, 1000),
                 },
                 index=fechas,
@@ -106,6 +110,50 @@ class PreciosTests(unittest.TestCase):
         self.assertEqual(len(precios["a"]["SPY"]["d"]), 60)
         self.assertAlmostEqual(precios["a"]["SPY"]["c"][40], 100)
         self.assertAlmostEqual(precios["a"]["SPY"]["d"][40], 1.25)
+        self.assertAlmostEqual(precios["a"]["SPY"]["v"][40] / precios["a"]["SPY"]["v"][39], 1.008125)
+        self.assertAlmostEqual(precios["a"]["QQQ"]["v"][30] / precios["a"]["QQQ"]["v"][29], 1.001625)
+        self.assertAlmostEqual(precios["a"]["BRK-A"]["v"][40] / precios["a"]["BRK-A"]["v"][39], 1.0)
+        self.assertAlmostEqual(precios["retencion_dividendos"], 0.35)
+
+
+    def test_indice_total_reinvierte_solo_el_65_por_ciento_de_distribuciones(self):
+        cierre = pd.Series([100.0, 99.0], index=pd.RangeIndex(2))
+        dividendos = pd.Series([0.0, 2.0], index=cierre.index)
+        bruto = app.indice_retorno_total_neto(cierre, dividendos, fraccion_neta=1.0)
+        neto = app.indice_retorno_total_neto(cierre, dividendos)
+        self.assertAlmostEqual(bruto.iloc[-1] / bruto.iloc[0], 1.01)
+        self.assertAlmostEqual(neto.iloc[-1] / neto.iloc[0], 1.003)
+        sin_dividendos = app.indice_retorno_total_neto(
+            pd.Series([300.0, 303.0]), pd.Series([0.0, 0.0])
+        )
+        self.assertAlmostEqual(sin_dividendos.iloc[-1] / sin_dividendos.iloc[0], 1.01)
+
+
+    def test_migra_cache_bruto_a_neto_y_es_idempotente(self):
+        px = {"a": {"SPY": {"v": [100.0, 101.0], "c": [100.0, 99.0], "d": [0.0, 2.0]}}}
+        self.assertTrue(app.migrar_px_a_retorno_neto(px))
+        self.assertAlmostEqual(px["a"]["SPY"]["v"][1] / px["a"]["SPY"]["v"][0], 1.003)
+        self.assertAlmostEqual(px["retencion_dividendos"], 0.35)
+        copia = list(px["a"]["SPY"]["v"])
+        self.assertFalse(app.migrar_px_a_retorno_neto(px))
+        self.assertEqual(px["a"]["SPY"]["v"], copia)
+
+
+    def test_dividendos_netos_reducen_spy_qqq_y_no_alteran_brk_en_historicos(self):
+        px = app.leer_cache()["PX"]
+        for ticker in ("SPY", "QQQ", "BRK-A"):
+            activo = px["a"][ticker]
+            cierre = pd.Series(activo["c"])
+            dividendos = pd.Series(activo["d"])
+            ganancias = pd.Series(activo.get("cg", [0.0] * len(cierre)))
+            bruto = app.indice_retorno_total_neto(cierre, dividendos, ganancias, fraccion_neta=1.0)
+            neto = app.indice_retorno_total_neto(cierre, dividendos, ganancias)
+            bruto_total = bruto.iloc[-1] / bruto.iloc[0]
+            neto_total = neto.iloc[-1] / neto.iloc[0]
+            if ticker == "BRK-A":
+                self.assertAlmostEqual(neto_total, bruto_total, places=8)
+            else:
+                self.assertLess(neto_total, bruto_total)
 
 
 class ProcesamientoSpyTests(unittest.TestCase):
@@ -1371,16 +1419,18 @@ class CacheYRiesgoTests(unittest.TestCase):
         )
 
 
-    def test_comparativa_usa_adj_close_bruto_sin_retencion_imputada(self):
+    def test_comparativa_usa_close_y_reinvierte_dividendos_netos(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function ser(k){")
         fin = source.index("\nfunction elegirFrecuenciaOptima", inicio)
         funcion = source[inicio:fin]
         self.assertIn("const valores=o.v", funcion)
-        self.assertIn("netDividend:false", funcion)
-        self.assertNotIn("indiceNeto", source)
-        self.assertIn("retorno total bruto", source)
-        self.assertIn("No se descuenta una retención del 35%", source)
+        self.assertIn("netDividend:true", funcion)
+        self.assertIn("RETENCION_DIVIDENDOS = 0.35", source)
+        self.assertIn("FRACCION_DIVIDENDO_NETA = 1.0 - RETENCION_DIVIDENDOS", source)
+        self.assertIn("Yahoo Close (splits) + dividendos y distribuciones de capital", source)
+        self.assertIn("retención supuesta del 35%", source)
+        self.assertNotIn("No se descuenta una retención del 35%", source)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
