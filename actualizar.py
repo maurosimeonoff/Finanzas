@@ -2515,6 +2515,7 @@ function elegirFrecuenciaOptima(W,returns,days,first,marReturns){
   }
   return mejor||{kind:'none',label:'Sin rebalanceo'};
 }
+// ser('BIL') ya es retorno total neto: cada distribución entra al 65% y se reinvierte en la serie.
 function retornosEntre(o,first,last){
   if(!o||!Number.isInteger(first)||!Number.isInteger(last)||last<=first||o.s>first)return null;
   const out=[];
