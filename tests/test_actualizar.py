@@ -2249,7 +2249,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("State Street e Invesco", source)
         self.assertIn("Yahoo Finance", source)
-        self.assertIn("Retorno anual", source)
+        self.assertIn("CAGR anual", source)
         self.assertIn("Bimensual", source)
         self.assertIn("Cuatrimestral", source)
         self.assertIn("Sortino vs. BIL", source)
