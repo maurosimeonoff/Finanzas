@@ -794,12 +794,12 @@ def normalizar_sector_gics(valor):
     clave = re.sub(r"[^a-z]", "", str(valor).casefold())
     sectores = {
         "energy": "Energía", "materials": "Materiales", "basicmaterials": "Materiales", "industrials": "Industrial",
-        "consumerdiscretionary": "Consumo discrecional", "consumercyclical": "Consumo discrecional",
-        "consumerstaples": "Consumo básico", "consumerdefensive": "Consumo básico",
+        "consumerdiscretionary": "Discrecional", "consumercyclical": "Discrecional",
+        "consumerstaples": "Básico", "consumerdefensive": "Básico",
         "healthcare": "Salud", "financials": "Finanzas", "financialservices": "Finanzas",
         "informationtechnology": "Tecnología", "technology": "Tecnología",
         "communicationservices": "Comunicación", "communications": "Comunicación",
-        "utilities": "Servicios públicos", "realestate": "Inmobiliario",
+        "utilities": "Utilidades", "realestate": "Inmobiliario",
     }
     return sectores.get(clave)
 
@@ -2440,7 +2440,7 @@ const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
   COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros activos':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
-const SECTORES_GICS=['Energía','Materiales','Industrial','Consumo discrecional','Consumo básico','Salud','Finanzas','Tecnología','Comunicación','Servicios públicos','Inmobiliario'];
+const SECTORES_GICS=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
 const COLORES_SECTOR=['#4477AA','#66CCEE','#228833','#CCBB44','#EE6677','#AA3377','#332288','#44AA99','#999933','#882255','#DD8844'];
 SECTORES_GICS.forEach((s,i)=>{COL[s]=COLORES_SECTOR[i];});
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
