@@ -4041,6 +4041,10 @@ def construir_desde_cache():
     if migrar_px_a_retorno_neto(payload.get("PX")):
         guardar_cache(payload)
     payload["comparativa"] = metodologia_comparativa()
+    payload["salvedades"] = payload["salvedades"].replace(
+        "<li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li>",
+        "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
+    )
     return renderizar_payload(payload)
 
 async def construir():
@@ -4120,7 +4124,7 @@ async def construir():
     if gap["sin_tna_Q"] > 0: alertas.append(f"<li><b>QQQ:</b> {gap['sin_tna_Q']:.4f}% de dividendos pendientes sin %TNA se ponderó desde el valor de mercado y se mantiene por separado de efectivo y colaterales; las demás ponderaciones se ajustaron proporcionalmente.</li>")
     salvedades = ("<ul><li><b>Efectivo BRK:</b> el desglose usa el bruto consolidado (incluye Rail); el neto sin Rail y menos T-Bills a pagar es informativo.</li>"
         "<li><b>Fechas BRK:</b> efectivo del último balance y acciones al último cierre; el residual absorbe el desfase.</li>"
-        "<li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li>"
+        "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
         "<li>Bending Spoons es aproximado según CNBC; posiciones japonesas tienen fecha propia.</li>"
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = metodologia_comparativa()
