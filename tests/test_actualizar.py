@@ -2597,6 +2597,21 @@ class CacheComparativaTests(unittest.TestCase):
 
 
 class GananciasSP500Tests(unittest.TestCase):
+    def test_variaciones_semanales_usan_t_menos_1_y_omiten_semanas_sin_informe(self):
+        weekly = pd.DataFrame({
+            "fecha": pd.to_datetime(["2026-01-02", "2026-01-09", "2026-01-23"]),
+            "wk_end": pd.to_datetime(["2026-01-02", "2026-01-09", "2026-01-23"]),
+            "price_clean": [100.0, 102.0, 104.0],
+            "eps": [10.0, 10.5, 12.0],
+        })
+
+        changes = app.variaciones_semanales_sp500(weekly)
+
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(changes[0]["date"], "2026-01-09")
+        self.assertAlmostEqual(changes[0]["price_pct"], 2.0)
+        self.assertAlmostEqual(changes[0]["eps_pct"], 5.0)
+
     def test_reprocesa_el_historico_y_resuelve_semanas_duplicadas(self):
         resultado = app.procesar_datos_sp500()
 
@@ -2666,7 +2681,7 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(int(checks.iloc[0]["status"]), 404)
             self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-02")
 
-    def test_panel_ganancias_incluye_rutas_graficos_y_datos_procesados(self):
+    def test_panel_ganancias_usa_cuatro_objetos_sin_kpis_y_escala_alternable(self):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
         html = app.renderizar_payload(payload)
@@ -2674,10 +2689,13 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("20/11/26", html)
-        self.assertIn("spxPriceEps", html)
-        self.assertIn("spxReturns", html)
-        self.assertIn("spxR2Dist", html)
-        self.assertNotIn("__SPX__", html)
+        for element_id in ("spxPrice", "spxEps", "spxWeekly", "spxPe", "spxPeDist"):
+            self.assertIn(f'id="{element_id}"', html)
+        self.assertNotIn('id="spxKpis"', html)
+        self.assertNotIn('id="spxReturns"', html)
+        self.assertNotIn('id="spxR2Dist"', html)
+        self.assertIn('data-spx-scale="log"', html)
+        self.assertIn('data-spx-scale="linear"', html)
         self.assertIn("FactSet Earnings Insight", html)
 
 
