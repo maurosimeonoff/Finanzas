@@ -2710,6 +2710,13 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertIn("timeout de prueba", error)
             self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-01")
 
+    def test_ultimo_chequeo_factset_parsea_fechas_con_y_sin_hora(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
+            pd.DataFrame({"dia": ["2026-11-28 00:00:00", "2026-12-04"]}).to_csv(checks_path, index=False)
+            with patch.object(app, "SP500_CHECKS", checks_path):
+                self.assertEqual(app.ultimo_dia_chequeado_sp500(), "04/12/26")
+
     def test_panel_ganancias_usa_cuatro_objetos_sin_kpis_y_escala_alternable(self):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
