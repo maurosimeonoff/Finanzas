@@ -3767,16 +3767,14 @@ function renderBrkFinanzas(){
 }
 const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'5';};
 const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'5';};
 const spxScale=()=>{const b=document.querySelector('.spx-scale button.on');return b?b.dataset.spxScale:'log';};
-const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
 function renderSPX(){
   const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
   err.hidden=!meta.error;err.textContent=meta.error||'';
   $('spxSubtitle').textContent=meta.latest?'Informe FactSet más reciente: '+meta.latest:'Datos no disponibles';
   $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' semanas · '+meta.from+'—'+meta.to:'';
   $('spxUpdated').textContent=meta.updated?'Consulta diaria: '+meta.updated:'';
-  $('spxSummary').textContent='S&P '+spxFmt(m.price,0)+' · EPS fwd. US$ '+spxFmt(m.eps,2)+' · P/E '+spxFmt(m.pe,1)+'x · P'+spxFmt(m.pe_rank,0)+' histórico'+(m.target_return==null?'':' · objetivo +'+spxFmt(m.target_return,1)+'%');
+  $('spxSummary').textContent='S&P '+spxFmt(m.price,0)+' · EPS fwd. US$ '+spxFmt(m.eps,2)+' · P/E '+spxFmt(m.pe,1)+'x · P'+spxFmt(m.pe_rank,0)+' histórico'+(m.target_return==null?'':' · objetivo '+(m.target_return>0?'+':'')+spxFmt(m.target_return,1)+'%');
   $('spxNotes').innerHTML=meta.notes||'';
   if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
 }
