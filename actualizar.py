@@ -811,7 +811,7 @@ def normalizar_sector_gics(valor):
 
 def resolver_sectores(S, Q, B, sector_map=None):
     # Select Sector SPDR es la fuente primaria; Yahoo completa cualquier acción nueva o fuera del S&P 500.
-    resultado = dict(sector_map or {})
+    resultado = {t: normalizar_sector_gics(v) for t, v in (sector_map or {}).items() if normalizar_sector_gics(v)}
     resultado.update(S.get("sectores", {}))
     tickers = set(S["w"].index) | set(Q["w"].index) | set(B["w"].index)
     faltantes = sorted(t for t in tickers if t and t != "EFECTIVO" and t not in EFEC and not str(t).startswith("__") and t not in resultado)
