@@ -3752,7 +3752,7 @@ def metodologia_comparativa():
         "<li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). No se modelan otros impuestos ni costos.</li>"
         "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
-        "<li><b>Riesgo y objetivo:</b> Sortino = (CAGR de la cartera − 0% neto) / desvío negativo anualizado de los retornos diarios diferenciales frente a BIL. Las distribuciones, incluidas las mensuales de BIL, se reinvierten netas del 35% de retención.</li>"
+        "<li><b>Riesgo y objetivo:</b> maximizar CAGR / volatilidad negativa anualizada, calculada con los retornos diarios propios por debajo de 0%. El cociente es CAGR / volatilidad negativa.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li>"
         "<li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el universo ETF disponible junto con SPY, QQQ y BRK. GBTC reemplaza la referencia spot de Bitcoin.</li>"
         "<li><b>Optimización:</b> ponderaciones long-only y búsqueda numérica continua con múltiples puntos de partida y refinamiento local; no utiliza incrementos obligatorios, pero no garantiza el óptimo global matemático.</li>"
