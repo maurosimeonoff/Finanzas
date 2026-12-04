@@ -808,7 +808,7 @@ def resolver_sectores(S, Q, B, sector_map=None):
     resultado = dict(sector_map or {})
     resultado.update(S.get("sectores", {}))
     tickers = set(S["w"].index) | set(Q["w"].index) | set(B["w"].index)
-    faltantes = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
+    faltantes = sorted(t for t in tickers if t and t != "EFECTIVO" and t not in EFEC and not str(t).startswith("__") and t not in resultado)
     if faltantes:
         import yfinance as yf
         alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
@@ -829,7 +829,7 @@ def resolver_sectores(S, Q, B, sector_map=None):
         with ThreadPoolExecutor(max_workers=6) as pool:
             for ticker, sector in pool.map(consultar, faltantes):
                 if sector: resultado[ticker] = sector
-    sin_clasificar = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
+    sin_clasificar = sorted(t for t in tickers if t and t != "EFECTIVO" and t not in EFEC and not str(t).startswith("__") and t not in resultado)
     if sin_clasificar:
         raise RuntimeError("Actualización cancelada: no se pudo verificar el sector GICS de: " + ", ".join(sin_clasificar))
     print(f"Clasificación GICS verificada: {len(resultado)} símbolos empresariales; 11 sectores posibles.")
