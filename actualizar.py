@@ -1606,10 +1606,12 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
         dv = (x["Close"] * x["Volume"]).dropna().tail(60).mean() / 1e6 if "Volume" in x else np.nan
         DV[t] = float(dv) if np.isfinite(dv) else None
         nom, mon = nombres.get(t), "USD"
-        if t in extras:                                           # símbolos agregados por el usuario: mejor esfuerzo para nombre y moneda
+        if t in extras:                                           # los símbolos personalizados deben cotizar en USD
             try:
                 tk = yf.Ticker(t); mon = tk.fast_info["currency"] or "s/d"; nom = nom or tk.info.get("longName") or tk.info.get("shortName")
             except Exception: mon = "s/d"
+            if str(mon).upper() != "USD":
+                continue                                             # excluye activos en otra moneda o sin moneda verificable
         if t != "BRK-B" or t in extras:                           # BRK-B puede ser auxiliar para sumar el volumen de BRK-A
             A[t] = {
                 "s": i0,
@@ -2273,6 +2275,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p2 .cmp>div:last-child{min-height:0}
 #w #p2 #cch{height:0;min-height:0;flex:1 1 0}
 #w #p2>.nt{flex:0 0 auto;max-height:28px;margin-top:4px}
+/* Comparativa: el panel de valor base 100 ocupa toda la altura útil disponible. */
+#w #p2 .cmp>div:last-child{min-height:0;display:flex;flex-direction:column}
+#w #p2 .cmp>div:last-child .chart-wrap{height:auto;min-height:0;flex:1 1 0}
+#w #p2 .cmp>div:last-child #cch{height:100%;min-height:0;flex:1 1 0}
+
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
@@ -3334,8 +3341,7 @@ function drawC(){
       +fd(a2)+' a '+fd(cb)+' · '+(st.dias/365.25).toFixed(1)+' años';
   renderEstadisticos(resultado,st);
   $('cf').innerHTML='<div class="rebalance-note" id="optNote"></div>'+
-    keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')+
-    (new Set(keys.filter(k=>!['CG','OPT'].includes(k)).map(k=>(PX.m[k]||{}).c)).size>1?'<div class="w">Aviso: monedas distintas entre los activos elegidos; la comparación mezcla efecto cambiario.</div>':'');
+    keys.filter(k=>(PX.m[k]||{}).w&&!['CG','OPT'].includes(k)).map(k=>'<div class="w">Aviso: '+nmK(k)+' es un '+PX.m[k].w+'</div>').join('')
   drawMarkowitz(ca,cb);
   const ys=[];let lo=Infinity,hi=-Infinity;
   keys.forEach(k=>{
