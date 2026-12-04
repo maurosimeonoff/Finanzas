@@ -1740,6 +1740,8 @@ function drawC(){
       ca=Math.max(inicioSolicitado,...seriesConOptimo.map(x=>x.s));
     }
   }
+  // Los campos de fecha reflejan el primer y último cierre realmente graficados.
+  C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();
   get('CG');
   const resultado=(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)?null:resultadoOptimizacion(),keys=selK(),ref=C.dB||C.dA||'SPY';
   actualizarPanelOptimo(resultado);
