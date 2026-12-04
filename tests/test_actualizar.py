@@ -1532,7 +1532,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertTrue(math.isclose(calculo["downsideVol"], math.sqrt(.0125), rel_tol=1e-12))
         self.assertEqual(calculo["frontier"], ["A", "B", "E"])
 
-        markowitz = source[source.index("function markowitz(a,b){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b){"))]
+        markowitz = source[source.index("function markowitz(a,b,keysOverride){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b,keysOverride){"))]
         draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
         self.assertIn("for(const plan of OPT_REBALANCE_PLANS)", markowitz)
         self.assertIn("metricOpt(weights,returns,days,first,plan)", markowitz)
@@ -2389,13 +2389,13 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertIn("searchStepPct:5", source)
         self.assertIn("optWeightsOverlay", source)
         self.assertIn("TODOS_ETF+'\">Todos</option>", source)
-        self.assertIn("if(C.x!==TODOS_ETF)for(const activo of activos){", source)
+        self.assertIn("if(C.x!=='__TODOS__')for(const activo of activos){", source)
         self.assertIn(
             "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
             source,
         )
-        self.assertIn("const extras=[C.x].filter(k=>k&&k!==TODOS_ETF&&!base.includes(k));", source)
-        self.assertIn("const extras=[C.x].filter(k=>k&&k!==TODOS_ETF&&!columnasStats.includes(k));", source)
+        self.assertIn("const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));", source)
+        self.assertIn("const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));", source)
         self.assertNotIn("[C.x,C.dA,C.dB]", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertNotIn("function reproducirCajaRegistradora()", source)
