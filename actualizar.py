@@ -44,7 +44,7 @@ Otro_activo = globals().get("Otro_activo", "")
 
 import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from html import escape, unescape
 from zoneinfo import ZoneInfo
 from io import StringIO
@@ -1355,15 +1355,86 @@ def contar_negocios(subs):
 GITHUB_OWNER, GITHUB_REPO = "maurosimeonoff", "InversionRacional"
 URL_WEB = f"https://{GITHUB_OWNER}.github.io/{GITHUB_REPO}/"
 
+def _nth_weekday(anio, mes, weekday, n):
+    primero = date(anio, mes, 1)
+    return primero + timedelta(days=(weekday - primero.weekday()) % 7 + 7 * (n - 1))
+
+
+def _last_weekday(anio, mes, weekday):
+    siguiente = date(anio + (mes == 12), 1 if mes == 12 else mes + 1, 1)
+    ultimo = siguiente - timedelta(days=1)
+    return ultimo - timedelta(days=(ultimo.weekday() - weekday) % 7)
+
+
+def _domingo_pascua(anio):
+    # Algoritmo gregoriano de Meeus/Jones/Butcher.
+    a = anio % 19
+    b, c = divmod(anio, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes = (h + l - 7 * m + 114) // 31
+    dia = (h + l - 7 * m + 114) % 31 + 1
+    return date(anio, mes, dia)
+
+
+def _observado(fecha):
+    if fecha.weekday() == 5:
+        return fecha - timedelta(days=1)
+    if fecha.weekday() == 6:
+        return fecha + timedelta(days=1)
+    return fecha
+
+
+def feriados_bursatiles_eeuu(anio):
+    """Feriados recurrentes de NYSE; el 1 de enero sábado no se observa."""
+    primero = date(anio, 1, 1)
+    feriados = set()
+    if primero.weekday() != 5:
+        feriados.add(_observado(primero))
+    feriados.update({
+        _nth_weekday(anio, 1, 0, 3),       # Martin Luther King Jr.
+        _nth_weekday(anio, 2, 0, 3),       # Washington's Birthday
+        _domingo_pascua(anio) - timedelta(days=2),  # Good Friday
+        _last_weekday(anio, 5, 0),         # Memorial Day
+        _observado(date(anio, 6, 19)),     # Juneteenth
+        _observado(date(anio, 7, 4)),      # Independence Day
+        _nth_weekday(anio, 9, 0, 1),       # Labor Day
+        _nth_weekday(anio, 11, 3, 4),      # Thanksgiving
+        _observado(date(anio, 12, 25)),    # Christmas
+    })
+    return feriados
+
+
+def _cierre_anticipado(fecha):
+    # NYSE: 13:00 ET el día posterior a Thanksgiving, en Christmas Eve
+    # y en la víspera hábil de Independence Day cuando cae martes a viernes.
+    thanksgiving = _nth_weekday(fecha.year, 11, 3, 4)
+    if fecha == thanksgiving + timedelta(days=1):
+        return True
+    if fecha == date(fecha.year, 12, 24) and fecha.weekday() < 5:
+        return True
+    independencia = date(fecha.year, 7, 4)
+    return independencia.weekday() in (1, 2, 3, 4) and fecha == independencia - timedelta(days=1)
+
+
 def ult_cierre():
-    # Usa la fecha local de Nueva York y deja 15 minutos de margen operativo.
+    # Usa el calendario NYSE y un margen de 15 minutos tras el cierre ordinario o anticipado.
     ny = AHORA.astimezone(ZoneInfo("America/New_York"))
     d = ny.date()
-    if ny.hour * 60 + ny.minute < 16 * 60 + 15:
-        d -= timedelta(days=1)
-    while d.weekday() >= 5:
-        d -= timedelta(days=1)
-    return d.strftime("%Y-%m-%d")
+    while True:
+        if d.weekday() >= 5 or d in feriados_bursatiles_eeuu(d.year):
+            d -= timedelta(days=1)
+            continue
+        cierre = 13 * 60 + 15 if _cierre_anticipado(d) else 16 * 60 + 15
+        if d == ny.date() and ny.hour * 60 + ny.minute < cierre:
+            d -= timedelta(days=1)
+            continue
+        return d.strftime("%Y-%m-%d")
 
 def ant(dato, umbral=None):
     if not dato: return ""
@@ -2645,17 +2716,16 @@ $('applyOpt').onclick=()=>{
   if(Number(C.trainPct)===0||!PX||!PX.f)return;
   if(!cmpOK)initC();
   if(!cmpOK||!N)return;
-  if(C.x===TODOS_ETF){sincronizarAplicarOptimo();return;}
-  const otro=C.x;
-  C.x='';C.period='all';ca=0;cb=N-1;C.from=PX.f[0];C.to=PX.f[cb];
+  if(C.x){sincronizarAplicarOptimo();return;}
+  C.period='all';ca=0;cb=N-1;C.from=PX.f[0];C.to=PX.f[cb];
   delete cache.CG;delete cache.OPT;delete cache.markowitz;
   drawC();
   const resultado=resultadoOptimizacion();
-  if(!resultado||resultado.short||!resultado.best){C.x=otro;return;}
+  if(!resultado||resultado.short||!resultado.best)return;
   const pesos=repartirPorcentaje(resultado.best.weights);
   w={S:pesos[resultado.keys.indexOf('SPY')],Q:pesos[resultado.keys.indexOf('QQQ')],B:pesos[resultado.keys.indexOf('BRK-A')]};
   marcarPreset('applyOpt');
-  sync();C.x=otro;
+  sync();
   delete cache.CG;delete cache.OPT;delete cache.markowitz;
   drawC();go();
 };
@@ -2792,12 +2862,15 @@ function obtenerSerieOpt(){
     resultado.validationFirst,resultado.validationLast,resultado.best.plan);
 }
 function obtenerSerieEquiponderada(){
+  const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
+  if(cache.claveEQ===clave&&Object.prototype.hasOwnProperty.call(cache,'EQ'))return cache.EQ;
+  cache.claveEQ=clave;
   const keys=clavesOptimizacion(ca,cb),series=keys.map(ser);
-  if(!keys.length||series.some(x=>!x))return null;
+  if(!keys.length||series.some(x=>!x))return cache.EQ=null;
   const ventana=Number(C.trainPct)>0?ventanaOptimizacion(ca,cb,series):null;
-  if(Number(C.trainPct)>0&&(!ventana||ventana.short))return null;
+  if(Number(C.trainPct)>0&&(!ventana||ventana.short))return cache.EQ=null;
   const desde=ventana?ventana.trainLast:Math.max(ca,...series.map(x=>x.s));
-  return serieCombinada(Array(keys.length).fill(1/keys.length),keys,desde,cb,
+  return cache.EQ=serieCombinada(Array(keys.length).fill(1/keys.length),keys,desde,cb,
     {kind:'months',months:12,label:'Anual'});
 }
 function get(k){
@@ -3181,10 +3254,10 @@ function drawMarkowitz(a,b){
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
-  const bloqueado=C.x===TODOS_ETF;
+  const bloqueado=!!C.x;
   boton.disabled=bloqueado;
   boton.title=bloqueado
-    ?'El Óptimo incluye otros ETF; la Cartera editable solo admite SPY, QQQ y BRK.'
+    ?'La frontera incluye un ETF adicional; seleccioná «Ninguno» para aplicar un Óptimo comparable con la Cartera editable.'
     :'Aplica la mejor combinación histórica para SPY, QQQ y BRK';
 }
 function initC(){
@@ -3953,12 +4026,12 @@ def metodologia_salvedades():
 
 def metodologia_comparativa():
     return ("<ul>"
-        "<li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). No se modelan otros impuestos ni costos.</li>"
+        "<li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). Es un supuesto de simulación, no una determinación del impuesto efectivo de cada inversor.</li>"
         "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
-        "<li><b>Rebalanceo:</b> el Óptimo, la Cartera y la Equiponderada se simulan con rebalanceo anual fijo, aplicando fricción a compras y ventas. La frecuencia no se optimiza: es una premisa del modelo.</li>"
+        "<li><b>Rebalanceo y costos:</b> el Óptimo, la Cartera y la Equiponderada se simulan con rebalanceo anual fijo. La fricción del 0,1815% se aplica al volumen total transado en esos rebalanceos; no incluye el costo inicial de conformación ni otros gastos. La frecuencia no se optimiza.</li>"
         "<li><b>Riesgo y objetivo:</b> maximizar CAGR / volatilidad negativa anualizada, calculada con los retornos diarios propios por debajo de 0%. El cociente es CAGR / volatilidad negativa.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li>"
-        "<li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el universo ETF disponible junto con SPY, QQQ y BRK. GBTC reemplaza la referencia spot de Bitcoin.</li>"
+        "<li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el catálogo vigente junto con SPY, QQQ y BRK. No incluye ETF deslistados, por lo que las comparaciones históricas tienen sesgo de supervivencia. GBTC reemplaza la referencia spot de Bitcoin.</li>"
         "<li><b>Optimización:</b> ponderaciones long-only y búsqueda numérica continua con múltiples puntos de partida y refinamiento local; no utiliza incrementos obligatorios, pero no garantiza el óptimo global matemático.</li>"
         "<li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li>"
         "</ul>")
