@@ -2624,7 +2624,13 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertEqual(len({fila["date"] for fila in resultado["series"]}), len(resultado["series"]))
         self.assertEqual(resultado["metrics"]["price"], resultado["series"][-1]["price"])
         self.assertGreater(resultado["metrics"]["pairs"], 300)
-        self.assertGreater(len(resultado["r2"]), 0)
+        self.assertGreaterEqual(len(resultado["annual_pairs"]), 8)
+        self.assertEqual(resultado["annual_stats"]["n"], len(resultado["annual_pairs"]))
+        for anterior, siguiente in zip(resultado["annual_pairs"], resultado["annual_pairs"][1:]):
+            self.assertEqual(anterior["to"], siguiente["from"])
+        self.assertTrue(all(350 <= fila["days"] <= 380 for fila in resultado["annual_pairs"]))
+        self.assertGreater(len(resultado["pe_window"]), 400)
+        self.assertEqual(resultado["revisions"][-1]["days"], 365)
         self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
 
     def test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno(self):
@@ -2717,7 +2723,7 @@ class GananciasSP500Tests(unittest.TestCase):
             with patch.object(app, "SP500_CHECKS", checks_path):
                 self.assertEqual(app.ultimo_dia_chequeado_sp500(), "04/12/26")
 
-    def test_panel_ganancias_usa_cuatro_objetos_sin_kpis_y_escala_alternable(self):
+    def test_panel_ganancias_compara_crecimiento_anual_no_superpuesto_y_usa_escala_log_alternable(self):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
         html = app.renderizar_payload(payload)
@@ -2725,14 +2731,22 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
         self.assertIn("04/12/26", html)
-        for element_id in ("spxPrice", "spxEps", "spxWeekly", "spxPe", "spxPeDist"):
+        for element_id in ("spxGrowth", "spxAnnualRelation", "spxPe", "spxPeDist"):
             self.assertIn(f'id="{element_id}"', html)
-        self.assertNotIn('id="spxKpis"', html)
-        self.assertNotIn('id="spxReturns"', html)
-        self.assertNotIn('id="spxR2Dist"', html)
-        self.assertIn('data-spx-scale="log"', html)
-        self.assertIn('data-spx-scale="linear"', html)
+        for element_id in ("spxPrice", "spxEps", "spxWeekly"):
+            self.assertNotIn(f'id="{element_id}"', html)
+        self.assertIn('id="spxLogToggle"', html)
+        self.assertIn("Escala log: Sí", html)
+        self.assertIn('data-spx-period="all" class="on"', html)
+        self.assertIn("Índice base 100", html)
+        self.assertIn("tramos anuales no superpuestos", html)
+        self.assertIn("Revisión de la GPA esperada a 12 meses", html)
+        self.assertIn('id="spxNotes"', html)
         self.assertIn("FactSet Earnings Insight", html)
+        self.assertIn("Eficiencia (retorno/riesgo)", html)
+        self.assertNotIn("EPS forward", html)
+        self.assertNotIn("P/E forward", html)
+        self.assertNotIn('id="spxNotes" class="spx-notes"', html)
 
 
 if __name__ == "__main__":
