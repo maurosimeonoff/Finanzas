@@ -2724,7 +2724,7 @@ class GananciasSP500Tests(unittest.TestCase):
 
         self.assertIn('id="nav6"', html)
         self.assertIn('id="p6"', html)
-        self.assertIn("20/11/26", html)
+        self.assertIn("04/12/26", html)
         for element_id in ("spxPrice", "spxEps", "spxWeekly", "spxPe", "spxPeDist"):
             self.assertIn(f'id="{element_id}"', html)
         self.assertNotIn('id="spxKpis"', html)
