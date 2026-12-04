@@ -1991,6 +1991,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p2>.sub{margin-bottom:5px}
 #w #p2>.ctl{padding:5px 7px;gap:6px}
 #w #p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
+#w #p2 .chart-wrap{height:0;flex:1 1 0;min-height:0}
 
 #w .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
 #w .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;padding:0 0 5px;min-width:0}
@@ -2004,7 +2005,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:3px;overflow:hidden;white-space:nowrap;padding:0}
 #w .range-controls button{flex:0 0 auto;padding:4px 6px;border:1px solid #493653;border-radius:7px;background:#171321;color:#D6CDDF;font:650 10px/1.2 var(--font-ui),sans-serif}
 #w .range-controls button:hover,#w .range-controls button.active{border-color:#FFFFFF;background:#FFFFFF;color:#542078}
-#w #cch{width:100%;height:100%;min-height:0;flex:1 1 auto}
+#w #cch{width:100%;height:0;min-height:0;flex:1 1 0}
 #w #opt{width:100%;height:0;min-height:130px;flex:1 1 auto;min-width:0}
 #w .opt-head>h2{margin:1px 0 3px!important}
 #w #optNote{flex:0 0 auto;min-height:22px;max-height:34px;overflow:hidden;white-space:normal;font-size:10px;line-height:1.25}
@@ -2160,7 +2161,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .cmp>div:last-child{position:relative;min-height:0}
 #w #p2 .cmp{height:auto;min-height:0;flex:1 1 auto}
 #w #p2 .cmp>div:last-child{min-height:0}
-#w #p2 #cch{height:0;min-height:0;flex:1 1 auto}
+#w #p2 #cch{height:0;min-height:0;flex:1 1 0}
 #w #p2>.nt{flex:0 0 auto;max-height:28px;margin-top:4px}
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
@@ -2487,7 +2488,7 @@ function ser(k){
   for(let i=0;i<valores.length;i++)p[o.s+i]=valores[i];
   return cache[k]=fin({s:o.s,p:p,netDividend:true});
 }
-function elegirFrecuenciaOptima(W,returns,days,first){
+function elegirFrecuenciaOptima(W,returns,days,first,marReturns){
   const candidatos=[
     {kind:'none',label:'Sin rebalanceo'},
     {kind:'months',months:12,label:'Anual'},
@@ -2504,11 +2505,24 @@ function elegirFrecuenciaOptima(W,returns,days,first){
   ];
   let mejor=null;
   for(const plan of candidatos){
-    const m=metricOpt(W,returns,days,first,plan);if(!m)continue;
-    const score=m.downsideVol>1e-10?m.cagr/m.downsideVol:(m.cagr>0?Infinity:-Infinity);
-    if(!mejor||score>mejor.score+1e-12)mejor=Object.assign({},plan,{score:score,cagr:m.cagr,downsideVol:m.downsideVol,transactionCostInitialPct:m.transactionCostInitialPct,grossTradedInitial:m.grossTradedInitial,rebalanceCount:m.rebalanceCount});
+    const m=metricOpt(W,returns,days,first,plan,marReturns);if(!m)continue;
+    if(!mejor||m.score>mejor.score+1e-12)
+      mejor=Object.assign({},plan,{score:m.score,cagr:m.cagr,excessCagr:m.excessCagr,
+        benchmarkCagr:m.benchmarkCagr,downsideVol:m.downsideVol,
+        transactionCostInitialPct:m.transactionCostInitialPct,
+        grossTradedInitial:m.grossTradedInitial,rebalanceCount:m.rebalanceCount});
   }
   return mejor||{kind:'none',label:'Sin rebalanceo'};
+}
+function retornosEntre(o,first,last){
+  if(!o||!Number.isInteger(first)||!Number.isInteger(last)||last<=first||o.s>first)return null;
+  const out=[];
+  for(let i=first+1;i<=last;i++){
+    const a=o.p[i-1],b=o.p[i];
+    if(!(Number.isFinite(a)&&Number.isFinite(b)&&a>0&&b>0))return null;
+    out.push(b/a-1);
+  }
+  return out;
 }
 function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   const A=['SPY','QQQ','BRK-A'].map(ser);if(A.some(x=>!x))return null;
@@ -2518,15 +2532,17 @@ function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento
   if(hasta<=s){REBALANCE_PLAN={kind:'none',label:'Sin muestra suficiente'};return null;}
   const W=[w.S,w.Q,w.B].map(x=>x/100),p=new Float64Array(N).fill(NaN),fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100;
   const activosOpt=clavesOptimizacion(inicio,hasta);
-  const window=ventanaOptimizacion(inicio,hasta,activosOpt.map(ser)),calibrar=!!window&&!window.short;
-  const trainFirst=window?window.first:s,trainLast=window?window.trainLast:hasta;
+  const window=ventanaOptimizacion(inicio,hasta,activosOpt.map(ser).concat([ser('BIL')])),
+    trainFirst=window?window.first:s,trainLast=window?window.trainLast:hasta;
+  const marReturns=retornosEntre(ser('BIL'),trainFirst,trainLast);
+  const calibrar=!!window&&!window.short&&!!marReturns;
   const validationFirst=window&&TS[window.last]-TS[window.first]>=365.25*864e5?window.trainLast:s;
   const returns=A.map(o=>{const r=[];for(let i=trainFirst+1;i<=trainLast;i++)r.push(o.p[i]/o.p[i-1]-1);return r;});
   const days=(TS[trainLast]-TS[trainFirst])/864e5;
   const planElegido=calibrar
-    ?elegirFrecuenciaOptima(W,returns,days,trainFirst)
+    ?elegirFrecuenciaOptima(W,returns,days,trainFirst,marReturns)
     :{kind:'months',months:3,label:'Trimestral (sin calibración)'};
-  const metricCartera=metricOpt(W,returns,days,trainFirst,planElegido);
+  const metricCartera=metricOpt(W,returns,days,trainFirst,planElegido,marReturns);
   REBALANCE_PLAN=Object.assign({},planElegido,metricCartera?{
     transactionCostInitialPct:metricCartera.transactionCostInitialPct,
     grossTradedInitial:metricCartera.grossTradedInitial,
@@ -2574,8 +2590,8 @@ function calcularOptimo(a,b){
   const universo=universoOptimizacion(a,b),keys=universo.keys;
   if(!keys.length||(!universo.broad&&universo.excluded.length))
     return {short:true,universe:universo};
-  const window=ventanaOptimizacion(a,b,keys.map(ser));
-  if(!window||window.short)return Object.assign({short:true,universe:universo},window||{});
+  const window=ventanaOptimizacion(a,b,keys.map(ser).concat([ser('BIL')]));
+  if(!window||window.short)return Object.assign({short:true,benchmarkMissing:!ser('BIL'),universe:universo},window||{});
   const result=markowitz(window.first,window.trainLast,keys);
   if(!result||result.short)return Object.assign(result||{short:true},{universe:universo});
   return Object.assign(result,{
@@ -2664,22 +2680,39 @@ function metricasSerie(o,inicio,fin){
   const F=r.length/(dias/365.25),tot=p[fin]/p[desde]-1;
   const ann=dias>=30?Math.pow(1+tot,365.25/dias)-1:NaN;
   const vol=r.length>=20?sd(r)*Math.sqrt(F):NaN;
-  const dsd=r.length>=20?Math.sqrt(r.reduce((s,x)=>s+(x<0?x*x:0),0)/r.length)*Math.sqrt(F):NaN;
+  const benchmark=get('BIL');
+  let dsd=NaN,rr=NaN;
+  if(r.length>=20&&benchmark&&benchmark.s<=desde){
+    let negativos2=0,logMAR=0,completo=true;
+    for(let i=desde+1;i<=fin;i++){
+      const anterior=benchmark.p[i-1],actual=benchmark.p[i];
+      if(!(Number.isFinite(anterior)&&Number.isFinite(actual)&&anterior>0&&actual>0)){completo=false;break;}
+      const diferencial=r[i-desde-1]-(actual/anterior-1);
+      if(diferencial<0)negativos2+=diferencial*diferencial;
+      logMAR+=Math.log(actual/anterior);
+    }
+    if(completo){
+      const anios=dias/365.25;
+      dsd=Math.sqrt(negativos2/anios)*100;
+      const marAnual=Math.expm1(logMAR/anios)*100;
+      rr=Number.isFinite(ann)&&dsd>1e-12?(ann-marAnual)/dsd:NaN;
+    }
+  }
   let mdd=NaN,dist=NaN;
   if(r.length>=2){
     mdd=0;let pk=-Infinity;
     for(let i=desde;i<=fin;i++){const v=p[i];if(v>pk)pk=v;const caida=(v/pk-1)*100;if(caida<mdd)mdd=caida;}
     dist=pk>0?Math.max(0,(pk/p[fin]-1)*100):NaN;
   }
-  return {tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd*100,mdd:mdd,dist:dist,
-    rr:Number.isFinite(ann)&&dsd>1e-12?ann/dsd:NaN,start:desde,n:fin-desde,dias:dias};
+  return {tot:tot*100,ann:ann*100,vol:vol*100,dsd:dsd,mdd:mdd,dist:dist,
+    rr:rr,start:desde,n:fin-desde,dias:dias};
 }
 function stats(keys,a,b,ref,anchors){
 
-  const S=keys.map(get),res={};
+  const S=keys.map(get),res={},benchmark=get('BIL');
   const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<=b&&Number.isFinite(x.o.p[b])&&x.o.p[b]>0);
   if(!disponibles.length)return null;
-  const a2=Math.max(a,...disponibles.map(x=>x.o.s));
+  const a2=Math.max(a,...disponibles.map(x=>x.o.s),...(benchmark&&benchmark.s<=b&&Number.isFinite(benchmark.p[b])?[benchmark.s]:[]));
   if(b<a2)return null;
   if(b-a2<1){keys.forEach(k=>{res[k]=null;});return {a2,res,dias:0,n:0,start:a2,end:b};}
   keys.forEach((k,i)=>{res[k]=metricasSerie(S[i],a2,b);});
@@ -2711,12 +2744,14 @@ const OPT_REBALANCE_PLANS=[
   {kind:'months',months:3,label:'Trimestral'},
   {kind:'months',months:1,label:'Mensual'}
 ];
-function metricOpt(weights,returns,dias,first,planOverride){
+function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){
   const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
+  const mar=benchmarkReturns===undefined?Array(n).fill(0):benchmarkReturns;
+  if(!Array.isArray(mar)||mar.length!==n)return null;
   const target=weights.slice(),current=weights.slice();
   const plan=planOverride||(typeof REBALANCE_PLAN!=='undefined'&&REBALANCE_PLAN?REBALANCE_PLAN:{kind:'months',months:1,label:'Mensual'});
   const fee=first===undefined?0:Math.max(0,Math.min(5,Number(C.fee)||0))/100;
-  let log=0,negativos2=0,nav=1,costoAcumulado=0,volumenOperado=0,rebalanceos=0;
+  let log=0,logMAR=0,negativos2=0,nav=1,costoAcumulado=0,volumenOperado=0,rebalanceos=0;
   for(let i=0;i<n;i++){
     let growth=0;const drift=[];
     for(let k=0;k<weights.length;k++){
@@ -2750,12 +2785,19 @@ function metricOpt(weights,returns,dias,first,planOverride){
       for(let k=0;k<current.length;k++)current[k]=drift[k];
     }
     if(r<=-1)return null;
-    nav*=1+r;log+=Math.log1p(r);if(r<0)negativos2+=r*r;
+    const referencia=mar[i];
+    if(!Number.isFinite(referencia)||referencia<=-1)return null;
+    const diferencial=r-referencia;
+    if(diferencial<0)negativos2+=diferencial*diferencial;
+    logMAR+=Math.log1p(referencia);
+    nav*=1+r;log+=Math.log1p(r);
   }
   const downsideVol=Math.sqrt(negativos2/anios),cagr=Math.expm1(log/anios);
-  const score=downsideVol>1e-12?cagr/downsideVol:(cagr>0?Infinity:cagr<0?-Infinity:0);
-  return Number.isFinite(cagr)&&Number.isFinite(downsideVol)?{
-    weights:weights,plan:Object.assign({},plan),cagr:cagr,downsideVol:downsideVol,score:score,feeRate:fee*100,
+  const benchmarkCagr=Math.expm1(logMAR/anios),excessCagr=cagr-benchmarkCagr;
+  const score=downsideVol>1e-12?excessCagr/downsideVol:(excessCagr>1e-12?Infinity:excessCagr< -1e-12?-Infinity:0);
+  return Number.isFinite(cagr)&&Number.isFinite(benchmarkCagr)&&Number.isFinite(downsideVol)?{
+    weights:weights.slice(),plan:Object.assign({},plan),cagr:cagr,benchmarkCagr:benchmarkCagr,
+    excessCagr:excessCagr,downsideVol:downsideVol,score:score,sortino:score,feeRate:fee*100,
     rebalanceCount:rebalanceos,grossTradedInitial:volumenOperado,
     transactionCostInitialPct:costoAcumulado*100
   }:null;
@@ -2768,140 +2810,89 @@ function fronteraEficiente(points){
 }
 function markowitz(a,b,keysOverride){
   const keys=keysOverride||OPT_BASE.concat(C.x&&!OPT_BASE.includes(C.x)?[C.x]:[]);
-  const series=keys.map(get);if(series.some(x=>!x))return null;
-  const first=Math.max(a,...series.map(x=>x.s)),n=b-first;if(n<1)return {short:true,first:first};
+  const series=keys.map(get),benchmark=ser('BIL');
+  if(series.some(x=>!x)||!benchmark)return {short:true,benchmarkMissing:!benchmark};
+  const first=Math.max(a,...series.map(x=>x.s),benchmark.s),n=b-first;
+  if(n<1)return {short:true,first:first};
   const returns=series.map(x=>{const r=[];for(let i=first+1;i<=b;i++)r.push(x.p[i]/x.p[i-1]-1);return r;});
-  const days=(TS[b]-TS[first])/864e5;if(days<=0)return {short:true,first:first};
-  if(keys.length>4)return markowitzAmplio(keys,returns,first,days,n);
-  const points=[],units=20;
-  function explorar(pesos,restantes,indice){
-    if(indice===keys.length-1){
-      const weights=pesos.concat(restantes/units);
-      for(const plan of OPT_REBALANCE_PLANS){
-        const m=metricOpt(weights,returns,days,first,plan);
-        if(m)points.push(m);
-      }
-      return;
-    }
-    for(let i=0;i<=restantes;i++)explorar(pesos.concat(i/units),restantes-i,indice+1);
-  }
-  explorar([],units,0);
-  if(!points.length)return null;
-  const mejores=points.slice().sort((x,y)=>y.score>x.score?1:y.score<x.score?-1:y.cagr-x.cagr).slice(0,8);
-  let best=null;
-  for(const inicio of mejores){
-    let actual=inicio;
-    for(let pass=0;pass<40;pass++){
-      let siguiente=actual;
-      for(let i=0;i<keys.length;i++)for(let j=0;j<keys.length;j++)if(i!==j&&actual.weights[i]>=.01-1e-9){
-        const w=actual.weights.slice();
-        w[i]=Math.round((w[i]-.01)*100)/100;w[j]=Math.round((w[j]+.01)*100)/100;
-        const m=metricOpt(w,returns,days,first,inicio.plan);
-        if(m&&m.score>siguiente.score+1e-12)siguiente=m;
-      }
-      if(siguiente===actual)break;
-      actual=siguiente;
-    }
-    if(!best||actual.score>best.score+1e-12)best=actual;
-  }
-  const expanded=new Map();
-  const agregar=p=>expanded.set(
-    p.weights.map(w=>Math.round(w*100)).join(',')+'|'+p.plan.kind+':'+(p.plan.months||''),
-    p
-  );
-  points.forEach(agregar);
-  const semillas=fronteraEficiente(points).concat(best);
-  for(const seed of semillas)for(let i=0;i<keys.length;i++)for(let j=0;j<keys.length;j++){
-    if(i===j||seed.weights[i]<.01-1e-9)continue;
-    const w=seed.weights.slice();
-    w[i]=Math.round((w[i]-.01)*100)/100;w[j]=Math.round((w[j]+.01)*100)/100;
-    const p=metricOpt(w,returns,days,first,seed.plan);if(p)agregar(p);
-  }
-  agregar(best);
-  const refined=[...expanded.values()];
-  return {keys:keys,basePoints:points,points:refined,frontier:fronteraEficiente(refined),
-    best:best,days:days,n:n,first:first,returns:returns};
+  const marReturns=retornosEntre(benchmark,first,b),days=(TS[b]-TS[first])/864e5;
+  if(!marReturns||days<=0)return {short:true,benchmarkMissing:true,first:first};
+  return markowitzAmplio(keys,returns,first,days,n,marReturns);
 }
-function markowitzAmplio(keys,returns,first,days,n){
-  const total=20,caja=new Array(returns[0].length).fill(0);
-  const returnsConCaja=returns.concat([caja]),evaluados=new Map(),finales=new Map();
+function markowitzAmplio(keys,returns,first,days,n,marReturns){
+  const cantidad=keys.length,evaluados=new Map();
+  if(!cantidad||!returns.length||returns.some(x=>x.length!==returns[0].length))return null;
+  if(!Array.isArray(marReturns)||marReturns.length!==returns[0].length)return null;
+  const normalizar=pesos=>{
+    const ajustados=pesos.map(x=>Math.max(0,Number(x)||0)),suma=ajustados.reduce((a,b)=>a+b,0);
+    if(!(suma>0))return Array(cantidad).fill(1/cantidad);
+    for(let i=0;i<ajustados.length;i++)ajustados[i]/=suma;
+    const mayor=ajustados.indexOf(Math.max(...ajustados));
+    ajustados[mayor]+=1-ajustados.reduce((a,b)=>a+b,0);
+    return ajustados;
+  };
+  const clave=pesos=>pesos.map(x=>x.toFixed(8)).join(',');
   const mejorQue=(a,b)=>{
     if(!a)return false;if(!b)return true;
-    if(a.score===b.score)return a.cagr>b.cagr+1e-12;
+    if(a.score===b.score)return a.excessCagr>b.excessCagr+1e-12;
     return a.score>b.score+1e-12;
   };
-  const comparar=(a,b)=>{
-    if(a.metric.score===b.metric.score)return b.metric.cagr-a.metric.cagr;
-    return a.metric.score>b.metric.score?-1:1;
-  };
-  const evaluar=(unidades,planes=OPT_REBALANCE_PLANS)=>{
-    const firma=unidades.join(',')+'|'+(planes===OPT_REBALANCE_PLANS?'all':'coarse');
-    if(evaluados.has(firma))return evaluados.get(firma);
-    const invertidas=unidades.reduce((s,x)=>s+x,0);
-    const pesos=unidades.map(x=>x/total).concat([(total-invertidas)/total]);
+  const evaluar=pesos=>{
+    const w=normalizar(pesos),id=clave(w);
+    if(evaluados.has(id))return evaluados.get(id);
     let mejor=null;
-    for(const plan of planes){
-      const m=metricOpt(pesos,returnsConCaja,days,first,plan);
+    for(const plan of OPT_REBALANCE_PLANS){
+      const m=metricOpt(w,returns,days,first,plan,marReturns);
       if(mejorQue(m,mejor))mejor=m;
     }
-    evaluados.set(firma,mejor);
+    evaluados.set(id,mejor);
     return mejor;
   };
-  const distancia=(a,b)=>a.reduce((s,x,i)=>s+Math.abs(x-b[i]),0)/2;
-  const publicar=(unidades,m)=>m?Object.assign({},m,{
-    weights:unidades.map(x=>x/total),units:unidades.slice()
-  }):null;
-  const ancho=4;
-  let haz=[{units:Array(keys.length).fill(0),metric:null}];
-  for(let nivel=0;nivel<total;nivel++){
-    const expandidos=new Map();
-    for(const estado of haz)for(let i=0;i<keys.length;i++){
-      const unidades=estado.units.slice();unidades[i]++;
-      const metrica=evaluar(unidades,[OPT_REBALANCE_PLANS[0]]);
-      if(metrica)expandidos.set(unidades.join(','),{units:unidades,metric:metrica});
-    }
-    if(!expandidos.size)return null;
-    const ordenados=[...expandidos.values()].sort(comparar);
-    const siguiente=[];
-    for(const candidato of ordenados){
-      if(siguiente.length>=ancho)break;
-      if(siguiente.every(x=>distancia(x.units,candidato.units)>=2-1e-9))siguiente.push(candidato);
-    }
-    for(const candidato of ordenados){
-      if(siguiente.length>=ancho)break;
-      if(!siguiente.some(x=>x.units.join(',')===candidato.units.join(',')))siguiente.push(candidato);
-    }
-    haz=siguiente;
-    if(nivel===total-1)for(const estado of ordenados)
-      finales.set(estado.units.join(','),{units:estado.units,metric:evaluar(estado.units)});
-  }
-  const refinar=semilla=>{
-    let unidades=semilla.units.slice(),actual=evaluar(unidades);
-    // Recalcular los candidatos cercanos con las cuatro reglas de rebalanceo.
-    for(let pasada=0;pasada<1;pasada++){
-      let siguiente=actual,nuevas=null;
-      for(let i=0;i<keys.length;i++)if(unidades[i]>0){
-        for(let j=0;j<keys.length;j++)if(i!==j){
-          const candidata=unidades.slice();candidata[i]--;candidata[j]++;
-          const metrica=evaluar(candidata);
-          finales.set(candidata.join(','),{units:candidata,metric:metrica});
-          if(mejorQue(metrica,siguiente)){siguiente=metrica;nuevas=candidata;}
-        }
-      }
-      if(!nuevas)break;
-      unidades=nuevas;actual=siguiente;
-    }
-    finales.set(unidades.join(','),{units:unidades,metric:actual});
+  let semilla=2166136261;
+  for(const c of keys.join('|')+':'+n)semilla=Math.imul(semilla^c.charCodeAt(0),16777619)>>>0;
+  const aleatorio=()=>{
+    semilla=(Math.imul(1664525,semilla)+1013904223)>>>0;
+    return semilla/4294967296;
   };
-  haz.slice().sort(comparar).slice(0,1).forEach(refinar);
-  const points=[...finales.values()].filter(x=>x.metric).map(x=>publicar(x.units,x.metric));
-  if(!points.length)return null;
+  const inicios=[Array(cantidad).fill(1/cantidad)];
+  for(let i=0;i<cantidad;i++){
+    const w=Array(cantidad).fill(0);w[i]=1;inicios.push(w);
+  }
+  for(let intento=0;intento<12;intento++){
+    const w=Array.from({length:cantidad},()=>-Math.log(Math.max(1e-12,aleatorio())));
+    inicios.push(normalizar(w));
+  }
+  const iniciales=[];
+  for(const inicio of inicios){
+    const m=evaluar(inicio);if(m)iniciales.push(m);
+  }
+  if(!iniciales.length)return null;
+  iniciales.sort((a,b)=>mejorQue(a,b)?-1:mejorQue(b,a)?1:0);
+  const semillas=iniciales.slice(0,Math.min(6,iniciales.length));
+  for(const seed of semillas){
+    let pesos=seed.weights.slice(),actual=seed;
+    for(const paso of [.10,.03,.01,.003]){
+      for(let intento=0;intento<12;intento++){
+        const donantes=pesos.map((x,i)=>x>1e-8?i:-1).filter(i=>i>=0);
+        if(!donantes.length)break;
+        const desde=donantes[Math.floor(aleatorio()*donantes.length)];
+        let hacia=Math.floor(aleatorio()*(cantidad-1));
+        if(hacia>=desde)hacia++;
+        const movimiento=Math.min(pesos[desde],paso*(.35+.65*aleatorio()));
+        if(movimiento<=1e-10)continue;
+        const candidata=pesos.slice();candidata[desde]-=movimiento;candidata[hacia]+=movimiento;
+        const metrica=evaluar(candidata);
+        if(mejorQue(metrica,actual)){pesos=metrica.weights.slice();actual=metrica;}
+      }
+    }
+  }
+  const points=[...evaluados.values()].filter(Boolean);
   const best=points.reduce((a,b)=>mejorQue(b,a)?b:a,null);
   return {
-    keys:keys,basePoints:haz.map(x=>publicar(x.units,evaluar(x.units))).filter(Boolean),
-    points:points,frontier:fronteraEficiente(points),best:best,
-    days:days,n:n,first:first,returns:returns,approximate:true,
-    searchStepPct:5,searchBeamWidth:ancho,searchEvaluations:evaluados.size
+    keys:keys,basePoints:iniciales,points:points,frontier:fronteraEficiente(points),
+    best:best,days:days,n:n,first:first,returns:returns,marReturns:marReturns,
+    approximate:true,searchMethod:'multi-start',searchStarts:inicios.length,
+    searchEvaluations:evaluados.size
   };
 }
 function repartirPorcentaje(pesos){
@@ -2944,9 +2935,9 @@ function renderEstadisticos(result,st){
     html+='<tr><td>'+nombre+'</td>'+valores.map(v=>'<td>'+v+'</td>').join('')+(diferencial?'<td class="delta-col"><b>'+delta+'</b></td>':'')+'</tr>';
   }
   const metricas=[
-    ['Retorno total','tot',0,'%'],['Rendimiento anual','ann',1,'%'],['Volatilidad negativa anual','dsd',1,'%'],
+    ['Retorno total','tot',0,'%'],['Rendimiento anual','ann',1,'%'],['Desvío negativo vs. BIL anual','dsd',1,'%'],
     ['Máxima caída del rango','mdd',0,'%'],['Distancia hasta máximo','dist',0,'%'],
-    ['Rendimiento/Volatilidad negativa','rr',2,'']
+    ['Sortino vs. BIL','rr',2,'']
   ];
   metricas.forEach(([label,key,d,u])=>{
     const valores=columnas.map(k=>st&&st.res[k]?st.res[k][key]:NaN);
@@ -2966,9 +2957,11 @@ function actualizarPanelOptimo(result){
     panel.hidden=false;return;
   }
   if(!result||result.short||!result.best){
-    const mensaje=result&&result.universe&&result.universe.available<4
-      ?'No hay suficientes series con historia común completa.'
-      :'No disponible: se requieren al menos 2 años de entrenamiento y 6 meses de prueba.';
+    const mensaje=result&&result.benchmarkMissing
+      ?'BIL no tiene historia suficiente para funcionar como referencia.'
+      :result&&result.universe&&result.universe.available<4
+        ?'No hay suficientes series con historia común completa.'
+        :'No disponible: se requieren al menos 2 años de entrenamiento y 6 meses de prueba.';
     panel.innerHTML='<div class="opt-w-title">Óptimo · Todos</div><div>'+mensaje+'</div>';
     panel.hidden=false;return;
   }
@@ -2977,12 +2970,13 @@ function actualizarPanelOptimo(result){
   const universo=result.universe||{},omitidos=(universo.excluded||[]).length;
   const lista=asignados.map(x=>'<div class="opt-w-item"><span>'+x.k+'</span><b>'+x.p+'%</b></div>').join('');
   const cagr=fm(result.best.cagr*100,1,'%'),riesgo=fm(result.best.downsideVol*100,1,'%');
+  const exceso=fm(result.best.excessCagr*100,1,' pp');
   const ratio=Number.isFinite(result.best.score)?fm(result.best.score,2,''):'—';
   const nota=omitidos?' · '+omitidos+' sin historia completa':'';
   panel.innerHTML='<div class="opt-w-title"><b>Óptimo · Todos</b><span>'+asignados.length+' posiciones</span></div>'+
     '<div class="opt-w-grid">'+lista+'</div>'+
-    '<div class="opt-w-metrics">CAGR '+cagr+' · Vol. negativa '+riesgo+' · Ratio '+ratio+'</div>'+
-    '<div class="opt-w-foot">'+result.best.plan.label+' · pasos de 5% · '+(result.searchEvaluations||0).toLocaleString('es-AR')+' evaluaciones'+nota+'</div>';
+    '<div class="opt-w-metrics">CAGR '+cagr+' · Exceso vs. BIL '+exceso+' · Desvío negativo '+riesgo+' · Sortino '+ratio+'</div>'+
+    '<div class="opt-w-foot">'+result.best.plan.label+' · '+(result.searchEvaluations||0).toLocaleString('es-AR')+' evaluaciones'+nota+'</div>';
   panel.hidden=false;
 }
 function reactOpt(traces,layout,options=cfg){
@@ -3001,7 +2995,7 @@ function drawMarkowitz(a,b){
   const h=Math.max(220,Math.floor(bottom-top-10));
   $('opt').style.height=h+'px';
   const trainPct=result&&Number.isFinite(result.trainPct)?result.trainPct:Number(C.trainPct);
-  const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
+  const seriesCorte=clavesOptimizacion(ca,cb).map(ser).concat([ser('BIL')]);
   const ventana=Number(C.trainPct)>0?ventanaOptimizacion(a,b,seriesCorte):null;
   const tramo=ventana?formatoTramoComparativa(ventana.first,ventana.trainLast):'';
   const detalleEntrenamiento='Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'');
@@ -3022,16 +3016,16 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
-  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+(result.approximate?' · búsqueda por haz en saltos de 5% (no exhaustiva).':'')+avisoMuestra;
+  if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
-    const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
+    const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan,result.marReturns);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
       text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#F1ECF6'},
       mode:'markers+text',type:'scatter',cliponaxis:false,
       marker:{size:[C.dA,C.dB].includes(codigo)?15:(nombre==='Cartera'?13:10),color:color,symbol:symbol,line:{color:'#FFFFFF',width:1.2}},
-      hovertemplate:'<b>'+nombre+'</b><br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
+      hovertemplate:'<b>'+nombre+'</b><br>CAGR anual: %{y:,.2f}%<br>Desvío negativo vs. BIL anual: %{x:,.2f}%<extra></extra>'
     };
   };
   const asignaciones=result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>');
@@ -3047,20 +3041,20 @@ function drawMarkowitz(a,b){
     const p=punto(OPT_LABELS[k]||k,pesos,colK(k),'circle',posiciones[k]);if(p)trazas.push(p);
   });
   const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
-  const mejorPesos=result.best.weights.map(x=>Math.round(x*100)).concat(result.best.plan.label);
+  const mejorPesos=result.best.weights.map(x=>Number((x*100).toFixed(1))).concat(result.best.plan.label);
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
     text:['Óptimo'],textposition:'bottom right',textfont:{size:10,color:'#E8C9FF'},
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:[C.dA,C.dB].includes('OPT')?18:14,color:'#ff8585',symbol:'star',line:{color:'#FFFFFF',width:1.2}},
     customdata:[mejorPesos],
-    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
+    hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>CAGR anual: %{y:,.2f}%<br>Desvío negativo vs. BIL anual: %{x:,.2f}%<extra></extra>'
   };
   if(cartera)trazas.push(cartera);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:.985,y:.985,xanchor:'right',yanchor:'top',bgcolor:'rgba(21,17,30,.76)',bordercolor:'#594365',borderwidth:1,font:{size:9,color:'#E8E0EF'}},
     margin:{l:42,r:8,t:6,b:46},
-    xaxis:{title:{text:'Volatilidad negativa anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}},
+    xaxis:{title:{text:'Desvío negativo vs. BIL anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}},
     yaxis:{title:{text:'Rendimiento anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}}
   }),{displayModeBar:false,responsive:true,locale:'en'});
 }
@@ -3839,10 +3833,10 @@ def metodologia_comparativa():
         "<li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). No se modelan otros impuestos ni costos.</li>"
         "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
         "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
-        "<li><b>Riesgo:</b> rendimiento anual (CAGR) y volatilidad negativa anualizada; el ratio divide el primero por la segunda.</li>"
+        "<li><b>Riesgo y objetivo:</b> Sortino = (CAGR de la cartera − CAGR de BIL neto) / desvío negativo anualizado de los retornos diarios diferenciales frente a BIL. Las distribuciones, incluidas las mensuales de BIL, se reinvierten netas del 35% de retención.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li>"
         "<li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el universo ETF disponible junto con SPY, QQQ y BRK. GBTC reemplaza la referencia spot de Bitcoin.</li>"
-        "<li><b>Optimización amplia:</b> ponderaciones long-only en múltiplos de 5%, búsqueda por haz y refinamiento local; es una aproximación, no una enumeración exhaustiva ni garantía del máximo global.</li>"
+        "<li><b>Optimización:</b> ponderaciones long-only y búsqueda numérica continua con múltiples puntos de partida y refinamiento local; no utiliza incrementos obligatorios, pero no garantiza el óptimo global matemático.</li>"
         "<li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li>"
         "</ul>")
 
