@@ -2444,7 +2444,7 @@ const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
-  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros activos':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
+  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const SECTORES_GICS=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
 const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#00FFFF']; // Accenture: 3 violetas core, 5 violetas de acento y 3 secundarios para diferenciar 11 sectores.
@@ -2506,7 +2506,7 @@ function render(){
   if(c.all.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
   if(c.all.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados BRK');
   if(c.all.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
-  if(c.all.some(r=>r.sector==='No aplica'))clasesSector.push('Otros activos');
+  if(c.all.some(r=>r.sector==='No aplica'))clasesSector.push('Otros');
   $('s3').textContent=clasesSector.join(' · ');
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
@@ -2522,12 +2522,12 @@ function render(){
   const porSector=new Map();
   c.all.forEach(r=>{
     const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros':r.sector||'Sin clasificar';
-    if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0,activos:[]});
-    const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;g.activos.push(r.n||r.l);
+    if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0});
+    const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;
   });
   const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
   const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
-  const infoSector=gruposSector.map(g=>'Activos: '+g.activos.join(', ')+'<br>Aportes por origen: '+detalleOrigen(g));
+  const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));
   Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
@@ -3962,7 +3962,7 @@ async def construir():
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones en inglés y español para consolidar cada sector en una única categoría. Si una acción no puede verificarse, se detiene la actualización para evitar publicar posiciones sin clasificar. Efectivo y privados de BRK se muestran por separado.</li>"
-        "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
+        "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")

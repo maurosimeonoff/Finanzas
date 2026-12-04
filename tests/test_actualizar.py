@@ -15,6 +15,32 @@ import pandas as pd
 import actualizar as app
 
 
+class SectoresGICSTests(unittest.TestCase):
+    def test_normaliza_los_11_sectores_gics_y_unifica_sus_aliases(self):
+        casos = [
+            ("Energy", "Energía"),
+            ("Materials", "Materiales"),
+            ("Industrials", "Industrial"),
+            ("Consumer Discretionary", "Discrecional"),
+            ("Consumer Staples", "Básico"),
+            ("Health Care", "Salud"),
+            ("Financials", "Finanzas"),
+            ("Information Technology", "Tecnología"),
+            ("Communication Services", "Comunicación"),
+            ("Utilities", "Utilidades"),
+            ("Real Estate", "Inmobiliario"),
+            ("Consumo discrecional", "Discrecional"),
+            ("Discrecional", "Discrecional"),
+            ("Consumo básico", "Básico"),
+            ("Básico", "Básico"),
+            ("Servicios públicos", "Utilidades"),
+        ]
+        for entrada, esperado in casos:
+            with self.subTest(entrada=entrada):
+                self.assertEqual(app.normalizar_sector_gics(entrada), esperado)
+        self.assertEqual(len({app.normalizar_sector_gics(nombre) for nombre, _ in casos[:11]}), 11)
+
+
 
 class CierreMercadoTests(unittest.TestCase):
     def test_ult_cierre_no_usa_una_rueda_de_eeuu_antes_del_cierre(self):
@@ -1408,6 +1434,10 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Referencia metodológica", html)
         self.assertIn("5 · Comparativa cuantitativa", html)
         self.assertIn("no es asesoramiento financiero", html)
+        self.assertIn("const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));", html)
+        self.assertNotIn("Activos: '+g.activos.join", html)
+        self.assertIn("clasesSector.push('Otros')", html)
+        self.assertIn("'Otros':token('--gray-mid')", html)
         # La bienvenida debe estar dentro de #w para activar su overlay y animación.
         self.assertLess(html.index('<div id="w">'), html.index('<div class="fin-splash"'))
         self.assertIn("#w .fin-splash{position:fixed", html)
