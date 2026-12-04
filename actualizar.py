@@ -1350,7 +1350,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 BASE = ["SPY", "QQQ", "BRK-A", "BRK-B"]
 # Universo permitido en «Otro». BTC-USD es una referencia spot, no un ETF.
 ETFS_EXTRA = [
-    "BIL", "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
+    "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
     "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP", "TLT",
     "VNQ", "VWO",
 ]
@@ -1359,7 +1359,6 @@ NOMBRES_ETF = {
     "QQQ": "Invesco QQQ Trust, Series 1",
     "BRK-A": "Berkshire Hathaway Inc. (Clase A)",
     "BRK-B": "Berkshire Hathaway Inc. (Clase B)",
-    "BIL": "SPDR Bloomberg 1-3 Month T-Bill ETF",
     "BND": "Vanguard Total Bond Market ETF",
     "BTC-USD": "Bitcoin · precio spot (referencia, no ETF)",
     "CWB": "SPDR Bloomberg Convertible Securities ETF",
@@ -2878,11 +2877,9 @@ function actualizarPanelOptimo(result){
     panel.hidden=false;return;
   }
   if(!result||result.short||!result.best){
-    const mensaje=result&&result.
-      ?''
-      :result&&result.universe&&result.universe.available<4
-        ?'No hay suficientes series con historia común completa.'
-        :'No disponible: se requieren al menos 2 años de entrenamiento y 6 meses de prueba.';
+    const mensaje=result&&result.universe&&result.universe.available<2
+      ?'No hay suficientes series con historia común completa.'
+      :'No disponible: se requieren al menos 2 años de entrenamiento y 6 meses de prueba.';
     panel.innerHTML='<div class="opt-w-title">Óptimo · Todos</div><div>'+mensaje+'</div>';
     panel.hidden=false;return;
   }
@@ -2915,12 +2912,12 @@ function drawMarkowitz(a,b){
   const h=Math.max(220,Math.floor(bottom-top-10));
   $('opt').style.height=h+'px';
   const trainPct=result&&Number.isFinite(result.trainPct)?result.trainPct:Number(C.trainPct);
-  const seriesCorte=clavesOptimizacion(ca,cb).map(ser).concat([]);
+  const seriesCorte=clavesOptimizacion(ca,cb).map(ser);
   const ventana=Number(C.trainPct)>0?ventanaOptimizacion(a,b,seriesCorte):null;
   const tramo=ventana?formatoTramoComparativa(ventana.first,ventana.trainLast):'';
   const detalleEntrenamiento='Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'');
   if(Number(C.trainPct)===0){
-    if($('optNote'))$('optNote').textContent='Entrenamiento 0%: optimización desactivada · historia completa, sin tramo de entrenamiento ni frecuencia de rebalanceo.';
+    if($('optNote'))$('optNote').textContent='Entrenamiento 0%: historia completa · optimización desactivada.';
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion){
@@ -2932,14 +2929,14 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   if(!result||result.short){
-    const motivo=result&&result.?'':'requiere al menos 2 años de entrenamiento y 6 meses de prueba.';
+    const motivo='requiere al menos 2 años de entrenamiento y 6 meses de prueba.';
     if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Óptimo no disponible: '+motivo;
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
   if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Rebalanceo: '+result.best.plan.label.toLowerCase()+avisoMuestra;
   const punto=(nombre,pesos,color,symbol,position)=>{
-    const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan,);if(!m)return null;
+    const m=metricOpt(pesos,result.returns,result.days,result.first,result.best.plan);if(!m)return null;
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
