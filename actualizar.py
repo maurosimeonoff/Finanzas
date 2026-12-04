@@ -1992,6 +1992,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p2>.ctl{padding:5px 7px;gap:6px}
 #w #p2 .cmp{flex:1 1 auto;height:auto;min-height:0}
 #w #p2 .chart-wrap{height:0;flex:1 1 0;min-height:0}
+#w #p2 .cmp>div:last-child{height:100%;min-height:0}
+#w #p2 #cch{height:100%;min-height:0;flex:1 1 0}
 
 #w .cmp>div:last-child{display:flex;flex-direction:column;min-height:0}
 #w .chart-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;padding:0 0 5px;min-width:0}
@@ -2288,7 +2290,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <div class="ctl" id="cc">
  <span id="chips"></span>
  <label class="it">Otro <select id="cx"></select></label>
- <label class="it">Entrenamiento <select id="trainPct"><option value="0">0% · sin optimización</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
+ <label class="it">Entren. <select id="trainPct"><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
  <label class="it">Δ <select id="da"></select> menos <select id="db"></select></label>
  <label class="it"><input type="checkbox" id="lg" style="accent-color:#A100FF"> Escala log</label>
   <button id="ce" title="Guarda esta comparativa como base para las próximas consultas en este navegador">Establecer</button><button id="cp">Portafolio</button><button id="cv">Vacío</button>
@@ -3041,7 +3043,7 @@ function drawMarkowitz(a,b){
     const codigo=({Cartera:'CG',BRK:'BRK-A'})[nombre]||nombre;
     return {
       x:[m.downsideVol*100],y:[m.cagr*100],name:nombre,showlegend:false,
-      text:[nombre],textposition:position||'top center',textfont:{size:10,color:'#F1ECF6'},
+      text:[nombre],textposition:position||'top center',textfont:{size:12,color:'#F1ECF6'},
       mode:'markers+text',type:'scatter',cliponaxis:false,
       marker:{size:[C.dA,C.dB].includes(codigo)?15:(nombre==='Cartera'?13:10),color:color,symbol:symbol,line:{color:'#FFFFFF',width:1.2}},
       hovertemplate:'<b>'+nombre+'</b><br>CAGR anual: %{y:,.2f}%<br>Desvío negativo vs. BIL anual: %{x:,.2f}%<extra></extra>'
@@ -3063,7 +3065,7 @@ function drawMarkowitz(a,b){
   const mejorPesos=result.best.weights.map(x=>Number((x*100).toFixed(1))).concat(result.best.plan.label);
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
-    text:['Óptimo'],textposition:'bottom right',textfont:{size:10,color:'#E8C9FF'},
+    text:['Óptimo'],textposition:'bottom right',textfont:{size:12,color:'#E8C9FF'},
     mode:'markers+text',type:'scatter',cliponaxis:false,
     marker:{size:[C.dA,C.dB].includes('OPT')?18:14,color:'#ff8585',symbol:'star',line:{color:'#FFFFFF',width:1.2}},
     customdata:[mejorPesos],
@@ -3071,9 +3073,9 @@ function drawMarkowitz(a,b){
   };
   if(cartera)trazas.push(cartera);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
-    height:h,showlegend:true,legend:{orientation:'h',x:.985,y:.985,xanchor:'right',yanchor:'top',bgcolor:'rgba(21,17,30,.76)',bordercolor:'#594365',borderwidth:1,font:{size:9,color:'#E8E0EF'}},
-    margin:{l:42,r:8,t:6,b:46},
-    xaxis:{title:{text:'Desvío negativo vs. BIL anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}},
+    height:h,showlegend:true,legend:{orientation:'h',x:.985,y:.985,xanchor:'right',yanchor:'top',bgcolor:'rgba(21,17,30,.76)',bordercolor:'#594365',borderwidth:1,font:{size:11,color:'#E8E0EF'}},
+    margin:{l:54,r:10,t:8,b:52},
+    xaxis:{title:{text:'Desvío negativo vs. BIL anual',font:{size:13,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:12,color:'#BEB4C9'}},
     yaxis:{title:{text:'Rendimiento anual',font:{size:10,color:'#D8CEE1'}},ticksuffix:'%',tickformat:',.1f',gridcolor:'#392F45',zerolinecolor:'#594966',tickfont:{size:9,color:'#BEB4C9'}}
   }),{displayModeBar:false,responsive:true,locale:'en'});
 }
@@ -3115,7 +3117,7 @@ function initC(){
     $('da').value=C.dA;$('db').value=C.dB;
   };
   renderSelector();
-  $('cx').innerHTML='<option value="'+TODOS_ETF+'">Todos</option><option value="">ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,34):'')+'</option>').join('');
+  $('cx').innerHTML='<option value="'+TODOS_ETF+'">Todos</option><option value="">Ninguno</option>'+ex.map(k=>'<option value="'+k+'">'+k+(PX.m[k]?' · '+PX.m[k].n.slice(0,34):'')+'</option>').join('');
   $('cx').value=C.x;
   actualizarDeltas();$('trainPct').value=String(C.trainPct);
   $('cx').onchange=e=>{
