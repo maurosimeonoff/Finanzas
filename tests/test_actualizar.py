@@ -2119,7 +2119,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("showlegend:false", draw)
         self.assertNotIn("plotly_legendclick", draw)
         self.assertNotIn("hiddenChartSeries", source)
-        self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A']", source)
+        self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A']", source)
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
@@ -2419,7 +2419,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertNotIn("[C.x,C.dA,C.dB]", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("RETENCION_DIVIDENDOS = 0.35", source)
-        self.assertIn("Math.expm1(logMAR/anios)", source)
+        self.assertIn("const score=downsideVol>1e-12?cagr/downsideVol", source)
         self.assertNotIn("function reproducirCajaRegistradora()", source)
         self.assertNotIn("AudioContext", source)
 
@@ -2434,7 +2434,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertIn("EQ:'Equiponderada'", source)
         self.assertIn("const OPT_REBALANCE_PLANS=[", source)
         self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
-        self.assertNotIn("CAGR / vol. negativa", source)
+        self.assertNotIn("Sortino vs. BIL", source)
         self.assertNotIn("ser('BIL')", source)
 
 class UniversoComparativaTests(unittest.TestCase):
