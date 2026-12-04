@@ -31,7 +31,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           modo nocturno de alto contraste (negro, grises, violeta corporativo y tipografía Inter),
 #           legible en pantallas anchas y en celulares, con presentación cuidada para lectores no técnicos.
 # Comparativa: SPY, QQQ, BRK (BRK-A en Yahoo: 1 A = 1.500 B; retorno % equivalente, más historia), Cartera global y uno más (catálogo).
-#           Cartera = SPY/QQQ/BRK con los pesos elegidos y frecuencia de rebalanceo optimizada dentro del período analizado. Siempre precios ajustados (retorno total).
+#           Cartera = SPY/QQQ/BRK con los pesos elegidos y rebalanceo anual fijo; el Óptimo optimiza los pesos, no la frecuencia. Precios de retorno total.
 #           Δ por defecto = Cartera menos Óptimo, pero se elige cualquier par o se desactiva. Incluye retornos, riesgos, correlación y valor negociado en M USD.
 #           Rangos: 1 día, 1 semana, 1/3/6 meses, En el año, 1/3/5/10 años y Todo. Markowitz long-only optimiza SPY/QQQ/BRK y suma el activo Otro elegido;
 #           porcentaje temporal de entrenamiento (70% por defecto), seleccionable de 0% a 90% en incrementos de 10%; con 0% no se optimiza y se conserva toda la historia.
@@ -1356,9 +1356,9 @@ GITHUB_OWNER, GITHUB_REPO = "maurosimeonoff", "InversionRacional"
 URL_WEB = f"https://{GITHUB_OWNER}.github.io/{GITHUB_REPO}/"
 
 def ult_cierre():
-    # Usa el último cierre ya ocurrido en Nueva York; deja 15 minutos de margen operativo.
+    # Usa la fecha local de Nueva York y deja 15 minutos de margen operativo.
     ny = AHORA.astimezone(ZoneInfo("America/New_York"))
-    d = AHORA.date()
+    d = ny.date()
     if ny.hour * 60 + ny.minute < 16 * 60 + 15:
         d -= timedelta(days=1)
     while d.weekday() >= 5:
@@ -3955,7 +3955,7 @@ def metodologia_comparativa():
     return ("<ul>"
         "<li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). No se modelan otros impuestos ni costos.</li>"
         "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li>"
-        "<li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li>"
+        "<li><b>Rebalanceo:</b> el Óptimo, la Cartera y la Equiponderada se simulan con rebalanceo anual fijo, aplicando fricción a compras y ventas. La frecuencia no se optimiza: es una premisa del modelo.</li>"
         "<li><b>Riesgo y objetivo:</b> maximizar CAGR / volatilidad negativa anualizada, calculada con los retornos diarios propios por debajo de 0%. El cociente es CAGR / volatilidad negativa.</li>"
         "<li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li>"
         "<li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el universo ETF disponible junto con SPY, QQQ y BRK. GBTC reemplaza la referencia spot de Bitcoin.</li>"
@@ -4068,7 +4068,7 @@ async def principal():  # en Colab muestra la página; en GitHub Actions escribe
         except Exception as e:
             clear_output(wait=True); display(HTML(f'<div style="font-family:sans-serif;color:#b91c1c;padding:12px;border:1px solid #fecaca;border-radius:8px"><b>Error:</b> {e}</div>')); return
         clear_output(wait=True); display(HTML(frag))
-        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:00): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
+        display(HTML(f'<div style="font:12px sans-serif;color:#6b7280;padding:2px 18px">Versión web (se actualiza sola todos los días a las 18:30): <a href="{URL_WEB}" target="_blank">{URL_WEB}</a></div>'))
     else:
         frag = construir_desde_cache() if "--build-from-cache" in sys.argv else await construir()
         os.makedirs("docs", exist_ok=True)
