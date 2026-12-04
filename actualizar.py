@@ -2590,6 +2590,15 @@ function obtenerSerieOpt(){
   return cache.OPT=serieCombinada(resultado.best.weights,resultado.keys,
     resultado.validationFirst,resultado.validationLast,resultado.best.plan);
 }
+function obtenerSerieEquiponderada(){
+  const keys=clavesOptimizacion(ca,cb),series=keys.map(ser);
+  if(!keys.length||series.some(x=>!x))return null;
+  const ventana=Number(C.trainPct)>0?ventanaOptimizacion(ca,cb,series):null;
+  if(Number(C.trainPct)>0&&(!ventana||ventana.short))return null;
+  const desde=ventana?ventana.trainLast:Math.max(ca,...series.map(x=>x.s));
+  return serieCombinada(Array(keys.length).fill(1/keys.length),keys,desde,cb,
+    {kind:'months',months:12,label:'Anual'});
+}
 function get(k){
   if(k==='CG'){
     const clave=[ca,cb,w.S,w.Q,w.B,C.x,C.fee,C.trainPct].join('|');
@@ -2598,6 +2607,7 @@ function get(k){
     return cache.CG;
   }
   if(k==='OPT')return obtenerSerieOpt();
+  if(k==='EQ')return obtenerSerieEquiponderada();
   return ser(k);
 }
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,sd=x=>{const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1));};
@@ -2608,7 +2618,7 @@ function formatoTramoComparativa(desde,hasta){
 }
 function fm(v,d,u,sg){if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
-  const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];
+  const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A'];
   if(C.x&&C.x!=='__TODOS__')disponibles.push(C.x);
   return disponibles.filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT')&&get(k));
 }
@@ -2676,10 +2686,7 @@ function universoOptimizacion(a=ca,b=cb){
 }
 function clavesOptimizacion(a=ca,b=cb){return universoOptimizacion(a,b).keys;}
 const OPT_REBALANCE_PLANS=[
-  {kind:'none',label:'Sin rebalanceo'},
-  {kind:'months',months:12,label:'Anual'},
-  {kind:'months',months:3,label:'Trimestral'},
-  {kind:'months',months:1,label:'Mensual'}
+  {kind:'months',months:12,label:'Anual'}
 ];
 function metricOpt(weights,returns,dias,first,planOverride){
   const n=returns[0].length,anios=dias/365.25;if(!n||anios<=0)return null;
@@ -2696,11 +2703,19 @@ function metricOpt(weights,returns,dias,first,planOverride){
     if(!Number.isFinite(growth)||growth<=0)return null;
     for(let k=0;k<drift.length;k++)drift[k]/=growth;
     let r=growth-1,rebalancear=false;
-    if(first!==undefined&&plan.kind==='months'){
-      const idx=first+i+1,m=Math.max(1,Number(plan.months)||1);
-      rebalancear=typeof YM!=='undefined'&&YM.length>idx
-        ?Math.floor(YM[idx]/m)!==Math.floor(YM[idx-1]/m)
-        :(m===1&&MO[idx]!==MO[idx-1]);
+    if(first!==undefined){
+      const idx=first+i+1;
+      if(plan.kind==='daily')rebalancear=true;
+      else if(plan.kind==='weekly')rebalancear=typeof WK!=='undefined'&&WK.length>idx&&WK[idx]!==WK[idx-1];
+      else if(plan.kind==='months'){
+        const m=Math.max(1,Number(plan.months)||1);
+        rebalancear=typeof YM!=='undefined'&&YM.length>idx
+          ?Math.floor(YM[idx]/m)!==Math.floor(YM[idx-1]/m)
+          :(m===1&&MO[idx]!==MO[idx-1]);
+      }else if(plan.kind==='drift'){
+        const desvio=drift.reduce((sum,value,k)=>sum+Math.abs(value-target[k]),0)/2;
+        rebalancear=desvio+1e-12>=Math.max(.5,Number(plan.drift)||5)/100;
+      }
     }
     if(rebalancear){
       const turnover=drift.reduce((sum,value,k)=>sum+Math.abs(value-target[k]),0);
@@ -2813,7 +2828,7 @@ function renderEstadisticos(result,st){
   const inicioDelta=st&&serieDeltaA&&serieDeltaB?Math.max(st.a2,serieDeltaA.s,serieDeltaB.s):NaN;
   const metricasDeltaA=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaA,inicioDelta,st.end):null;
   const metricasDeltaB=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaB,inicioDelta,st.end):null;
-  const base=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
+  const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const optimizadas=result&&!result.short?result.keys:clavesOptimizacion(ca,cb);
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
   const columnas=base.concat(extras);
@@ -2821,6 +2836,7 @@ function renderEstadisticos(result,st){
   const peso=(tipo,activo)=>{
     if(tipo==='OPT')return result&&!result.short?(result.best.weights[optimizadas.indexOf(activo)]||0):null;
     if(tipo==='CG')return activo==='SPY'?w.S/100:activo==='QQQ'?w.Q/100:activo==='BRK-A'?w.B/100:0;
+    if(tipo==='EQ')return optimizadas.length?1/optimizadas.length:0;
     return tipo===activo?1:0;
   };
   const pesos=Object.fromEntries(columnas.map(tipo=>[
@@ -2828,7 +2844,7 @@ function renderEstadisticos(result,st){
       (tipo==='OPT'?repartirPorcentajeDecimal(activos.map(activo=>peso(tipo,activo)||0)):
         repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0)))
   ]));
-  const nombres={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
+  const nombres={OPT:'Óptimo',CG:'Cartera',EQ:'Equiponderada',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
   let html='<thead><tr><th>Variable</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+(diferencial?'<th class="delta-col">Δ</th>':'')+'</tr></thead><tbody>';
   if(C.x!=='__TODOS__')for(const activo of activos){
     const nombre=OPT_LABELS[activo]||(activo===C.x?'Otro · '+activo:nmK(activo));
@@ -2946,6 +2962,7 @@ function drawMarkowitz(a,b){
     const p=punto(OPT_LABELS[k]||k,pesos,colK(k),'circle',posiciones[k]);if(p)trazas.push(p);
   });
   const cartera=punto('Cartera',carteraPesos,colK('CG'),'hexagon','middle right');
+  const equiponderada=punto('Equiponderada',Array(result.keys.length).fill(1/result.keys.length),colK('EQ'),'diamond','top center');
   const mejorPesos=result.best.weights.map(x=>Number((x*100).toFixed(1))).concat(result.best.plan.label);
   const mejor={
     x:[result.best.downsideVol*100],y:[result.best.cagr*100],name:'Óptimo',showlegend:false,
@@ -2955,7 +2972,7 @@ function drawMarkowitz(a,b){
     customdata:[mejorPesos],
     hovertemplate:'<b>Óptimo</b><br>'+result.keys.map((k,i)=>(OPT_LABELS[k]||k)+': %{customdata['+i+']}%').join('<br>')+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>CAGR anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>'
   };
-  if(cartera)trazas.push(cartera);trazas.push(mejor);
+  if(cartera)trazas.push(cartera);if(equiponderada)trazas.push(equiponderada);trazas.push(mejor);
   reactOpt(trazas,Object.assign({},L0,{
     height:h,showlegend:true,legend:{orientation:'h',x:.985,y:.985,xanchor:'right',yanchor:'top',bgcolor:'rgba(21,17,30,.76)',bordercolor:'#594365',borderwidth:1,font:{size:11,color:'#E8E0EF'}},
     margin:{l:54,r:10,t:8,b:52},
@@ -2976,7 +2993,7 @@ function initC(){
   if(!PX||!PX.f){$('cs').innerHTML='<span class="w">Datos de precios no disponibles'+(PX&&PX.err?': '+PX.err:'')+'.</span>';$('cc').style.display='none';$('cmp').style.display='none';return;}
   N=PX.f.length;TS=PX.f.map(s=>Date.parse(s+'T00:00:00Z'));MO=PX.f.map(s=>+s.slice(5,7));YM=PX.f.map(s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1);WK=PX.f.map(s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return Math.floor(d.getTime()/604800000);});
   const sv=LS.get('cg_comp_v1');if(sv&&sv.chk){C=Object.assign(C,sv);lgx=!!sv.lgx;}
-  C.chk=Object.assign({CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},C.chk||{});
+  C.chk=Object.assign({CG:1,OPT:1,EQ:1,SPY:1,QQQ:1,'BRK-A':1},C.chk||{});
   if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1;
   if(C.dA==='EQ')C.dA='CG';if(C.dB==='EQ')C.dB='SPY';
   if(sv&&sv.trainPct===undefined&&C.dA==='CG'&&C.dB==='SPY')C.dB='OPT';
@@ -2988,7 +3005,7 @@ function initC(){
   if(C.x&&C.x!==TODOS_ETF&&C.chk[C.x]===undefined)C.chk[C.x]=1;
   sincronizarAplicarOptimo();
   const renderSelector=()=>{
-    const variables=['CG','OPT','SPY','QQQ','BRK-A'];if(C.x&&C.x!==TODOS_ETF&&!variables.includes(C.x))variables.push(C.x);
+    const variables=['CG','OPT','EQ','SPY','QQQ','BRK-A'];if(C.x&&C.x!==TODOS_ETF&&!variables.includes(C.x))variables.push(C.x);
     $('chips').innerHTML=variables.map(k=>'<label class="chip" style="color:'+colK(k)+'"><input type="checkbox" data-k="'+k+'">'+nmK(k)+'</label>').join('');
     document.querySelectorAll('#chips input').forEach(e=>e.onchange=()=>{C.chk[e.dataset.k]=e.checked?1:0;drawC();});
   };
@@ -3018,8 +3035,8 @@ function initC(){
   $('dateToText').onchange=()=>{const iso=fechaDMYtoISO($('dateToText').value);if(!iso){syncPeriodControls();return;}$('dateTo').value=iso;aplicarFechas();};
   document.querySelectorAll('.calendar-button').forEach(btn=>btn.onclick=()=>{const picker=$(btn.dataset.dateTarget);try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click();}catch(e){picker.click();}});
   $('ce').onclick=function(){const estado=Object.assign({},C,{lgx:lgx});delete estado.fee;aviso(this,LS.set('cg_comp_v1',estado));};
-  $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};omitirOptimizacion=true;try{C=Object.assign({chk:{CG:1,OPT:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'OPT'},keep);delete cache.CG;renderSelector();drawC();}finally{omitirOptimizacion=false;}};
-  $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};C=Object.assign({chk:{CG:0,OPT:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'OPT'},keep);renderSelector();drawC();};
+  $('cp').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};omitirOptimizacion=true;try{C=Object.assign({chk:{CG:1,OPT:1,EQ:1,SPY:1,QQQ:1,'BRK-A':1},x:'',dA:'CG',dB:'OPT'},keep);delete cache.CG;renderSelector();drawC();}finally{omitirOptimizacion=false;}};
+  $('cv').onclick=()=>{const keep={fee:C.fee,period:C.period,from:C.from,to:C.to,trainPct:C.trainPct};C=Object.assign({chk:{CG:0,OPT:0,EQ:0,SPY:0,QQQ:0,'BRK-A':0},x:'',dA:'CG',dB:'OPT'},keep);renderSelector();drawC();};
   $('rangeControls').querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarPeriodo(b.dataset.period));
   $('cch').style.height='0px';
   const k0=selK();ca=Math.max(0,...k0.map(k=>get(k).s));cb=N-1;
@@ -3050,13 +3067,13 @@ function syncPeriodControls(){
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
 function clavesBaseSeleccionadas(){
-  const solicitadas=['CG','OPT','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'));
+  const solicitadas=['CG','OPT','EQ','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'));
   if(C.x&&C.x!=='__TODOS__'&&C.chk[C.x])solicitadas.push(C.x);
   if(C.x==='__TODOS__')solicitadas.push(...clavesOptimizacion(ca,cb));
   if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);
   const keys=[];
   solicitadas.forEach(k=>{
-    if(k==='CG')keys.push(...OPT_BASE);
+    if(k==='CG'||k==='EQ')keys.push(...OPT_BASE);
     else if(k==='OPT')keys.push(...clavesOptimizacion(ca,cb));
     else keys.push(k);
   });
@@ -3155,7 +3172,7 @@ function drawC(){
     $('cs').innerHTML='<span class="w">No hay series disponibles para la selección actual.</span>';
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
-  const columnasStats=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
+  const columnasStats=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];
   const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));
   const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
   if(!st){
