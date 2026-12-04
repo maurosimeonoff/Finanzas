@@ -949,14 +949,14 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   const porSector=new Map();
   c.all.forEach(r=>{
-    const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros activos':r.sector||'Sin clasificar';
+    const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros':r.sector||'Sin clasificar';
     if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0,activos:[]});
     const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;g.activos.push(r.n||r.l);
   });
   const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
   const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
   const infoSector=gruposSector.map(g=>'Activos: '+g.activos.join(', ')+'<br>Aportes por origen: '+detalleOrigen(g));
-  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
+  Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
