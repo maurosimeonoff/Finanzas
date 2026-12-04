@@ -21,7 +21,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
-# Datos:    sin valores estáticos de respaldo: si una fuente falla se informa cuál y por qué (nunca inventar ni aproximar con otra fuente).
+# Datos:    SPY/QQQ/BRK sin valores estáticos de respaldo. FactSet conserva su histórico versionado; si falla el informe diario se muestra el error y se mantienen las observaciones válidas.
 #           SPY: archivo diario de State Street; QQQ: página oficial About, clic en See all holdings y captura de la respuesta completa (CSV/Chrome como respaldo); BRK: CNBC (se reabre la
 #           página y se espera a que cargue la tabla). Las tres consultas son independientes: se informa la fecha de dato de cada una.
 # Fechas:   acciones de BRK = cantidades del último 13F (más excepciones informadas por CNBC) valuadas a precio de mercado del último cierre
@@ -39,7 +39,7 @@ Otro_activo = globals().get("Otro_activo", "")
 #           Cartera: Óptimo, Cartera guardada y SPY/QQQ/BRK 100%; Establecer conserva el guardado secundario. Comparativa: Portafolio y Vacío.
 #           Los precios se descargan en cada actualización diaria de datos y quedan embebidos; la publicación visual recompone la página desde el último caché validado.
 #           (parámetro Otro_activo). Sin recorte de historia para los activos del catálogo. El selector y la comparativa guardan su estado con "Establecer".
-# Interfaz: navegación de cinco pantallas: Cartera, Comparativa, Metodología, Privados y Resultados BRK. Gráficos de cartera sin zoom; la comparativa ajusta su rango temporal.
+# Interfaz: navegación de seis pantallas, con Ganancias de SPX entre Global y Berkshire Hathaway. Gráficos de cartera sin zoom; comparativa y ganancias permiten explorar períodos.
 # =====================================================================================================
 
 import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
@@ -2452,7 +2452,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 
 /* Comparativa: usar todo el alto real del área de trabajo, sin depender de alturas intrínsecas. */
 #w #p2{
-  display:flex!important;flex-direction:column!important;
+  display:flex;flex-direction:column!important;
   height:100%!important;min-height:0!important;overflow:hidden!important;
 }
 #w #p2>.section-head,#w #p2>#cc{flex:0 0 auto!important}
@@ -2494,15 +2494,54 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p2 .chart-wrap{height:100%!important;min-height:0!important}
   #w #p2 #cch{height:100%!important;min-height:0!important}
 }
+#w #p6{height:100%;overflow:auto;padding-right:4px}
+#w #p6 .spx-intro{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px;color:#A69DB4;font-size:12px}
+#w #p6 .spx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 12px}
+#w #p6 .spx-kpi,#w #p6 .spx-card{min-width:0;border:1px solid #342B40;border-radius:12px;background:linear-gradient(145deg,#15111B,#100D15);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+#w #p6 .spx-kpi{padding:10px 12px}
+#w #p6 .spx-kpi span{display:block;color:#A69DB4;font-size:10px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+#w #p6 .spx-kpi strong{display:block;margin-top:4px;color:#F7F1FC;font:700 clamp(16px,1.5vw,22px)/1.2 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
+#w #p6 .spx-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#w #p6 .spx-period{display:flex;gap:4px;flex-wrap:wrap}
+#w #p6 .spx-period button{border:1px solid #493653;border-radius:7px;background:#15111B;color:#C9C0D3;padding:5px 9px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
+#w #p6 .spx-period button.on{border-color:#A100FF;background:#321647;color:#FFF}
+#w #p6 .spx-period button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
+#w #p6 .spx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#w #p6 .spx-card{padding:10px 12px;min-height:300px}
+#w #p6 .spx-card:first-child{grid-column:1/-1}
+#w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:13px;font-weight:700}
+#w #p6 .spx-card p{margin:3px 0 0;color:#A69DB4;font-size:10.5px;line-height:1.35}
+#w #p6 .spx-chart{width:100%;height:330px}
+#w #p6 .spx-card:first-child .spx-chart{height:385px}
+#w #p6 .spx-card.spx-small{min-height:245px}
+#w #p6 .spx-card.spx-small .spx-chart{height:210px}
+#w #p6 .spx-notes{margin:12px 0 4px;padding:12px 14px;border:1px solid #342B40;border-radius:10px;color:#BEB4C8;background:#100D15;font-size:11px;line-height:1.55}
+#w #p6 .spx-notes a{color:#C58AFF}
+#w #p6 .spx-error{margin:0 0 10px;padding:9px 11px;border:1px solid #7B3B42;border-radius:8px;color:#FFD2D5;background:#2C1117;font-size:12px}
+@media(max-width:900px){#w #p6 .spx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
+  #w #p6 .spx-intro{display:block}
+  #w #p6 .spx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #w #p6 .spx-grid{grid-template-columns:minmax(0,1fr)}
+  #w #p6 .spx-card:first-child{grid-column:auto}
+  #w #p6 .spx-card{min-height:280px}
+  #w #p6 .spx-card:first-child .spx-chart{height:340px}
+  #w #p6 .spx-chart{height:300px}
+  #w #p6 .spx-card.spx-small .spx-chart{height:200px}
+}
 </style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
-<aside class="nav" role="tablist" aria-label="Secciones de la cartera">
+<aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional">
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261203" alt="" aria-hidden="true"><span>Inversión racional</span></button>
  <div class="nav-group"><div class="nav-heading">Global</div>
   <button id="nav1" class="on" role="tab" aria-selected="true" aria-controls="p1" tabindex="0" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v12h-17z"/><path d="M3.5 9.5h17M7 7.5V5h10v2.5M15.5 13.5h5"/></svg><span>Cartera</span></button>
   <button id="nav2" role="tab" aria-selected="false" aria-controls="p2" tabindex="-1" data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/></svg><span>Comparativa</span></button>
+ </div>
+ <div class="nav-group"><div class="nav-heading">S&amp;P 500</div>
+  <button id="nav6" role="tab" aria-selected="false" aria-controls="p6" tabindex="-1" data-purpose="explorar la valuación fundamental, las ganancias forward y las proyecciones del S&amp;P 500."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="m6.5 15 4-4 3 2 5.5-6"/><path d="M16 5.5h3v3"/></svg><span>Ganancias</span></button>
  </div>
  <div class="nav-group"><div class="nav-heading">Berkshire<br>Hathaway</div>
   <button id="nav5" role="tab" aria-selected="false" aria-controls="p5" tabindex="-1" data-purpose="explorar ingresos, gastos y resultados trimestrales publicados por Berkshire Hathaway."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h17"/><path d="M7 16v-4M12 16V8M17 16V5.5"/></svg><span>Resultados</span></button>
@@ -2539,6 +2578,24 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <div class="cmp" id="cmp"><div><div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2><span id="cs" class="cmp-panel-meta"></span></div><table id="ct"></table><div class="opt-head cmp-meta"><h2>HISTÓRICO:</h2><div id="cf" class="cmp-panel-meta"></div></div><div id="opt"></div></div><div><div class="chart-tools"><div class="date-controls"><label>Desde <span class="date-field"><input type="text" id="dateFromText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha desde, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateFrom" aria-label="Abrir calendario desde"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateFrom" class="date-native" tabindex="-1" aria-hidden="true"></span></label><label>Hasta <span class="date-field"><input type="text" id="dateToText" class="date-text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aa" autocomplete="off" aria-label="Fecha hasta, formato día/mes/aa"><button type="button" class="calendar-button" data-date-target="dateTo" aria-label="Abrir calendario hasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button><input type="date" id="dateTo" class="date-native" tabindex="-1" aria-hidden="true"></span></label></div><div id="rangeControls" class="range-controls" aria-label="Período analizado"><button type="button" data-period="1d">1d</button><button type="button" data-period="1w">1s</button><button type="button" data-period="1m">1m</button><button type="button" data-period="3m">3m</button><button type="button" data-period="6m">6m</button><button type="button" data-period="ytd">Año</button><button type="button" data-period="1y">1a</button><button type="button" data-period="3y">3a</button><button type="button" data-period="5y">5a</button><button type="button" data-period="10y">10a</button><button type="button" data-period="all">Todo</button></div></div><div class="chart-wrap"><div id="cch"></div><aside id="optWeightsOverlay" class="opt-weights-overlay" role="status" aria-live="polite" hidden></aside></div></div></div>
 
 </section>
+<section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
+<div class="section-head"><h1>Ganancias del S&amp;P 500</h1><div class="sub" id="spxSubtitle"></div></div>
+<div id="spxError" class="spx-error" role="status" hidden></div>
+<div class="spx-intro"><span>Estimaciones forward y valuación relativa basadas en los informes Earnings Insight de FactSet.</span><span id="spxCoverage"></span></div>
+<div id="spxKpis" class="spx-kpis" aria-live="polite"></div>
+<div class="spx-controls"><div class="spx-period" role="group" aria-label="Período de los gráficos">
+ <button type="button" data-spx-period="1" aria-pressed="false">1a</button><button type="button" data-spx-period="3" aria-pressed="false">3a</button><button type="button" data-spx-period="5" class="on" aria-pressed="true">5a</button><button type="button" data-spx-period="10" aria-pressed="false">10a</button><button type="button" data-spx-period="all" aria-pressed="false">Todo</button>
+</div><span id="spxUpdated" class="sub"></span></div>
+<div class="spx-grid">
+ <article class="spx-card"><h2>Precio y ganancias estimadas</h2><p>Serie semanal observada; la proyección a 12 meses se distingue con línea punteada.</p><div id="spxPriceEps" class="spx-chart" role="img" aria-label="Precio del S&amp;P 500 y ganancias forward estimadas"></div></article>
+ <article class="spx-card"><h2>Relación precio/ganancias forward</h2><p>Bandas móviles P10, P50 y P90; la muestra usa observaciones genuinas de cinco años.</p><div id="spxPe" class="spx-chart" role="img" aria-label="Relación precio a ganancias forward y bandas históricas"></div></article>
+ <article class="spx-card"><h2>Pronóstico frente al retorno observado</h2><p>Pares de informes separados por 12 meses; cada punto compara pronóstico y resultado.</p><div id="spxReturns" class="spx-chart" role="img" aria-label="Pronóstico FactSet frente al retorno de precio observado a doce meses"></div></article>
+ <article class="spx-card spx-small"><h2>Distribución de R²</h2><p>Ventanas móviles de cinco cambios interanuales no solapados.</p><div id="spxR2Dist" class="spx-chart" role="img" aria-label="Distribución de R cuadrado móvil"></div></article>
+ <article class="spx-card spx-small"><h2>Distribución de P/E forward</h2><p>Misma muestra móvil de cinco años que las bandas de valuación.</p><div id="spxPeDist" class="spx-chart" role="img" aria-label="Distribución histórica del P/E forward"></div></article>
+ <article class="spx-card spx-small"><h2>Distribución de retornos a 12 meses</h2><p>Retornos observados y pronosticados en pares disponibles de los últimos cinco años.</p><div id="spxReturnDist" class="spx-chart" role="img" aria-label="Distribución de retornos observados y pronosticados"></div></article>
+</div>
+<div class="spx-notes" id="spxNotes"></div>
+</section>
 
 <section id="p4" class="view" role="tabpanel" aria-labelledby="nav4" tabindex="-1" style="display:none">
 <h1 id="privadosTitle">__TITULO_PRIVADOS__</h1>
@@ -2568,7 +2625,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
 (function(){
-const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,$=id=>document.getElementById(id);
+const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,$=id=>document.getElementById(id);
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
@@ -3530,7 +3587,7 @@ function drawC(){
   });
 }
 function animarCartera(){/* Sin animación global: los gráficos conservan su geometría al cambiar pesos. */}
-const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',3:'metodologia',4:'privados',5:'resultados'};
+const RUTA_BASE='/InversionRacional/',RUTAS={1:'cartera',2:'comparativa',3:'metodologia',4:'privados',5:'resultados',6:'ganancias'};
 const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
@@ -3538,7 +3595,7 @@ function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_B
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
-  for(let i=1;i<=5;i++){
+  for(const i of [1,2,3,4,5,6]){
     const activo=i===n,boton=$('nav'+i);
     $('p'+i).style.display=activo?'':'none';
     boton.className=activo?'on':'';
@@ -3549,14 +3606,17 @@ function show(n,actualizarUrl=true){
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
   else if(n===5)renderBrkFinanzas();
+  else if(n===6)renderSPX();
 }
 window.addEventListener('popstate',()=>show(rutaNumero(),false));
-document.querySelectorAll('.nav [role="tab"]').forEach((boton,i)=>{
+const botonesPestana=Array.from(document.querySelectorAll('.nav [role="tab"]'));
+botonesPestana.forEach(boton=>{
   boton.addEventListener('keydown',e=>{
     if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
     e.preventDefault();
-    const destino=e.key==='Home'?0:e.key==='End'?4:(i+(e.key==='ArrowRight'?1:4))%5;
-    const siguiente=$('nav'+(destino+1));siguiente.focus();siguiente.click();
+    const indice=botonesPestana.indexOf(boton);
+    const destino=e.key==='Home'?0:e.key==='End'?botonesPestana.length-1:(indice+(e.key==='ArrowRight'?1:botonesPestana.length-1))%botonesPestana.length;
+    botonesPestana[destino].focus();botonesPestana[destino].click();
   });
 });
 function renderObjetivo(){
@@ -3565,6 +3625,7 @@ function renderObjetivo(){
     '<b>Comparativa:</b> contrastá historia, rendimiento, riesgo y diferencias. Con entrenamiento 0% se desactiva la optimización y se ve toda la historia.',
     '<b>Resultados:</b> explorá ingresos, costos y resultado trimestral de Berkshire Hathaway.',
     '<b>Privados:</b> consultá el directorio alfabético de negocios vinculados a Berkshire.',
+    '<b>S&amp;P 500 · Ganancias:</b> compará ganancias forward, valuación relativa y pronósticos de FactSet con los resultados observados.',
     '<b>Metodología:</b> revisá fuentes, fechas, fórmulas, controles y limitaciones.'
   ].map(texto=>'<li>'+texto+'</li>').join('');
 }
@@ -3681,14 +3742,74 @@ function renderBrkFinanzas(){
       hovertemplate:'Actual: %{customdata[0]}<br>Anterior: %{customdata[1]}<br>Variación interanual: %{customdata[2]}<extra></extra>'}
   }],{...L0,height:height,margin:{l:10,r:10,t:8,b:8},font:{family:'Inter, ui-sans-serif, system-ui, sans-serif',size:compacto?11:12,color:'#FFFFFF'},hoverlabel:{bgcolor:'#FFFFFF',bordercolor:'#A100FF',font:{color:'#202020',size:12}}},cfg);
 }
+const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'5';};
+const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function renderSPX(){
+  const err=$('spxError'),meta=SPX||{};
+  err.hidden=!meta.error;err.textContent=meta.error||'';
+  $('spxSubtitle').textContent=meta.latest?'Informe más reciente: '+meta.latest:'Datos no disponibles';
+  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' informes semanales · '+meta.from+'—'+meta.to:'';
+  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
+  const m=meta.metrics||{};
+  const kpis=[
+    ['S&P 500',spxFmt(m.price,0)+' ptos.'],['EPS forward',m.eps==null?'s/d':'US$ '+spxFmt(m.eps,2)],
+    ['P/E forward',m.pe==null?'s/d':spxFmt(m.pe,1)+'x'],['Percentil P/E',m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0)],
+    ['Objetivo a 12 meses',m.target==null?'s/d':spxFmt(m.target,0)+' ptos.'],['Retorno implícito',m.target_return==null?'s/d':(m.target_return>0?'+':'')+spxFmt(m.target_return,1)+'%'],
+    ['EPS forward a 12m',m.eps_12m==null?'s/d':'US$ '+spxFmt(m.eps_12m,2)],['R² móvil actual',m.r2==null?'s/d':spxFmt(m.r2,2)],
+    ['Error absoluto medio',m.mae==null?'s/d':spxFmt(m.mae,1)+' p.p.'],['Pares pronóstico/real',m.pairs==null?'s/d':Number(m.pairs).toLocaleString('es-AR')]
+  ];
+  $('spxKpis').innerHTML=kpis.map(([label,value])=>'<div class="spx-kpi"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+  $('spxNotes').innerHTML=meta.notes||'';
+  if(meta.series&&meta.series.length)drawSPX(spxPeriod());
+}
+function drawSPX(period){
+  if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
+  const rows=SPX.series,latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
+  const cutoff=period==='all'?null:new Date(latest);if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
+  const shown=rows.filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
+  const projection=(SPX.projection||[]).filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
+  const pairs=(SPX.pairs||[]).filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
+  const xs=shown.map(r=>r.date),common={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:54,r:48,t:10,b:42},hovermode:'x unified',legend:{orientation:'h',y:1.13,x:0,font:{size:9}},xaxis:{type:'date',gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9},hoverformat:'%d/%m/%Y'},yaxis:{gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9},automargin:true},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF'}}};
+  const cfg={displayModeBar:false,responsive:true,scrollZoom:true};
+  const traces=[
+    {x:xs,y:shown.map(r=>r.price),name:'S&P 500',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2},hovertemplate:'%{x|%d/%m/%Y}<br>Índice: %{y:,.0f}<extra></extra>'},
+    {x:xs,y:shown.map(r=>r.eps),name:'EPS forward',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#FF50A0',width:2},hovertemplate:'%{x|%d/%m/%Y}<br>EPS: US$ %{y:,.2f}<extra></extra>'},
+    {x:projection.map(r=>r.date),y:projection.map(r=>r.price),name:'Objetivo FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Objetivo: %{y:,.0f}<extra></extra>'},
+    {x:projection.map(r=>r.date),y:projection.map(r=>r.eps),name:'EPS proyectado',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>EPS proyectado: US$ %{y:,.2f}<extra></extra>'}
+  ];
+  Plotly.react('spxPriceEps',traces,Object.assign({},common,{margin:{l:56,r:56,t:20,b:42},hovermode:'x unified',yaxis:Object.assign({},common.yaxis,{title:{text:'Índice',font:{size:9}}}),yaxis2:{overlaying:'y',side:'right',gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:9},title:{text:'EPS (US$)',font:{size:9}},automargin:true}}),cfg);
+  const band=shown.filter(r=>r.p10!==null&&r.p50!==null&&r.p90!==null);
+  const peTraces=[
+    {x:band.map(r=>r.date),y:band.map(r=>r.p90),name:'P90',type:'scatter',mode:'lines',line:{color:'#8B6AA3',width:1,dash:'dot'}},
+    {x:band.map(r=>r.date),y:band.map(r=>r.p10),name:'P10',type:'scatter',mode:'lines',line:{color:'#8B6AA3',width:1,dash:'dot'}},
+    {x:band.map(r=>r.date),y:band.map(r=>r.p50),name:'P50',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:1.5,dash:'dash'}},
+    {x:xs,y:shown.map(r=>r.pe),name:'P/E forward',type:'scatter',mode:'lines',line:{color:'#C58AFF',width:2},hovertemplate:'%{x|%d/%m/%Y}<br>P/E: %{y:.1f}x<extra></extra>'}
+  ];
+  Plotly.react('spxPe',peTraces,Object.assign({},common,{yaxis:Object.assign({},common.yaxis,{ticksuffix:'x'})}),cfg);
+  const maxRet=pairs.reduce((v,r)=>Math.max(v,Math.abs(r.actual),Math.abs(r.forecast)),10);
+  Plotly.react('spxReturns',[{x:pairs.map(r=>r.forecast),y:pairs.map(r=>r.actual),text:pairs.map(r=>r.date),name:'Pares 12m',type:'scatter',mode:'markers',marker:{color:'#FF50A0',size:6,opacity:.72},hovertemplate:'Fecha: %{text}<br>Pronóstico: %{x:.1f}%<br>Observado: %{y:.1f}%<extra></extra>'}],Object.assign({},common,{hovermode:'closest',xaxis:{title:'Pronóstico FactSet (%)',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',range:[-maxRet,maxRet]},yaxis:{title:'Retorno observado (%)',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',range:[-maxRet,maxRet]},shapes:[{type:'line',xref:'x',yref:'y',x0:-maxRet,y0:-maxRet,x1:maxRet,y1:maxRet,line:{color:'#A69DB4',dash:'dot',width:1}}]}),cfg);
+  const histLayout=Object.assign({},common,{margin:{l:42,r:12,t:8,b:38},showlegend:true,hovermode:'closest',bargap:.08,xaxis:{gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9}},yaxis:{gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9},title:{text:'Frecuencia',font:{size:9}}}});
+  Plotly.react('spxR2Dist',[{x:SPX.r2||[],type:'histogram',name:'R²',marker:{color:'#A100FF'},nbinsx:20,hovertemplate:'R²: %{x:.2f}<br>n: %{y}<extra></extra>'}],histLayout,cfg);
+  Plotly.react('spxPeDist',[{x:SPX.pe_window||[],type:'histogram',name:'P/E',marker:{color:'#C58AFF'},nbinsx:24,hovertemplate:'P/E: %{x:.1f}x<br>n: %{y}<extra></extra>'}],histLayout,cfg);
+  Plotly.react('spxReturnDist',[
+    {x:pairs.map(r=>r.actual),type:'histogram',name:'Observado',marker:{color:'#FF50A0'},opacity:.62,nbinsx:24},
+    {x:pairs.map(r=>r.forecast),type:'histogram',name:'Pronóstico',marker:{color:'#A100FF'},opacity:.62,nbinsx:24}
+  ],Object.assign({},histLayout,{barmode:'overlay'}),cfg);
+}
+document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-spx-period]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
+  if(tab===6)drawSPX(b.dataset.spxPeriod);
+}));
+function resizeSPX(){['spxPriceEps','spxPe','spxReturns','spxR2Dist','spxPeDist','spxReturnDist'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
-$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);
+$('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
 window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{
   ajustarAlturas();
   if(cmpOK&&tab===2)drawC();
   if(tab===1)render();
   if(tab===5&&BF&&!BF.err)renderBrkFinanzas();
+  if(tab===6)resizeSPX();
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
@@ -3774,7 +3895,9 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     D = objeto("D", "const D=", ",M=")
     meta = objeto("M", ",M=", ",PX=")
     PX = objeto("PX", ",PX=", ",BF=")
-    BRK_FIN = objeto("BF", ",BF=", ",$=")
+    tiene_spx = ",SPX=" in fuente
+    BRK_FIN = objeto("BF", ",BF=", ",SPX=" if tiene_spx else ",$=")
+    SPX = objeto("SPX", ",SPX=", ",$=") if tiene_spx else {}
     if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
         raise RuntimeError("La página publicada no contiene una cartera válida.")
     if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
@@ -3803,7 +3926,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     if not directorio or not titulos_privados:
         raise RuntimeError("La página publicada no contiene el directorio de subsidiarias.")
     return {
-        "schema": 1, "D": D, "meta": meta, "PX": PX, "BRK_FIN": BRK_FIN,
+        "schema": 1, "D": D, "meta": meta, "PX": PX, "BRK_FIN": BRK_FIN, "SPX": SPX,
         "fechas": _inner_html(tabla_fechas[0]), "criterios": criterios,
         "salvedades": salvedades, "comparativa": comparativa,
         "subs": _inner_html(directorio[0]),
@@ -3829,6 +3952,417 @@ def leer_cache():
     payload = extraer_cache_pagina()
     guardar_cache(payload)
     return payload
+
+SP500_CSV = os.path.join("data", "sp500_forward_eps_full.csv")
+SP500_CHECKS = os.path.join("data", "sp500_dias_chequeados.csv")
+SP500_BASE_URL = "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_{}.pdf"
+SP500_COLUMNS = [
+    "fecha", "sp500_price", "forward_pe", "sp500_fwd_eps", "target_price_12m",
+    "ret_12m_price_pct", "g_cy0", "g_cy1", "price_source", "target_source",
+    "target_return_gap_pp", "deep_parse", "url",
+]
+SP500_MESES = "January|February|March|April|May|June|July|August|September|October|November|December"
+SP500_NUM = r"[\d,]+(?:\.\d+)?"
+
+def _parsear_informe_sp500(pdf_bytes, url_date):
+    import pdfplumber
+
+    fecha_rx = re.compile(rf"\b({SP500_MESES}) (\d{{1,2}}), (\d{{4}})")
+    pe_rx = re.compile(
+        rf"forward\s*12[\s-]*month\s*P/E\s*ratio\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*({SP500_NUM})",
+        re.I,
+    )
+    target_rx = re.compile(
+        rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*\$?({SP500_NUM})"
+        rf"\s*,?\s*([\d,]+(?:\.\d+)?)%\s*(above|below)\s*(?:the\s*)?(?:closing\s*)?price\s*of\s*\$?({SP500_NUM})",
+        re.I,
+    )
+    target_only_rx = re.compile(
+        rf"bottom-up\s*target\s*price\s*for\s*the\s*S&P\s*500(?:\s*index)?\s*is\s*\$?({SP500_NUM})",
+        re.I,
+    )
+    close_rx = [
+        re.compile(rf"closing\s*price\s*of\s*\$?({SP500_NUM})", re.I),
+        re.compile(rf"S&P\s*500(?:\s*index)?\s*(?:closed|close[d]?)\s*(?:at|on)\s*\$?({SP500_NUM})", re.I),
+        re.compile(rf"S&P\s*500(?:\s*index)?\s*(?:was|stood\s*at)\s*\$?({SP500_NUM})", re.I),
+    ]
+    growth_rx = re.compile(
+        r"For\s*CY\s*(\d{4}),?\s*analysts\s*are\s*(?:projecting|predicting|calling\s*for)[^%]{0,80}?earnings\s*growth\s*of\s*(-?\d+(?:\.\d+)?)%",
+        re.I,
+    )
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        text = " ".join(page.extract_text() or "" for page in pdf.pages)
+    text = re.sub(r"\s+", " ", text)
+    match_pe = pe_rx.search(text)
+    if not match_pe:
+        return None
+    match_date = fecha_rx.search(text)
+    if match_date:
+        try:
+            report_date = datetime.strptime(" ".join(match_date.groups()), "%B %d %Y").date()
+        except ValueError:
+            report_date = url_date
+    else:
+        report_date = url_date
+    if abs((report_date - url_date).days) > 6:
+        report_date = url_date
+    pe = float(match_pe.group(1).replace(",", ""))
+    if not np.isfinite(pe) or pe <= 0:
+        return None
+    price = target = stated_return = None
+    price_source = target_source = ""
+    match_target = target_rx.search(text)
+    if match_target:
+        target = float(match_target.group(1).replace(",", ""))
+        stated_return = float(match_target.group(2).replace(",", ""))
+        if match_target.group(3).lower() == "below":
+            stated_return = -stated_return
+        price = float(match_target.group(4).replace(",", ""))
+        price_source, target_source = "target_sentence_close", "target_sentence"
+    else:
+        match_only = target_only_rx.search(text)
+        if match_only:
+            target = float(match_only.group(1).replace(",", ""))
+            target_source = "target_only"
+        for close_pattern in close_rx:
+            close = close_pattern.search(text)
+            if close:
+                price = float(close.group(1).replace(",", ""))
+                price_source = "closing_price"
+                break
+        if target is not None and price is not None:
+            stated_return = (target / price - 1) * 100
+    if price is None and target is not None:
+        anchor = text.lower().find("bottom-up target price for the s&p 500")
+        context = text[anchor:anchor + 700] if anchor >= 0 else ""
+        percent = re.search(rf"({SP500_NUM})%\s*(above|below).*?closing\s*price", context, re.I)
+        if percent:
+            amount = float(percent.group(1).replace(",", ""))
+            price = target / (1 + amount / 100) if percent.group(2).lower() == "above" else target / (1 - amount / 100)
+            stated_return = amount if percent.group(2).lower() == "above" else -amount
+            price_source, target_source = "derived_target_pct", "target_sentence_derived"
+    if price is None:
+        anchors = []
+        target_anchor = text.lower().find("bottom-up target price for the s&p 500")
+        pe_anchor = text.lower().find("forward 12-month p/e ratio")
+        if target_anchor >= 0:
+            anchors.append(text[target_anchor:target_anchor + 900])
+        if pe_anchor >= 0:
+            anchors.append(text[pe_anchor:pe_anchor + 1400])
+        for context in anchors:
+            close = next((match for pattern in close_rx if (match := pattern.search(context))), None)
+            if close:
+                price = float(close.group(1).replace(",", ""))
+                price_source = "local_context_close"
+                break
+    if price is None or not np.isfinite(price) or price <= 0:
+        return None
+    if target is not None and abs(price / target - 1) < 0.0005:
+        if stated_return is not None and abs(stated_return) > 0.5:
+            price = target / (1 + stated_return / 100)
+            price_source = "derived_target_pct"
+        else:
+            return None
+    growth = {int(year): float(value) for year, value in growth_rx.findall(text)}
+    calc_return = (target / price - 1) * 100 if target is not None else None
+    return {
+        "fecha": report_date.isoformat(),
+        "sp500_price": price,
+        "forward_pe": pe,
+        "sp500_fwd_eps": round(price / pe, 2),
+        "target_price_12m": target,
+        "ret_12m_price_pct": round(stated_return, 1) if stated_return is not None else None,
+        "g_cy0": growth.get(report_date.year),
+        "g_cy1": growth.get(report_date.year + 1),
+        "price_source": price_source,
+        "target_source": target_source,
+        "target_return_gap_pp": round(calc_return - stated_return, 2) if calc_return is not None and stated_return is not None else None,
+        "deep_parse": True,
+    }
+
+def actualizar_informes_sp500():
+    if not os.path.isfile(SP500_CSV):
+        return "No se encontró el histórico versionado de FactSet."
+    raw = pd.read_csv(SP500_CSV)
+    if "fecha" not in raw or raw.empty:
+        raise RuntimeError("El histórico de FactSet no contiene fechas.")
+    latest = pd.to_datetime(raw["fecha"], errors="coerce").max()
+    if pd.isna(latest):
+        raise RuntimeError("No hay fechas válidas en el histórico de FactSet.")
+    hoy = AHORA.date()
+    inicio = max(latest.date() + timedelta(days=1), hoy - timedelta(days=14))
+    if os.path.isfile(SP500_CHECKS):
+        checks = pd.read_csv(SP500_CHECKS, dtype={"dia": "object", "sufijo": "object"})
+    else:
+        checks = pd.DataFrame(columns=["dia", "sufijo", "status", "parser_v"])
+    for column, default in (("dia", ""), ("sufijo", ""), ("status", ""), ("parser_v", "v6")):
+        if column not in checks:
+            checks[column] = default
+    checks["dia"] = pd.to_datetime(checks["dia"], errors="coerce")
+    checks = checks.dropna(subset=["dia"])
+    checks["sufijo"] = checks["sufijo"].fillna("").astype(str)
+    checks["status"] = checks["status"].fillna("").astype(str)
+    prior = {
+        (row.dia.date(), str(row.sufijo or "")): str(row.status or "")
+        for row in checks.itertuples()
+    }
+    session = requests.Session()
+    session.headers.update({
+        "User-Agent": UA,
+        "Referer": "https://www.factset.com/earningsinsight",
+    })
+    new_rows, new_checks, warnings_sp500 = [], [], []
+    for day in pd.date_range(inicio, hoy, freq="D"):
+        day = day.date()
+        status = prior.get((day, ""))
+        if status in ("ok", "sin_match"):
+            continue
+        if status == "404" and (hoy - day).days > 3:
+            continue
+        url = SP500_BASE_URL.format(day.strftime("%m%d%y"))
+        response = session.get(url, timeout=(8, 25))
+        if response.status_code == 404:
+            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "404", "parser_v": "v6"})
+            continue
+        if response.status_code != 200 or not response.content:
+            return f"FactSet devolvió HTTP {response.status_code} para {day:%d/%m/%Y}; se conserva el último informe válido."
+        try:
+            row = _parsear_informe_sp500(response.content, day)
+        except (ImportError, ValueError, OSError) as exc:
+            return f"No se pudo procesar el informe FactSet de {day:%d/%m/%Y}: {type(exc).__name__}: {exc}"
+        if row is None:
+            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "sin_match", "parser_v": "v6"})
+            warnings_sp500.append(f"PDF FactSet no reconocido para {day:%d/%m/%Y}")
+        else:
+            row["url"] = url
+            new_rows.append(row)
+            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "ok", "parser_v": "v6"})
+    if new_rows:
+        raw = pd.concat([raw, pd.DataFrame(new_rows)], ignore_index=True)
+        temporary = SP500_CSV + ".tmp"
+        raw.to_csv(temporary, index=False)
+        os.replace(temporary, SP500_CSV)
+    if new_checks:
+        checks = pd.concat([checks, pd.DataFrame(new_checks)], ignore_index=True)
+        checks = checks.drop_duplicates(["dia", "sufijo"], keep="last")
+        temporary = SP500_CHECKS + ".tmp"
+        checks.to_csv(temporary, index=False)
+        os.replace(temporary, SP500_CHECKS)
+    return "; ".join(warnings_sp500) or None
+
+def _numero_sp500(value, digits=None):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not np.isfinite(number):
+        return None
+    return round(number, digits) if digits is not None else number
+
+def procesar_datos_sp500(update_error=None):
+    if not os.path.isfile(SP500_CSV):
+        return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
+    df = pd.read_csv(SP500_CSV)
+    missing = set(SP500_COLUMNS).difference(df.columns)
+    if missing:
+        raise RuntimeError("El histórico de FactSet no contiene las columnas: " + ", ".join(sorted(missing)))
+    df["fecha"] = pd.to_datetime(df["fecha"], errors="coerce").dt.normalize()
+    numeric = ["sp500_price", "forward_pe", "target_price_12m", "ret_12m_price_pct", "g_cy0", "g_cy1", "target_return_gap_pp"]
+    for column in numeric:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+    df = df.dropna(subset=["fecha"]).copy()
+    bad_price = (
+        df["target_price_12m"].notna()
+        & df["sp500_price"].notna()
+        & df["ret_12m_price_pct"].notna()
+        & ((df["sp500_price"] / df["target_price_12m"] - 1).abs() < 0.0005)
+        & (df["ret_12m_price_pct"].abs() > 0.5)
+    )
+    df.loc[bad_price, "sp500_price"] = df.loc[bad_price, "target_price_12m"] / (1 + df.loc[bad_price, "ret_12m_price_pct"] / 100)
+    df["eps"] = df["sp500_price"] / df["forward_pe"]
+    implied_return = (df["target_price_12m"] / df["sp500_price"] - 1) * 100
+    df["consistent"] = ((implied_return - df["ret_12m_price_pct"]).abs() <= 0.35).fillna(False).astype(int)
+    df["completeness"] = df[["sp500_price", "forward_pe", "target_price_12m", "g_cy1"]].notna().sum(axis=1)
+    revision = df["url"].astype(str).str.extract(r"_\d{6}([AB]?)\.pdf")[0].fillna("")
+    df["revision"] = revision.map({"": 0, "A": 1, "B": 2}).fillna(0)
+    df = df.sort_values(["fecha", "consistent", "completeness", "revision"], ascending=[True, False, False, False])
+    df = df.drop_duplicates("fecha", keep="first").sort_values("fecha").reset_index(drop=True)
+    implied_return = (df["target_price_12m"] / df["sp500_price"] - 1) * 100
+    df["verified"] = ((implied_return - df["ret_12m_price_pct"]).abs() <= 0.35).fillna(False)
+    implied_eps = df["sp500_price"] / df["forward_pe"]
+    verified_eps = implied_eps.where(df["verified"])
+    clean_price = df["sp500_price"].copy()
+    for index in range(len(df)):
+        if bool(df.at[index, "verified"]) or not np.isfinite(implied_eps.iloc[index]):
+            continue
+        neighbors = pd.concat([verified_eps.iloc[max(0, index - 3):index], verified_eps.iloc[index + 1:index + 4]]).dropna()
+        if len(neighbors) >= 2 and abs(np.log(implied_eps.iloc[index] / neighbors.median())) > 0.12:
+            clean_price.iloc[index] = np.nan
+    df["price_clean"] = clean_price
+    df.loc[(df["forward_pe"] <= 0) | (df["forward_pe"] > 100), "forward_pe"] = np.nan
+    df["eps"] = df["price_clean"] / df["forward_pe"]
+    df["ret_clean"] = df["ret_12m_price_pct"].where(
+        df["ret_12m_price_pct"].notna() & df["price_clean"].notna(),
+        (df["target_price_12m"] / df["price_clean"] - 1) * 100,
+    )
+    df.loc[df["price_clean"].isna(), ["eps", "ret_clean"]] = np.nan
+    df = df.replace([np.inf, -np.inf], np.nan)
+    df.loc[(df["sp500_price"] <= 0) | (df["price_clean"] <= 0), ["sp500_price", "price_clean"]] = np.nan
+    df["wk_end"] = df["fecha"].dt.to_period("W-FRI").dt.end_time.dt.normalize()
+    weekly = (
+        df.dropna(subset=["price_clean", "forward_pe"])
+        .sort_values(["wk_end", "fecha"])
+        .drop_duplicates("wk_end", keep="last")
+        .sort_values("fecha")
+        .reset_index(drop=True)
+    )
+    if weekly.empty:
+        return {"error": "No hay observaciones semanales válidas de FactSet.", "metrics": {}, "series": []}
+    dates = pd.DatetimeIndex(weekly["fecha"])
+    prices = weekly["price_clean"].to_numpy(dtype=float)
+    eps = weekly["eps"].to_numpy(dtype=float)
+    pes = weekly["forward_pe"].to_numpy(dtype=float)
+    forecast = weekly["ret_clean"].to_numpy(dtype=float)
+    target = weekly["target_price_12m"].to_numpy(dtype=float)
+    r2_values = []
+    back = dates.get_indexer(dates - pd.DateOffset(months=12), method="nearest", tolerance=pd.Timedelta(days=7))
+    log_price, log_eps = np.log(prices), np.log(eps)
+    delta_price = np.full(len(weekly), np.nan)
+    delta_eps = np.full(len(weekly), np.nan)
+    valid_back = back >= 0
+    positions = np.flatnonzero(valid_back)
+    delta_price[positions] = log_price[positions] - log_price[back[positions]]
+    delta_eps[positions] = log_eps[positions] - log_eps[back[positions]]
+    for i in range(len(weekly)):
+        chain, current = [], i
+        while current >= 0 and len(chain) < 5 and valid_back[current] and np.isfinite(delta_price[current]) and np.isfinite(delta_eps[current]):
+            chain.append(current)
+            current = back[current]
+        if len(chain) == 5 and np.std(delta_price[chain]) > 0 and np.std(delta_eps[chain]) > 0:
+            corr = np.corrcoef(delta_price[chain], delta_eps[chain])[0, 1]
+            if np.isfinite(corr):
+                r2_values.append({"date": dates[i], "value": float(corr ** 2)})
+    pairs = []
+    for index, base in enumerate(back):
+        if base < 0 or not np.isfinite(forecast[base]) or not np.isfinite(prices[index]) or not np.isfinite(prices[base]):
+            continue
+        pairs.append({
+            "date": dates[index].strftime("%Y-%m-%d"),
+            "actual": (prices[index] / prices[base] - 1) * 100,
+            "forecast": forecast[base],
+        })
+    series = []
+    for index, row in weekly.iterrows():
+        start = dates[index] - pd.Timedelta(days=1826)
+        sample = pes[(dates > start) & (dates <= dates[index])]
+        p10 = float(np.quantile(sample, 0.10)) if len(sample) >= 52 else None
+        p50 = float(np.quantile(sample, 0.50)) if len(sample) >= 52 else None
+        p90 = float(np.quantile(sample, 0.90)) if len(sample) >= 52 else None
+        series.append({
+            "date": dates[index].strftime("%Y-%m-%d"),
+            "price": _numero_sp500(prices[index], 2),
+            "eps": _numero_sp500(eps[index], 2),
+            "pe": _numero_sp500(pes[index], 2),
+            "p10": _numero_sp500(p10, 2),
+            "p50": _numero_sp500(p50, 2),
+            "p90": _numero_sp500(p90, 2),
+        })
+    latest_date = dates[-1]
+    latest_row = weekly.iloc[-1]
+    current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
+    pe_window = pes[dates > latest_date - pd.Timedelta(days=1826)]
+    pe_rank = float(np.mean(pe_window <= current_pe) * 100) if len(pe_window) else None
+    recent_targets = weekly.dropna(subset=["target_price_12m"])
+    if len(recent_targets) and (latest_date - recent_targets.iloc[-1]["fecha"]).days <= 21:
+        target_now = float(recent_targets.iloc[-1]["target_price_12m"])
+    else:
+        target_now = None
+    target_return = (target_now / current_price - 1) * 100 if target_now else None
+    latest_growth = pd.to_numeric(pd.Series([latest_row["g_cy1"]]), errors="coerce").iloc[0]
+    growth_missing = pd.isna(latest_growth)
+    g1 = float(latest_growth) if not growth_missing else None
+    if g1 is None:
+        g1 = (current_eps / eps[-53] - 1) * 100 if len(eps) > 53 else 0.0
+    weight = (pd.Timestamp(year=latest_date.year, month=12, day=31) - latest_date).days / 365
+    rate = 1 + g1 / 100
+    eps_factor = rate * (weight + (1 - weight) * rate) / (weight + (1 - weight) * rate)
+    eps_future = current_eps * eps_factor
+    projection = []
+    if target_now:
+        end = latest_date + pd.DateOffset(months=12)
+        for step in range(13):
+            point = latest_date + (end - latest_date) * (step / 12)
+            fraction = step / 12
+            projection.append({
+                "date": point.strftime("%Y-%m-%d"),
+                "price": _numero_sp500(np.exp(np.log(current_price) + fraction * (np.log(target_now) - np.log(current_price))), 2),
+                "eps": _numero_sp500(np.exp(np.log(current_eps) + fraction * np.log(eps_factor)), 2),
+            })
+    pair_frame = pd.DataFrame(pairs)
+    mae = float((pair_frame["actual"] - pair_frame["forecast"]).abs().mean()) if len(pair_frame) else None
+    r2_window = [r["value"] for r in r2_values]
+    latest_r2 = r2_values[-1]["value"] if r2_values else None
+    checked_date = None
+    if os.path.isfile(SP500_CHECKS):
+        check_dates = pd.to_datetime(pd.read_csv(SP500_CHECKS, usecols=["dia"])["dia"], errors="coerce").dropna()
+        if len(check_dates):
+            checked_date = check_dates.max().strftime("%d/%m/%y")
+    source_url = str(latest_row.get("url", ""))
+    source_link = ""
+    if re.fullmatch(r"https://advantage\.factset\.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_\d{6}[AB]?\.pdf", source_url):
+        source_link = f' · <a href="{escape(source_url, quote=True)}" target="_blank" rel="noopener">informe más reciente</a>'
+    notes = (
+        "Fuente: <a href=\"https://www.factset.com/earningsinsight\" target=\"_blank\" rel=\"noopener\">FactSet Earnings Insight</a>"
+        + source_link
+        + ". EPS forward se calcula como precio/P-E informado. La proyección de EPS a 12 meses pondera el crecimiento de año calendario restante; "
+        + ("al faltar CY+1 usa la variación interanual de EPS forward y es indicativa. " if growth_missing else "")
+        + "El P/E y sus percentiles usan una ventana genuina de cinco años (mínimo 52 observaciones); los huecos no se interpolan para estadísticas. "
+        + "Los pares comparan el pronóstico de un informe con el retorno de precio observado aproximadamente 12 meses después; las ventanas se solapan y no son observaciones independientes. "
+        + "Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
+    )
+    metrics = {
+        "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),
+        "pe": _numero_sp500(current_pe, 2), "pe_rank": _numero_sp500(pe_rank, 1),
+        "target": _numero_sp500(target_now, 2), "target_return": _numero_sp500(target_return, 2),
+        "eps_12m": _numero_sp500(eps_future, 2), "r2": _numero_sp500(latest_r2, 3),
+        "mae": _numero_sp500(mae, 2), "pairs": len(pairs),
+    }
+    error = update_error or ""
+    if checked_date:
+        notes += f" Última revisión automática: {checked_date}."
+    if error:
+        notes += " La actualización diaria no se completó; se conserva el histórico validado."
+    return {
+        "error": error, "latest": latest_date.strftime("%d/%m/%y"),
+        "from": dates[0].strftime("%d/%m/%y"), "to": latest_date.strftime("%d/%m/%y"),
+        "count": len(weekly), "updated": checked_date, "metrics": metrics,
+        "series": series, "projection": projection, "pairs": pairs,
+        "r2": [_numero_sp500(value, 4) for value in r2_window],
+        "pe_window": [_numero_sp500(value, 3) for value in pe_window],
+        "notes": notes,
+    }
+
+def preparar_datos_sp500(refrescar=False):
+    try:
+        error = actualizar_informes_sp500() if refrescar else None
+    except requests.RequestException as exc:
+        error = f"No se pudo consultar FactSet: {type(exc).__name__}: {exc}"
+    return procesar_datos_sp500(error)
+
+def actualizar_fila_fecha_sp500(payload):
+    payload["fechas"] = re.sub(
+        r"<tr><td>S(?:&amp;|&)P 500 · FactSet</td>.*?</tr>",
+        "",
+        payload["fechas"],
+        flags=re.I,
+    )
+    spx = payload.get("SPX", {})
+    ultima = escape(str(spx.get("latest") or "s/d"))
+    chequeo = escape(str(spx.get("updated") or "s/d"))
+    payload["fechas"] += (
+        f"<tr><td>S&amp;P 500 · FactSet</td><td>{ultima}</td>"
+        f"<td>Earnings Insight; verificación diaria, último chequeo {chequeo}</td></tr>"
+    )
 
 def resultados_brk_validos(datos):
     if not isinstance(datos, dict) or datos.get("err") or datos.get("unidad") != "US$ millones":
@@ -3934,6 +4468,7 @@ def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(meta_ui))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
+            .replace("__SPX__", j(payload.get("SPX", {})))
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])
@@ -3954,6 +4489,7 @@ def metodologia_fechas(fragmento):
         "SPY · State Street": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy",
         "QQQ · Invesco": "https://www.invesco.com/qqq-etf/en/home.html",
         "BRK · acciones": "https://www.cnbc.com/berkshire-hathaway-portfolio/",
+        "S&P 500 · FactSet": "https://www.factset.com/earningsinsight",
     }
     for fila in raiz.xpath(".//tr"):
         celdas = fila.xpath("./td")
@@ -4014,6 +4550,9 @@ def metodologia_criterios():
         "<li>Exposición = peso en la fuente × asignación de SPY, QQQ o BRK.</li>"
         "<li>Se consolidan clases del mismo emisor y se identifican por separado los activos sin ticker.</li>"
         "<li>El residual de BRK = capitalización − acciones públicas − efectivo bruto; no es una valuación de privados.</li>"
+        "<li><b>S&amp;P 500 · Ganancias:</b> EPS forward = cierre del índice / P-E forward publicado por FactSet. Las revisiones de fecha se resuelven por consistencia del retorno informado, completitud y sufijo de revisión; el histórico completo queda versionado en GitHub.</li>"
+        "<li>Las bandas y distribuciones de P/E usan observaciones genuinas de cinco años; la proyección a 12 meses usa crecimiento de EPS del próximo año calendario y, si falta, el cambio de EPS forward de 52 semanas como indicativo.</li>"
+        "<li>Los pares de pronóstico comparan el retorno objetivo del informe con el retorno de precio observado aproximadamente 12 meses después; las ventanas se solapan y no son independientes.</li>"
         "</ul>")
 
 def metodologia_salvedades():
@@ -4039,6 +4578,8 @@ def metodologia_comparativa():
 
 def construir_desde_cache():
     payload = leer_cache()
+    payload["SPX"] = preparar_datos_sp500()
+    actualizar_fila_fecha_sp500(payload)
     if migrar_px_a_retorno_neto(payload.get("PX")):
         guardar_cache(payload)
     payload["comparativa"] = metodologia_comparativa()
@@ -4057,6 +4598,7 @@ async def construir():
     raw = await traer()
     loop = asyncio.get_running_loop()
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
+    tarea_sp500 = loop.run_in_executor(None, preparar_datos_sp500, True)
     S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
     sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
@@ -4075,6 +4617,7 @@ async def construir():
     except Exception as e: PX = {"err": str(e)[:160]}
     try: BRK_FIN = await tarea_resultados
     except Exception as e: BRK_FIN = resultados_brk_con_respaldo(e)
+    SPX = await tarea_sp500
     cierre = ult_cierre(); fila = lambda a, b, c: f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>"
     exc = ", ".join(f"{n} {dmy(d)}" for n, d in B["exc"])
     fechas = (fila("SPY · State Street", dmy(S["fecha"]) + ant(S["fecha"], 4), "Posiciones diarias oficiales") +
@@ -4086,7 +4629,9 @@ async def construir():
                    (fmt_mil_millones(B["cash_neto"]) if B["cash_neto"] is not None else "s/d") +
                    fmt_variacion(B["cash_neto_cambio"], B["cash_neto_cambio_desde"]) + " · excluye Rail y resta T-Bills a pagar") +
               fila("BRK · capitalización", f'{dmy(cierre)} (último cierre hábil)', fmt_mil_millones(B["cap"])) +
-              fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba"))
+              fila("Precios de la comparativa", "Yahoo Finance · ajustados", "Descarga diaria completa; la fecha de consulta figura arriba") +
+              fila("S&amp;P 500 · FactSet", SPX.get("latest") or "s/d",
+                   f'Earnings Insight; verificación diaria, último chequeo {SPX.get("updated") or "s/d"}'))
     if raw["subs"] is None:
         subs_h = f'<div class="w">No se pudo validar el directorio oficial ({raw["subs_err"] or "respuesta vacía"}).</div>'
         titulo_privados = "Privados: datos no disponibles"
@@ -4135,7 +4680,7 @@ async def construir():
         f"{ctrl}{''.join(alertas)}<li><b>Sin respaldo estático:</b> si una fuente falla, el programa informa cuál; nunca completa con datos inventados.</li></ul>{aviso}")
     comparativa = metodologia_comparativa()
     meta = dict(w=w, consulta=AHORA.strftime("%d/%m/%y %H:%M") + " (hora de Buenos Aires)", otro=(Otro_activo or "").strip().upper())
-    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, fechas=fechas,
+    payload = dict(schema=1, D=D, meta=meta, PX=PX, BRK_FIN=BRK_FIN, SPX=SPX, fechas=fechas,
                     criterios=criterios, salvedades=salvedades, comparativa=comparativa,
                     subs=subs_h, titulo_privados=titulo_privados)
     guardar_cache(payload)

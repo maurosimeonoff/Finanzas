@@ -8,6 +8,8 @@ on:
       - actualizar.py
       - tests/**
       - README.md
+      - data/sp500_forward_eps_full.csv
+      - data/sp500_dias_chequeados.csv
       - docs/index.html
       - docs/404.html
       - docs/sounds/**
@@ -18,6 +20,8 @@ on:
       - actualizar.py
       - tests/**
       - README.md
+      - data/sp500_forward_eps_full.csv
+      - data/sp500_dias_chequeados.csv
       - .github/workflows/publicar.yml
       - .github/workflows/actualizar.yml
 
