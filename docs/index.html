@@ -804,6 +804,51 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .weight-head input[type=number]{width:52px;min-width:0;padding:4px 5px;border:1px solid #493653;border-radius:7px;background:#0E0B14;color:#F5F1FA;font:650 12px var(--font-ui),sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 #w .weight-head input[type=number]:focus{border-color:#C58AFF;outline:1px solid #A100FF}
 @media(max-width:460px){#w .weight-head{gap:6px}#w .weight-head label{font-size:10px}#w .weight-head input[type=number]{width:48px}}
+
+/* Comparativa: usar todo el alto real del área de trabajo, sin depender de alturas intrínsecas. */
+#w #p2{
+  display:flex!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+}
+#w #p2>.section-head,#w #p2>#cc{flex:0 0 auto!important}
+#w #p2>.cmp{
+  display:grid!important;
+  grid-template-columns:minmax(340px,.92fr) minmax(0,1.35fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  flex:1 1 0!important;height:0!important;min-height:0!important;
+  max-height:none!important;overflow:hidden!important;
+}
+#w #p2>.cmp>div{height:100%!important;min-height:0!important;overflow:hidden!important}
+#w #p2>.cmp>div:last-child{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  align-self:stretch!important;min-height:0!important;height:100%!important;
+  overflow:hidden!important;
+}
+#w #p2 .chart-tools{grid-row:1;min-width:0;min-height:0}
+#w #p2 .chart-wrap{
+  grid-row:2;display:block!important;position:relative!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  max-height:none!important;flex:none!important;overflow:hidden!important;
+}
+#w #p2 #cch{
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;flex:none!important;
+}
+@media(max-width:960px) and (min-width:761px){
+  #w #p2>.cmp{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important}
+}
+@media(max-width:760px){
+  #w #p2{height:auto!important;min-height:calc(100vh - 120px)!important;overflow:visible!important}
+  #w #p2>.cmp{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    flex:0 0 auto!important;height:auto!important;overflow:visible!important;
+  }
+  #w #p2>.cmp>div:last-child{height:470px!important;min-height:470px!important;grid-template-rows:auto minmax(0,1fr)!important}
+  #w #p2 .chart-wrap{height:100%!important;min-height:0!important}
+  #w #p2 #cch{height:100%!important;min-height:0!important}
+}
 </style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
@@ -1720,7 +1765,7 @@ function drawC(){
   sincronizarOptimo();
   sincronizarAplicarOptimo();
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
-  const inicioSolicitado=Math.max(0,Math.min(N-1,solicitado[0]));
+  const inicioSolicitado=C.period==='all'?0:Math.max(0,Math.min(N-1,solicitado[0]));
   cb=Math.max(inicioSolicitado,Math.min(N-1,solicitado[1]));
   const seriesBase=seriesBaseSeleccionadas();
   const seriesConCierre=seriesBase.filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
@@ -1819,6 +1864,7 @@ function drawC(){
     return Plotly.react('cch',tr,lay,{displayModeBar:false,responsive:true,scrollZoom:true,doubleClick:false});
   }).then(()=>{
     if(version!==chartRenderVersion)return;
+    try{Plotly.Plots.resize('cch')}catch(e){}
     busy=false;
     if(!bound){bound=true;$('cch').on('plotly_relayout',e=>{
       if(busy)return;let x0,x1,full=false;
