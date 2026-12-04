@@ -1684,7 +1684,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Negociado promedio 60 ruedas", source)
         self.assertNotIn("Correlación vs.", source)
         self.assertNotIn("metric-target", source)
-        self.assertIn("CAGR / vol. negativa", source)
+        self.assertIn("Eficiencia (retorno/riesgo)", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertNotIn("Beta vs.", source)
@@ -2014,7 +2014,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
-            + "if(!table.innerHTML.includes('CAGR / vol. negativa')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
+            + "if(!table.innerHTML.includes('Eficiencia (retorno/riesgo)')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
             + "if(da&&db&&!table.innerHTML.includes('delta-col'))throw new Error('falta columna diferencial');"
             + "if((!da||!db)&&table.innerHTML.includes('delta-col'))throw new Error('diferencial no se apagó');probadas++;"
             + "}}}"
@@ -2323,7 +2323,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("CAGR anual", source)
         self.assertNotIn("Bimensual", source)
         self.assertNotIn("Cuatrimestral", source)
-        self.assertIn("CAGR / vol. negativa", source)
+        self.assertIn("Eficiencia (retorno/riesgo)", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertIn('data-period="1d">1d', source)
@@ -2501,7 +2501,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertIn('<option value="0">0%</option>', source)
         self.assertIn('<option value="">Ninguno</option>', source)
         self.assertIn("function obtenerSerieEquiponderada()", source)
-        self.assertIn("CAGR / vol. negativa", source)
+        self.assertIn("Eficiencia (retorno/riesgo)", source)
         self.assertIn("EQ:'Equiponderada'", source)
         self.assertIn("const OPT_REBALANCE_PLANS=[", source)
         self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
@@ -2739,7 +2739,7 @@ class GananciasSP500Tests(unittest.TestCase):
         self.assertIn("Escala log: Sí", html)
         self.assertIn('data-spx-period="all" class="on"', html)
         self.assertIn("Índice base 100", html)
-        self.assertIn("tramos anuales no superpuestos", html)
+        self.assertIn("Tramos anuales no superpuestos", html)
         self.assertIn("Revisión de la GPA esperada a 12 meses", html)
         self.assertIn('id="spxNotes"', html)
         self.assertIn("FactSet Earnings Insight", html)
