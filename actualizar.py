@@ -2659,7 +2659,7 @@ function formatoTramoComparativa(desde,hasta){
   const dias=(TS[hasta]-TS[desde])/864e5;
   return fd(desde)+' a '+fd(hasta)+' · '+(dias/365.25).toFixed(1)+' años';
 }
-function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
+function fm(v,d,u,sg){if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
   const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];
   if(C.x&&C.x!=='__TODOS__')disponibles.push(C.x);
@@ -2695,7 +2695,8 @@ function metricasSerie(o,inicio,fin){
       const anios=dias/365.25;
       dsd=Math.sqrt(negativos2/anios)*100;
       const marAnual=Math.expm1(logMAR/anios)*100;
-      rr=Number.isFinite(ann)&&dsd>1e-12?(ann-marAnual)/dsd:NaN;
+      const excesoAnual=ann-marAnual;
+      rr=Number.isFinite(ann)?(dsd>1e-12?excesoAnual/dsd:excesoAnual>1e-12?Infinity:excesoAnual< -1e-12?-Infinity:NaN):NaN;
     }
   }
   let mdd=NaN,dist=NaN;
@@ -2984,7 +2985,7 @@ function actualizarPanelOptimo(result){
   const lista=asignados.map(x=>'<div class="opt-w-item"><span>'+x.k+'</span><b>'+fm(x.p,1,'%')+'</b></div>').join('');
   const cagr=fm(result.best.cagr*100,1,'%'),riesgo=fm(result.best.downsideVol*100,1,'%');
   const exceso=fm(result.best.excessCagr*100,1,' pp');
-  const ratio=Number.isFinite(result.best.score)?fm(result.best.score,2,''):'—';
+  const ratio=Number.isNaN(result.best.score)?'—':fm(result.best.score,2,'');
   const nota=omitidos?' · '+omitidos+' sin historia completa':'';
   panel.innerHTML='<div class="opt-w-title"><b>Óptimo · Todos</b><span>'+asignados.length+' posiciones</span></div>'+
     '<div class="opt-w-grid">'+lista+'</div>'+
