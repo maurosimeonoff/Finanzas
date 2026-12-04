@@ -2905,6 +2905,16 @@ function repartirPorcentaje(pesos){
   for(let i=0;i<faltan;i++)enteros[orden[i%orden.length].i]++;
   return enteros;
 }
+function repartirPorcentajeDecimal(pesos){
+  const total=pesos.reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+  if(total<=0)return pesos.map(()=>0);
+  const exactos=pesos.map(value=>Math.max(0,Number(value)||0)*1000/total);
+  const decimas=exactos.map(Math.floor);
+  let faltan=1000-decimas.reduce((sum,value)=>sum+value,0);
+  const orden=exactos.map((value,i)=>({i,resto:value-decimas[i]})).sort((a,b)=>b.resto-a.resto||a.i-b.i);
+  for(let i=0;i<faltan;i++)decimas[orden[i%orden.length].i]++;
+  return decimas.map(value=>value/10);
+}
 function renderEstadisticos(result,st){
   const tabla=$('ct');if(!tabla)return;
   const diferencial=!!(C.dA&&C.dB),serieDeltaA=diferencial?get(C.dA):null,serieDeltaB=diferencial?get(C.dB):null;
@@ -2922,13 +2932,16 @@ function renderEstadisticos(result,st){
     return tipo===activo?1:0;
   };
   const pesos=Object.fromEntries(columnas.map(tipo=>[
-    tipo,tipo==='OPT'&&(!result||result.short)?null:repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0))
+    tipo,tipo==='OPT'&&(!result||result.short)?null:
+      (tipo==='OPT'?repartirPorcentajeDecimal(activos.map(activo=>peso(tipo,activo)||0)):
+        repartirPorcentaje(activos.map(activo=>peso(tipo,activo)||0)))
   ]));
   const nombres={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
   let html='<thead><tr><th>Variable</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+(diferencial?'<th class="delta-col">Δ</th>':'')+'</tr></thead><tbody>';
   if(C.x!=='__TODOS__')for(const activo of activos){
     const nombre=OPT_LABELS[activo]||(activo===C.x?'Otro · '+activo:nmK(activo));
-    const valores=columnas.map(tipo=>pesos[tipo]===null?'-':(pesos[tipo][activos.indexOf(activo)]||0)+'%');
+    const valores=columnas.map(tipo=>pesos[tipo]===null?'-':
+      (tipo==='OPT'?fm(pesos[tipo][activos.indexOf(activo)]||0,1,'%'):(pesos[tipo][activos.indexOf(activo)]||0)+'%'));
     const da=diferencial&&pesos[C.dA]!==null?pesos[C.dA][activos.indexOf(activo)]||0:null;
     const db=diferencial&&pesos[C.dB]!==null?pesos[C.dB][activos.indexOf(activo)]||0:null;
     const delta=da===null||db===null?'-':((da-db)>0?'+':'')+(da-db)+'%';
@@ -2965,10 +2978,10 @@ function actualizarPanelOptimo(result){
     panel.innerHTML='<div class="opt-w-title">Óptimo · Todos</div><div>'+mensaje+'</div>';
     panel.hidden=false;return;
   }
-  const asignados=result.keys.map((k,i)=>({k,p:Math.round(result.best.weights[i]*100)}))
-    .filter(x=>x.p>0).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
+  const asignados=result.keys.map((k,i)=>({k,p:result.best.weights[i]*100}))
+    .filter(x=>x.p>1e-6).sort((a,b)=>b.p-a.p||a.k.localeCompare(b.k));
   const universo=result.universe||{},omitidos=(universo.excluded||[]).length;
-  const lista=asignados.map(x=>'<div class="opt-w-item"><span>'+x.k+'</span><b>'+x.p+'%</b></div>').join('');
+  const lista=asignados.map(x=>'<div class="opt-w-item"><span>'+x.k+'</span><b>'+fm(x.p,1,'%')+'</b></div>').join('');
   const cagr=fm(result.best.cagr*100,1,'%'),riesgo=fm(result.best.downsideVol*100,1,'%');
   const exceso=fm(result.best.excessCagr*100,1,' pp');
   const ratio=Number.isFinite(result.best.score)?fm(result.best.score,2,''):'—';
@@ -3032,7 +3045,7 @@ function drawMarkowitz(a,b){
   const carteraPesos=result.keys.map(k=>k==='SPY'?w.S/100:k==='QQQ'?w.Q/100:k==='BRK-A'?w.B/100:0);
   const trazas=[
     {x:result.basePoints.map(p=>p.downsideVol*100),y:result.basePoints.map(p=>p.cagr*100),name:'Carteras factibles',mode:'markers',type:'scatter',marker:{size:4,color:'rgba(154,180,188,.38)'},hoverinfo:'skip',showlegend:true},
-    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Math.round(x*100)).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#C9A5E8',width:2.2},marker:{size:5,color:'#C9A5E8'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>Retorno anual: %{y:,.2f}%<br>Volatilidad negativa anual: %{x:,.2f}%<extra></extra>',showlegend:true}
+    {x:result.frontier.map(p=>p.downsideVol*100),y:result.frontier.map(p=>p.cagr*100),customdata:result.frontier.map(p=>p.weights.map(x=>Number((x*100).toFixed(1))).concat(p.plan.label)),name:'Frontera eficiente',mode:'lines+markers',type:'scatter',line:{color:'#C9A5E8',width:2.2},marker:{size:5,color:'#C9A5E8'},hovertemplate:'<b>Frontera eficiente</b><br>'+asignaciones+'<br>Rebalanceo: %{customdata['+result.keys.length+']}<br>CAGR anual: %{y:,.2f}%<br>Desvío negativo vs. BIL anual: %{x:,.2f}%<extra></extra>',showlegend:true}
   ];
   const posiciones={SPY:'top left',QQQ:'bottom left','BRK-A':'top right'};
   result.keys.forEach((k,i)=>{
