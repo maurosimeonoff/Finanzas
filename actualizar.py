@@ -737,28 +737,74 @@ async def traer():
     loop = asyncio.get_running_loop()
     async with async_playwright() as p:
         nav = await p.chromium.launch(headless=True, args=["--no-sandbox"])
-        try: r = await asyncio.gather(loop.run_in_executor(None, spy_bytes), qqq_total(nav, loop), brk_web(nav), subs_web(nav), return_exceptions=True)
+        try: r = await asyncio.gather(loop.run_in_executor(None, spy_bytes), qqq_total(nav, loop), brk_web(nav), subs_web(nav), loop.run_in_executor(None, descargar_sectores_spdr), return_exceptions=True)
         finally: await nav.close()
     for n, x in zip(("SPY (State Street)", "QQQ (Invesco)", "BRK (CNBC)"), r[:3]):
         if isinstance(x, Exception): raise RuntimeError(f"{n}: {x}")
-    return dict(spy=r[0], qqq=r[1], brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "")
+    sector_map = {} if isinstance(r[4], Exception) else r[4]
+    if isinstance(r[4], Exception): print(f"Select Sector SPDR no disponible; se usa fuente secundaria: {r[4]}")
+    return dict(spy=r[0], qqq=r[1], brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "", sector_map=sector_map)
 
 # ---------- procesamiento puro (sin red) ----------
+SECTORES_SPDR = {
+    "XLE": "Energía", "XLB": "Materiales", "XLI": "Industriales",
+    "XLY": "Consumo discrecional", "XLP": "Consumo básico", "XLV": "Salud",
+    "XLF": "Finanzas", "XLK": "Tecnología de la información",
+    "XLC": "Servicios de comunicación", "XLU": "Servicios públicos", "XLRE": "Inmobiliario",
+}
+
+def descargar_sectores_spdr():
+    # Cada Select Sector SPDR replica un sector GICS; sus posiciones identifican el sector oficial de cada acción.
+    def descargar(item):
+        ticker, sector = item
+        fin = f"library-content/products/fund-data/etfs/us/holdings-daily-us-en-{ticker.lower()}.xlsx"
+        base = "https://www.ssga.com/us/en/"
+        cab = {"User-Agent": UA, "Accept": "*/*", "Referer": f"https://www.ssga.com/us/en/intermediary/etfs/state-street-select-sector-spdr-etf-{ticker.lower()}"}
+        for url in (base+"intermediary/"+fin, base+"individual/"+fin, base+"institutional/etfs/"+fin, "https://www.ssga.com/"+fin):
+            try:
+                resp = requests.get(url, headers=cab, timeout=25)
+                if resp.status_code == 200 and len(resp.content)>5000 and resp.content[:2]==b"PK":
+                    raw = pd.read_excel(io.BytesIO(resp.content), header=None)
+                    h = next((i for i in range(min(20,len(raw))) if "Ticker" in set(raw.iloc[i].astype(str).str.strip())), None)
+                    if h is None: raise RuntimeError(f"{ticker}: no se encontró columna Ticker.")
+                    df = raw.iloc[h+1:].copy(); df.columns = raw.iloc[h].astype(str).str.strip()
+                    ct = col(df, ["ticker"])
+                    if not ct: raise RuntimeError(f"{ticker}: falta columna Ticker.")
+                    valores = df[ct].fillna("").astype(str).str.strip().str.upper()
+                    return sector, [canon(t) for t in valores if t and t not in ("NAN","NONE","-","CASH","USD")]
+            except requests.RequestException:
+                continue
+        raise RuntimeError(f"{ticker}: State Street no entregó posiciones válidas.")
+    resultado = {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for sector, tickers in pool.map(descargar, SECTORES_SPDR.items()):
+            for ticker in tickers:
+                previo = resultado.get(ticker)
+                if previo and previo != sector:
+                    raise RuntimeError(f"{ticker}: aparece en dos sectores SPDR ({previo} y {sector}).")
+                resultado[ticker] = sector
+    if len(resultado) < 450:
+        raise RuntimeError(f"Mapa sectorial SPDR incompleto: {len(resultado)} acciones.")
+    return resultado
+
 def normalizar_sector_gics(valor):
     if not valor or pd.isna(valor): return None
     clave = re.sub(r"[^a-z]", "", str(valor).casefold())
     sectores = {
-        "energy": "Energía", "materials": "Materiales", "industrials": "Industriales",
-        "consumerdiscretionary": "Consumo discrecional", "consumerstaples": "Consumo básico",
-        "healthcare": "Salud", "financials": "Finanzas", "informationtechnology": "Tecnología de la información",
+        "energy": "Energía", "materials": "Materiales", "basicmaterials": "Materiales", "industrials": "Industriales",
+        "consumerdiscretionary": "Consumo discrecional", "consumercyclical": "Consumo discrecional",
+        "consumerstaples": "Consumo básico", "consumerdefensive": "Consumo básico",
+        "healthcare": "Salud", "financials": "Finanzas", "financialservices": "Finanzas",
+        "informationtechnology": "Tecnología de la información", "technology": "Tecnología de la información",
         "communicationservices": "Servicios de comunicación", "utilities": "Servicios públicos",
         "realestate": "Inmobiliario",
     }
     return sectores.get(clave)
 
-def resolver_sectores(S, Q, B):
-    # La columna Sector de State Street es la fuente primaria; Yahoo completa tickers ajenos a SPY.
-    resultado = dict(S.get("sectores", {}))
+def resolver_sectores(S, Q, B, sector_map=None):
+    # Los Select Sector SPDR aportan la clasificación sectorial primaria; Yahoo completa el universo externo.
+    resultado = dict(sector_map or {})
+    resultado.update(S.get("sectores", {}))
     tickers = set(S["w"].index) | set(Q["w"].index) | set(B["w"].index)
     faltantes = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
     if not faltantes: return resultado
@@ -3835,7 +3881,7 @@ async def construir():
     loop = asyncio.get_running_loop()
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
-    sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B)
+    sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B, raw.get("sector_map"))
     D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     w0 = np.array([Peso_SPY, Peso_QQQ, Peso_BRK], float)
     if w0.sum() <= 0: raise ValueError("La asignación original suma 0%.")
@@ -3896,7 +3942,7 @@ async def construir():
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados.</li>"
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
-        "<li><b>Sectores:</b> clasificación GICS en 11 sectores; se usa el sector publicado por State Street para SPY y Yahoo Finance para posiciones no incluidas en SPY. Efectivo y residual privado de BRK se muestran por separado; los instrumentos sin sector empresarial quedan identificados como otros o sin clasificar.</li>"
+        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; se usan los Select Sector SPDR de State Street y Yahoo Finance como complemento para acciones fuera de ese universo. Efectivo y residual privado de BRK se muestran por separado; los instrumentos sin sector empresarial quedan identificados como otros o sin clasificar.</li>"
         "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo y privados BRK. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
