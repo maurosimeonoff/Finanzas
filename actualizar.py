@@ -4213,16 +4213,26 @@ def actualizar_informes_sp500():
         if status == "404" and (hoy - day).days > 3:
             continue
         url = SP500_BASE_URL.format(day.strftime("%m%d%y"))
-        response = session.get(url, timeout=(8, 25))
+        try:
+            response = session.get(url, timeout=(8, 25))
+        except requests.RequestException as exc:
+            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "error", "parser_v": "v6"})
+            warnings_sp500.append(f"Error de red FactSet {day:%d/%m/%Y}: {type(exc).__name__}: {exc}")
+            continue
         if response.status_code == 404:
             new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "404", "parser_v": "v6"})
             continue
         if response.status_code != 200 or not response.content:
-            return f"FactSet devolvió HTTP {response.status_code} para {day:%d/%m/%Y}; se conserva el último informe válido."
+            status = f"http_{response.status_code}" if response.status_code != 200 else "empty"
+            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": status, "parser_v": "v6"})
+            warnings_sp500.append(f"FactSet devolvió HTTP {response.status_code} para {day:%d/%m/%Y}; se reintentará en la próxima ejecución.")
+            continue
         try:
             row = _parsear_informe_sp500(response.content, day)
-        except (ImportError, ValueError, OSError) as exc:
-            return f"No se pudo procesar el informe FactSet de {day:%d/%m/%Y}: {type(exc).__name__}: {exc}"
+        except Exception as exc:
+            new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "parser_error", "parser_v": "v6"})
+            warnings_sp500.append(f"No se pudo procesar el PDF FactSet {day:%d/%m/%Y}: {type(exc).__name__}: {exc}")
+            continue
         if row is None:
             new_checks.append({"dia": day.isoformat(), "sufijo": "", "status": "sin_match", "parser_v": "v6"})
             warnings_sp500.append(f"PDF FactSet no reconocido para {day:%d/%m/%Y}")
