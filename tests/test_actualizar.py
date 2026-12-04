@@ -2689,7 +2689,7 @@ class GananciasSP500Tests(unittest.TestCase):
             pd.DataFrame({"fecha": ["2026-12-01"]}).to_csv(csv_path, index=False)
             calls = []
 
-            def get(url, timeout):
+            def get(self, url, timeout):
                 calls.append(url)
                 if len(calls) == 1:
                     raise app.requests.ConnectionError("timeout de prueba")
