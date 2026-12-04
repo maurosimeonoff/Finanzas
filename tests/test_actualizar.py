@@ -1551,7 +1551,8 @@ class CacheYRiesgoTests(unittest.TestCase):
             "const N=3651,TS=Array.from({length:N},(_,i)=>i*86400000);"
             "const OPT_BASE=['SPY','QQQ','BRK-A'],C={x:'',trainPct:70};"
             "const ser=k=>({s:k==='QQQ'?30:0});let llamados=[];"
-            "const markowitz=(a,b)=>{llamados.push([a,b]);return {keys:OPT_BASE,best:{weights:[.4,.3,.3]}};};"
+            "const universoOptimizacion=(a,b)=>({keys:OPT_BASE,excluded:[],broad:false});"
+            "const markowitz=(a,b,keys)=>{llamados.push([a,b]);return {keys:keys,best:{weights:[.4,.3,.3]}};};"
             "const cache={};"
             + funciones
             + "\nconst amplio=calcularOptimo(0,N-1);"
@@ -1575,7 +1576,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertEqual(ventana["llamados"], 3)
         self.assertGreaterEqual(ventana["train"], 2 * 365)
         self.assertGreaterEqual(ventana["test"], 0.5 * 365)
-        self.assertIn("markowitz(window.first,window.trainLast)", funciones)
+        self.assertIn("markowitz(window.first,window.trainLast,keys)", funciones)
         self.assertIn("short:trainDays<2*365.25||testDays<.5*365.25", funciones)
 
     def test_porcentaje_entrenamiento_modula_el_corte_sin_cambiar_el_rango(self):
@@ -2114,7 +2115,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
         self.assertIn("const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[])", source)
+        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("const diferencial=!!(C.dA&&C.dB)", source)
 
     def test_estadisticos_no_rompen_el_historico_con_un_solo_cierre_comun(self):
@@ -2236,7 +2237,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Correlación vs.", source)
         self.assertIn("Cartera',carteraPesos", source)
         self.assertNotIn("punto('Equilibrado'", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[])", source)
+        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("State Street e Invesco", source)
         self.assertIn("Yahoo Finance", source)
         self.assertIn("Retorno anual", source)
@@ -2337,30 +2338,66 @@ console.log(JSON.stringify(["01/12/99","01/12/26","01/12/2026"].map(fechaDMYtoIS
         self.assertIn("size:compacto?10:12", source)
 
 
+@unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the wide-universe optimizer")
+class OptimizadorAmplioTests(unittest.TestCase):
+    def test_todos_cierra_100_y_usa_incrementos_de_cinco(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("const OPT_BASE=")
+        fin = source.index("function drawMarkowitz(", inicio)
+        codigo = source[inicio:fin]
+        script = r"""
+const C={fee:0};
+const YM=Array.from({length:181},(_,i)=>Math.floor(i/21));
+const MO=YM.map(x=>x%12+1);
+const WK=Array.from({length:181},(_,i)=>Math.floor(i/5));
+""" + codigo + r"""
+const optimizar=markowitzAmplio;
+const keys=['A','B','C','D','E','F'];
+const returns=keys.map((_,k)=>Array.from({length:180},(_,i)=>(((i*13+k*17)%29)-14)*0.0007+(k-2)*0.00001));
+const r=optimizar(keys,returns,0,365.25,180);
+const suma=r.best.weights.reduce((a,b)=>a+b,0);
+const multiples=r.best.weights.every(x=>Math.abs(x*20-Math.round(x*20))<1e-10);
+console.log(JSON.stringify({approximate:r.approximate,sum:suma,multiples,units:r.best.units.reduce((a,b)=>a+b,0),evaluations:r.searchEvaluations}));
+"""
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertTrue(valores["approximate"])
+        self.assertTrue(math.isclose(valores["sum"], 1.0, abs_tol=1e-10))
+        self.assertTrue(valores["multiples"])
+        self.assertEqual(valores["units"], 20)
+        self.assertLess(valores["evaluations"], 3000)
+
+
 class UniversoComparativaTests(unittest.TestCase):
     def test_otro_solo_incluye_el_universo_etf_ordenado(self):
         esperado = [
-            "BIL", "BND", "BTC-USD", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC",
-            "GLD", "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP",
-            "TLT", "VNQ", "VWO",
+            "BIL", "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
+            "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP", "TLT",
+            "VNQ", "VWO",
         ]
         self.assertEqual(app.ETFS_EXTRA, esperado)
         self.assertEqual(app.ETFS_EXTRA, sorted(app.ETFS_EXTRA))
         self.assertNotIn("AAPL", app.ETFS_EXTRA)
+        self.assertNotIn("BTC-USD", app.ETFS_EXTRA)
         self.assertIn("no ETF", app.NOMBRES_ETF["BTC-USD"])
         self.assertIn("Bitcoin Trust ETF", app.NOMBRES_ETF["GBTC"])
 
     def test_otro_no_puede_agregar_series_individuales_ni_multiples(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("const OTHER_ETFS=__OTROS_ETF__;", source)
+        self.assertIn("const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';", source)
+        self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
+        self.assertIn("searchStepPct:5", source)
+        self.assertIn("optWeightsOverlay", source)
+        self.assertIn("TODOS_ETF+'\">Todos</option>", source)
+        self.assertIn("if(C.x!==TODOS_ETF)for(const activo of activos){", source)
         self.assertIn(
             "const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();",
             source,
         )
-        self.assertIn("const extras=[C.x].filter(k=>k&&!base.includes(k));", source)
-        self.assertIn("const extras=[C.x].filter(k=>k&&!columnasStats.includes(k));", source)
+        self.assertIn("const extras=[C.x].filter(k=>k&&k!==TODOS_ETF&&!base.includes(k));", source)
+        self.assertIn("const extras=[C.x].filter(k=>k&&k!==TODOS_ETF&&!columnasStats.includes(k));", source)
         self.assertNotIn("[C.x,C.dA,C.dB]", source)
-        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x?[C.x]:[])", source)
+        self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertNotIn("function reproducirCajaRegistradora()", source)
         self.assertNotIn("AudioContext", source)
 
