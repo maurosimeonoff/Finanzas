@@ -43,6 +43,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # =====================================================================================================
 
 import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, warnings
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from html import escape, unescape
 from zoneinfo import ZoneInfo
@@ -743,6 +744,39 @@ async def traer():
     return dict(spy=r[0], qqq=r[1], brk=r[2], subs=None if isinstance(r[3], Exception) else r[3], subs_err=str(r[3]) if isinstance(r[3], Exception) else "")
 
 # ---------- procesamiento puro (sin red) ----------
+def normalizar_sector_gics(valor):
+    if not valor or pd.isna(valor): return None
+    clave = re.sub(r"[^a-z]", "", str(valor).casefold())
+    sectores = {
+        "energy": "Energía", "materials": "Materiales", "industrials": "Industriales",
+        "consumerdiscretionary": "Consumo discrecional", "consumerstaples": "Consumo básico",
+        "healthcare": "Salud", "financials": "Finanzas", "informationtechnology": "Tecnología de la información",
+        "communicationservices": "Servicios de comunicación", "utilities": "Servicios públicos",
+        "realestate": "Inmobiliario",
+    }
+    return sectores.get(clave)
+
+def resolver_sectores(S, Q, B):
+    # La columna Sector de State Street es la fuente primaria; Yahoo completa tickers ajenos a SPY.
+    resultado = dict(S.get("sectores", {}))
+    tickers = set(Q["w"].index) | set(B["w"].index)
+    faltantes = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
+    if not faltantes: return resultado
+    try:
+        import yfinance as yf
+        def consultar(ticker):
+            try: return ticker, normalizar_sector_gics(yf.Ticker(ticker).info.get("sector"))
+            except Exception: return ticker, None
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for ticker, sector in pool.map(consultar, faltantes):
+                if sector: resultado[ticker] = sector
+    except Exception as error:
+        print(f"Clasificación sectorial secundaria no disponible: {type(error).__name__}: {error}")
+    sin_clasificar = [t for t in faltantes if t not in resultado]
+    if sin_clasificar:
+        print("Activos sin sector GICS verificable: " + ", ".join(sin_clasificar))
+    return resultado
+
 def proc_spy(b):
     raw = pd.read_excel(io.BytesIO(b), header=None)
     fecha = next((iso(m.group(1)) for v in raw.head(12).to_numpy().ravel() for m in [re.search(r"As\s+of\s+(\d{1,2}-[A-Za-z]{3}-\d{2,4})", str(v), re.I)] if m), None)
@@ -755,9 +789,11 @@ def proc_spy(b):
     filas_vacias = df.apply(lambda c: c.isna() | c.astype(str).str.strip().eq("")).all(axis=1)
     if filas_vacias.any():
         df = df.iloc[:int(np.flatnonzero(filas_vacias.to_numpy())[0])].copy()
-    cv = col(df, ["marketvaluebase", "marketvalue"])
-    df = df[["Ticker", "Name", "Weight"] + ([cv] if cv else [])].copy()
+    cv, cs = col(df, ["marketvaluebase", "marketvalue"]), col(df, ["sector"])
+    columnas = ["Ticker", "Name", "Weight"] + ([cv] if cv else []) + ([cs] if cs and cs not in ("Ticker", "Name", "Weight", cv) else [])
+    df = df[columnas].copy()
     if cv: df = df.rename(columns={cv: "Valor mercado"})
+    if cs: df = df.rename(columns={cs: "Sector fuente"})
     df["Ticker"] = df["Ticker"].fillna("").astype(str).str.strip().str.upper()
     df.loc[df["Ticker"].isin(("NAN", "NONE", "N/A")), "Ticker"] = ""
     df["Name"] = df["Name"].fillna("").astype(str).str.strip()
@@ -777,6 +813,8 @@ def proc_spy(b):
     emp = emp[~dividendos.loc[emp.index]]
     emp["T"] = emp["Ticker"].map(canon)
     w, n = emp.groupby("T")["Weight"].sum(), emp.groupby("T")["Name"].first()
+    sectores = (emp.groupby("T")["Sector fuente"].first().map(normalizar_sector_gics).dropna().to_dict()
+                if "Sector fuente" in emp else {})
     if dividendos.any():
         clave = "__SPY_DIVIDENDOS_PENDIENTES"
         w.loc[clave] = float(df.loc[dividendos, "Weight"].sum())
@@ -790,7 +828,7 @@ def proc_spy(b):
     raro = float(esp["Weight"].sum())
     if raro > UMBRAL_DESCONOCIDO:
         raise RuntimeError(f"SPY: {raro:.2f}% está en posiciones especiales o sin clasificar; revisión requerida.")
-    return dict(w=w, n=n, ef=float(df.loc[cash, "Weight"].sum()), raro=raro, peso_sin_tna_derivado=peso_sin_tna,
+    return dict(w=w, n=n, sectores=sectores, ef=float(df.loc[cash, "Weight"].sum()), raro=raro, peso_sin_tna_derivado=peso_sin_tna,
                 bruto=float(df["Weight"].sum()), fecha=fecha, lineas=len(df))
 
 def proc_qqq(df, fecha):
@@ -1205,7 +1243,7 @@ def procesar_resultados_brk(texto, trimestre, anio, fuente):
         "puente_completo": puente_completo,
     }
 
-def armar(S, Q, B, subs, subs_err):
+def armar(S, Q, B, subs, subs_err, sectores=None):
     def fuente(datos, clave):
         w = datos["w"].astype(float).copy()
         ef = float(datos["ef"])
@@ -1232,7 +1270,10 @@ def armar(S, Q, B, subs, subs_err):
     nom = {}
     for n in (sn, B["n"], qn): nom.update(n.to_dict())
     r6 = lambda x: round(float(x), 7)
-    D = dict(t=T, n=[str(nom.get(t, t)) for t in T], s=[r6(sw.get(t, 0)) for t in T], q=[r6(qw.get(t, 0)) for t in T], b=[r6(bw.get(t, 0)) for t in T],
+    sectores = sectores or S.get("sectores", {})
+    D = dict(t=T, n=[str(nom.get(t, t)) for t in T],
+             sector=[sectores.get(t, "No aplica" if str(t).startswith("__") else "Sin clasificar") for t in T],
+             s=[r6(sw.get(t, 0)) for t in T], q=[r6(qw.get(t, 0)) for t in T], b=[r6(bw.get(t, 0)) for t in T],
              bs=r6(bs), cs=r6(sef), cq=r6(qef), cb=r6(B["ef"]), bp=r6(B["pv"]))
     vistos, lst = set(), []
     for e in subs or []:
@@ -3780,7 +3821,8 @@ async def construir():
     loop = asyncio.get_running_loop()
     tarea_resultados = loop.run_in_executor(None, bajar_resultados_brk)
     S, Q, B = proc_spy(raw["spy"]), proc_qqq(*raw["qqq"]), proc_brk(*raw["brk"])
-    D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"])
+    sectores = await loop.run_in_executor(None, resolver_sectores, S, Q, B)
+    D, subs, gap = armar(S, Q, B, raw["subs"], raw["subs_err"], sectores)
     w0 = np.array([Peso_SPY, Peso_QQQ, Peso_BRK], float)
     if w0.sum() <= 0: raise ValueError("La asignación original suma 0%.")
     w = enteros(w0); aviso = "" if abs(w0.sum() - 100) < 1e-9 else f"La asignación ingresada sumaba {w0.sum():.0f}% y se reescaló a 100%. "
