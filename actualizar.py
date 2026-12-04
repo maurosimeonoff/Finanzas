@@ -2917,7 +2917,7 @@ function drawMarkowitz(a,b){
   const tramo=ventana?formatoTramoComparativa(ventana.first,ventana.trainLast):'';
   const detalleEntrenamiento='Entrenamiento '+trainPct+'%'+(tramo?': '+tramo:'');
   if(Number(C.trainPct)===0){
-    if($('optNote'))$('optNote').textContent='Entrenamiento 0%: historia completa · optimización desactivada.';
+    if($('optNote'))$('optNote').textContent='Entrenamiento 0%: optimización desactivada · historia completa, sin tramo de entrenamiento ni frecuencia de rebalanceo.';
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   if(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion){
