@@ -747,10 +747,10 @@ async def traer():
 
 # ---------- procesamiento puro (sin red) ----------
 SECTORES_SPDR = {
-    "XLE": "Energía", "XLB": "Materiales", "XLI": "Industriales",
+    "XLE": "Energía", "XLB": "Materiales", "XLI": "Industrial",
     "XLY": "Consumo discrecional", "XLP": "Consumo básico", "XLV": "Salud",
-    "XLF": "Finanzas", "XLK": "Tecnología de la información",
-    "XLC": "Servicios de comunicación", "XLU": "Servicios públicos", "XLRE": "Inmobiliario",
+    "XLF": "Finanzas", "XLK": "Tecnología",
+    "XLC": "Comunicación", "XLU": "Servicios públicos", "XLRE": "Inmobiliario",
 }
 
 def descargar_sectores_spdr():
@@ -814,7 +814,7 @@ def resolver_sectores(S, Q, B, sector_map=None):
         alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
         def ticker_yahoo(ticker):
             if ticker in alias_yahoo: return alias_yahoo[ticker]
-            if re.match(r"^\\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
+            if re.match(r"^\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
             return ticker.replace(".", "-")
         def consultar(ticker):
             simbolo = ticker_yahoo(ticker)
