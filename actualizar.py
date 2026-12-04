@@ -3826,7 +3826,7 @@ function drawSPX(period,scale){
  },cfg);
 
  const band=shown.filter(r=>r.p10!==null&&r.p50!==null&&r.p90!==null),peStats=SPX.metrics||{},fmtPe=v=>v==null?'s/d':spxFmt(v,1)+'x';
- $('spxPeStats').textContent='Actual '+fmtPe(peStats.pe)+' · percentil histórico '+(peStats.pe_rank==null?'s/d':'P'+spxFmt(peStats.pe_rank,0))+' · P10/P50/P90 '+fmtPe(peStats.pe_p10)+' / '+fmtPe(peStats.pe_p50)+' / '+fmtPe(peStats.pe_p90)+' · 12 meses '+fmtPe(peStats.pe_12m);
+ $('spxPeStats').textContent='Actual '+fmtPe(peStats.pe)+' · percentil histórico '+(peStats.pe_rank==null?'s/d':'P'+spxFmt(peStats.pe_rank,0))+' · P10/P50/P90 5a '+fmtPe(peStats.pe_p10)+' / '+fmtPe(peStats.pe_p50)+' / '+fmtPe(peStats.pe_p90)+' · 12 meses '+fmtPe(peStats.pe_12m);
  const peTraces=[
   {x:band.map(r=>r.date),y:band.map(r=>r.p90),name:'P90 móvil',type:'scatter',mode:'lines',line:{color:'#8B6AA3',width:1,dash:'dot'}},
   {x:band.map(r=>r.date),y:band.map(r=>r.p10),name:'P10 móvil',type:'scatter',mode:'lines',fill:'tonexty',fillcolor:'rgba(139,106,163,.12)',line:{color:'#8B6AA3',width:1,dash:'dot'}},
@@ -4422,10 +4422,11 @@ def procesar_datos_sp500(update_error=None):
     latest_row = weekly.iloc[-1]
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
     pe_window = pes[np.isfinite(pes)]
+    pe_window_5y = pes[dates > latest_date - pd.Timedelta(days=1826)]
     pe_rank = float(np.mean(pe_window <= current_pe) * 100) if len(pe_window) else None
-    pe_p10 = float(np.quantile(pe_window, 0.10)) if len(pe_window) >= 52 else None
-    pe_p50 = float(np.quantile(pe_window, 0.50)) if len(pe_window) >= 52 else None
-    pe_p90 = float(np.quantile(pe_window, 0.90)) if len(pe_window) >= 52 else None
+    pe_p10 = float(np.quantile(pe_window_5y, 0.10)) if len(pe_window_5y) >= 52 else None
+    pe_p50 = float(np.quantile(pe_window_5y, 0.50)) if len(pe_window_5y) >= 52 else None
+    pe_p90 = float(np.quantile(pe_window_5y, 0.90)) if len(pe_window_5y) >= 52 else None
     recent_targets = weekly.dropna(subset=["target_price_12m"])
     if len(recent_targets) and (latest_date - recent_targets.iloc[-1]["fecha"]).days <= 21:
         target_now = float(recent_targets.iloc[-1]["target_price_12m"])
