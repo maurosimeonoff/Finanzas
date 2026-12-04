@@ -2591,8 +2591,10 @@ function calcularOptimo(a,b){
   const universo=universoOptimizacion(a,b),keys=universo.keys;
   if(!keys.length||(!universo.broad&&universo.excluded.length))
     return {short:true,universe:universo};
-  const window=ventanaOptimizacion(a,b,keys.map(ser).concat([ser('BIL')]));
-  if(!window||window.short)return Object.assign({short:true,benchmarkMissing:!ser('BIL'),universe:universo},window||{});
+  const bil=ser('BIL');
+  if(!bil)return {short:true,benchmarkMissing:true,universe:universo};
+  const window=ventanaOptimizacion(a,b,keys.map(ser).concat([bil]));
+  if(!window||window.short)return Object.assign({short:true,universe:universo},window||{});
   const result=markowitz(window.first,window.trainLast,keys);
   if(!result||result.short)return Object.assign(result||{short:true},{universe:universo});
   return Object.assign(result,{
@@ -2683,7 +2685,7 @@ function metricasSerie(o,inicio,fin){
   const vol=r.length>=20?sd(r)*Math.sqrt(F):NaN;
   const benchmark=get('BIL');
   let dsd=NaN,rr=NaN;
-  if(r.length>=20&&benchmark&&benchmark.s<=desde){
+  if(r.length>=20&&benchmark&&benchmark.p&&benchmark.s<=desde&&Number.isFinite(benchmark.p[desde])&&benchmark.p[desde]>0){
     let negativos2=0,logMAR=0,completo=true;
     for(let i=desde+1;i<=fin;i++){
       const anterior=benchmark.p[i-1],actual=benchmark.p[i];
@@ -2714,7 +2716,7 @@ function stats(keys,a,b,ref,anchors){
   const S=keys.map(get),res={},benchmark=get('BIL');
   const disponibles=S.map((o,i)=>({o,k:keys[i]})).filter(x=>x.o&&x.o.s<=b&&Number.isFinite(x.o.p[b])&&x.o.p[b]>0);
   if(!disponibles.length)return null;
-  const a2=Math.max(a,...disponibles.map(x=>x.o.s),...(benchmark&&benchmark.s<=b&&Number.isFinite(benchmark.p[b])?[benchmark.s]:[]));
+  const a2=Math.max(a,...disponibles.map(x=>x.o.s),...(benchmark&&benchmark.p&&benchmark.s<=b&&Number.isFinite(benchmark.p[b])&&benchmark.p[b]>0?[benchmark.s]:[]));
   if(b<a2)return null;
   if(b-a2<1){keys.forEach(k=>{res[k]=null;});return {a2,res,dias:0,n:0,start:a2,end:b};}
   keys.forEach((k,i)=>{res[k]=metricasSerie(S[i],a2,b);});
@@ -3027,7 +3029,8 @@ function drawMarkowitz(a,b){
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   if(!result||result.short){
-    if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Óptimo no disponible: requiere al menos 2 años de entrenamiento y 6 meses de prueba.';
+    const motivo=result&&result.benchmarkMissing?'BIL no tiene historia suficiente como referencia.':'requiere al menos 2 años de entrenamiento y 6 meses de prueba.';
+    if($('optNote'))$('optNote').textContent=detalleEntrenamiento+' · Óptimo no disponible: '+motivo;
     reactOpt([],{...L0,height:h,margin:{l:42,r:8,t:8,b:42}});return;
   }
   const avisoMuestra=result.shortSample?' · muestra corta; interpretar con cautela.':'';
