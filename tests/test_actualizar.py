@@ -2681,6 +2681,37 @@ class GananciasSP500Tests(unittest.TestCase):
             self.assertEqual(int(checks.iloc[0]["status"]), 404)
             self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-02")
 
+    def test_refresco_factset_continua_despues_de_un_error_transitorio(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
+            pd.DataFrame({"fecha": ["2026-12-01"]}).to_csv(csv_path, index=False)
+            calls = []
+
+            def get(url, timeout):
+                calls.append(url)
+                if len(calls) == 1:
+                    raise app.requests.ConnectionError("timeout de prueba")
+                return type("Respuesta", (), {"status_code": 404, "content": b""})()
+
+            sesion = type("Sesion", (), {
+                "headers": {},
+                "update": lambda self, values: None,
+                "get": get,
+            })()
+            with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), \\
+                    patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), \\
+                    patch.object(app.requests, "Session", return_value=sesion):
+                error = app.actualizar_informes_sp500()
+
+            checks = pd.read_csv(checks_path).set_index("dia")
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(checks.loc["2026-12-02", "status"], "error")
+            self.assertEqual(int(checks.loc["2026-12-03", "status"]), 404)
+            self.assertIn("timeout de prueba", error)
+            self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-01")
+
     def test_panel_ganancias_usa_cuatro_objetos_sin_kpis_y_escala_alternable(self):
         payload = app.leer_cache()
         payload["SPX"] = app.procesar_datos_sp500()
