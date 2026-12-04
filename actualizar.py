@@ -2646,7 +2646,7 @@ function formatoTramoComparativa(desde,hasta){
 function fm(v,d,u,sg){if(v===null||v===undefined||!Number.isFinite(v))return '-';const n=Number(v.toFixed(d));return (n<0?'−':(sg&&n>0?'+':''))+fmtN(Math.abs(n),d)+(u||'');}
 function selK(){
   const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A'];
-  if(C.x&&C.x!==TODOS_ETF)disponibles.push(C.x);
+  if(C.x&&C.x!=='__TODOS__')disponibles.push(C.x);
   return disponibles.filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT')&&get(k));
 }
 function metricasSerie(o,inicio,fin){
@@ -2922,9 +2922,9 @@ function renderEstadisticos(result,st){
   const metricasDeltaB=Number.isFinite(inicioDelta)?metricasSerie(serieDeltaB,inicioDelta,st.end):null;
   const base=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
   const optimizadas=result&&!result.short?result.keys:clavesOptimizacion(ca,cb);
-  const extras=[C.x].filter(k=>k&&k!==TODOS_ETF&&!base.includes(k));
+  const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!base.includes(k));
   const columnas=base.concat(extras);
-  const activos=C.x===TODOS_ETF?[]:[...new Set(['SPY','QQQ','BRK-A',...optimizadas.filter(k=>!['SPY','QQQ','BRK-A'].includes(k)),...extras])];
+  const activos=C.x==='__TODOS__'?[]:[...new Set(['SPY','QQQ','BRK-A',...optimizadas.filter(k=>!['SPY','QQQ','BRK-A'].includes(k)),...extras])];
   const peso=(tipo,activo)=>{
     if(tipo==='OPT')return result&&!result.short?(result.best.weights[optimizadas.indexOf(activo)]||0):null;
     if(tipo==='CG')return activo==='SPY'?w.S/100:activo==='QQQ'?w.Q/100:activo==='BRK-A'?w.B/100:0;
@@ -2935,7 +2935,7 @@ function renderEstadisticos(result,st){
   ]));
   const nombres={OPT:'Óptimo',CG:'Cartera',SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
   let html='<thead><tr><th>Variable</th>'+columnas.map(k=>'<th style="color:'+colK(k)+'">'+(nombres[k]||nmK(k))+'</th>').join('')+(diferencial?'<th class="delta-col">Δ</th>':'')+'</tr></thead><tbody>';
-  if(C.x!==TODOS_ETF)for(const activo of activos){
+  if(C.x!=='__TODOS__')for(const activo of activos){
     const nombre=OPT_LABELS[activo]||(activo===C.x?'Otro · '+activo:nmK(activo));
     const valores=columnas.map(tipo=>pesos[tipo]===null?'-':(pesos[tipo][activos.indexOf(activo)]||0)+'%');
     const da=diferencial&&pesos[C.dA]!==null?pesos[C.dA][activos.indexOf(activo)]||0:null;
@@ -3152,8 +3152,8 @@ function syncPeriodControls(){
 }
 function clavesBaseSeleccionadas(){
   const solicitadas=['CG','OPT','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'));
-  if(C.x&&C.x!==TODOS_ETF&&C.chk[C.x])solicitadas.push(C.x);
-  if(C.x===TODOS_ETF)solicitadas.push(...clavesOptimizacion(ca,cb));
+  if(C.x&&C.x!=='__TODOS__'&&C.chk[C.x])solicitadas.push(C.x);
+  if(C.x==='__TODOS__')solicitadas.push(...clavesOptimizacion(ca,cb));
   if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);
   const keys=[];
   solicitadas.forEach(k=>{
@@ -3257,7 +3257,7 @@ function drawC(){
     renderEstadisticos(resultado,null);drawMarkowitz(ca,cb);limpiarGraficoComparativa();return;
   }
   const columnasStats=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];
-  const extras=[C.x].filter(k=>k&&!columnasStats.includes(k));
+  const extras=[C.x].filter(k=>k&&k!=='__TODOS__'&&!columnasStats.includes(k));
   const statsKeys=columnasStats.concat(extras).filter(k=>!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'),st=stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas());
   if(!st){
     $('cs').innerHTML='<span class="w">Rango sin datos comunes suficientes: ampliarlo.</span>';
