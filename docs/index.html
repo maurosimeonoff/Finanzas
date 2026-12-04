@@ -872,8 +872,10 @@ const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
-  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Resto':token('--gray-mid')};
+  COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros activos':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
+const SECTORES_GICS=['Energía','Materiales','Industriales','Consumo discrecional','Consumo básico','Salud','Finanzas','Tecnología de la información','Servicios de comunicación','Servicios públicos','Inmobiliario'];
+SECTORES_GICS.forEach((s,i)=>{COL[s]=PAL[(i+1)%PAL.length];});
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
 const fmtCache=new Map(),fmtN=(v,d=0)=>{
   const n=Number(v);if(!Number.isFinite(n))return '—';
@@ -894,8 +896,8 @@ function ajustarAlturas(){
 ajustarAlturas();
 function calc(){
   const pb=w.B+w.S*D.bs/100,R=[];
-  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],S:S,Q:Q,B:B,T:T});}
-  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual de mercado implícito de Berkshire: capitalización − acciones − efectivo (no es una valuación de negocios)',S:0,Q:0,B:pb*D.bp/100};
+  for(let i=0;i<D.t.length;i++){const S=w.S*D.s[i]/100,Q=w.Q*D.q[i]/100,B=pb*D.b[i]/100,T=S+Q+B;if(T>1e-10)R.push({t:D.t[i],l:D.t[i],n:D.n[i],sector:D.sector?.[i]||'Sin clasificar',S:S,Q:Q,B:B,T:T});}
+  const E={t:'Efectivo',l:'Efectivo',n:'Efectivo y equivalentes',sector:'Efectivo',S:w.S*D.cs/100,Q:w.Q*D.cq/100,B:pb*D.cb/100},P={t:'Privados BRK',l:'Privados BRK',n:'Residual de mercado implícito de Berkshire: capitalización − acciones − efectivo (no es una valuación de negocios)',sector:'Privados BRK',S:0,Q:0,B:pb*D.bp/100};
   const acc=R.slice().sort((a,b)=>b.T-a.T),sp=[E,P];sp.forEach(x=>x.T=x.S+x.Q+x.B);
   const all=R.concat(sp.filter(x=>x.T>1e-10));all.sort((a,b)=>b.T-a.T||a.l.localeCompare(b.l));
   all.forEach(r=>r.k=(r.S>1e-10)+(r.Q>1e-10)+(r.B>1e-10));
@@ -924,8 +926,15 @@ function render(){
   $('tt').textContent='Cartera';
   $('st').innerHTML='<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span><span class="header-meta">'+c.all.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
   $('s1').textContent=n+(n>1?' asignaciones':' asignación');
-  $('s2').textContent=c.sel.length+' primeros activos';
-  $('s3').textContent=c.nres?c.sel.length+' primeros y '+c.nres+' en resto':'todos los activos';
+  const pct0=v=>fmtN(c.tot>0?100*v/c.tot:0,0)+'%';
+  $('s2').textContent=c.sel.length+' primeros activos ('+pct0(c.sel.reduce((a,r)=>a+r.T,0))+') · '+c.nres+' en resto ('+pct0(c.rest)+')';
+  const sectoresPresentes=new Set(c.all.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
+  const clasesSector=[sectoresPresentes.size+' sectores GICS'];
+  if(c.all.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
+  if(c.all.some(r=>r.l==='Privados BRK'))clasesSector.push('Privados BRK');
+  if(c.all.some(r=>r.sector==='Sin clasificar'))clasesSector.push('Sin clasificar');
+  if(c.all.some(r=>r.sector==='No aplica'))clasesSector.push('Otros activos');
+  $('s3').textContent=clasesSector.join(' · ');
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
    Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
@@ -936,19 +945,24 @@ function render(){
   Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:8,r:36,t:8,b:28},
     xaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.42)',griddash:'dot',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
     yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);conectarHover('g2','bar');
-  const nombrePosicion=r=>r.l==='Efectivo'?'Efectivo y equivalentes':r.l==='Privados BRK'?'Privados de Berkshire Hathaway':(r.n||r.l);
-  const lb=c.sel.map(nombrePosicion).concat(c.rest>1e-9?['Resto']:[]),vl=c.sel.map(r=>r.T).concat(c.rest>1e-9?[c.rest]:[]);
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
-  const infoConsolidado=c.sel.map(r=>'Aportes por origen: '+detalleOrigen(r));
-  if(c.rest>1e-9){const resto=c.all.filter(r=>!c.sel.includes(r));infoConsolidado.push('Aportes por origen: '+detalleOrigen({S:resto.reduce((a,r)=>a+r.S,0),Q:resto.reduce((a,r)=>a+r.Q,0),B:resto.reduce((a,r)=>a+r.B,0)}));}
-  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoConsolidado,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
+  const porSector=new Map();
+  c.all.forEach(r=>{
+    const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros activos':r.sector||'Sin clasificar';
+    if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0,activos:[]});
+    const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;g.activos.push(r.n||r.l);
+  });
+  const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
+  const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
+  const infoSector=gruposSector.map(g=>'Activos: '+g.activos.join(', ')+'<br>Aportes por origen: '+detalleOrigen(g));
+  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
    '<tr><td>Efectivo / Privados BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
   $('tableTitle').textContent='Detalle';
-  $('tf').innerHTML='<tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr>'+
-   c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+
+  $('tf').innerHTML='<tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>Sector GICS</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr>'+
+   c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+(r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'No aplica':r.sector||'Sin clasificar')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+
    [r.S>1e-10?'SPY':'',r.Q>1e-10?'QQQ':'',r.B>1e-10?'BRK':''].filter(Boolean).join(' + ')+'</td></tr>').join('');
   delete cache.CG; if(tab==2&&cmpOK)drawC();
 }
