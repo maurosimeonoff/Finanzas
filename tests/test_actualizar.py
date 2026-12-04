@@ -1534,9 +1534,9 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         markowitz = source[source.index("function markowitz(a,b,keysOverride){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b,keysOverride){"))]
         draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
+        self.assertIn("markowitzAmplio(keys,returns,first,days,n,marReturns)", markowitz)
         self.assertIn("for(const plan of OPT_REBALANCE_PLANS)", markowitz)
         self.assertIn("metricOpt(w,returns,days,first,plan,marReturns)", markowitz)
-        self.assertIn("excessCagr:cagr-benchmarkCagr", markowitz)
         self.assertIn("searchMethod:'multi-start'", markowitz)
         self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
