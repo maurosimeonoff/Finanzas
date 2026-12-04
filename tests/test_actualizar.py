@@ -1431,7 +1431,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_comparativa_usa_close_y_reinvierte_dividendos_netos(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function ser(k){")
-        fin = source.index("\nfunction elegirFrecuenciaOptima", inicio)
+        fin = source.index("\nfunction cart", inicio)
         funcion = source[inicio:fin]
         self.assertIn("const valores=o.v", funcion)
         self.assertIn("netDividend:true", funcion)
@@ -2030,8 +2030,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="drift"', source)
         self.assertNotIn("oninput=actualizarFriccion", source)
         self.assertIn("const plan={kind:'months',months:12,label:'Anual'}", source)
-        self.assertIn("const v=W.slice();p[validationFirst]=100;", source)
-        self.assertIn("for(let i=validationFirst+1;i<=hasta;i++)", source)
+        self.assertIn("const fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100,v=W.slice();", source)
+        self.assertIn("for(let i=desde+1;i<=hasta;i++)", source)
         self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
@@ -2382,7 +2382,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
     def test_ratio_es_cagr_sobre_volatilidad_negativa_propia(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
-        fin = source.index("\\nfunction fronteraEficiente", inicio)
+        fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
             "const C={fee:0},MO=[1,1,2],YM=[24300,24300,24301];"
@@ -2434,7 +2434,7 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertIn("EQ:'Equiponderada'", source)
         self.assertIn("const OPT_REBALANCE_PLANS=[", source)
         self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
-        self.assertNotIn("Sortino vs. BIL", source)
+        self.assertNotIn("CAGR / vol. negativa", source)
         self.assertNotIn("ser('BIL')", source)
 
 class UniversoComparativaTests(unittest.TestCase):
