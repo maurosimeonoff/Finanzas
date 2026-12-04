@@ -754,6 +754,8 @@ SECTORES_SPDR = {
 }
 
 def descargar_sectores_spdr():
+    # Precarga el motor antes de abrir hilos: evita carreras de importación de openpyxl en la primera lectura.
+    import openpyxl
     # Cada Select Sector SPDR replica un sector GICS; sus posiciones identifican el sector oficial de cada acción.
     def descargar(item):
         ticker, sector = item
@@ -791,36 +793,46 @@ def normalizar_sector_gics(valor):
     if not valor or pd.isna(valor): return None
     clave = re.sub(r"[^a-z]", "", str(valor).casefold())
     sectores = {
-        "energy": "Energía", "materials": "Materiales", "basicmaterials": "Materiales", "industrials": "Industriales",
+        "energy": "Energía", "materials": "Materiales", "basicmaterials": "Materiales", "industrials": "Industrial",
         "consumerdiscretionary": "Consumo discrecional", "consumercyclical": "Consumo discrecional",
         "consumerstaples": "Consumo básico", "consumerdefensive": "Consumo básico",
         "healthcare": "Salud", "financials": "Finanzas", "financialservices": "Finanzas",
-        "informationtechnology": "Tecnología de la información", "technology": "Tecnología de la información",
-        "communicationservices": "Servicios de comunicación", "utilities": "Servicios públicos",
-        "realestate": "Inmobiliario",
+        "informationtechnology": "Tecnología", "technology": "Tecnología",
+        "communicationservices": "Comunicación", "communications": "Comunicación",
+        "utilities": "Servicios públicos", "realestate": "Inmobiliario",
     }
     return sectores.get(clave)
 
 def resolver_sectores(S, Q, B, sector_map=None):
-    # Los Select Sector SPDR aportan la clasificación sectorial primaria; Yahoo completa el universo externo.
+    # Select Sector SPDR es la fuente primaria; Yahoo completa cualquier acción nueva o fuera del S&P 500.
     resultado = dict(sector_map or {})
     resultado.update(S.get("sectores", {}))
     tickers = set(S["w"].index) | set(Q["w"].index) | set(B["w"].index)
     faltantes = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
-    if not faltantes: return resultado
-    try:
+    if faltantes:
         import yfinance as yf
+        alias_yahoo = {"FISV": "FI", "BRK": "BRK-B"}
+        def ticker_yahoo(ticker):
+            if ticker in alias_yahoo: return alias_yahoo[ticker]
+            if re.match(r"^\\d{4}:TYO$", ticker): return ticker.replace(":TYO", ".T")
+            return ticker.replace(".", "-")
         def consultar(ticker):
-            try: return ticker, normalizar_sector_gics(yf.Ticker(ticker).info.get("sector"))
-            except Exception: return ticker, None
+            simbolo = ticker_yahoo(ticker)
+            try:
+                info = yf.Ticker(simbolo).info
+                sector = normalizar_sector_gics(info.get("sector"))
+                if not sector:
+                    sector = normalizar_sector_gics(info.get("sectorDisp"))
+                return ticker, sector
+            except Exception:
+                return ticker, None
         with ThreadPoolExecutor(max_workers=6) as pool:
             for ticker, sector in pool.map(consultar, faltantes):
                 if sector: resultado[ticker] = sector
-    except Exception as error:
-        print(f"Clasificación sectorial secundaria no disponible: {type(error).__name__}: {error}")
-    sin_clasificar = [t for t in faltantes if t not in resultado]
+    sin_clasificar = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
     if sin_clasificar:
-        print("Activos sin sector GICS verificable: " + ", ".join(sin_clasificar))
+        raise RuntimeError("Actualización cancelada: no se pudo verificar el sector GICS de: " + ", ".join(sin_clasificar))
+    print(f"Clasificación GICS verificada: {len(resultado)} símbolos empresariales; 11 sectores posibles.")
     return resultado
 
 def proc_spy(b):
@@ -2428,8 +2440,9 @@ const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
   COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros activos':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
-const SECTORES_GICS=['Energía','Materiales','Industriales','Consumo discrecional','Consumo básico','Salud','Finanzas','Tecnología de la información','Servicios de comunicación','Servicios públicos','Inmobiliario'];
-SECTORES_GICS.forEach((s,i)=>{COL[s]=PAL[(i+1)%PAL.length];});
+const SECTORES_GICS=['Energía','Materiales','Industrial','Consumo discrecional','Consumo básico','Salud','Finanzas','Tecnología','Comunicación','Servicios públicos','Inmobiliario'];
+const COLORES_SECTOR=['#4477AA','#66CCEE','#228833','#CCBB44','#EE6677','#AA3377','#332288','#44AA99','#999933','#882255','#DD8844'];
+SECTORES_GICS.forEach((s,i)=>{COL[s]=COLORES_SECTOR[i];});
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
 const fmtCache=new Map(),fmtN=(v,d=0)=>{
   const n=Number(v);if(!Number.isFinite(n))return '—';
@@ -3942,7 +3955,7 @@ async def construir():
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados.</li>"
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
-        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; se usan los Select Sector SPDR de State Street y Yahoo Finance como complemento para acciones fuera de ese universo. Efectivo y residual privado de BRK se muestran por separado; los instrumentos sin sector empresarial quedan identificados como otros o sin clasificar.</li>"
+        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Si una acción no puede verificarse, se detiene la actualización para evitar publicar posiciones sin clasificar. Efectivo y privados de BRK se muestran por separado.</li>"
         "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo y privados BRK. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
