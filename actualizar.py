@@ -2441,7 +2441,7 @@ const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   COL={'Efectivo':token('--cash'),'Privados BRK':token('--gray-light'),'Otros activos':token('--gray-mid'),'Sin clasificar':token('--neutral-mid')};
 let w=(()=>{const s=LS.get('cg_pesos_v1');return s&&[s.S,s.Q,s.B].every(x=>Number.isInteger(x)&&x>=0)&&s.S+s.Q+s.B===100?{S:s.S,Q:s.Q,B:s.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};})(),cn=0;
 const SECTORES_GICS=['Energía','Materiales','Industrial','Discrecional','Básico','Salud','Finanzas','Tecnología','Comunicación','Utilidades','Inmobiliario'];
-const COLORES_SECTOR=['#4477AA','#66CCEE','#228833','#CCBB44','#EE6677','#AA3377','#332288','#44AA99','#999933','#882255','#DD8844'];
+const COLORES_SECTOR=['#A100FF','#7500C0','#460073','#B455AA','#A055F5','#BE82FF','#DCAFFF','#E6DCFF','#FF50A0','#0041F0','#00FFFF']; // Accenture: 3 violetas core, 5 violetas de acento y 3 secundarios para diferenciar 11 sectores.
 SECTORES_GICS.forEach((s,i)=>{COL[s]=COLORES_SECTOR[i];});
 const col=l=>COL[l]||(COL[l]=PAL[cn++%PAL.length]);
 const fmtCache=new Map(),fmtN=(v,d=0)=>{
