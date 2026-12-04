@@ -47,6 +47,9 @@ class CierreMercadoTests(unittest.TestCase):
         original = app.AHORA
         zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
         try:
+            app.AHORA = app.datetime(2026, 12, 4, 0, 30, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2026-12-03")
+
             app.AHORA = app.datetime(2026, 12, 2, 10, 11, tzinfo=zona)
             self.assertEqual(app.ult_cierre(), "2026-12-01")
 
