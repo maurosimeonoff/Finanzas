@@ -64,6 +64,22 @@ class CierreMercadoTests(unittest.TestCase):
 
             app.AHORA = app.datetime(2026, 12, 7, 10, 0, tzinfo=zona)
             self.assertEqual(app.ult_cierre(), "2026-12-04")
+
+            # El último cierre sigue el calendario local de NY y respeta feriados/cierres anticipados.
+            app.AHORA = app.datetime(2026, 4, 3, 18, 30, tzinfo=zona)  # Good Friday
+            self.assertEqual(app.ult_cierre(), "2026-04-02")
+
+            app.AHORA = app.datetime(2026, 11, 27, 18, 30, tzinfo=zona)  # cierre 13:00 ET
+            self.assertEqual(app.ult_cierre(), "2026-11-27")
+
+            app.AHORA = app.datetime(2026, 11, 27, 15, 0, tzinfo=zona)  # aún antes del cierre anticipado
+            self.assertEqual(app.ult_cierre(), "2026-11-25")
+
+            app.AHORA = app.datetime(2027, 12, 31, 18, 30, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2027-12-31")
+
+            app.AHORA = app.datetime(2028, 1, 3, 18, 30, tzinfo=zona)
+            self.assertEqual(app.ult_cierre(), "2028-01-03")
         finally:
             app.AHORA = original
 
@@ -2504,6 +2520,58 @@ class UniversoComparativaTests(unittest.TestCase):
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertNotIn("function reproducirCajaRegistradora()", source)
         self.assertNotIn("AudioContext", source)
+
+
+
+@unittest.skipUnless(shutil.which("node"), "Node.js is required to test the browser-side series cache")
+class CacheComparativaTests(unittest.TestCase):
+    def test_equiponderada_se_cachea_y_se_invalida_solo_por_insumos(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function obtenerSerieEquiponderada(){")
+        fin = source.index("\nfunction get(k){", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "let calls=0,ca=0,cb=99,cache={};"
+            "const C={x:'',fee:.1815,trainPct:70};"
+            "const clavesOptimizacion=()=>['SPY','QQQ'];"
+            "const ser=k=>({s:0});"
+            "const ventanaOptimizacion=()=>({short:false,trainLast:40});"
+            "const serieCombinada=(weights,keys,first,last,plan)=>({id:++calls,weights,keys,first,last,plan});"
+            + funcion +
+            "\nconst a=obtenerSerieEquiponderada(),b=obtenerSerieEquiponderada();"
+            + "C.x='IWM';const c=obtenerSerieEquiponderada();"
+            + "C.fee=1;const d=obtenerSerieEquiponderada();"
+            + "ca=5;const e=obtenerSerieEquiponderada();"
+            + "C.trainPct=0;const f=obtenerSerieEquiponderada();"
+            + "console.log(JSON.stringify({calls,same:a===b,changed:[a!==c,c!==d,d!==e,e!==f],first:f.first}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertEqual(valores["calls"], 5)
+        self.assertTrue(valores["same"])
+        self.assertEqual(valores["changed"], [True, True, True, True])
+        self.assertEqual(valores["first"], 5)
+
+    def test_boton_optimo_se_bloquea_si_la_frontera_incluye_otro_activo(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("function sincronizarAplicarOptimo(){")
+        fin = source.index("\nfunction initC", inicio)
+        funcion = source[inicio:fin]
+        script = (
+            "const TODOS_ETF='__TODOS__',button={disabled:false,title:''};"
+            "const $=()=>button;let C={x:''};"
+            + funcion +
+            "\nsincronizarAplicarOptimo();const ninguno={disabled:button.disabled,title:button.title};"
+            + "C.x='IWM';sincronizarAplicarOptimo();const otro={disabled:button.disabled,title:button.title};"
+            + "C.x=TODOS_ETF;sincronizarAplicarOptimo();const todos={disabled:button.disabled,title:button.title};"
+            + "console.log(JSON.stringify({ninguno,otro,todos}));"
+        )
+        resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+        valores = json.loads(resultado.stdout)
+        self.assertFalse(valores["ninguno"]["disabled"])
+        self.assertTrue(valores["otro"]["disabled"])
+        self.assertTrue(valores["todos"]["disabled"])
+        self.assertIn("Ninguno", valores["otro"]["title"])
 
 if __name__ == "__main__":
     unittest.main()
