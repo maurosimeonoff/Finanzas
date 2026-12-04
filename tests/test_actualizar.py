@@ -1399,7 +1399,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         payload = app.extraer_cache_pagina()
         html = app.renderizar_payload(payload)
 
-        self.assertIn("Desvío negativo vs. BIL anual", html)
+        self.assertIn("Volatilidad negativa anual", html)
         self.assertNotIn("['Volatilidad anual','vol'", html)
         self.assertIn("const D=", html)
         self.assertIn('<ol class="sb">', html)
@@ -1431,7 +1431,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_comparativa_usa_close_y_reinvierte_dividendos_netos(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("function ser(k){")
-        fin = source.index("\nfunction elegirFrecuenciaOptima", inicio)
+        fin = source.index("\nfunction cart", inicio)
         funcion = source[inicio:fin]
         self.assertIn("const valores=o.v", funcion)
         self.assertIn("netDividend:true", funcion)
@@ -1443,7 +1443,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1464,7 +1464,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1485,7 +1485,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_friccion_se_aplica_a_compras_y_ventas_y_afecta_el_optimo(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
@@ -1516,7 +1516,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
@@ -1543,13 +1543,13 @@ class CacheYRiesgoTests(unittest.TestCase):
 
         markowitz = source[source.index("function markowitz(a,b,keysOverride){"):source.index("function drawMarkowitz", source.index("function markowitz(a,b,keysOverride){"))]
         draw = source[source.index("function drawMarkowitz(a,b){"):source.index("function initC", source.index("function drawMarkowitz(a,b){"))]
-        self.assertIn("markowitzAmplio(keys,returns,first,days,n,marReturns)", markowitz)
+        self.assertIn("markowitzAmplio(keys,returns,first,days,n)", markowitz)
         self.assertIn("for(const plan of OPT_REBALANCE_PLANS)", markowitz)
-        self.assertIn("metricOpt(w,returns,days,first,plan,marReturns)", markowitz)
+        self.assertIn("metricOpt(w,returns,days,first,plan)", markowitz)
         self.assertIn("searchMethod:'multi-start'", markowitz)
         self.assertIn("result.basePoints.map(p=>p.downsideVol*100)", draw)
         self.assertIn("result.frontier.map(p=>p.downsideVol*100)", draw)
-        self.assertIn("title:{text:'Desvío negativo vs. BIL anual'", draw)
+        self.assertIn("title:{text:'Volatilidad negativa anual'", draw)
 
     def test_optimo_separa_entrenamiento_y_validacion_con_ventanas_adaptativas(self):
         source = open(app.__file__, encoding="utf-8").read()
@@ -1631,7 +1631,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("Negociado promedio 60 ruedas", source)
         self.assertNotIn("Correlación vs.", source)
         self.assertNotIn("metric-target", source)
-        self.assertIn("Sortino vs. BIL", source)
+        self.assertIn("CAGR / vol. negativa", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertNotIn("Beta vs.", source)
@@ -1961,7 +1961,7 @@ class CacheYRiesgoTests(unittest.TestCase):
             + "const st=stats(keys,0,N-1,db||da);if(!st)throw new Error('stats sin datos '+mask+' '+da+' '+db+' '+x);"
             + "const result={short:false,keys:OPT_BASE.concat(x?[x]:[]),best:{weights:x?[.4,.3,.15,.05]:[.4,.35,.25]}};"
             + "const sel=selK();if(sel.some(k=>!C.chk[k]))throw new Error('selector no respeta visibilidad');renderEstadisticos(result,st);"
-            + "if(!table.innerHTML.includes('Sortino vs. BIL')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
+            + "if(!table.innerHTML.includes('CAGR / vol. negativa')||table.innerHTML.includes('metric-target')||table.innerHTML.includes('background-color')||table.innerHTML.includes('Correlación'))throw new Error('tabla incompleta o fila objetivo destacada');"
             + "if(da&&db&&!table.innerHTML.includes('delta-col'))throw new Error('falta columna diferencial');"
             + "if((!da||!db)&&table.innerHTML.includes('delta-col'))throw new Error('diferencial no se apagó');probadas++;"
             + "}}}"
@@ -2029,9 +2029,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="rebalance"', source)
         self.assertNotIn('id="drift"', source)
         self.assertNotIn("oninput=actualizarFriccion", source)
-        self.assertIn("elegirFrecuenciaOptima(W,returns,days,trainFirst,marReturns)", source)
-        self.assertIn("const v=W.slice();p[validationFirst]=100;", source)
-        self.assertIn("for(let i=validationFirst+1;i<=hasta;i++)", source)
+        self.assertIn("const plan={kind:'months',months:12,label:'Anual'}", source)
+        self.assertIn("const fee=Math.max(0,Math.min(5,Number(C.fee)||0))/100,v=W.slice();", source)
+        self.assertIn("for(let i=desde+1;i<=hasta;i++)", source)
         self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
         self.assertIn('id="dateFrom"', source)
         self.assertIn('id="dateTo"', source)
@@ -2107,7 +2107,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("Math.floor((last-first)*trainPct/100)", source)
         self.assertIn("if(Number(C.trainPct)===0)", source)
         self.assertIn("if(trainPct===0)return null", source)
-        self.assertIn("0% · sin optimización", source)
+        self.assertIn("0%", source)
         self.assertIn("Entrenamiento 0%: optimización desactivada", source)
 
 
@@ -2119,7 +2119,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("showlegend:false", draw)
         self.assertNotIn("plotly_legendclick", draw)
         self.assertNotIn("hiddenChartSeries", source)
-        self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['CG','OPT','SPY','QQQ','BRK-A']", source)
+        self.assertIn("const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A']", source)
         self.assertIn("const renderSelector=()=>", source)
         self.assertIn("if(sv&&sv.chk&&!Object.prototype.hasOwnProperty.call(sv.chk,'OPT'))C.chk.OPT=1", source)
         self.assertIn("dA:'CG',dB:'OPT'", source)
@@ -2237,7 +2237,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("fricción", source)
         self.assertNotIn("Costo acumulado", source)
         self.assertNotIn("Correlación se calcula contra el segundo activo elegido", source)
-        self.assertIn('<option value="0">0% · sin optimización</option>', source)
+        self.assertIn('<option value="0">0%</option>', source)
         self.assertIn('<option value="10">10%</option>', source)
         self.assertIn('<option value="90">90%</option>', source)
         self.assertIn("2*365.25", source)
@@ -2250,9 +2250,9 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("State Street e Invesco", source)
         self.assertIn("Yahoo Finance", source)
         self.assertIn("CAGR anual", source)
-        self.assertIn("Bimensual", source)
-        self.assertIn("Cuatrimestral", source)
-        self.assertIn("Sortino vs. BIL", source)
+        self.assertNotIn("Bimensual", source)
+        self.assertNotIn("Cuatrimestral", source)
+        self.assertIn("CAGR / vol. negativa", source)
         self.assertIn("metric-highlight", source)
         self.assertIn("#w #ct tr.metric-highlight td{font-weight:700}", source)
         self.assertIn('data-period="1d">1d', source)
@@ -2379,31 +2379,29 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertGreater(valores["evaluations"], valores["starts"])
         self.assertLess(valores["evaluations"], 1000)
 
-    def test_sortino_usa_cagr_excedente_y_desvio_diario_diferencial(self):
+    def test_ratio_es_cagr_sobre_volatilidad_negativa_propia(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
-            "const C={fee:0};"
-            "const mar=[.01,.01,.01,.01],ret=[[-.02,.01,.04,-.03]];"
+            "const C={fee:0},MO=[1,1,2],YM=[24300,24300,24301];"
+            "const ret=[[-.02,.01,.04,-.03]];"
             + metric
-            + ";const m=metricOpt([1],ret,365.25,0,{kind:'none'},mar);"
-            + "const nav=.98*1.01*1.04*.97,bnav=Math.pow(1.01,4);"
-            + "const expectedVol=Math.sqrt(.03*.03+.04*.04);"
-            + "console.log(JSON.stringify({vol:m.downsideVol,score:m.score,"
-            + "expectedVol:expectedVol,expectedScore:((nav-1)-(bnav-1))/expectedVol,"
-            + "benchmarkCagr:m.benchmarkCagr,expectedBenchmark:bnav-1}));"
+            + ";const m=metricOpt([1],ret,365.25,0,{kind:'none'});"
+            + "const nav=.98*1.01*1.04*.97;"
+            + "const expectedVol=Math.sqrt(.02*.02+.03*.03);"
+            + "console.log(JSON.stringify({vol:m.downsideVol,score:m.score,cagr:m.cagr,expectedVol:expectedVol,expectedScore:(nav-1)/expectedVol}));"
         )
         resultado = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
         valores = json.loads(resultado.stdout)
         self.assertTrue(math.isclose(valores["vol"], valores["expectedVol"], rel_tol=1e-12))
         self.assertTrue(math.isclose(valores["score"], valores["expectedScore"], rel_tol=1e-12))
-        self.assertTrue(math.isclose(valores["benchmarkCagr"], valores["expectedBenchmark"], rel_tol=1e-12))
+        self.assertTrue(math.isclose(valores["score"], valores["cagr"] / valores["vol"], rel_tol=1e-12))
 
     def test_otro_no_menciona_la_busqueda_por_haz_ni_el_paso_del_cinco(self):
         source = open(app.__file__, encoding="utf-8").read()
-        self.assertIn("function markowitzAmplio(keys,returns,first,days,n,marReturns){", source)
+        self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
         self.assertIn("searchMethod:'multi-start'", source)
         self.assertNotIn("searchStepPct", source)
         self.assertNotIn("searchBeamWidth", source)
@@ -2421,15 +2419,28 @@ console.log(JSON.stringify({approximate:r.approximate,method:r.searchMethod,sum:
         self.assertNotIn("[C.x,C.dA,C.dB]", source)
         self.assertIn("deltaKeys=['OPT'].concat(OB,C.x&&C.x!==TODOS_ETF?[C.x]:[])", source)
         self.assertIn("RETENCION_DIVIDENDOS = 0.35", source)
-        self.assertIn("Math.expm1(logMAR/anios)", source)
+        self.assertIn("const score=downsideVol>1e-12?cagr/downsideVol", source)
         self.assertNotIn("function reproducirCajaRegistradora()", source)
         self.assertNotIn("AudioContext", source)
 
 
+    def test_comparativa_objetivo_original_equiponderada_y_etiquetas(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn('Entren. <select id="trainPct"', source)
+        self.assertIn('<option value="0">0%</option>', source)
+        self.assertIn('<option value="">Ninguno</option>', source)
+        self.assertIn("function obtenerSerieEquiponderada()", source)
+        self.assertIn("CAGR / vol. negativa", source)
+        self.assertIn("EQ:'Equiponderada'", source)
+        self.assertIn("const OPT_REBALANCE_PLANS=[", source)
+        self.assertIn("{kind:'months',months:12,label:'Anual'}", source)
+        self.assertNotIn("Sortino vs. BIL", source)
+        self.assertNotIn("ser('BIL')", source)
+
 class UniversoComparativaTests(unittest.TestCase):
     def test_otro_solo_incluye_el_universo_etf_ordenado(self):
         esperado = [
-            "BIL", "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
+            "BND", "CWB", "DBC", "EEM", "EFA", "EMB", "GBTC", "GLD",
             "HYG", "IWD", "IWF", "IWM", "LQD", "MDY", "PFF", "TIP", "TLT",
             "VNQ", "VWO",
         ]
@@ -2443,7 +2454,7 @@ class UniversoComparativaTests(unittest.TestCase):
     def test_otro_no_puede_agregar_series_individuales_ni_multiples(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';", source)
-        self.assertIn("function markowitzAmplio(keys,returns,first,days,n,marReturns){", source)
+        self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
         self.assertIn("searchMethod:'multi-start'", source)
         self.assertNotIn("searchStepPct", source)
         self.assertNotIn("searchBeamWidth", source)
