@@ -17,6 +17,8 @@ La presentación utiliza una identidad editorial independiente inspirada en el l
 
 La solapa Comparativa permite elegir entrenamiento entre 0% y 90% en pasos de 10%. Con 0% se desactiva la optimización y se muestra la historia completa disponible; los demás porcentajes mantienen la calibración y prueba fuera de muestra.
 
+El óptimo maximiza el **Sortino frente a BIL**: (CAGR de la cartera − CAGR de BIL neto) dividido por el desvío negativo anualizado de los retornos diarios diferenciales. Las distribuciones de BIL se incorporan al retorno total al 65% neto, reinvertidas en la serie histórica. Las ponderaciones se buscan en forma continua mediante múltiples puntos de partida y refinamiento local, sin incrementos fijos del 5%; es una heurística y no garantiza el óptimo global matemático.
+
 ## Archivos
 | Archivo | Uso |
 |---|---|
