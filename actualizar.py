@@ -2004,7 +2004,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .range-controls{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;align-items:center;gap:3px;overflow:hidden;white-space:nowrap;padding:0}
 #w .range-controls button{flex:0 0 auto;padding:4px 6px;border:1px solid #493653;border-radius:7px;background:#171321;color:#D6CDDF;font:650 10px/1.2 var(--font-ui),sans-serif}
 #w .range-controls button:hover,#w .range-controls button.active{border-color:#FFFFFF;background:#FFFFFF;color:#542078}
-#w #cch{width:100%;height:0;min-height:0;flex:1 1 auto}
+#w #cch{width:100%;height:100%;min-height:0;flex:1 1 auto}
 #w #opt{width:100%;height:0;min-height:130px;flex:1 1 auto;min-width:0}
 #w .opt-head>h2{margin:1px 0 3px!important}
 #w #optNote{flex:0 0 auto;min-height:22px;max-height:34px;overflow:hidden;white-space:normal;font-size:10px;line-height:1.25}
@@ -2872,12 +2872,12 @@ function markowitzAmplio(keys,returns,first,days,n){
       if(!siguiente.some(x=>x.units.join(',')===candidato.units.join(',')))siguiente.push(candidato);
     }
     haz=siguiente;
-    if(nivel===total-1)for(const estado of ordenados)finales.set(estado.units.join(','),estado);
+    if(nivel===total-1)for(const estado of ordenados)
+      finales.set(estado.units.join(','),{units:estado.units,metric:evaluar(estado.units)});
   }
   const refinar=semilla=>{
-    let unidades=semilla.units.slice(),actual=evaluar(unidades),actualCompleto=evaluar(unidades);
+    let unidades=semilla.units.slice(),actual=evaluar(unidades);
     // Recalcular los candidatos cercanos con las cuatro reglas de rebalanceo.
-    actual=actualCompleto;
     for(let pasada=0;pasada<1;pasada++){
       let siguiente=actual,nuevas=null;
       for(let i=0;i<keys.length;i++)if(unidades[i]>0){
