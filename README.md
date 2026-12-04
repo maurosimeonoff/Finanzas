@@ -1,16 +1,16 @@
-# Cartera global: SPY + QQQ + BRK
+# Inversión Racional: Cartera global y ganancias del S&P 500
 
-Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berkshire Hathaway en las empresas que contiene (sin doble conteo, con el efectivo y el residual de mercado de BRK identificados) y la compara con SPY, QQQ y BRK-A.
+Tablero interactivo que descompone una cartera repartida entre SPY, QQQ y Berkshire Hathaway en las empresas que contiene (sin doble conteo, con el efectivo y el residual de mercado de BRK identificados), la compara con SPY, QQQ y BRK-A, e incorpora la pestaña **S&P 500 → Ganancias** con valuación forward y proyecciones de FactSet.
 
 **Tablero actualizado:** https://maurosimeonoff.github.io/InversionRacional/ &nbsp;·&nbsp; [Abrir en Colab](https://colab.research.google.com/github/maurosimeonoff/InversionRacional/blob/main/Finanzas-GitHub.ipynb)
 
 ## Cómo funciona
 Hay dos procesos independientes de GitHub Actions:
 
-- **Actualizar datos:** ejecuta `actualizar.py --refresh` los días hábiles a las 18:30 (Buenos Aires), después del cierre de EE. UU. Si todas las fuentes requeridas pasan sus controles, genera la página y guarda el último conjunto válido en `data/ultima_publicacion.json`. Si una fuente falla, conserva la publicación y el caché anteriores. Hay un segundo intento programado a las 20:30.
+- **Actualizar datos:** ejecuta `actualizar.py --refresh` todos los días a las 18:30 (Buenos Aires), después del cierre de EE. UU. Consulta FactSet a diario; sus informes suelen publicarse semanalmente, por lo que un chequeo sin informe conserva la última observación válida. Hay un segundo intento a las 20:30. Los errores de FactSet se muestran en la pestaña sin borrar el histórico disponible.
 - **Publicar interfaz:** al cambiar `actualizar.py` o sus pruebas, regenera `docs/index.html` con el último caché validado, sin consultar a los proveedores de datos. Así los cambios visuales y de cálculo pueden publicarse aunque una fuente externa esté temporalmente caída.
 
-La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El cuaderno de Colab descarga y ejecuta el mismo `actualizar.py`: no hay dos copias del programa.
+La fecha de los datos corresponde al último proceso de actualización exitoso; publicar una nueva interfaz no la adelanta. El histórico FactSet se reprocesa desde los CSV versionados en cada generación; los huecos no se interpolan para estadísticas. El cuaderno de Colab descarga el mismo `actualizar.py` y los datos versionados: no hay dos copias del programa.
 
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografía libre Inter. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
@@ -27,6 +27,8 @@ El óptimo maximiza **CAGR / volatilidad negativa**: CAGR dividido por la volati
 | `.github/workflows/publicar.yml` | Publicación de interfaz desde caché |
 | `Finanzas-GitHub.ipynb` | Acceso desde Colab (1 celda) |
 | `data/ultima_publicacion.json` | Último conjunto de datos validado |
+| `data/sp500_forward_eps_full.csv` | Informes históricos FactSet, incluidas revisiones para auditoría |
+| `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
 | `docs/index.html` | Página publicada (se genera sola) |
 
 ## Puesta en marcha (una sola vez)

@@ -4,8 +4,10 @@ import re
 import math
 import asyncio
 import shutil
+import sys
 import subprocess
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
@@ -2201,8 +2203,8 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_actualizacion_tiene_segundo_intento_diario(self):
         workflow = open(os.path.join(os.path.dirname(app.__file__), ".github/workflows/actualizar.yml"), encoding="utf-8").read()
-        self.assertIn('cron: "30 21 * * 1-5"', workflow)
-        self.assertIn('cron: "30 23 * * 1-5"', workflow)
+        self.assertIn('cron: "30 21 * * *"', workflow)
+        self.assertIn('cron: "30 23 * * *"', workflow)
         self.assertIn('EVENT_SCHEDULE: ${{ github.event.schedule || \'\' }}', workflow)
         self.assertIn('time(18, 30)', workflow)
         self.assertIn('re.match(r"', workflow)
@@ -2211,8 +2213,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("- .github/refresh-now", workflow)
         self.assertIn("contains(github.event.head_commit.message, 'Forzar refresco excepcional')", workflow)
         self.assertIn("git rm -q --ignore-unmatch .github/refresh-now", workflow)
+        self.assertIn("pdfplumber", workflow)
+        self.assertIn("git add docs/index.html data/ultima_publicacion.json data/sp500_forward_eps_full.csv data/sp500_dias_chequeados.csv", workflow)
 
-    def test_diseno_general_mas_legible_en_las_cinco_solapas(self):
+    def test_comparativa_respeta_el_ocultamiento_de_solapas(self):
+        html = app.renderizar_payload(app.leer_cache())
+        reglas_p2 = re.findall(r"#w #p2\s*\{([^}]*)\}", html)
+
+        self.assertTrue(reglas_p2)
+        self.assertFalse(any(re.search(r"\bdisplay\s*:\s*[^;]+!important", regla) for regla in reglas_p2))
+
+    def test_diseno_general_mas_legible_en_las_seis_solapas(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("--accent:#A100FF", source)
         self.assertIn("--font-display:\"Source Serif 4\"", source)
@@ -2245,7 +2256,12 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("reproducirClink", source)
         self.assertNotIn("PORTFOLIO LAB", source)
         self.assertIn('nav-heading">Global', source)
+        self.assertIn('nav-heading">S&amp;P 500', source)
         self.assertIn('nav-heading">Berkshire<br>Hathaway', source)
+        self.assertLess(source.index('nav-heading">S&amp;P 500'), source.index('id="nav5"'))
+        self.assertIn('id="p6" class="view"', source)
+        self.assertIn("6:'ganancias'", source)
+        self.assertIn("botonesPestana.length-1", source)
         self.assertIn("nav-bottom", source)
         self.assertIn('id="restore"', source)
         self.assertIn('id="applyOpt"', source)
@@ -2279,7 +2295,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("result.best.plan.label", source)
         self.assertIn("stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas())", source)
         self.assertNotIn("Correlación y beta se calculan", source)
-        for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"'):
+        for section in ('id="nav1"', 'id="nav2"', 'id="nav3"', 'id="nav4"', 'id="nav5"', 'id="nav6"'):
             self.assertIn(section, source)
         self.assertIn(".mt{min-width:0;border:1px solid", source)
         self.assertIn("#p3 .method-grid .mt:hover", source)
@@ -2578,6 +2594,92 @@ class CacheComparativaTests(unittest.TestCase):
         self.assertTrue(valores["otro"]["disabled"])
         self.assertTrue(valores["todos"]["disabled"])
         self.assertIn("Ninguno", valores["otro"]["title"])
+
+
+class GananciasSP500Tests(unittest.TestCase):
+    def test_reprocesa_el_historico_y_resuelve_semanas_duplicadas(self):
+        resultado = app.procesar_datos_sp500()
+
+        self.assertFalse(resultado["error"])
+        self.assertGreater(resultado["count"], 400)
+        self.assertEqual(
+            resultado["latest"],
+            pd.to_datetime(resultado["series"][-1]["date"]).strftime("%d/%m/%y"),
+        )
+        self.assertEqual(len({fila["date"] for fila in resultado["series"]}), len(resultado["series"]))
+        self.assertEqual(resultado["metrics"]["price"], resultado["series"][-1]["price"])
+        self.assertGreater(resultado["metrics"]["pairs"], 300)
+        self.assertGreater(len(resultado["r2"]), 0)
+        self.assertTrue(any(fila["p50"] is not None for fila in resultado["series"]))
+
+    def test_parser_factset_reconoce_precio_objetivo_crecimiento_y_retorno(self):
+        text = (
+            "November 20, 2026. The forward 12-month P/E ratio for the S&P 500 is 17.1. "
+            "The bottom-up target price for the S&P 500 is 9,099.54, which is 26.8% above "
+            "the closing price of 7,175.83. For CY 2026, analysts are projecting earnings growth "
+            "of 10.0%. For CY 2027, analysts are projecting earnings growth of 16.4%."
+        )
+
+        class FakePDF:
+            pages = [types.SimpleNamespace(extract_text=lambda: text)]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        pdfplumber = types.ModuleType("pdfplumber")
+        pdfplumber.open = lambda _content: FakePDF()
+        with patch.dict(sys.modules, {"pdfplumber": pdfplumber}):
+            row = app._parsear_informe_sp500(b"%PDF-test", app.date(2026, 11, 20))
+
+        self.assertEqual(row["fecha"], "2026-11-20")
+        self.assertEqual(row["forward_pe"], 17.1)
+        self.assertEqual(row["sp500_price"], 7175.83)
+        self.assertEqual(row["sp500_fwd_eps"], 419.64)
+        self.assertEqual(row["target_price_12m"], 9099.54)
+        self.assertEqual(row["ret_12m_price_pct"], 26.8)
+        self.assertEqual(row["g_cy0"], 10.0)
+        self.assertEqual(row["g_cy1"], 16.4)
+        self.assertLessEqual(abs(row["target_return_gap_pp"]), 0.35)
+
+    def test_refresco_diario_registra_un_404_sin_alterar_el_historico(self):
+        zona = app.ZoneInfo("America/Argentina/Buenos_Aires")
+        with tempfile.TemporaryDirectory() as directorio:
+            csv_path = os.path.join(directorio, "sp500_forward_eps_full.csv")
+            checks_path = os.path.join(directorio, "sp500_dias_chequeados.csv")
+            pd.DataFrame({"fecha": ["2026-12-02"]}).to_csv(csv_path, index=False)
+            respuesta = type("Respuesta", (), {"status_code": 404, "content": b""})()
+            sesion = type("Sesion", (), {
+                "headers": {},
+                "update": lambda self, values: None,
+                "get": lambda self, url, timeout: respuesta,
+            })()
+            with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), \
+                    patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), \
+                    patch.object(app.requests, "Session", return_value=sesion):
+                self.assertIsNone(app.actualizar_informes_sp500())
+            checks = pd.read_csv(checks_path)
+            self.assertEqual(len(checks), 1)
+            self.assertEqual(checks.iloc[0]["dia"], "2026-12-03")
+            self.assertEqual(int(checks.iloc[0]["status"]), 404)
+            self.assertEqual(pd.read_csv(csv_path).iloc[0]["fecha"], "2026-12-02")
+
+    def test_panel_ganancias_incluye_rutas_graficos_y_datos_procesados(self):
+        payload = app.leer_cache()
+        payload["SPX"] = app.procesar_datos_sp500()
+        html = app.renderizar_payload(payload)
+
+        self.assertIn('id="nav6"', html)
+        self.assertIn('id="p6"', html)
+        self.assertIn("20/11/26", html)
+        self.assertIn("spxPriceEps", html)
+        self.assertIn("spxReturns", html)
+        self.assertIn("spxR2Dist", html)
+        self.assertNotIn("__SPX__", html)
+        self.assertIn("FactSet Earnings Insight", html)
+
 
 if __name__ == "__main__":
     unittest.main()
