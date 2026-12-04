@@ -2029,7 +2029,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('id="rebalance"', source)
         self.assertNotIn('id="drift"', source)
         self.assertNotIn("oninput=actualizarFriccion", source)
-        self.assertIn("elegirFrecuenciaOptima(W,returns,days,trainFirst)", source)
+        self.assertIn("elegirFrecuenciaOptima(W,returns,days,trainFirst,marReturns)", source)
         self.assertIn("const v=W.slice();p[validationFirst]=100;", source)
         self.assertIn("for(let i=validationFirst+1;i<=hasta;i++)", source)
         self.assertIn("const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];", source)
