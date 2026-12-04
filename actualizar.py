@@ -793,13 +793,19 @@ def normalizar_sector_gics(valor):
     if not valor or pd.isna(valor): return None
     clave = re.sub(r"[^a-z]", "", str(valor).casefold())
     sectores = {
-        "energy": "Energía", "materials": "Materiales", "basicmaterials": "Materiales", "industrials": "Industrial",
+        "energy": "Energía", "energia": "Energía",
+        "materials": "Materiales", "basicmaterials": "Materiales", "materiales": "Materiales",
+        "industrials": "Industrial", "industrial": "Industrial",
         "consumerdiscretionary": "Discrecional", "consumercyclical": "Discrecional",
+        "consumodiscrecional": "Discrecional", "discrecional": "Discrecional",
         "consumerstaples": "Básico", "consumerdefensive": "Básico",
-        "healthcare": "Salud", "financials": "Finanzas", "financialservices": "Finanzas",
-        "informationtechnology": "Tecnología", "technology": "Tecnología",
-        "communicationservices": "Comunicación", "communications": "Comunicación",
-        "utilities": "Utilidades", "realestate": "Inmobiliario",
+        "consumobasico": "Básico", "basico": "Básico",
+        "healthcare": "Salud", "salud": "Salud",
+        "financials": "Finanzas", "financialservices": "Finanzas", "finanzas": "Finanzas",
+        "informationtechnology": "Tecnología", "technology": "Tecnología", "tecnologia": "Tecnología",
+        "communicationservices": "Comunicación", "communications": "Comunicación", "comunicacion": "Comunicación",
+        "utilities": "Utilidades", "serviciospublicos": "Utilidades", "utilidades": "Utilidades",
+        "realestate": "Inmobiliario", "inmobiliario": "Inmobiliario",
     }
     return sectores.get(clave)
 
@@ -2515,14 +2521,14 @@ function render(){
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   const porSector=new Map();
   c.all.forEach(r=>{
-    const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros activos':r.sector||'Sin clasificar';
+    const sector=r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'Otros':r.sector||'Sin clasificar';
     if(!porSector.has(sector))porSector.set(sector,{sector,T:0,S:0,Q:0,B:0,activos:[]});
     const g=porSector.get(sector);g.T+=r.T;g.S+=r.S;g.Q+=r.Q;g.B+=r.B;g.activos.push(r.n||r.l);
   });
   const gruposSector=[...porSector.values()].sort((a,b)=>b.T-a.T);
   const lb=gruposSector.map(g=>g.sector),vl=gruposSector.map(g=>g.T);
   const infoSector=gruposSector.map(g=>'Activos: '+g.activos.join(', ')+'<br>Aportes por origen: '+detalleOrigen(g));
-  Plotly.react('g3',[pie(lb,vl,lb.map(col),1,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
+  Plotly.react('g3',[pie(lb,vl,lb.map(col),0,75,donutDomain('g3'),infoSector,donutLabelSize('g3'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0}}),cfg);conectarHover('g3','pie');
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
@@ -3952,11 +3958,11 @@ async def construir():
     criterios = ("<ul><li><b>Aporte:</b> peso en la fuente × asignación de esa fuente.</li>"
         "<li><b>BRK en SPY:</b> se sustituye por la composición de BRK y se suma al aporte directo, sin doble conteo.</li>"
         "<li><b>Tickers:</b> clases conocidas se consolidan; sufijos de mercados extranjeros se conservan.</li>"
-        "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados.</li>"
+        "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados porque no equivalen necesariamente a efectivo disponible.</li>"
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
-        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Si una acción no puede verificarse, se detiene la actualización para evitar publicar posiciones sin clasificar. Efectivo y privados de BRK se muestran por separado.</li>"
-        "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo y privados BRK. Los selectores siempre suman 100.</li></ul>")
+        "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones en inglés y español para consolidar cada sector en una única categoría. Si una acción no puede verificarse, se detiene la actualización para evitar publicar posiciones sin clasificar. Efectivo y privados de BRK se muestran por separado.</li>"
+        "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
