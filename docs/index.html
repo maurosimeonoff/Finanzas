@@ -913,7 +913,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp"><tr><td><a class="source-link" href="https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy" target="_blank" rel="noopener">SPY · State Street</a></td><td>03/12/26<span class="data-age" data-date="2026-12-03" data-threshold="4"> · 1 d</span></td><td>Posiciones diarias oficiales</td></tr><tr><td><a class="source-link" href="https://www.invesco.com/qqq-etf/en/home.html" target="_blank" rel="noopener">QQQ · Invesco</a></td><td>03/12/26<span class="data-age" data-date="2026-12-03" data-threshold="4"> · 1 d</span></td><td>Fecha efectiva informada por la fuente</td></tr><tr><td><a class="source-link" href="https://www.cnbc.com/berkshire-hathaway-portfolio/" target="_blank" rel="noopener">BRK · acciones</a></td><td>13F: 30/09/26 · presentado 16/11/26 · valuado 03/12/26</td><td><details><summary>10 excepciones con fecha propia</summary><small>Bending Spoons 14/10/26 · DaVita 27/10/26 · Itochu 27/02/26 · Lennar 02/10/26 · Marubeni 01/05/26 · Mitsubishi 30/04/26 · Mitsui 30/09/25 · Sirius XM Holdings 03/11/26 · Sumitomo 12/05/26 · Tokio Marine 23/03/26</small></details></td></tr><tr><td>BRK · efectivo bruto</td><td>30/09/26 <span class="data-age" data-date="2026-09-30" data-threshold="">· 65 d</span></td><td>US$ 377.4 mil millones · +3.3% vs. 30/06/26 · incluye Rail; usado en el desglose</td></tr><tr><td>BRK · efectivo neto</td><td>30/09/26</td><td>US$ 352.3 mil millones · -1.9% vs. 30/06/26 · excluye Rail y resta T-Bills a pagar</td></tr><tr><td>BRK · capitalización</td><td>03/12/26 (último cierre hábil)</td><td>US$ 1,221.0 mil millones</td></tr><tr><td>Precios de la comparativa</td><td>Yahoo Finance · ajustados</td><td>Descarga diaria completa; la fecha de consulta figura arriba</td></tr></table></div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4><ul><li>Exposición = peso en la fuente × asignación de SPY, QQQ o BRK.</li><li>Se consolidan clases del mismo emisor y se identifican por separado los activos sin ticker.</li><li>El residual de BRK = capitalización − acciones públicas − efectivo bruto; no es una valuación de privados.</li></ul></div>
  <div class="mt"><h4>4 · Controles y salvedades</h4><ul><li>SPY y QQQ deben cerrar cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li><li>Las fuentes pueden tener fechas efectivas distintas; cada fecha se informa por separado.</li><li>Los datos de SPY provienen de State Street e Invesco informa las tenencias de QQQ; BRK se contrasta con CNBC y presentaciones 13F.</li><li>Si una fuente falla o no supera los controles, se conserva el último conjunto validado y no se inventan datos.</li></ul></div>
- <div class="mt"><h4>5 · Comparativa cuantitativa</h4><ul><li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). No se modelan otros impuestos ni costos.</li><li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li><li><b>Rebalanceo:</b> la cartera global elige automáticamente, para los pesos y el período seleccionados, entre ausencia de rebalanceo y reglas mensuales, bimensuales, trimestrales, cuatrimestrales, semestrales o anuales.</li><li><b>Riesgo y objetivo:</b> maximizar CAGR / volatilidad negativa anualizada, calculada con los retornos diarios propios por debajo de 0%. El cociente es CAGR / volatilidad negativa.</li><li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li><li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el universo ETF disponible junto con SPY, QQQ y BRK. GBTC reemplaza la referencia spot de Bitcoin.</li><li><b>Optimización:</b> ponderaciones long-only y búsqueda numérica continua con múltiples puntos de partida y refinamiento local; no utiliza incrementos obligatorios, pero no garantiza el óptimo global matemático.</li><li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li></ul></div>
+ <div class="mt"><h4>5 · Comparativa cuantitativa</h4><ul><li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). Es un supuesto de simulación, no una determinación del impuesto efectivo de cada inversor.</li><li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li><li><b>Rebalanceo y costos:</b> el Óptimo, la Cartera y la Equiponderada se simulan con rebalanceo anual fijo. La fricción del 0,1815% se aplica al volumen total transado en esos rebalanceos; no incluye el costo inicial de conformación ni otros gastos. La frecuencia no se optimiza.</li><li><b>Riesgo y objetivo:</b> maximizar CAGR / volatilidad negativa anualizada, calculada con los retornos diarios propios por debajo de 0%. El cociente es CAGR / volatilidad negativa.</li><li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li><li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el catálogo vigente junto con SPY, QQQ y BRK. No incluye ETF deslistados, por lo que las comparaciones históricas tienen sesgo de supervivencia. GBTC reemplaza la referencia spot de Bitcoin.</li><li><b>Optimización:</b> ponderaciones long-only y búsqueda numérica continua con múltiples puntos de partida y refinamiento local; no utiliza incrementos obligatorios, pero no garantiza el óptimo global matemático.</li><li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li></ul></div>
 </div>
 </section>
 </main>
@@ -1071,17 +1071,16 @@ $('applyOpt').onclick=()=>{
   if(Number(C.trainPct)===0||!PX||!PX.f)return;
   if(!cmpOK)initC();
   if(!cmpOK||!N)return;
-  if(C.x===TODOS_ETF){sincronizarAplicarOptimo();return;}
-  const otro=C.x;
-  C.x='';C.period='all';ca=0;cb=N-1;C.from=PX.f[0];C.to=PX.f[cb];
+  if(C.x){sincronizarAplicarOptimo();return;}
+  C.period='all';ca=0;cb=N-1;C.from=PX.f[0];C.to=PX.f[cb];
   delete cache.CG;delete cache.OPT;delete cache.markowitz;
   drawC();
   const resultado=resultadoOptimizacion();
-  if(!resultado||resultado.short||!resultado.best){C.x=otro;return;}
+  if(!resultado||resultado.short||!resultado.best)return;
   const pesos=repartirPorcentaje(resultado.best.weights);
   w={S:pesos[resultado.keys.indexOf('SPY')],Q:pesos[resultado.keys.indexOf('QQQ')],B:pesos[resultado.keys.indexOf('BRK-A')]};
   marcarPreset('applyOpt');
-  sync();C.x=otro;
+  sync();
   delete cache.CG;delete cache.OPT;delete cache.markowitz;
   drawC();go();
 };
@@ -1218,12 +1217,15 @@ function obtenerSerieOpt(){
     resultado.validationFirst,resultado.validationLast,resultado.best.plan);
 }
 function obtenerSerieEquiponderada(){
+  const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
+  if(cache.claveEQ===clave&&Object.prototype.hasOwnProperty.call(cache,'EQ'))return cache.EQ;
+  cache.claveEQ=clave;
   const keys=clavesOptimizacion(ca,cb),series=keys.map(ser);
-  if(!keys.length||series.some(x=>!x))return null;
+  if(!keys.length||series.some(x=>!x))return cache.EQ=null;
   const ventana=Number(C.trainPct)>0?ventanaOptimizacion(ca,cb,series):null;
-  if(Number(C.trainPct)>0&&(!ventana||ventana.short))return null;
+  if(Number(C.trainPct)>0&&(!ventana||ventana.short))return cache.EQ=null;
   const desde=ventana?ventana.trainLast:Math.max(ca,...series.map(x=>x.s));
-  return serieCombinada(Array(keys.length).fill(1/keys.length),keys,desde,cb,
+  return cache.EQ=serieCombinada(Array(keys.length).fill(1/keys.length),keys,desde,cb,
     {kind:'months',months:12,label:'Anual'});
 }
 function get(k){
@@ -1607,10 +1609,10 @@ function drawMarkowitz(a,b){
 }
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
-  const bloqueado=C.x===TODOS_ETF;
+  const bloqueado=!!C.x;
   boton.disabled=bloqueado;
   boton.title=bloqueado
-    ?'El Óptimo incluye otros ETF; la Cartera editable solo admite SPY, QQQ y BRK.'
+    ?'La frontera incluye un ETF adicional; seleccioná «Ninguno» para aplicar un Óptimo comparable con la Cartera editable.'
     :'Aplica la mejor combinación histórica para SPY, QQQ y BRK';
 }
 function initC(){
