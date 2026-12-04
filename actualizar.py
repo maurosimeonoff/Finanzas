@@ -2494,43 +2494,48 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p2 .chart-wrap{height:100%!important;min-height:0!important}
   #w #p2 #cch{height:100%!important;min-height:0!important}
 }
-#w #p6{height:100%;overflow:auto;padding-right:4px}
-#w #p6 .spx-intro{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px;color:#A69DB4;font-size:12px}
-#w #p6 .spx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 12px}
-#w #p6 .spx-kpi,#w #p6 .spx-card{min-width:0;border:1px solid #342B40;border-radius:12px;background:linear-gradient(145deg,#15111B,#100D15);box-shadow:0 8px 24px rgba(0,0,0,.16)}
-#w #p6 .spx-kpi{padding:10px 12px}
-#w #p6 .spx-kpi span{display:block;color:#A69DB4;font-size:10px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}
-#w #p6 .spx-kpi strong{display:block;margin-top:4px;color:#F7F1FC;font:700 clamp(16px,1.5vw,22px)/1.2 var(--font-ui),sans-serif;font-variant-numeric:tabular-nums}
-#w #p6 .spx-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
-#w #p6 .spx-period{display:flex;gap:4px;flex-wrap:wrap}
-#w #p6 .spx-period button{border:1px solid #493653;border-radius:7px;background:#15111B;color:#C9C0D3;padding:5px 9px;font:600 11px var(--font-ui),sans-serif;cursor:pointer}
-#w #p6 .spx-period button.on{border-color:#A100FF;background:#321647;color:#FFF}
-#w #p6 .spx-period button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
-#w #p6 .spx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#w #p6 .spx-card{padding:10px 12px;min-height:300px}
-#w #p6 .spx-card:first-child{grid-column:1/-1}
-#w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:13px;font-weight:700}
-#w #p6 .spx-card p{margin:3px 0 0;color:#A69DB4;font-size:10.5px;line-height:1.35}
-#w #p6 .spx-chart{width:100%;height:330px}
-#w #p6 .spx-card:first-child .spx-chart{height:385px}
-#w #p6 .spx-card.spx-small{min-height:245px}
-#w #p6 .spx-card.spx-small .spx-chart{height:210px}
-#w #p6 .spx-notes{margin:12px 0 4px;padding:12px 14px;border:1px solid #342B40;border-radius:10px;color:#BEB4C8;background:#100D15;font-size:11px;line-height:1.55}
+#w #p6{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 3px;gap:5px}
+#w #p6 .section-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;min-width:0;margin:0}
+#w #p6 .section-head h1{font-size:clamp(22px,2vw,29px);margin:0}
+#w #p6 .section-head .sub{margin:0;font-size:11px}
+#w #p6 .spx-intro{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;color:#C9C0D3;font-size:11px;line-height:1.3}
+#w #p6 .spx-intro #spxSummary{font-variant-numeric:tabular-nums}
+#w #p6 .spx-intro #spxCoverage{color:#A69DB4;white-space:nowrap}
+#w #p6 .spx-error{flex:0 0 auto;margin:0;padding:5px 8px;border:1px solid #7B3B42;border-radius:7px;color:#FFD2D5;background:#2C1117;font-size:10px}
+#w #p6 .spx-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:27px;margin:0}
+#w #p6 .spx-period,#w #p6 .spx-scale{display:flex;align-items:center;gap:4px}
+#w #p6 .spx-period button,#w #p6 .spx-scale button{border:1px solid #493653;border-radius:6px;background:#15111B;color:#C9C0D3;padding:3px 8px;font:600 10px var(--font-ui),sans-serif;cursor:pointer}
+#w #p6 .spx-period button.on,#w #p6 .spx-scale button.on{border-color:#A100FF;background:#321647;color:#FFF}
+#w #p6 .spx-period button:focus-visible,#w #p6 .spx-scale button:focus-visible{outline:2px solid #C58AFF;outline-offset:2px}
+#w #p6 .spx-scale span{margin-right:2px;color:#A69DB4;font-size:10px}
+#w #p6 #spxUpdated{margin-left:auto;color:#A69DB4;font-size:10px;white-space:nowrap}
+#w #p6 .spx-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,2.05fr) minmax(255px,.95fr);grid-template-rows:minmax(0,1.03fr) minmax(0,.97fr);gap:8px}
+#w #p6 .spx-card{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:7px 9px;border:1px solid #342B40;border-radius:9px;background:linear-gradient(145deg,#15111B,#100D15)}
+#w #p6 .spx-card-head{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+#w #p6 .spx-card h2{margin:0;color:#E9E1F0;font-size:11px;font-weight:750;letter-spacing:.045em}
+#w #p6 .spx-card-head>span{color:#A69DB4;font-size:9px;white-space:nowrap}
+#w #p6 .spx-statline{flex:0 0 auto;min-height:14px;margin:3px 0 2px;color:#C9C0D3;font-size:9px;line-height:1.3;font-variant-numeric:tabular-nums}
+#w #p6 .spx-chart{width:100%;height:100%;min-height:0}
+#w #p6 .spx-chart-stack{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;gap:1px}
+#w #p6 .spx-chart-stack>div{flex:1 1 50%;height:50%;min-height:0;width:100%}
+#w #p6 .spx-fill{flex:1 1 auto;min-height:0}
+#w #p6 .spx-notes{flex:0 0 auto;max-height:34px;overflow:auto;margin:0;padding:4px 7px;border:1px solid #342B40;border-radius:7px;color:#BEB4C8;background:#100D15;font-size:9px;line-height:1.3}
 #w #p6 .spx-notes a{color:#C58AFF}
-#w #p6 .spx-error{margin:0 0 10px;padding:9px 11px;border:1px solid #7B3B42;border-radius:8px;color:#FFD2D5;background:#2C1117;font-size:12px}
-@media(max-width:900px){#w #p6 .spx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){#w #p6 .spx-grid{grid-template-columns:minmax(0,1.7fr) minmax(235px,1fr)}}
+@media(max-height:730px) and (min-width:761px){#w #p6{gap:3px}#w #p6 .spx-card{padding:5px 7px}#w #p6 .spx-grid{gap:5px}#w #p6 .spx-notes{max-height:26px;padding:2px 6px}}
 @media(max-width:760px){
-  #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
-  #w #p6 .spx-intro{display:block}
-  #w #p6 .spx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #w #p6 .spx-grid{grid-template-columns:minmax(0,1fr)}
-  #w #p6 .spx-card:first-child{grid-column:auto}
-  #w #p6 .spx-card{min-height:280px}
-  #w #p6 .spx-card:first-child .spx-chart{height:340px}
-  #w #p6 .spx-chart{height:300px}
-  #w #p6 .spx-card.spx-small .spx-chart{height:200px}
-}
-</style>
+ #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
+ #w #p6 .section-head{display:block}
+ #w #p6 .spx-intro{display:block;white-space:normal}
+ #w #p6 .spx-intro #spxCoverage{display:block;white-space:normal}
+ #w #p6 .spx-controls{flex-wrap:wrap}
+ #w #p6 .spx-grid{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
+ #w #p6 .spx-card{min-height:260px}
+ #w #p6 .spx-evolution{height:390px}
+ #w #p6 .spx-chart-stack>div{min-height:150px}
+ #w #p6 .spx-weekly,#w #p6 .spx-pe-card,#w #p6 .spx-distribution{height:280px}
+ #w #p6 .spx-notes{max-height:none}
+}</style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
@@ -2581,18 +2586,36 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <section id="p6" class="view" role="tabpanel" aria-labelledby="nav6" tabindex="-1" style="display:none">
 <div class="section-head"><h1>Ganancias del S&amp;P 500</h1><div class="sub" id="spxSubtitle"></div></div>
 <div id="spxError" class="spx-error" role="status" hidden></div>
-<div class="spx-intro"><span>Estimaciones forward y valuación relativa basadas en los informes Earnings Insight de FactSet.</span><span id="spxCoverage"></span></div>
-<div id="spxKpis" class="spx-kpis" aria-live="polite"></div>
-<div class="spx-controls"><div class="spx-period" role="group" aria-label="Período de los gráficos">
- <button type="button" data-spx-period="1" aria-pressed="false">1a</button><button type="button" data-spx-period="3" aria-pressed="false">3a</button><button type="button" data-spx-period="5" class="on" aria-pressed="true">5a</button><button type="button" data-spx-period="10" aria-pressed="false">10a</button><button type="button" data-spx-period="all" aria-pressed="false">Todo</button>
-</div><span id="spxUpdated" class="sub"></span></div>
+<div class="spx-intro"><span id="spxSummary"></span><span id="spxCoverage"></span></div>
+<div class="spx-controls">
+ <div class="spx-period" role="group" aria-label="Período común de los gráficos">
+  <button type="button" data-spx-period="1" aria-pressed="false">1a</button><button type="button" data-spx-period="3" aria-pressed="false">3a</button><button type="button" data-spx-period="5" class="on" aria-pressed="true">5a</button><button type="button" data-spx-period="10" aria-pressed="false">10a</button><button type="button" data-spx-period="all" aria-pressed="false">Todo</button>
+ </div>
+ <div class="spx-scale" role="group" aria-label="Escala de precios y EPS">
+  <span>Escala</span><button type="button" data-spx-scale="log" class="on" aria-pressed="true">Log</button><button type="button" data-spx-scale="linear" aria-pressed="false">Lineal</button>
+ </div>
+ <span id="spxUpdated"></span>
+</div>
 <div class="spx-grid">
- <article class="spx-card"><h2>Precio y ganancias estimadas</h2><p>Serie semanal observada; la proyección a 12 meses se distingue con línea punteada.</p><div id="spxPriceEps" class="spx-chart" role="img" aria-label="Precio del S&amp;P 500 y ganancias forward estimadas"></div></article>
- <article class="spx-card"><h2>Relación precio/ganancias forward</h2><p>Bandas móviles P10, P50 y P90; la muestra usa observaciones genuinas de cinco años.</p><div id="spxPe" class="spx-chart" role="img" aria-label="Relación precio a ganancias forward y bandas históricas"></div></article>
- <article class="spx-card"><h2>Pronóstico frente al retorno observado</h2><p>Pares de informes separados por 12 meses; cada punto compara pronóstico y resultado.</p><div id="spxReturns" class="spx-chart" role="img" aria-label="Pronóstico FactSet frente al retorno de precio observado a doce meses"></div></article>
- <article class="spx-card spx-small"><h2>Distribución de R²</h2><p>Ventanas móviles de cinco cambios interanuales no solapados.</p><div id="spxR2Dist" class="spx-chart" role="img" aria-label="Distribución de R cuadrado móvil"></div></article>
- <article class="spx-card spx-small"><h2>Distribución de P/E forward</h2><p>Misma muestra móvil de cinco años que las bandas de valuación.</p><div id="spxPeDist" class="spx-chart" role="img" aria-label="Distribución histórica del P/E forward"></div></article>
- <article class="spx-card spx-small"><h2>Distribución de retornos a 12 meses</h2><p>Retornos observados y pronosticados en pares disponibles de los últimos cinco años.</p><div id="spxReturnDist" class="spx-chart" role="img" aria-label="Distribución de retornos observados y pronosticados"></div></article>
+ <article class="spx-card spx-evolution">
+  <div class="spx-card-head"><h2>Precio y EPS forward</h2><span>Observado · proyección punteada</span></div>
+  <div class="spx-chart-stack"><div id="spxPrice" class="spx-chart" role="img" aria-label="Evolución semanal del S&amp;P 500 y objetivo FactSet"></div><div id="spxEps" class="spx-chart" role="img" aria-label="Evolución semanal de EPS forward y EPS proyectado"></div></div>
+ </article>
+ <article class="spx-card spx-weekly">
+  <div class="spx-card-head"><h2>Variaciones semanales · t vs. t</h2><span>Sin desfase</span></div>
+  <p id="spxWeeklyStats" class="spx-statline"></p>
+  <div id="spxWeekly" class="spx-chart spx-fill" role="img" aria-label="Relación contemporánea entre variaciones semanales de precio y EPS forward"></div>
+ </article>
+ <article class="spx-card spx-pe-card">
+  <div class="spx-card-head"><h2>P/E forward y valuación a 12 meses</h2><span>Bandas móviles · 5 años</span></div>
+  <p id="spxPeStats" class="spx-statline"></p>
+  <div id="spxPe" class="spx-chart spx-fill" role="img" aria-label="Evolución del múltiplo precio sobre ganancias forward y proyección a doce meses"></div>
+ </article>
+ <article class="spx-card spx-distribution">
+  <div class="spx-card-head"><h2>Distribución del P/E forward</h2><span>Observaciones genuinas · 5 años</span></div>
+  <p id="spxPeDistStats" class="spx-statline"></p>
+  <div id="spxPeDist" class="spx-chart spx-fill" role="img" aria-label="Distribución histórica del múltiplo precio sobre ganancias forward"></div>
+ </article>
 </div>
 <div class="spx-notes" id="spxNotes"></div>
 </section>
@@ -3744,63 +3767,135 @@ function renderBrkFinanzas(){
 }
 const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'5';};
 const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const spxPeriod=()=>{const b=document.querySelector('.spx-period button.on');return b?b.dataset.spxPeriod:'5';};
+const spxScale=()=>{const b=document.querySelector('.spx-scale button.on');return b?b.dataset.spxScale:'log';};
+const spxFmt=(v,d=1)=>v===null||v===undefined||!Number.isFinite(Number(v))?'s/d':Number(v).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
 function renderSPX(){
-  const err=$('spxError'),meta=SPX||{};
+  const err=$('spxError'),meta=SPX||{},m=meta.metrics||{};
   err.hidden=!meta.error;err.textContent=meta.error||'';
-  $('spxSubtitle').textContent=meta.latest?'Informe más reciente: '+meta.latest:'Datos no disponibles';
-  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' informes semanales · '+meta.from+'—'+meta.to:'';
-  $('spxUpdated').textContent=meta.updated?'Última revisión: '+meta.updated:'';
-  const m=meta.metrics||{};
-  const kpis=[
-    ['S&P 500',spxFmt(m.price,0)+' ptos.'],['EPS forward',m.eps==null?'s/d':'US$ '+spxFmt(m.eps,2)],
-    ['P/E forward',m.pe==null?'s/d':spxFmt(m.pe,1)+'x'],['Percentil P/E',m.pe_rank==null?'s/d':'P'+spxFmt(m.pe_rank,0)],
-    ['Objetivo a 12 meses',m.target==null?'s/d':spxFmt(m.target,0)+' ptos.'],['Retorno implícito',m.target_return==null?'s/d':(m.target_return>0?'+':'')+spxFmt(m.target_return,1)+'%'],
-    ['EPS forward a 12m',m.eps_12m==null?'s/d':'US$ '+spxFmt(m.eps_12m,2)],['R² móvil actual',m.r2==null?'s/d':spxFmt(m.r2,2)],
-    ['Error absoluto medio',m.mae==null?'s/d':spxFmt(m.mae,1)+' p.p.'],['Pares pronóstico/real',m.pairs==null?'s/d':Number(m.pairs).toLocaleString('es-AR')]
-  ];
-  $('spxKpis').innerHTML=kpis.map(([label,value])=>'<div class="spx-kpi"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+  $('spxSubtitle').textContent=meta.latest?'Informe FactSet más reciente: '+meta.latest:'Datos no disponibles';
+  $('spxCoverage').textContent=meta.count?meta.count.toLocaleString('es-AR')+' semanas · '+meta.from+'—'+meta.to:'';
+  $('spxUpdated').textContent=meta.updated?'Consulta diaria: '+meta.updated:'';
+  $('spxSummary').textContent='S&P '+spxFmt(m.price,0)+' · EPS fwd. US$ '+spxFmt(m.eps,2)+' · P/E '+spxFmt(m.pe,1)+'x · P'+spxFmt(m.pe_rank,0)+' histórico'+(m.target_return==null?'':' · objetivo +'+spxFmt(m.target_return,1)+'%');
   $('spxNotes').innerHTML=meta.notes||'';
-  if(meta.series&&meta.series.length)drawSPX(spxPeriod());
+  if(meta.series&&meta.series.length)drawSPX(spxPeriod(),spxScale());
 }
-function drawSPX(period){
+function sincronizarSPX(){
+  const a=$('spxPrice'),b=$('spxEps');
+  if(!a||!b||a.__spxSyncBound)return;
+  a.__spxSyncBound=true;b.__spxSyncBound=true;
+  const bind=(source,target)=>{
+    source.on('plotly_relayout',event=>{
+      if(source.__spxSyncing)return;
+      const update={};
+      if(event['xaxis.range[0]']!==undefined&&event['xaxis.range[1]']!==undefined)update['xaxis.range']=[event['xaxis.range[0]'],event['xaxis.range[1]']];
+      else if(event['xaxis.range'])update['xaxis.range']=event['xaxis.range'];
+      else if(event['xaxis.autorange'])update['xaxis.autorange']=true;
+      if(!Object.keys(update).length)return;
+      target.__spxSyncing=true;
+      Promise.resolve(Plotly.relayout(target,update)).catch(()=>{}).finally(()=>{target.__spxSyncing=false;});
+    });
+  };
+  bind(a,b);bind(b,a);
+}
+function drawSPX(period,scale){
   if(!SPX||!SPX.series||!SPX.series.length||typeof Plotly==='undefined')return;
   const rows=SPX.series,latest=new Date(rows[rows.length-1].date+'T00:00:00Z');
-  const cutoff=period==='all'?null:new Date(latest);if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
-  const shown=rows.filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
-  const projection=(SPX.projection||[]).filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
-  const pairs=(SPX.pairs||[]).filter(r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff);
-  const xs=shown.map(r=>r.date),common={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:10},margin:{l:54,r:48,t:10,b:42},hovermode:'x unified',legend:{orientation:'h',y:1.13,x:0,font:{size:9}},xaxis:{type:'date',gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9},hoverformat:'%d/%m/%Y'},yaxis:{gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9},automargin:true},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF'}}};
-  const cfg={displayModeBar:false,responsive:true,scrollZoom:true};
-  const traces=[
-    {x:xs,y:shown.map(r=>r.price),name:'S&P 500',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2},hovertemplate:'%{x|%d/%m/%Y}<br>Índice: %{y:,.0f}<extra></extra>'},
-    {x:xs,y:shown.map(r=>r.eps),name:'EPS forward',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#FF50A0',width:2},hovertemplate:'%{x|%d/%m/%Y}<br>EPS: US$ %{y:,.2f}<extra></extra>'},
-    {x:projection.map(r=>r.date),y:projection.map(r=>r.price),name:'Objetivo FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Objetivo: %{y:,.0f}<extra></extra>'},
-    {x:projection.map(r=>r.date),y:projection.map(r=>r.eps),name:'EPS proyectado',type:'scatter',mode:'lines',yaxis:'y2',line:{color:'#FF50A0',width:2,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>EPS proyectado: US$ %{y:,.2f}<extra></extra>'}
+  const cutoff=period==='all'?null:new Date(latest);
+  if(cutoff)cutoff.setUTCFullYear(cutoff.getUTCFullYear()-Number(period));
+  const inPeriod=r=>!cutoff||new Date(r.date+'T00:00:00Z')>=cutoff;
+  const shown=rows.filter(inPeriod);
+  const projection=(SPX.projection||[]).filter(inPeriod);
+  const xStart=shown.length?shown[0].date:rows[0].date;
+  const xEnd=projection.length?projection[projection.length-1].date:rows[rows.length-1].date;
+  const xRange=[xStart,xEnd];
+  const common={
+    paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:9},
+    margin:{l:47,r:10,t:3,b:27},showlegend:false,hovermode:'x',
+    xaxis:{type:'date',range:xRange,gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:8},hoverformat:'%d/%m/%Y',showgrid:true,automargin:true},
+    yaxis:{type:scale,gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:8},automargin:true},
+    hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:10}},
+    uirevision:'spx-'+period+'-'+scale
+  };
+  const cfg={displayModeBar:false,responsive:true,scrollZoom:false,doubleClick:'reset'};
+  const dates=shown.map(r=>r.date);
+  const priceTraces=[
+    {x:dates,y:shown.map(r=>r.price),name:'S&P 500',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.8},hovertemplate:'%{x|%d/%m/%Y}<br>S&P 500: %{y:,.0f}<extra></extra>'},
+    {x:projection.map(r=>r.date),y:projection.map(r=>r.price),name:'Objetivo FactSet',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.8,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>Objetivo: %{y:,.0f}<extra></extra>'}
   ];
-  Plotly.react('spxPriceEps',traces,Object.assign({},common,{margin:{l:56,r:56,t:20,b:42},hovermode:'x unified',yaxis:Object.assign({},common.yaxis,{title:{text:'Índice',font:{size:9}}}),yaxis2:{overlaying:'y',side:'right',gridcolor:'rgba(0,0,0,0)',linecolor:'#5A4B67',tickfont:{size:9},title:{text:'EPS (US$)',font:{size:9}},automargin:true}}),cfg);
+  const epsTraces=[
+    {x:dates,y:shown.map(r=>r.eps),name:'EPS forward',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:1.8},hovertemplate:'%{x|%d/%m/%Y}<br>EPS forward: US$ %{y:,.2f}<extra></extra>'},
+    {x:projection.map(r=>r.date),y:projection.map(r=>r.eps),name:'EPS proyectado',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:1.8,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>EPS a 12m: US$ %{y:,.2f}<extra></extra>'}
+  ];
+  const priceLayout=Object.assign({},common,{yaxis:Object.assign({},common.yaxis,{title:{text:'Índice',font:{size:8}}})});
+  const epsLayout=Object.assign({},common,{margin:{l:47,r:10,t:2,b:27},yaxis:Object.assign({},common.yaxis,{title:{text:'EPS · US$',font:{size:8}}})});
+  Plotly.react('spxPrice',priceTraces,priceLayout,cfg);
+  Plotly.react('spxEps',epsTraces,epsLayout,cfg);
+  sincronizarSPX();
+
+  const delta=(SPX.weekly_delta||[]).filter(inPeriod);
+  const xx=delta.map(r=>Number(r.eps_pct)),yy=delta.map(r=>Number(r.price_pct));
+  const n=xx.length,mean=x=>x.length?x.reduce((a,v)=>a+v,0)/x.length:0;
+  const mx=mean(xx),my=mean(yy);
+  let sxx=0,syy=0,sxy=0;
+  for(let i=0;i<n;i++){const dx=xx[i]-mx,dy=yy[i]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
+  const corr=sxx>0&&syy>0?sxy/Math.sqrt(sxx*syy):null;
+  const slope=sxx>0?sxy/sxx:null,intercept=slope===null?null:my-slope*mx;
+  const r2=corr===null?null:corr*corr;
+  $('spxWeeklyStats').textContent='n = '+n.toLocaleString('es-AR')+' · r = '+spxFmt(corr,2)+' · R² = '+spxFmt(r2,2);
+  const minX=n?Math.min(...xx):0,maxX=n?Math.max(...xx):1;
+  const fitX=slope===null?[]:[minX,maxX],fitY=slope===null?[]:fitX.map(x=>intercept+slope*x);
+  const weeklyLayout={
+    paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:8},
+    margin:{l:44,r:8,t:4,b:38},showlegend:false,hovermode:'closest',
+    xaxis:{title:{text:'EPS forward · Δ semanal (%)',font:{size:8}},gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',tickfont:{size:8},automargin:true},
+    yaxis:{title:{text:'S&P 500 · Δ semanal (%)',font:{size:8}},gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',tickfont:{size:8},automargin:true},
+    hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:9}}
+  };
+  Plotly.react('spxWeekly',[
+    {x:xx,y:yy,text:delta.map(r=>r.date),name:'Semanas consecutivas',type:'scatter',mode:'markers',marker:{color:'#FF50A0',size:5,opacity:.68},hovertemplate:'Semana: %{text}<br>EPS forward: %{x:.2f}%<br>S&P 500: %{y:.2f}%<extra></extra>'},
+    {x:fitX,y:fitY,name:'Ajuste lineal',type:'scatter',mode:'lines',line:{color:'#A100FF',width:1.5,dash:'dash'},hoverinfo:'skip'}
+  ],weeklyLayout,cfg);
+
   const band=shown.filter(r=>r.p10!==null&&r.p50!==null&&r.p90!==null);
+  const peStats=SPX.metrics||{};
+  const fmtPe=v=>v==null?'s/d':spxFmt(v,1)+'x';
+  $('spxPeStats').textContent='Actual '+fmtPe(peStats.pe)+' · percentil '+(peStats.pe_rank==null?'s/d':'P'+spxFmt(peStats.pe_rank,0))+' · P10/P50/P90 '+fmtPe(peStats.pe_p10)+' / '+fmtPe(peStats.pe_p50)+' / '+fmtPe(peStats.pe_p90)+' · 12m '+fmtPe(peStats.pe_12m);
   const peTraces=[
     {x:band.map(r=>r.date),y:band.map(r=>r.p90),name:'P90',type:'scatter',mode:'lines',line:{color:'#8B6AA3',width:1,dash:'dot'}},
-    {x:band.map(r=>r.date),y:band.map(r=>r.p10),name:'P10',type:'scatter',mode:'lines',line:{color:'#8B6AA3',width:1,dash:'dot'}},
-    {x:band.map(r=>r.date),y:band.map(r=>r.p50),name:'P50',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:1.5,dash:'dash'}},
-    {x:xs,y:shown.map(r=>r.pe),name:'P/E forward',type:'scatter',mode:'lines',line:{color:'#C58AFF',width:2},hovertemplate:'%{x|%d/%m/%Y}<br>P/E: %{y:.1f}x<extra></extra>'}
+    {x:band.map(r=>r.date),y:band.map(r=>r.p10),name:'P10',type:'scatter',mode:'lines',fill:'tonexty',fillcolor:'rgba(139,106,163,.12)',line:{color:'#8B6AA3',width:1,dash:'dot'}},
+    {x:band.map(r=>r.date),y:band.map(r=>r.p50),name:'P50',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:1.2,dash:'dash'}},
+    {x:dates,y:shown.map(r=>r.pe),name:'P/E forward',type:'scatter',mode:'lines',line:{color:'#C58AFF',width:1.8},hovertemplate:'%{x|%d/%m/%Y}<br>P/E forward: %{y:.1f}x<extra></extra>'},
+    {x:projection.map(r=>r.date),y:projection.map(r=>r.pe),name:'P/E implícito a 12m',type:'scatter',mode:'lines',line:{color:'#FF50A0',width:1.8,dash:'dot'},hovertemplate:'%{x|%d/%m/%Y}<br>P/E implícito: %{y:.1f}x<extra></extra>'}
   ];
-  Plotly.react('spxPe',peTraces,Object.assign({},common,{yaxis:Object.assign({},common.yaxis,{ticksuffix:'x'})}),cfg);
-  const maxRet=pairs.reduce((v,r)=>Math.max(v,Math.abs(r.actual),Math.abs(r.forecast)),10);
-  Plotly.react('spxReturns',[{x:pairs.map(r=>r.forecast),y:pairs.map(r=>r.actual),text:pairs.map(r=>r.date),name:'Pares 12m',type:'scatter',mode:'markers',marker:{color:'#FF50A0',size:6,opacity:.72},hovertemplate:'Fecha: %{text}<br>Pronóstico: %{x:.1f}%<br>Observado: %{y:.1f}%<extra></extra>'}],Object.assign({},common,{hovermode:'closest',xaxis:{title:'Pronóstico FactSet (%)',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',range:[-maxRet,maxRet]},yaxis:{title:'Retorno observado (%)',gridcolor:'#342B40',zeroline:true,zerolinecolor:'#78658A',range:[-maxRet,maxRet]},shapes:[{type:'line',xref:'x',yref:'y',x0:-maxRet,y0:-maxRet,x1:maxRet,y1:maxRet,line:{color:'#A69DB4',dash:'dot',width:1}}]}),cfg);
-  const histLayout=Object.assign({},common,{margin:{l:42,r:12,t:8,b:38},showlegend:true,hovermode:'closest',bargap:.08,xaxis:{gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9}},yaxis:{gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:9},title:{text:'Frecuencia',font:{size:9}}}});
-  Plotly.react('spxR2Dist',[{x:SPX.r2||[],type:'histogram',name:'R²',marker:{color:'#A100FF'},nbinsx:20,hovertemplate:'R²: %{x:.2f}<br>n: %{y}<extra></extra>'}],histLayout,cfg);
-  Plotly.react('spxPeDist',[{x:SPX.pe_window||[],type:'histogram',name:'P/E',marker:{color:'#C58AFF'},nbinsx:24,hovertemplate:'P/E: %{x:.1f}x<br>n: %{y}<extra></extra>'}],histLayout,cfg);
-  Plotly.react('spxReturnDist',[
-    {x:pairs.map(r=>r.actual),type:'histogram',name:'Observado',marker:{color:'#FF50A0'},opacity:.62,nbinsx:24},
-    {x:pairs.map(r=>r.forecast),type:'histogram',name:'Pronóstico',marker:{color:'#A100FF'},opacity:.62,nbinsx:24}
-  ],Object.assign({},histLayout,{barmode:'overlay'}),cfg);
+  Plotly.react('spxPe',peTraces,Object.assign({},common,{hovermode:'x unified',yaxis:Object.assign({},common.yaxis,{type:'linear',ticksuffix:'x',title:{text:'P/E',font:{size:8}}})}),cfg);
+
+  const values=SPX.pe_window||[],lines=[];
+  for(const [value,label,color] of [[peStats.pe_p10,'P10','#8B6AA3'],[peStats.pe_p50,'P50','#FF50A0'],[peStats.pe_p90,'P90','#8B6AA3'],[peStats.pe,'Actual','#A100FF'],[peStats.pe_12m,'12m','#FFFFFF']]){
+    if(value!==null&&value!==undefined&&Number.isFinite(Number(value)))lines.push({type:'line',xref:'x',yref:'paper',x0:Number(value),x1:Number(value),y0:0,y1:1,line:{color,dash:label==='Actual'?'solid':'dot',width:label==='Actual'?1.5:1}});
+  }
+  $('spxPeDistStats').textContent='Muestra: '+values.length.toLocaleString('es-AR')+' · P10 '+fmtPe(peStats.pe_p10)+' · mediana '+fmtPe(peStats.pe_p50)+' · P90 '+fmtPe(peStats.pe_p90);
+  const histLayout={
+    paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:'Inter,system-ui,sans-serif',color:'#D8CEE1',size:8},
+    margin:{l:36,r:8,t:5,b:34},showlegend:false,hovermode:'closest',bargap:.08,
+    xaxis:{title:{text:'P/E forward (veces)',font:{size:8}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:8},automargin:true},
+    yaxis:{title:{text:'Frecuencia',font:{size:8}},gridcolor:'#342B40',linecolor:'#5A4B67',tickfont:{size:8},automargin:true},
+    shapes:lines,hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFF',size:9}}
+  };
+  Plotly.react('spxPeDist',[{x:values,type:'histogram',name:'P/E forward',marker:{color:'#A100FF'},nbinsx:24,hovertemplate:'P/E: %{x:.1f}x<br>Frecuencia: %{y}<extra></extra>'}],histLayout,cfg);
 }
+document.querySelectorAll('[data-spx-scale]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-spx-scale]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
+  if(tab===6)drawSPX(spxPeriod(),b.dataset.spxScale);
+}));
 document.querySelectorAll('[data-spx-period]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('[data-spx-period]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
-  if(tab===6)drawSPX(b.dataset.spxPeriod);
+  if(tab===6)drawSPX(b.dataset.spxPeriod,spxScale());
 }));
-function resizeSPX(){['spxPriceEps','spxPe','spxReturns','spxR2Dist','spxPeDist','spxReturnDist'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
+function resizeSPX(){['spxPrice','spxEps','spxWeekly','spxPe','spxPeDist'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}});}
 // El sonido sintetizado anterior fue retirado; se integrará una grabación real cuando el archivo original esté disponible.
 $('nav1').onclick=()=>show(1);$('nav2').onclick=()=>show(2);$('nav3').onclick=()=>show(3);$('nav4').onclick=()=>show(4);$('nav5').onclick=()=>show(5);$('nav6').onclick=()=>show(6);
 let resizeFrame=0;
@@ -4159,6 +4254,33 @@ def _numero_sp500(value, digits=None):
         return None
     return round(number, digits) if digits is not None else number
 
+
+def variaciones_semanales_sp500(weekly):
+    """Variaciones t vs. t-1 de informes FactSet en semanas consecutivas; nunca interpola."""
+    if weekly.empty or len(weekly) < 2:
+        return []
+    ordered = weekly.sort_values(["wk_end", "fecha"], kind="stable").reset_index(drop=True)
+    dates = pd.to_datetime(ordered["fecha"], errors="coerce")
+    weeks = pd.to_datetime(ordered["wk_end"], errors="coerce")
+    prices = pd.to_numeric(ordered["price_clean"], errors="coerce").to_numpy(dtype=float)
+    eps = pd.to_numeric(ordered["eps"], errors="coerce").to_numpy(dtype=float)
+    changes = []
+    for i in range(1, len(ordered)):
+        if pd.isna(weeks.iloc[i]) or pd.isna(weeks.iloc[i - 1]):
+            continue
+        if (weeks.iloc[i] - weeks.iloc[i - 1]).days != 7:
+            continue
+        p0, p1, e0, e1 = prices[i - 1], prices[i], eps[i - 1], eps[i]
+        if not all(np.isfinite(v) and v > 0 for v in (p0, p1, e0, e1)):
+            continue
+        changes.append({
+            "date": dates.iloc[i].strftime("%Y-%m-%d"),
+            "price_pct": round((p1 / p0 - 1) * 100, 4),
+            "eps_pct": round((e1 / e0 - 1) * 100, 4),
+        })
+    return changes
+
+
 def procesar_datos_sp500(update_error=None):
     if not os.path.isfile(SP500_CSV):
         return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
@@ -4272,6 +4394,9 @@ def procesar_datos_sp500(update_error=None):
     current_price, current_eps, current_pe = prices[-1], eps[-1], pes[-1]
     pe_window = pes[dates > latest_date - pd.Timedelta(days=1826)]
     pe_rank = float(np.mean(pe_window <= current_pe) * 100) if len(pe_window) else None
+    pe_p10 = float(np.quantile(pe_window, 0.10)) if len(pe_window) >= 52 else None
+    pe_p50 = float(np.quantile(pe_window, 0.50)) if len(pe_window) >= 52 else None
+    pe_p90 = float(np.quantile(pe_window, 0.90)) if len(pe_window) >= 52 else None
     recent_targets = weekly.dropna(subset=["target_price_12m"])
     if len(recent_targets) and (latest_date - recent_targets.iloc[-1]["fecha"]).days <= 21:
         target_now = float(recent_targets.iloc[-1]["target_price_12m"])
@@ -4284,8 +4409,9 @@ def procesar_datos_sp500(update_error=None):
     if g1 is None:
         g1 = (current_eps / eps[-53] - 1) * 100 if len(eps) > 53 else 0.0
     weight = (pd.Timestamp(year=latest_date.year, month=12, day=31) - latest_date).days / 365
-    rate = 1 + g1 / 100
-    eps_factor = rate * (weight + (1 - weight) * rate) / (weight + (1 - weight) * rate)
+    rate_cy1 = 1 + g1 / 100
+    rate_cy2 = rate_cy1  # FactSet no publica CY+2; se mantiene el crecimiento de CY+1.
+    eps_factor = rate_cy1 * (weight + (1 - weight) * rate_cy2) / (weight + (1 - weight) * rate_cy1)
     eps_future = current_eps * eps_factor
     projection = []
     if target_now:
@@ -4293,10 +4419,13 @@ def procesar_datos_sp500(update_error=None):
         for step in range(13):
             point = latest_date + (end - latest_date) * (step / 12)
             fraction = step / 12
+            projected_price = np.exp(np.log(current_price) + fraction * (np.log(target_now) - np.log(current_price)))
+            projected_eps = np.exp(np.log(current_eps) + fraction * np.log(eps_factor))
             projection.append({
                 "date": point.strftime("%Y-%m-%d"),
-                "price": _numero_sp500(np.exp(np.log(current_price) + fraction * (np.log(target_now) - np.log(current_price))), 2),
-                "eps": _numero_sp500(np.exp(np.log(current_eps) + fraction * np.log(eps_factor)), 2),
+                "price": _numero_sp500(projected_price, 2),
+                "eps": _numero_sp500(projected_eps, 2),
+                "pe": _numero_sp500(projected_price / projected_eps, 2),
             })
     pair_frame = pd.DataFrame(pairs)
     mae = float((pair_frame["actual"] - pair_frame["forecast"]).abs().mean()) if len(pair_frame) else None
@@ -4317,14 +4446,21 @@ def procesar_datos_sp500(update_error=None):
         + ". EPS forward se calcula como precio/P-E informado. La proyección de EPS a 12 meses pondera el crecimiento de año calendario restante; "
         + ("al faltar CY+1 usa la variación interanual de EPS forward y es indicativa. " if growth_missing else "")
         + "El P/E y sus percentiles usan una ventana genuina de cinco años (mínimo 52 observaciones); los huecos no se interpolan para estadísticas. "
-        + "Los pares comparan el pronóstico de un informe con el retorno de precio observado aproximadamente 12 meses después; las ventanas se solapan y no son observaciones independientes. "
+        + "La relación semanal compara precio y EPS forward en la misma semana con la semana inmediatamente anterior; se excluyen semanas faltantes y no hay desfase t frente a t+1. "
+        + "El EPS forward se deriva de precio/P-E, por lo que la relación contemporánea tiene un componente algebraico y no representa causalidad independiente. "
+        + "El P/E a 12 meses combina el objetivo de precio vigente (si tiene hasta 21 días) con el EPS forward proyectado. "
+        + "Los pares de pronóstico y retorno a 12 meses se conservan para auditoría; sus ventanas se solapan y no son observaciones independientes. "
         + "Las proyecciones y estimaciones no garantizan resultados futuros. No es asesoramiento financiero."
     )
     metrics = {
         "price": _numero_sp500(current_price, 2), "eps": _numero_sp500(current_eps, 2),
         "pe": _numero_sp500(current_pe, 2), "pe_rank": _numero_sp500(pe_rank, 1),
+        "pe_p10": _numero_sp500(pe_p10, 2), "pe_p50": _numero_sp500(pe_p50, 2),
+        "pe_p90": _numero_sp500(pe_p90, 2),
         "target": _numero_sp500(target_now, 2), "target_return": _numero_sp500(target_return, 2),
-        "eps_12m": _numero_sp500(eps_future, 2), "r2": _numero_sp500(latest_r2, 3),
+        "eps_12m": _numero_sp500(eps_future, 2),
+        "pe_12m": _numero_sp500(target_now / eps_future, 2) if target_now and eps_future > 0 else None,
+        "r2": _numero_sp500(latest_r2, 3),
         "mae": _numero_sp500(mae, 2), "pairs": len(pairs),
     }
     error = update_error or ""
@@ -4337,6 +4473,7 @@ def procesar_datos_sp500(update_error=None):
         "from": dates[0].strftime("%d/%m/%y"), "to": latest_date.strftime("%d/%m/%y"),
         "count": len(weekly), "updated": checked_date, "metrics": metrics,
         "series": series, "projection": projection, "pairs": pairs,
+        "weekly_delta": variaciones_semanales_sp500(weekly),
         "r2": [_numero_sp500(value, 4) for value in r2_window],
         "pe_window": [_numero_sp500(value, 3) for value in pe_window],
         "notes": notes,
@@ -4580,8 +4717,8 @@ def construir_desde_cache():
     payload = leer_cache()
     payload["SPX"] = preparar_datos_sp500()
     actualizar_fila_fecha_sp500(payload)
-    if migrar_px_a_retorno_neto(payload.get("PX")):
-        guardar_cache(payload)
+    migrar_px_a_retorno_neto(payload.get("PX"))
+    guardar_cache(payload)
     payload["comparativa"] = metodologia_comparativa()
     nota_calendario = (
         "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; "
