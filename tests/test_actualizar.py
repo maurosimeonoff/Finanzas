@@ -2700,9 +2700,7 @@ class GananciasSP500Tests(unittest.TestCase):
                 "update": lambda self, values: None,
                 "get": get,
             })()
-            with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), \\
-                    patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), \\
-                    patch.object(app.requests, "Session", return_value=sesion):
+            with patch.object(app, "SP500_CSV", csv_path), patch.object(app, "SP500_CHECKS", checks_path), patch.object(app, "AHORA", app.datetime(2026, 12, 3, 18, 30, tzinfo=zona)), patch.object(app.requests, "Session", return_value=sesion):
                 error = app.actualizar_informes_sp500()
 
             checks = pd.read_csv(checks_path).set_index("dia")
