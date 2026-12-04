@@ -2498,7 +2498,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <script>
 (function(){
 const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,$=id=>document.getElementById(id);
-const esUSD=k=>String((PX.m&&PX.m[k]&&PX.m[k].c)||'').toUpperCase()==='USD';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
@@ -2822,7 +2821,7 @@ function fm(v,d,u,sg){if(v===Infinity)return '∞';if(v===-Infinity)return '−�
 function selK(){
   const disponibles=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['CG','OPT','EQ','SPY','QQQ','BRK-A'];
   if(C.x&&C.x!=='__TODOS__')disponibles.push(C.x);
-  return disponibles.filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT')&&(['CG','OPT','EQ'].includes(k)||esUSD(k))&&get(k));
+  return disponibles.filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT')&&get(k));
 }
 function metricasSerie(o,inicio,fin){
   if(!o||o.s>fin)return null;
@@ -2870,7 +2869,7 @@ function stats(keys,a,b,ref,anchors){
 }
 const OPT_BASE=['SPY','QQQ','BRK-A'],OPT_LABELS={SPY:'SPY',QQQ:'QQQ','BRK-A':'BRK'};
 function universoOptimizacion(a=ca,b=cb){
-  const extras=C.x===TODOS_ETF?OTHER_ETFS.filter(esUSD):C.x&&!OPT_BASE.includes(C.x)&&esUSD(C.x)?[C.x]:[];
+  const extras=C.x===TODOS_ETF?OTHER_ETFS.slice():C.x&&!OPT_BASE.includes(C.x)?[C.x]:[];
   const solicitados=[...new Set(OPT_BASE.concat(extras))];
   const cargados=solicitados.map(k=>({k,o:ser(k)}))
     .filter(x=>x.o&&x.o.s<=b&&Number.isFinite(x.o.p[b])&&x.o.p[b]>0);
@@ -3200,7 +3199,7 @@ function initC(){
   C.trainPct=[0,10,20,30,40,50,60,70,80,90].includes(Number(C.trainPct))?Number(C.trainPct):70;
   C.fee=.1815;delete C.rebalance;delete C.drift;
   C.period=C.period||'all';
-  const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)&&esUSD(k)).sort();
+  const ex=OTHER_ETFS.filter(k=>Object.prototype.hasOwnProperty.call(PX.a,k)).sort();
   if(C.x!==TODOS_ETF&&!ex.includes(C.x))C.x='';
   if(C.x&&C.x!==TODOS_ETF&&C.chk[C.x]===undefined)C.chk[C.x]=1;
   sincronizarAplicarOptimo();
@@ -3266,25 +3265,25 @@ function syncPeriodControls(){
   $('dateToText').value=fechaISOtoDMY(hasta.value);
   document.querySelectorAll('#rangeControls button').forEach(b=>b.classList.toggle('active',b.dataset.period===C.period));
 }
-function clavesBaseSeleccionadas(incluirDelta=true){
+function clavesBaseSeleccionadas(){
   const solicitadas=['CG','OPT','EQ','SPY','QQQ','BRK-A'].filter(k=>C.chk[k]&&(!(typeof omitirOptimizacion!=='undefined'&&omitirOptimizacion)||k!=='OPT'));
   if(C.x&&C.x!=='__TODOS__'&&C.chk[C.x])solicitadas.push(C.x);
   if(C.x==='__TODOS__')solicitadas.push(...clavesOptimizacion(ca,cb));
-  if(incluirDelta){if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);}
+  if(C.dA)solicitadas.push(C.dA);if(C.dB)solicitadas.push(C.dB);
   const keys=[];
   solicitadas.forEach(k=>{
     if(k==='CG'||k==='EQ')keys.push(...OPT_BASE);
     else if(k==='OPT')keys.push(...clavesOptimizacion(ca,cb));
     else keys.push(k);
   });
-  return [...new Set(keys)].filter(k=>esUSD(k)&&ser(k));
+  return [...new Set(keys)].filter(k=>ser(k));
 }
-function seriesBaseSeleccionadas(incluirDelta=true){return clavesBaseSeleccionadas(incluirDelta).map(ser).filter(Boolean);}
+function seriesBaseSeleccionadas(){return clavesBaseSeleccionadas().map(ser).filter(Boolean);}
 function aplicarPeriodo(periodo,redraw=true){
   if(!cmpOK||!PX||!PX.f||!N)return;
   cb=N-1;
   // Solo limitan el rango los activos elegidos y los componentes necesarios de Cartera.
-  const inicios=seriesBaseSeleccionadas(false).filter(o=>o.s<cb).map(o=>o.s);
+  const inicios=seriesBaseSeleccionadas().filter(o=>o.s<cb).map(o=>o.s);
   if(periodo==='all')ca=0;
   else if(periodo==='1d')ca=Math.max(0,N-2);
   else{
@@ -3308,7 +3307,7 @@ function aplicarPeriodo(periodo,redraw=true){
 function aplicarFechas(){
   const desde=$('dateFrom').value,hasta=$('dateTo').value;
   if(!desde||!hasta)return;
-  let activos=seriesBaseSeleccionadas(false);
+  let activos=seriesBaseSeleccionadas();
   if(!activos.length)activos=[ser('SPY')].filter(Boolean);
   if(!activos.length){syncPeriodControls();return;}
   const r=idx(desde,hasta),a=Math.max(r[0],...activos.map(o=>o.s)),b=Math.min(r[1],N-1);
@@ -3342,7 +3341,7 @@ function drawC(){
   const solicitado=C.from&&C.to?idx(C.from,C.to):[ca,cb];
   const inicioSolicitado=C.period==='all'?0:Math.max(0,Math.min(N-1,solicitado[0]));
   cb=Math.max(inicioSolicitado,Math.min(N-1,solicitado[1]));
-  const seriesBase=seriesBaseSeleccionadas(false);
+  const seriesBase=seriesBaseSeleccionadas();
   const seriesConCierre=seriesBase.filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
   ca=Math.max(inicioSolicitado,...seriesConCierre.map(x=>x.s));
   if(ca>cb){
@@ -3356,7 +3355,7 @@ function drawC(){
     const clave=[ca,cb,C.x,C.fee,C.trainPct].join('|');
     omitirOptimizacion=!(cache.claveOpt===clave&&Object.prototype.hasOwnProperty.call(cache,'markowitz'));
     if(!omitirOptimizacion){
-      const seriesConOptimo=seriesBaseSeleccionadas(false).filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
+      const seriesConOptimo=seriesBaseSeleccionadas().filter(x=>x.s<cb&&Number.isFinite(x.p[cb]));
       ca=Math.max(inicioSolicitado,...seriesConOptimo.map(x=>x.s));
     }
   }
@@ -3447,7 +3446,7 @@ function drawC(){
       else if(e['xaxis.range']){x0=e['xaxis.range'][0];x1=e['xaxis.range'][1];}
       else if(e['xaxis.autorange'])full=true;
       if(x0===undefined&&!full)return;
-      const activos=seriesBaseSeleccionadas(false),inicio=full?Math.max(0,...activos.map(o=>o.s)):0,r=full?[inicio,N-1]:idx(x0,x1);
+      const activos=seriesBaseSeleccionadas(),inicio=full?Math.max(0,...activos.map(o=>o.s)):0,r=full?[inicio,N-1]:idx(x0,x1);
       if(r[1]-r[0]<1)return;
       ca=r[0];cb=r[1];C.period=full?'all':'custom';C.from=PX.f[ca];C.to=PX.f[cb];syncPeriodControls();drawC();
     });}
