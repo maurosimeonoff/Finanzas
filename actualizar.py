@@ -16,8 +16,8 @@ Otro_activo = globals().get("Otro_activo", "")
 # Valor:    no mostrar lo que no agrega valor ni repetir información (la fecha de consulta aparece una sola vez); sin títulos ni ejes redundantes.
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
-# Gráficos: Cartera (asignación), Ponderación (10 primeros + resto) y Consolidado (sectores GICS + efectivo + privados BRK).
-#           Los 10 incluyen siempre "Efectivo" y "Privados BRK". Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
+# Gráficos: Cartera (asignación), Ponderación (posiciones principales configurables + resto, barras verticales y acumulado) y Consolidado.
+#           Ponderación ordena todos los activos por exposición final; el selector permite ajustar cuántas posiciones se muestran. Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
 #           capitalización − acciones − efectivo bruto (residual, no valuación contable); futuros y colaterales de QQQ no son efectivo.
@@ -2361,6 +2361,16 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p5 #brkFinSub,#w #p5 #brkFinNote{font-size:8.5px}
   #w #p5 #brkFlow{height:clamp(360px,calc(100vh - 210px),520px)!important;min-height:360px!important;max-height:none;flex:0 0 auto}
 }
+
+/* Ponderación: selector compacto y encabezado alineado; barras verticales y acumulado en eje secundario. */
+#w .weight-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:0 0 5px}
+#w .weight-head>div{flex:1 1 auto;min-width:0}
+#w .gr .weight-head h3{display:block;margin:0!important}
+#w .gr .weight-head p{display:block;margin:2px 0 0!important;color:#A69DB4;font-size:11.5px;line-height:1.3;white-space:normal}
+#w .weight-head label{display:flex;align-items:center;gap:5px;flex:0 0 auto;color:#A69DB4;font-size:10.5px;font-weight:650;white-space:nowrap}
+#w .weight-head input[type=number]{width:52px;min-width:0;padding:4px 5px;border:1px solid #493653;border-radius:7px;background:#0E0B14;color:#F5F1FA;font:650 12px var(--font-ui),sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+#w .weight-head input[type=number]:focus{border-color:#C58AFF;outline:1px solid #A100FF}
+@media(max-width:460px){#w .weight-head{gap:6px}#w .weight-head label{font-size:10px}#w .weight-head input[type=number]{width:48px}}
 </style>
 <div id="w">
 <div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261203" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
@@ -2388,7 +2398,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 </div>
 <div class="gr">
  <div><h3>Cartera</h3><p id="s1"></p><div id="g1"></div></div>
- <div><h3>Ponderación</h3><p id="s2"></p><div id="g2"></div></div>
+ <div><div class="weight-head"><div><h3>Ponderación</h3><p id="s2"></p></div><label for="topN">Posiciones <input id="topN" type="number" min="1" max="1" step="1" value="10" inputmode="numeric" aria-label="Cantidad de posiciones visibles en Ponderación"></label></div><div id="g2"></div></div>
  <div><h3>Consolidado</h3><p id="s3"></p><div id="g3"></div></div>
 </div>
 <h2 id="tableTitle">Detalle</h2><div class="sc"><table class="tf" id="tf"></table></div>
@@ -2441,6 +2451,7 @@ window.addEventListener('error',e=>errorVisible(e.error||e.message));
 window.addEventListener('unhandledrejection',e=>errorVisible(e.reason));
 if(typeof Plotly==='undefined'){$('g2').innerHTML='<p class="w">No se pudo cargar Plotly (requiere acceso a cdn.plot.ly).</p>';return;}
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const TOP_N_KEY='cg_ponderacion_posiciones_v1';let posiciones=Math.max(1,Math.round(Number(LS.get(TOP_N_KEY))||10));
 const estilos=getComputedStyle($('w')),token=k=>estilos.getPropertyValue(k).trim();
 const CS={S:token('--spy'),Q:token('--qqq'),B:token('--brk')},BG=token('--sf'),
   PAL=[token('--spy'),token('--qqq'),token('--optimal'),token('--brk'),token('--gray-light'),token('--gray-mid'),token('--portfolio'),token('--accent-deep'),token('--accent-soft'),token('--neutral-mid'),token('--neutral-soft'),token('--cash')],
@@ -2500,7 +2511,10 @@ function render(){
   $('st').innerHTML='<span class="header-alloc"><span class="S">SPY '+w.S+'%</span><span class="header-plus">+</span><span class="Q">QQQ '+w.Q+'%</span><span class="header-plus">+</span><span class="B">BRK '+w.B+'%</span></span><span class="header-sep"> · </span><span class="header-meta">'+c.all.length+' activos · '+ov+' con solapamiento · consulta: '+M.consulta+'</span>';
   $('s1').textContent=n+(n>1?' asignaciones':' asignación');
   const pct0=v=>fmtN(c.tot>0?100*v/c.tot:0,0)+'%';
-  $('s2').textContent=c.sel.length+' primeros activos ('+pct0(c.sel.reduce((a,r)=>a+r.T,0))+') · '+c.nres+' en resto ('+pct0(c.rest)+')';
+  const cantidad=Math.min(c.all.length,Math.max(1,Math.round(posiciones)||10)),visibles=c.all.slice(0,cantidad),resto=c.all.slice(cantidad);
+  posiciones=cantidad;
+  $('s2').textContent=cantidad+(cantidad===1?' primer activo':' primeros activos')+' ('+pct0(visibles.reduce((a,r)=>a+r.T,0))+') · '+resto.length+' en resto ('+pct0(resto.reduce((a,r)=>a+r.T,0))+')';
+  $('topN').max=String(Math.max(1,c.all.length));$('topN').value=String(cantidad);
   const sectoresPresentes=new Set(c.all.filter(r=>!['Efectivo','Privados BRK'].includes(r.l)).map(r=>r.sector).filter(s=>SECTORES_GICS.includes(s)));
   const clasesSector=[sectoresPresentes.size+' sectores GICS'];
   if(c.all.some(r=>r.l==='Efectivo'))clasesSector.push('Efectivo');
@@ -2511,13 +2525,19 @@ function render(){
   const ks=['S','Q','B'].filter(k=>w[k]>0);
   const asignacionInfo={S:'SPDR S&P 500 ETF Trust<br>Administrado por State Street Global Advisors<br>Exposición al índice S&P 500',Q:'Invesco QQQ Trust<br>Administrado por Invesco<br>Exposición al índice Nasdaq-100',B:'Berkshire Hathaway Inc.<br>Holding con negocios operativos y cartera de inversiones'};
    Plotly.react('g1',[pie(ks.map(k=>({S:'SPY',Q:'QQQ',B:'BRK'}[k])),ks.map(k=>w[k]),ks.map(k=>CS[k]),0,0,donutDomain('g1'),ks.map(k=>asignacionInfo[k]),donutLabelSize('g1'))],Object.assign({},L0,{margin:{l:24,r:24,t:24,b:24},transition:{duration:0},hoverlabel:{bgcolor:'#21182B',bordercolor:'#C58AFF',font:{color:'#FFFFFF',size:13},align:'left',namelength:0}}),cfg);conectarHover('g1','pie');
-  const ys=c.sel.map(r=>r.l==='Privados BRK'?'Privados de BRK':r.l),mx=Math.max(...c.sel.map(r=>r.T)),tr=[];
-  for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'h',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:c.sel.map(r=>r[k]),y:ys,marker:{color:CS[k]},customdata:c.sel.map(r=>r.n),
-    hovertemplate:'<b>%{customdata}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{x:.1f}%<extra></extra>'});
-  tr.push({type:'scatter',mode:'text',x:c.sel.map(r=>r.T+mx*.015),y:ys,text:c.sel.map(r=>p1(r.T)),textposition:'middle right',textfont:{color:'#F1ECF6',size:12},showlegend:false,hoverinfo:'skip',cliponaxis:false});
-  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:8,r:36,t:8,b:28},
-    xaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.42)',griddash:'dot',linecolor:'#E5E5E5',zeroline:false,range:[0,mx*1.16],fixedrange:true},
-    yaxis:{autorange:'reversed',automargin:true,type:'category',ticks:'outside',ticklen:8,tickcolor:'rgba(0,0,0,0)',fixedrange:true}}),cfg);conectarHover('g2','bar');
+  const etiquetas=visibles.map(r=>r.l==='Privados BRK'?'Privados BRK':r.l==='Efectivo'?'Efectivo':r.t);
+  const detalleActivo=visibles.map(r=>[r.n,r.T]),acumulado=[];let acumuladoActual=0;
+  visibles.forEach(r=>{acumuladoActual+=r.T;acumulado.push(acumuladoActual);});
+  const tr=[];
+  for(const k of ['S','Q','B'])tr.push({type:'bar',orientation:'v',name:{S:'SPY',Q:'QQQ',B:'BRK'}[k],x:etiquetas,y:visibles.map(r=>r[k]),marker:{color:CS[k]},customdata:detalleActivo,
+    hovertemplate:'<b>%{customdata[0]}</b><br>Aporte vía '+{S:'SPY · State Street Global Advisors',Q:'QQQ · Invesco',B:'BRK · Berkshire Hathaway'}[k]+': %{y:.1f}%<br>Total: %{customdata[1]:.1f}%<extra></extra>'});
+  tr.push({type:'scatter',mode:'lines+markers',name:'Acumulado',x:etiquetas,y:acumulado,yaxis:'y2',line:{color:'rgba(197,138,255,.72)',width:1.6},marker:{color:'rgba(197,138,255,.8)',size:3},hovertemplate:'<b>%{x}</b><br>Acumulado: %{y:.1f}%<extra></extra>'});
+  tr.push({type:'scatter',mode:'text',x:etiquetas,y:visibles.map(r=>r.T),text:visibles.map(r=>p1(r.T)),textposition:'top center',textfont:{color:'#F1ECF6',size:10},showlegend:false,hoverinfo:'skip',cliponaxis:false});
+  const maxTotal=Math.max(1,...visibles.map(r=>r.T));
+  Plotly.react('g2',tr,Object.assign({},L0,{transition:{duration:140},barmode:'stack',margin:{l:30,r:36,t:14,b:74},
+    xaxis:{type:'category',tickangle:-45,tickfont:{size:Math.max(7,Math.min(10,Math.round(1000/cantidad))),color:'#BFB4CC'},automargin:true,fixedrange:true},
+    yaxis:{ticksuffix:'%',gridcolor:'rgba(205,196,220,.28)',griddash:'dot',linecolor:'rgba(229,229,229,.35)',zeroline:false,range:[0,maxTotal*1.28],fixedrange:true},
+    yaxis2:{overlaying:'y',side:'right',range:[0,100],tickvals:[0,25,50,75,100],ticksuffix:'%',showgrid:false,zeroline:false,showline:false,tickfont:{size:9,color:'rgba(197,138,255,.62)'},title:{text:'Acum.',font:{size:9,color:'rgba(197,138,255,.62)'}}}}),cfg);conectarHover('g2','bar');
   const detalleOrigen=r=>[['SPY',r.S],['QQQ',r.Q],['BRK',r.B]].filter(x=>x[1]>1e-8).map(x=>x[0]+' '+p1(x[1])).join(' · ')||'Sin aporte material';
   const porSector=new Map();
   c.all.forEach(r=>{
@@ -2562,6 +2582,7 @@ function set(k,v){  // enteros que siempre suman 100: SPY reparte entre QQQ y BR
   sync();go();
 }
 for(const k of ['S','Q','B']){$('r'+k).oninput=e=>set(k,e.target.value);$('n'+k).onchange=e=>set(k,e.target.value);}
+$('topN').onchange=e=>{const max=calc().all.length;posiciones=Math.min(Math.max(1,max),Math.max(1,Math.round(Number(e.target.value)||10)));LS.set(TOP_N_KEY,posiciones);go();};
 const aviso=(b,ok)=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Guardado ✓':'No se pudo guardar';setTimeout(()=>b.textContent=t,1600);};
 $('es').onclick=function(){marcarPreset('es');aviso(this,LS.set('cg_pesos_v1',w));};
 $('restore').onclick=()=>{const saved=LS.get('cg_pesos_v1');w=saved&&[saved.S,saved.Q,saved.B].every(x=>Number.isInteger(x)&&x>=0)&&saved.S+saved.Q+saved.B===100?{S:saved.S,Q:saved.Q,B:saved.B}:{S:M.w[0],Q:M.w[1],B:M.w[2]};marcarPreset('restore');sync();go();};
@@ -3962,7 +3983,7 @@ async def construir():
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
         "<li><b>Sectores:</b> clasificación sectorial GICS en 11 sectores; los Select Sector SPDR de State Street identifican las acciones de cada sector y Yahoo Finance completa nuevas incorporaciones o símbolos externos. Se normalizan las denominaciones en inglés y español para consolidar cada sector en una única categoría. Si una acción no puede verificarse, se detiene la actualización para evitar publicar posiciones sin clasificar. Efectivo y privados de BRK se muestran por separado.</li>"
-        "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
+        "<li><b>Vista:</b> Ponderación ordena los activos por exposición final, permite elegir cuántas posiciones mostrar y agrega el acumulado en un eje secundario; el remanente se resume como resto. Consolidado agrupa por sector, efectivo, otros instrumentos especiales y privados BRK. El detalle de cada sector muestra únicamente los aportes de SPY, QQQ y BRK. Las etiquetas porcentuales del anillo se redondean al entero más cercano; los cálculos conservan la precisión original. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
