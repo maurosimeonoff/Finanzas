@@ -700,8 +700,17 @@ process.stdin.on('end', () => {
   };
   const TS = prices.SPY.map((_, i) => Date.UTC(2026, 0, i + 1));
   const MO = TS.map(d => new Date(d).getUTCMonth() + 1);
+  const YM = TS.map(d => new Date(d).getUTCFullYear()*12+new Date(d).getUTCMonth());
+  const WK = TS.map(d => Math.floor(d/604800000));
+  const data = {BIL:{s:0,p:[100,100.01,100.02,100.03]}};
+  const ser = key => data[key] || null;
+  const retornosEntre = (o,first,last) => {
+    if(!o || o.s>first || last<=first)return null;
+    const r=[];for(let i=first+1;i<=last;i++)r.push(o.p[i]/o.p[i-1]-1);return r;
+  };
   const get = key => ({s: 0, p: prices[key]});
-  const markowitz = new Function('C', 'TS', 'MO', 'get', script.slice(start, end) + '; return markowitz;')(C, TS, MO, get);
+  const markowitz = new Function('C', 'TS', 'MO', 'YM', 'WK', 'get', 'ser', 'retornosEntre',
+    script.slice(start, end) + '; return markowitz;')(C, TS, MO, YM, WK, get, ser, retornosEntre);
   const result = markowitz(0, 3);
   if (result.keys.includes('CG') || result.keys.length !== 3) throw new Error('Cartera entró en la optimización');
   if (result.points.length <= result.basePoints.length) throw new Error('La frontera no agregó refinamiento');
@@ -1434,7 +1443,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1455,7 +1464,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_optimizacion_usa_desviacion_negativa_y_no_volatilidad_total(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         funcion = source[inicio:fin]
         script = (
@@ -1476,7 +1485,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_friccion_se_aplica_a_compras_y_ventas_y_afecta_el_optimo(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         script = (
@@ -1507,7 +1516,7 @@ class CacheYRiesgoTests(unittest.TestCase):
 
     def test_nube_y_frontera_factible_se_ordenan_por_volatilidad_negativa(self):
         source = open(app.__file__, encoding="utf-8").read()
-        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride){")
+        inicio = source.index("function metricOpt(weights,returns,dias,first,planOverride,benchmarkReturns){")
         fin = source.index("\nfunction fronteraEficiente", inicio)
         metric = source[inicio:fin]
         inicio_f = source.index("function fronteraEficiente(points){")
@@ -1713,7 +1722,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn("' pp'", source)
         self.assertIn("+(da-db)+'%'", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
-        self.assertIn("const points=[],units=20;", source)
+        self.assertIn("searchMethod:'multi-start'", source)
         self.assertNotIn("Equilibrado", source)
         self.assertIn("Óptimo no disponible:", source)
         self.assertIn("Rebalanceo:", source)
@@ -2208,7 +2217,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("function cart(){  // frecuencia óptima calibrada con el tramo de entrenamiento", source)
         self.assertIn("function renderEstadisticos(result,st)", source)
         self.assertIn("function serieCombinada(weights,keys,first,last,plan)", source)
-        self.assertIn("const points=[],units=20;", source)
+        self.assertIn("searchMethod:'multi-start'", source)
         self.assertIn("function repartirPorcentaje(pesos)", source)
         self.assertIn("stats(statsKeys,ca,cb,ref,clavesBaseSeleccionadas())", source)
         self.assertNotIn("oninput=actualizarFriccion", source)
@@ -2434,8 +2443,10 @@ class UniversoComparativaTests(unittest.TestCase):
     def test_otro_no_puede_agregar_series_individuales_ni_multiples(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("const OTHER_ETFS=__OTROS_ETF__,TODOS_ETF='__TODOS__';", source)
-        self.assertIn("function markowitzAmplio(keys,returns,first,days,n){", source)
-        self.assertIn("searchStepPct:5", source)
+        self.assertIn("function markowitzAmplio(keys,returns,first,days,n,marReturns){", source)
+        self.assertIn("searchMethod:'multi-start'", source)
+        self.assertNotIn("searchStepPct", source)
+        self.assertNotIn("searchBeamWidth", source)
         self.assertIn("optWeightsOverlay", source)
         self.assertIn("TODOS_ETF+'\">Todos</option>", source)
         self.assertIn("if(C.x!=='__TODOS__')for(const activo of activos){", source)
