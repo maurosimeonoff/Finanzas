@@ -2987,7 +2987,7 @@ function actualizarPanelOptimo(result){
   const universo=result.universe||{},omitidos=(universo.excluded||[]).length;
   const lista=asignados.map(x=>'<div class="opt-w-item"><span>'+x.k+'</span><b>'+fm(x.p,1,'%')+'</b></div>').join('');
   const cagr=fm(result.best.cagr*100,1,'%'),riesgo=fm(result.best.downsideVol*100,1,'%');
-  const exceso=fm(result.best.excessCagr*100,1,' pp');
+  const exceso=fm(result.best.excessCagr*100,1,' p.p.');
   const ratio=Number.isNaN(result.best.score)?'—':fm(result.best.score,2,'');
   const nota=omitidos?' · '+omitidos+' sin historia completa':'';
   panel.innerHTML='<div class="opt-w-title"><b>Óptimo · Todos</b><span>'+asignados.length+' posiciones</span></div>'+
