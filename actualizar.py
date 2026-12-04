@@ -4021,6 +4021,7 @@ def metodologia_salvedades():
         "<li>SPY y QQQ deben cerrar cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li>"
         "<li>Las fuentes pueden tener fechas efectivas distintas; cada fecha se informa por separado.</li>"
         "<li>Los datos de SPY provienen de State Street e Invesco informa las tenencias de QQQ; BRK se contrasta con CNBC y presentaciones 13F.</li>"
+        "<li>El último cierre se determina con feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
         "<li>Si una fuente falla o no supera los controles, se conserva el último conjunto validado y no se inventan datos.</li>"
         "</ul>")
 
@@ -4041,10 +4042,15 @@ def construir_desde_cache():
     if migrar_px_a_retorno_neto(payload.get("PX")):
         guardar_cache(payload)
     payload["comparativa"] = metodologia_comparativa()
-    payload["salvedades"] = payload["salvedades"].replace(
-        "<li>En fin de semana se usa el viernes; no se ajustan feriados de EE.UU.</li>",
-        "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
+    nota_calendario = (
+        "<li>El último cierre se determina con los feriados recurrentes y cierres anticipados de NYSE; "
+        "los cierres extraordinarios no programados requieren revisión.</li>"
     )
+    payload["salvedades"] = payload["salvedades"].replace(
+        "<li>El último cierre se determina con feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>", ""
+    )
+    if nota_calendario not in payload["salvedades"]:
+        payload["salvedades"] = payload["salvedades"].replace("</ul>", nota_calendario + "</ul>", 1)
     return renderizar_payload(payload)
 
 async def construir():
