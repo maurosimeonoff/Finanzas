@@ -2199,6 +2199,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;height:auto;flex:0 0 auto}
   #w #p3 .mt{overflow:visible}
   #w #p2 .cmp{height:auto;flex:0 0 auto}
+  #w #p2 .chart-wrap{height:410px;min-height:410px;flex:0 0 410px}
   #w #p2 #cch{height:410px;min-height:410px;flex:0 0 auto}
 }
 @media(max-width:460px){
