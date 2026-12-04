@@ -42,7 +42,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Interfaz: navegación de cinco pantallas: Cartera, Comparativa, Metodología, Privados y Resultados BRK. Gráficos de cartera sin zoom; la comparativa ajusta su rango temporal.
 # =====================================================================================================
 
-import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, warnings
+import asyncio, glob, importlib.util, io, json, os, re, subprocess, sys, time, unicodedata, warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from html import escape, unescape
@@ -791,7 +791,7 @@ def descargar_sectores_spdr():
 
 def normalizar_sector_gics(valor):
     if not valor or pd.isna(valor): return None
-    clave = re.sub(r"[^a-z]", "", str(valor).casefold())
+    clave = re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", str(valor).casefold()).encode("ascii", "ignore").decode("ascii"))
     sectores = {
         "energy": "Energía", "energia": "Energía",
         "materials": "Materiales", "basicmaterials": "Materiales", "materiales": "Materiales",
