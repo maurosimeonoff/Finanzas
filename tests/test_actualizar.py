@@ -1716,7 +1716,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertNotIn('<table id="allocTable"></table>', source)
         self.assertIn('<table id="ct"></table>', source)
         self.assertIn("function renderEstadisticos(result,st)", source)
-        self.assertIn("const base=Number(C.trainPct)===0?['CG','SPY','QQQ','BRK-A']:['OPT','CG','SPY','QQQ','BRK-A'];", source)
+        self.assertIn("const base=Number(C.trainPct)===0?['CG','EQ','SPY','QQQ','BRK-A']:['OPT','CG','EQ','SPY','QQQ','BRK-A'];", source)
         self.assertNotIn("COMPOSICIÓN (%)", source)
         self.assertIn('<div class="cmp-meta cmp-panel-head"><h2>ESTADÍSTICOS:</h2>', source)
         self.assertNotIn("' pp'", source)
