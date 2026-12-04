@@ -1460,6 +1460,8 @@ class CacheYRiesgoTests(unittest.TestCase):
         # La bienvenida debe estar dentro de #w para activar su overlay y animación.
         self.assertLess(html.index('<div id="w">'), html.index('<div class="fin-splash"'))
         self.assertIn("#w .fin-splash{position:fixed", html)
+        html_cache = app.construir_desde_cache()
+        self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
 
     def test_javascript_de_la_pagina_generada_compila_completo(self):
         payload = app.leer_cache()
