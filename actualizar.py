@@ -16,7 +16,7 @@ Otro_activo = globals().get("Otro_activo", "")
 # Valor:    no mostrar lo que no agrega valor ni repetir información (la fecha de consulta aparece una sola vez); sin títulos ni ejes redundantes.
 # Selector: se fija SPY (QQQ y BRK se reparten el resto en su proporción); luego QQQ (solo se ajusta BRK; SPY no se toca); si se mueve BRK se ajustan
 #           SPY y QQQ. Unidad mínima 1%. Siempre suma 100. Todo se recalcula en el navegador, sin volver a consultar las fuentes.
-# Gráficos: Cartera (asignación), Ponderación (10 primeros por fuente, barras apiladas), Consolidado (10 primeros + Resto).
+# Gráficos: Cartera (asignación), Ponderación (10 primeros + resto) y Consolidado (sectores GICS + efectivo + privados BRK).
 #           Los 10 incluyen siempre "Efectivo" y "Privados BRK". Colores: SPY #A100FF, QQQ #FF50A0, BRK #E6E6DC; Óptimo #BE82FF y Cartera #FFFFFF. Nada recortado en ningún ancho.
 # Cálculo:  aporte = peso en la fuente × asignación de la fuente; BRK dentro de SPY se reemplaza por la composición de BRK (sin doble conteo);
 #           doble clase por símbolo canónico; no se reescalan fuentes; diferencias menores se muestran sin asignar; "Residual de BRK" =
@@ -759,7 +759,7 @@ def normalizar_sector_gics(valor):
 def resolver_sectores(S, Q, B):
     # La columna Sector de State Street es la fuente primaria; Yahoo completa tickers ajenos a SPY.
     resultado = dict(S.get("sectores", {}))
-    tickers = set(Q["w"].index) | set(B["w"].index)
+    tickers = set(S["w"].index) | set(Q["w"].index) | set(B["w"].index)
     faltantes = sorted(t for t in tickers if t and not str(t).startswith("__") and t not in resultado)
     if not faltantes: return resultado
     try:
@@ -3896,7 +3896,8 @@ async def construir():
         "<li><b>QQQ:</b> solo efectivo identificado va a Efectivo; futuros, garantías, colaterales, dividendos pendientes, divisas y desconocidos quedan separados.</li>"
         "<li><b>Residual BRK:</b> capitalización − posiciones públicas − efectivo bruto; es implícito, no una valuación de privados.</li>"
         "<li><b>Resultados BRK:</b> último PDF trimestral listado en el índice oficial de Berkshire; compara el mismo trimestre interanual por estacionalidad y reconcilia ingresos segmentados y estado consolidado. El Sankey informa valores actuales, comparativos y variación en nodos y flujos. Si las partidas consolidadas son negativas, se limita al tramo operativo; si un ingreso segmentado es negativo, se omite el Sankey y se muestran las cifras.</li>"
-        "<li><b>Vista:</b> gráficos muestran los 10 principales e incluyen Efectivo y Residual; los selectores siempre suman 100.</li></ul>")
+        "<li><b>Sectores:</b> clasificación GICS en 11 sectores; se usa el sector publicado por State Street para SPY y Yahoo Finance para posiciones no incluidas en SPY. Efectivo y residual privado de BRK se muestran por separado; los instrumentos sin sector empresarial quedan identificados como otros o sin clasificar.</li>"
+        "<li><b>Vista:</b> Ponderación muestra los 10 principales y el resto; Consolidado agrupa por sector, efectivo y privados BRK. Los selectores siempre suman 100.</li></ul>")
     alertas = []
     if gap["S"] > 1e-6: alertas.append(f"<li><b>SPY:</b> {gap['S']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
     if gap["Q"] > 1e-6: alertas.append(f"<li><b>QQQ:</b> {gap['Q']:.2f}% quedó explícito como brecha de fuente sin asignar.</li>")
