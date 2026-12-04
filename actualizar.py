@@ -4289,6 +4289,18 @@ def variaciones_semanales_sp500(weekly):
     return changes
 
 
+def ultimo_dia_chequeado_sp500():
+    if not os.path.isfile(SP500_CHECKS):
+        return None
+    try:
+        raw_dates = pd.read_csv(SP500_CHECKS, usecols=["dia"], dtype={"dia": "string"})["dia"]
+        # El histórico puede mezclar fechas ISO con y sin hora; se normaliza antes de parsear.
+        dates = pd.to_datetime(raw_dates.str.slice(0, 10), format="%Y-%m-%d", errors="coerce").dropna()
+    except (OSError, ValueError, KeyError, pd.errors.ParserError):
+        return None
+    return dates.max().strftime("%d/%m/%y") if len(dates) else None
+
+
 def procesar_datos_sp500(update_error=None):
     if not os.path.isfile(SP500_CSV):
         return {"error": "No se encontró data/sp500_forward_eps_full.csv.", "metrics": {}, "series": []}
@@ -4439,11 +4451,7 @@ def procesar_datos_sp500(update_error=None):
     mae = float((pair_frame["actual"] - pair_frame["forecast"]).abs().mean()) if len(pair_frame) else None
     r2_window = [r["value"] for r in r2_values]
     latest_r2 = r2_values[-1]["value"] if r2_values else None
-    checked_date = None
-    if os.path.isfile(SP500_CHECKS):
-        check_dates = pd.to_datetime(pd.read_csv(SP500_CHECKS, usecols=["dia"])["dia"], errors="coerce").dropna()
-        if len(check_dates):
-            checked_date = check_dates.max().strftime("%d/%m/%y")
+    checked_date = ultimo_dia_chequeado_sp500()
     source_url = str(latest_row.get("url", ""))
     source_link = ""
     if re.fullmatch(r"https://advantage\.factset\.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_\d{6}[AB]?\.pdf", source_url):
