@@ -19,7 +19,7 @@ La bienvenida selecciona la frase aleatoria antes de hacerse visible: no muestra
 
 La navegación sigue una regla común: las vistas permanecen estables al desplazar el contenido; el scroll no cambia de sección ni activa efectos. Las secciones se abren mediante clic explícito en la navegación y reciben una transición breve y sutil. La preferencia del sistema por movimiento reducido se respeta.
 
-El archivo editorial de Warren Buffett enlaza las cartas oficiales a accionistas de 1977–2024 y amplía el corpus con el mensaje del 10/11/2025, la carta de transición del 18/09/2026 y el mensaje de Acción de Gracias del 16/11/2026. Las síntesis se identifican como tales y no se presentan como citas literales.
+El archivo editorial de Warren Buffett enlaza las cartas oficiales a accionistas de 1977–2024 y amplía el corpus con el mensaje del 10/11/2025, la carta de transición del 18/09/2026 y el mensaje de Acción de Gracias del 16/11/2026. Las síntesis se identifican como tales y no se presentan como citas literales. Berkshire anunció el fallecimiento de Warren E. Buffett el 01/12/2026; el carrusel queda definido como archivo histórico, sin sugerir nuevas publicaciones del autor.
 
 La solapa Comparativa permite elegir entrenamiento entre 0% y 90% en pasos de 10%. Con 0% se desactiva la optimización y se muestra la historia completa disponible; los demás porcentajes mantienen la calibración y prueba fuera de muestra.
 

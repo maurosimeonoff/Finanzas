@@ -847,7 +847,9 @@ def proc_spy(b):
     if not fecha: raise RuntimeError("SPY: el archivo de State Street no informa una fecha de posiciones.")
     h = next((i for i in range(min(20, len(raw))) if "Ticker" in set(raw.iloc[i].astype(str).str.strip())), None)
     if h is None: raise RuntimeError("SPY: no se encontró el encabezado oficial de posiciones.")
-    df = raw.iloc[h + 1:].copy(); df.columns = raw.iloc[h].astype(str).str.strip()    requeridas = {"Ticker", "Name", "Weight"}
+    df = raw.iloc[h + 1:].copy()
+    df.columns = raw.iloc[h].astype(str).str.strip()
+    requeridas = {"Ticker", "Name", "Weight"}
     if not requeridas.issubset(df.columns): raise RuntimeError(f"SPY: faltan columnas oficiales: {sorted(requeridas - set(df.columns))}.")
     filas_vacias = df.apply(lambda c: c.isna() | c.astype(str).str.strip().eq("")).all(axis=1)
     if filas_vacias.any():
@@ -1534,6 +1536,7 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 @keyframes ir-view-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 #w .archive-sources{margin-top:8px;padding-top:7px;border-top:1px solid rgba(166,157,180,.22);color:#BFB4CC;font-size:11.5px;line-height:1.55}
 #w .archive-sources .archive-label{display:block;margin-bottom:3px;color:#E8D7F5;font-weight:750;letter-spacing:.025em}
+#w .archive-note{margin:5px 0 0;color:#A99EB4;font-size:10.5px;line-height:1.4}
 #w .archive-sources a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.25)}
 #w .archive-sources a:hover{color:#FFFFFF;border-color:#A100FF}
 @media(prefers-reduced-motion:reduce){#w .view.view-enter{animation:none!important}}
@@ -2696,7 +2699,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
    <a href="https://www.berkshirehathaway.com/news/nov1025.pdf" target="_blank" rel="noopener">Mensaje · 10/11/2025</a> ·
    <a href="https://www.berkshirehathaway.com/news/sep1826.pdf" target="_blank" rel="noopener">Carta de transición · 18/09/2026</a> ·
    <a href="https://www.berkshirehathaway.com/news/nov1626.pdf" target="_blank" rel="noopener">Mensaje · 16/11/2026</a> ·
-   <a href="https://www.berkshirehathaway.com/news/2026news.html" target="_blank" rel="noopener">Comunicados · 2026</a>
+   <a href="https://www.berkshirehathaway.com/news/2026news.html" target="_blank" rel="noopener">Comunicados · 2026</a> ·
+   <a href="https://www.berkshirehathaway.com/news/dec0126.pdf" target="_blank" rel="noopener">Aviso oficial · 01/12/2026</a>
+   <p class="archive-note">Archivo histórico: Berkshire informó el fallecimiento de Warren E. Buffett el 01/12/2026. Se conservan la fecha y el enlace originales de cada documento.</p>
   </div>
  </div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4>__CRITERIOS__</div>
