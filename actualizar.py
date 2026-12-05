@@ -2646,6 +2646,52 @@ html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)
  #w #p3 .method-grid{flex:0 0 auto;height:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;overflow:visible;padding-bottom:8px!important}
  #w #p3 .mt{overflow:visible!important}
 }
+
+/* Metodología: cuatro módulos compactos, sin solapamiento y adaptables. */
+#w #p3{display:flex!important;flex-direction:column;gap:6px;min-height:0;height:100%;overflow:hidden!important;padding:0 2px 0 0}
+#w #p3 .method-head{display:flex;flex:0 0 auto;align-items:baseline;justify-content:space-between;gap:12px;min-height:0;margin:0 0 2px}
+#w #p3 .method-head h1{margin:0;white-space:nowrap;font-size:clamp(22px,1.9vw,28px)}
+#w #p3 .method-head .sub{max-width:78%;margin:0;text-align:right;font-size:11px;line-height:1.25}
+#w #p3 .method-grid{display:grid!important;flex:1 1 auto;min-height:0;height:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;align-content:stretch;gap:8px;overflow:hidden;padding:0!important}
+#w #p3 .mt{box-sizing:border-box;min-width:0;min-height:0;overflow:hidden!important;padding:9px 11px!important;font:11.5px/1.3 var(--font-ui),sans-serif}
+#w #p3 .mt h4{margin:0 0 5px;font-size:11px;line-height:1.2;letter-spacing:.07em}
+#w #p3 .mt p{margin:0 0 4px;line-height:1.26}
+#w #p3 .mt ul{display:grid;gap:2px;margin:0;padding:0 0 0 14px}
+#w #p3 .mt li{margin:0;line-height:1.25;overflow-wrap:anywhere}
+#w #p3 .mt table{width:100%;table-layout:fixed;margin:0 0 4px;border-collapse:collapse}
+#w #p3 .mt th,#w #p3 .mt td{padding:2px 4px!important;font-size:9.5px!important;line-height:1.18;vertical-align:top}
+#w #p3 .method-sources td{overflow-wrap:anywhere}
+#w #p3 .method-sources td:nth-child(1){width:25%}
+#w #p3 .method-sources td:nth-child(2){width:27%;font-variant-numeric:tabular-nums}
+#w #p3 .method-sources td:nth-child(3){width:48%}
+#w #p3 .method-exposure #kp td:first-child{width:65%}
+#w #p3 .method-exposure #kp td:last-child{text-align:right;white-space:nowrap}
+#w #p3 .method-note{margin:3px 0 0;color:#A69DB4;font-size:9.5px;line-height:1.2}
+#w #p3 .method-quality ul+ul{margin-top:4px;padding-top:4px;border-top:1px solid rgba(166,157,180,.2)}
+@media(max-height:850px) and (min-width:761px){
+ #w #p3{gap:4px}
+ #w #p3 .method-head .sub{font-size:10px}
+ #w #p3 .method-grid{gap:6px}
+ #w #p3 .mt{padding:7px 9px!important;font-size:10.8px;line-height:1.24}
+ #w #p3 .mt h4{margin-bottom:4px;font-size:10.5px}
+ #w #p3 .mt li{line-height:1.2}
+ #w #p3 .mt th,#w #p3 .mt td{padding:1px 3px!important;font-size:9px!important}
+}
+@media(max-height:650px) and (min-width:761px){
+ #w #p3 .method-head .sub{display:none}
+ #w #p3 .mt{padding:5px 7px!important;font-size:10px;line-height:1.18}
+ #w #p3 .mt li{line-height:1.16}
+ #w #p3 .method-note{font-size:8.8px}
+}
+@media(max-width:760px){
+ #w #p3{height:auto!important;min-height:calc(100vh - 120px);overflow:visible!important}
+ #w #p3 .method-head{flex-wrap:wrap;align-items:flex-start}
+ #w #p3 .method-head .sub{max-width:100%;text-align:left}
+ #w #p3 .method-grid{flex:0 0 auto;height:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;overflow:visible;padding-bottom:8px!important}
+ #w #p3 .mt{overflow:visible!important}
+ #w #p3 .method-sources table{table-layout:auto}
+ #w #p3 .method-sources td{overflow-wrap:anywhere}
+}
 </style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
@@ -2815,7 +2861,7 @@ const CITA_BUFFETT_ACTUAL=(function(){
     const a=document.createElement('a');a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
     const titulo=String(cita.source||'Fuente primaria');
     a.textContent=titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year;
-    a.title='Abrir el documento original de Berkshire Hathaway';
+    a.title='Abrir la fuente primaria original';
     fuente.replaceChildren(autor,document.createTextNode(' · '),a);
   }
   const bienvenida=$('finSplash');
@@ -4925,21 +4971,30 @@ def normalizar_directorio_html(fragmento):
 
 
 def leer_citas_buffett():
-    # El banco se mantiene separado para facilitar su corrección y ampliación editorial.
+    # Solo admite traducciones de fragmentos textuales y enlaces a la fuente primaria.
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "buffett_citas.json")
     with open(ruta, "r", encoding="utf-8") as archivo:
         citas = json.load(archivo)
     if not isinstance(citas, list) or len(citas) < 30:
-        raise RuntimeError("El banco de citas de Buffett debe contener al menos 30 entradas.")
+        raise RuntimeError("El banco de citas directas de Buffett debe contener al menos 30 entradas.")
     ids = [c.get("id") for c in citas if isinstance(c, dict)]
     if len(ids) != len(citas) or len(ids) != len(set(ids)):
-        raise RuntimeError("El banco de citas de Buffett contiene registros inválidos o identificadores repetidos.")
+        raise RuntimeError("El banco de citas contiene registros inválidos o identificadores repetidos.")
     obligatorios = ("id", "text", "year", "kind", "source", "url")
+    dominios_primarios = {
+        "berkshirehathaway.com", "www.berkshirehathaway.com",
+        "buffett.cnbc.com", "www.nytimes.com",
+        "www.hbomax.com", "hbomax.com",
+    }
     for cita in citas:
         if any(not cita.get(k) for k in obligatorios):
-            raise RuntimeError("Cada cita de Buffett debe tener texto, año, tipo y fuente primaria.")
-        if cita["kind"] not in ("traducción", "síntesis") or not str(cita["url"]).startswith("https://www.berkshirehathaway.com/"):
-            raise RuntimeError("El banco de citas solo admite traducciones/síntesis con enlaces oficiales de Berkshire Hathaway.")
+            raise RuntimeError("Cada cita debe tener texto, año, tipo, fuente y enlace.")
+        url = str(cita["url"])
+        dominio = url.split("/")[2].lower() if url.startswith("https://") and len(url.split("/")) > 2 else ""
+        if cita["kind"] != "traducción" or dominio not in dominios_primarios:
+            raise RuntimeError("Solo se admiten traducciones de citas directas con enlaces a fuentes primarias oficiales.")
+        if not isinstance(cita["year"], int) or len(str(cita["text"]).split()) > 25:
+            raise RuntimeError("El año debe ser numérico y cada fragmento debe respetar el límite de 25 palabras.")
     return citas
 
 
@@ -5034,26 +5089,25 @@ def metodologia_fechas(fragmento):
     return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>Ganancia por acción forward:</b> nivel del S&amp;P 500 / múltiplo P/E de FactSet. Es una expectativa de consenso, no una ganancia realizada.</li>"
-        "<li><b>Valuación:</b> bandas P/E sobre ventana móvil de cinco años; la proyección a 12 meses pondera el crecimiento del año calendario restante.</li>"
-        "<li><b>Pronósticos:</b> el retorno objetivo se contrasta con el retorno observado aproximadamente 12 meses después; las ventanas se solapan y no son independientes.</li>"
+        "<li><b>GPA forward:</b> S&amp;P 500 / P/E de consenso FactSet; es una expectativa, no una ganancia realizada.</li>"
+        "<li><b>Valuación:</b> bandas P/E contra cinco años móviles; la proyección a 12 meses pondera el crecimiento del año restante.</li>"
+        "<li><b>Control del pronóstico:</b> retorno objetivo frente al observado unos 12 meses después; las ventanas se solapan y no son independientes.</li>"
         "</ul>")
 
 
 def metodologia_salvedades():
     return ("<ul>"
-        "<li>SPY y QQQ se controlan cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li>"
-        "<li>Ante una fuente ausente o inválida se conserva el último conjunto validado: no se inventan ni interpolan datos. El calendario contempla feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li>"
+        "<li>SPY y QQQ se contrastan con las posiciones oficiales; las tenencias públicas de BRK, con CNBC y formularios 13F.</li>"
+        "<li>Sin datos inventados ni interpolados: ante una fuente inválida se conserva el último conjunto validado. Se contemplan feriados y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li>"
         "</ul>")
 
 
 def metodologia_comparativa():
     return ("<ul>"
-        "<li><b>Retornos:</b> Yahoo Close (splits) + dividendos y distribuciones; se reinvierte el 65% neto (35% de retención supuesta).</li>"
-        "<li><b>Objetivo:</b> CAGR / volatilidad negativa anualizada, medida sobre retornos diarios inferiores a 0%; cartera long-only.</li>"
-        "<li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% se usa toda la historia, sin optimización ni tramo de prueba.</li>"
-        "<li><b>Rebalanceo y costos:</b> rebalanceo anual fijo; fricción del 0,1815% sobre el volumen transado. No incluye el costo inicial de conformación; la frecuencia no se optimiza.</li>"
-        "<li><b>Universo:</b> catálogo de ETF vigentes, sin fondos deslistados (sesgo de supervivencia). La búsqueda numérica usa varios puntos de partida y refinamiento local; no garantiza el óptimo global ni predice resultados futuros.</li>"
+        "<li><b>Retornos:</b> Yahoo Close ajustado por splits + dividendos; se reinvierte el 65% neto (35% de retención supuesta).</li>"
+        "<li><b>Objetivo:</b> maximizar CAGR / volatilidad negativa anualizada sobre retornos diarios inferiores a 0%; cartera long-only.</li>"
+        "<li><b>Muestra:</b> entrenamiento configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li>"
+        "<li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li>"
         "</ul>")
 
 

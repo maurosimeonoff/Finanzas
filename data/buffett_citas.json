@@ -1,30 +1,6 @@
 [
   {
-    "id": "1977-a",
-    "text": "La evaluación de nuestras inversiones llegará por los resultados de los negocios a lo largo de muchos años, no por las cotizaciones de un día cualquiera.",
-    "year": 1977,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1977.html"
-  },
-  {
-    "id": "1977-b",
-    "text": "Pensá una acción como una parte de una empresa: evaluá el negocio con el mismo criterio que usarías para comprarlo entero.",
-    "year": 1977,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1977.html"
-  },
-  {
-    "id": "1977-c",
-    "text": "Un precio menor puede ser una oportunidad para aumentar una posición en un negocio cuyo desempeño sigue siendo satisfactorio.",
-    "year": 1977,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1977.html"
-  },
-  {
-    "id": "1986-a",
+    "id": "1986-carta",
     "text": "Intentamos ser temerosos cuando otros son codiciosos y codiciosos solo cuando otros tienen miedo.",
     "year": 1986,
     "kind": "traducción",
@@ -32,71 +8,23 @@
     "url": "https://www.berkshirehathaway.com/letters/1986.html"
   },
   {
-    "id": "1986-b",
-    "text": "No hace falta adivinar cuándo llegará el miedo o la euforia: hace falta tener un criterio para actuar cuando aparezcan.",
-    "year": 1986,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1986.html"
-  },
-  {
-    "id": "1988-a",
-    "text": "Nuestro período de tenencia favorito es para siempre.",
+    "id": "1988-carta",
+    "text": "Cuando poseemos parte de negocios extraordinarios, con una dirección extraordinaria, nuestro período de tenencia favorito es para siempre.",
     "year": 1988,
     "kind": "traducción",
     "source": "Carta a los accionistas",
     "url": "https://www.berkshirehathaway.com/letters/1988.html"
   },
   {
-    "id": "1988-b",
-    "text": "La paciencia tiene sentido cuando el negocio es bueno, la dirección es confiable y la economía sigue siendo atractiva.",
-    "year": 1988,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1988.html"
-  },
-  {
-    "id": "1989-a",
-    "text": "El tiempo es amigo del negocio extraordinario y enemigo del mediocre.",
+    "id": "1989-carta",
+    "text": "El tiempo es amigo del negocio maravilloso y enemigo del mediocre.",
     "year": 1989,
     "kind": "traducción",
     "source": "Carta a los accionistas",
     "url": "https://www.berkshirehathaway.com/letters/1989.html"
   },
   {
-    "id": "1989-b",
-    "text": "El crecimiento del valor intrínseco importa más que una fotografía contable tomada en una fecha determinada.",
-    "year": 1989,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1989.html"
-  },
-  {
-    "id": "1990-a",
-    "text": "La inactividad, casi rayana en la pereza, sigue siendo la piedra angular de nuestro estilo de inversión.",
-    "year": 1990,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1990.html"
-  },
-  {
-    "id": "1990-b",
-    "text": "Si vas a seguir comprando durante décadas, una caída de precios puede jugar a tu favor.",
-    "year": 1990,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1990.html"
-  },
-  {
-    "id": "1990-c",
-    "text": "El pesimismo suele producir precios atractivos; eso no convierte automáticamente a cualquier negocio impopular en una buena compra.",
-    "year": 1990,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1990.html"
-  },
-  {
-    "id": "1992-a",
+    "id": "1992-carta",
     "text": "Un inversor necesita hacer muy pocas cosas bien, siempre que evite los grandes errores.",
     "year": 1992,
     "kind": "traducción",
@@ -104,499 +32,259 @@
     "url": "https://www.berkshirehathaway.com/letters/1992.html"
   },
   {
-    "id": "1992-b",
-    "text": "Un margen de seguridad reconoce que toda estimación de valor es imperfecta.",
-    "year": 1992,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1992.html"
-  },
-  {
-    "id": "1992-c",
-    "text": "Conocer los límites de lo que no sabés puede ser más importante que acumular información.",
-    "year": 1992,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1992.html"
-  },
-  {
-    "id": "1993-a",
-    "text": "No necesitamos una cotización diaria para validar el bienestar de un negocio que entendemos.",
-    "year": 1993,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1993.html"
-  },
-  {
-    "id": "1993-b",
-    "text": "La diversificación amplia y las compras periódicas pueden ser sensatas para quien no sabe valorar empresas individuales.",
-    "year": 1993,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1993.html"
-  },
-  {
-    "id": "1994-a",
-    "text": "Intentamos poner precio a las compras, no elegir el momento del mercado.",
+    "id": "1994-carta",
+    "text": "Comprar negocios a precios sensatos, con buena economía subyacente y personas honestas y capaces, puede producir un éxito razonable.",
     "year": 1994,
     "kind": "traducción",
     "source": "Carta a los accionistas",
     "url": "https://www.berkshirehathaway.com/letters/1994.html"
   },
   {
-    "id": "1994-b",
-    "text": "No es necesario hacer cosas extraordinarias para obtener resultados extraordinarios.",
-    "year": 1994,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1994.html"
-  },
-  {
-    "id": "1994-c",
-    "text": "Una idea de inversión verdaderamente importante suele poder explicarse en un párrafo breve.",
-    "year": 1994,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1994.html"
-  },
-  {
-    "id": "1996-a",
-    "text": "Para la mayoría, la mejor forma de tener acciones es mediante un fondo indexado de costos mínimos.",
+    "id": "1996-carta",
+    "text": "Para la mayoría, la mejor forma de tener acciones es mediante un fondo indexado que cobre comisiones mínimas.",
     "year": 1996,
     "kind": "traducción",
     "source": "Carta a los accionistas",
     "url": "https://www.berkshirehathaway.com/letters/1996.html"
   },
   {
-    "id": "1996-b",
-    "text": "No necesitás ser experto en todas las empresas: necesitás conocer bien los límites de tu círculo de competencia.",
-    "year": 1996,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1996.html"
-  },
-  {
-    "id": "1997-a",
-    "text": "Cuando cae el mercado, los desinversores pierden; los inversores de largo plazo pueden ganar.",
-    "year": 1997,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1997.html"
-  },
-  {
-    "id": "1997-b",
-    "text": "La caída de los precios puede beneficiar a quien conserva liquidez y no está obligado a vender.",
-    "year": 1997,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1997.html"
-  },
-  {
-    "id": "1998-a",
-    "text": "El aumento del valor intrínseco por acción importa más que el aumento del valor contable por acción.",
-    "year": 1998,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1998pdf.pdf"
-  },
-  {
-    "id": "1998-b",
-    "text": "Una adquisición que mejora una métrica contable no necesariamente crea valor económico para cada accionista.",
-    "year": 1998,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/1998pdf.pdf"
-  },
-  {
-    "id": "1999-a",
-    "text": "El valor intrínseco es el efectivo que puede extraerse de un negocio durante el resto de su vida.",
-    "year": 1999,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/final1999pdf.pdf"
-  },
-  {
-    "id": "2000-a",
-    "text": "No confundas un crecimiento contable con un aumento equivalente del valor económico por acción.",
-    "year": 2000,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2000pdf.pdf"
-  },
-  {
-    "id": "2003-a",
-    "text": "Una buena inversión no necesita una historia atractiva: necesita un negocio comprensible y un precio razonable.",
-    "year": 2003,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2003ltr.pdf"
-  },
-  {
-    "id": "2004-a",
-    "text": "La emoción y los gastos son enemigos del inversor.",
-    "year": 2004,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2004ltr.pdf"
-  },
-  {
-    "id": "2004-b",
-    "text": "La rotación excesiva y las comisiones elevadas pueden consumir el rendimiento que produce el mercado.",
-    "year": 2004,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2004ltr.pdf"
-  },
-  {
-    "id": "2006-a",
-    "text": "El riesgo no se elimina con una fórmula: exige entender el negocio y las obligaciones que asumís.",
-    "year": 2006,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2006ltr.pdf"
-  },
-  {
-    "id": "2007-a",
-    "text": "El apalancamiento estrecha el margen para equivocarse y puede convertir un tropiezo en una catástrofe.",
-    "year": 2007,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
-  },
-  {
-    "id": "2008-a",
-    "text": "En una crisis, la serenidad ayuda a distinguir una cotización deprimida de un deterioro permanente.",
+    "id": "2008-nyt",
+    "text": "Las malas noticias son la mejor amiga del inversor: permiten comprar una parte del futuro de Estados Unidos a precio rebajado.",
     "year": 2008,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2008ltr.pdf"
-  },
-  {
-    "id": "2009-a",
-    "text": "La volatilidad de una cotización no determina por sí sola el valor de una empresa.",
-    "year": 2009,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2009ltr.pdf"
-  },
-  {
-    "id": "2010-a",
-    "text": "La asignación de capital exige comparar alternativas, no defender por orgullo la primera decisión.",
-    "year": 2010,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2010ltr.pdf"
-  },
-  {
-    "id": "2011-a",
-    "text": "La reputación y la confianza se acumulan lentamente; no conviene arriesgarlas por una ganancia rápida.",
-    "year": 2011,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2011ltr.pdf"
-  },
-  {
-    "id": "2012-a",
-    "text": "El crecimiento solo crea valor cuando el capital adicional obtiene un retorno adecuado.",
-    "year": 2012,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2012ltr.pdf"
-  },
-  {
-    "id": "2013-a",
-    "text": "Comprar una fracción de una empresa no cambia el principio: pensá como propietario.",
-    "year": 2013,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2013ltr.pdf"
-  },
-  {
-    "id": "2014-a",
-    "text": "La volatilidad está lejos de ser sinónimo de riesgo.",
-    "year": 2014,
     "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf"
+    "source": "Editorial · The New York Times",
+    "url": "https://www.nytimes.com/2008/10/17/opinion/17buffett.html"
   },
   {
-    "id": "2014-b",
-    "text": "Para quien puede invertir durante décadas, una cartera diversificada y de bajo costo puede reducir el riesgo real.",
-    "year": 2014,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2014ltr.pdf"
-  },
-  {
-    "id": "2015-a",
-    "text": "La calidad de un negocio debe evaluarse por su capacidad económica, no por la cotización de una semana.",
-    "year": 2015,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2015ltr.pdf"
-  },
-  {
-    "id": "2016-a",
-    "text": "La inteligencia de los gestores no puede superar los costos que imponen a sus inversores.",
-    "year": 2016,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2016ltr.pdf"
-  },
-  {
-    "id": "2016-b",
-    "text": "Compará los resultados después de comisiones, gastos y rotación; lo demás es una promesa incompleta.",
-    "year": 2016,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2016ltr.pdf"
-  },
-  {
-    "id": "2017-a",
-    "text": "Un fondo indexado de costo casi nulo puede superar a la mayoría de los profesionales a largo plazo.",
-    "year": 2017,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
-  },
-  {
-    "id": "2017-b",
-    "text": "No necesitás anticipar la próxima caída; necesitás evitar que la deuda te obligue a vender en ella.",
-    "year": 2017,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
-  },
-  {
-    "id": "2018-a",
-    "text": "Los logros de Estados Unidos a lo largo de su historia han sido extraordinarios.",
-    "year": 2018,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
-  },
-  {
-    "id": "2018-b",
-    "text": "Los titulares inquietantes no borran automáticamente el progreso de largo plazo de una economía.",
-    "year": 2018,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
-  },
-  {
-    "id": "2019-a",
-    "text": "La reinversión en activos productivos seguirá siendo nuestra máxima prioridad.",
-    "year": 2019,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2019ltr.pdf"
-  },
-  {
-    "id": "2019-b",
-    "text": "Buscá buenos retornos sobre el capital tangible, gestores honestos y un precio sensato.",
-    "year": 2019,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2019ltr.pdf"
-  },
-  {
-    "id": "2020-a",
-    "text": "Una crisis obliga a revisar supuestos; no justifica abandonar el análisis del valor económico.",
-    "year": 2020,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2020ltr.pdf"
-  },
-  {
-    "id": "2021-a",
-    "text": "No somos seleccionadores de acciones: somos seleccionadores de negocios.",
-    "year": 2021,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2021ltr.pdf"
-  },
-  {
-    "id": "2021-b",
-    "text": "La cotización es un vehículo; el desempeño del negocio es lo que finalmente sostiene el valor.",
-    "year": 2021,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2021ltr.pdf"
-  },
-  {
-    "id": "2022-a",
-    "text": "Nuestros resultados satisfactorios surgieron de alrededor de una docena de decisiones realmente buenas.",
-    "year": 2022,
-    "kind": "traducción",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf"
-  },
-  {
-    "id": "2022-b",
-    "text": "Reconocer los errores y la suerte es parte de evaluar con honestidad los resultados obtenidos.",
-    "year": 2022,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf"
-  },
-  {
-    "id": "2023-a",
-    "text": "La disciplina consiste también en dejar pasar oportunidades que no cumplen tus criterios.",
-    "year": 2023,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2023ltr.pdf"
-  },
-  {
-    "id": "2024-a",
-    "text": "A veces nada parece atractivo; muy de vez en cuando aparecen oportunidades para actuar con decisión.",
-    "year": 2024,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2024ltr.pdf"
-  },
-  {
-    "id": "2024-b",
-    "text": "La liquidez redundante preserva la libertad de actuar cuando aparece una oportunidad excepcional.",
-    "year": 2024,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas",
-    "url": "https://www.berkshirehathaway.com/letters/2024ltr.pdf"
-  },
-  {
-    "id": "2026-09-a",
-    "text": "Sigo teniendo el mejor trabajo del mundo.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Carta a los accionistas · transición",
-    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
-  },
-  {
-    "id": "2026-09-b",
-    "text": "La compañía está en excelentes manos.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Carta a los accionistas · transición",
-    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
-  },
-  {
-    "id": "2026-09-c",
-    "text": "Pensar en décadas, no en trimestres, fue una cualidad que Buffett destacó en sus accionistas.",
-    "year": 2026,
-    "kind": "síntesis",
-    "source": "Carta a los accionistas · transición",
-    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
-  },
-  {
-    "id": "2025-11-e",
-    "text": "La bondad no cuesta nada, pero tiene un valor incalculable.",
-    "year": 2025,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 10/11/2025",
-    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
-  },
-  {
-    "id": "2026-11-b",
-    "text": "La bondad se acumula a un ritmo mejor que cualquier cosa que Charlie y yo hayamos comprado.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
-  },
-  {
-    "id": "2026-11-c",
-    "text": "La gratitud también consiste en reconocer a quienes nos ayudaron sin esperar nada a cambio.",
-    "year": 2026,
-    "kind": "síntesis",
-    "source": "Mensaje de Acción de Gracias",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
-  },
-  {
-    "id": "2025-11-a",
-    "text": "No te castigues por errores pasados: aprendé al menos algo y seguí adelante. Nunca es tarde para mejorar.",
-    "year": 2025,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 10/11/2025",
-    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
-  },
-  {
-    "id": "2025-11-b",
+    "id": "2025-berkshire",
     "text": "Decidí qué te gustaría que dijera tu obituario y viví para merecerlo.",
     "year": 2025,
     "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 10/11/2025",
+    "source": "Mensaje de Acción de Gracias · Berkshire Hathaway",
     "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
   },
   {
-    "id": "2025-11-c",
-    "text": "La grandeza no nace de acumular dinero, publicidad o poder político. Cuando ayudás a alguien, ayudás al mundo.",
+    "id": "2026-sep-a",
+    "text": "Sigo teniendo el mejor trabajo del mundo.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Carta de transición · Berkshire Hathaway",
+    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
+  },
+  {
+    "id": "2026-sep-b",
+    "text": "La compañía está en excelentes manos.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Carta de transición · Berkshire Hathaway",
+    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
+  },
+  {
+    "id": "2026-nov",
+    "text": "La bondad se acumula a un ritmo mejor que cualquier cosa que Charlie y yo hayamos comprado.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · Berkshire Hathaway",
+    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+  },
+  {
+    "id": "1994-cnbc",
+    "text": "Evaluá a la gerencia por cómo conduce el negocio y cómo asigna el capital.",
+    "year": 1994,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/1994/04/25/morning-session---1994-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "1997-cnbc-a",
+    "text": "Cuanto más loco esté el mercado, más podés ganar como inversor.",
+    "year": 1997,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/1997/05/05/morning-session---1997-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "1997-cnbc-b",
+    "text": "¿Estarías conforme con comprar esta acción si el mercado cerrara durante cinco años?",
+    "year": 1997,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/1997/05/05/afternoon-session---1997-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "1998-cnbc",
+    "text": "Si un negocio rinde 20% o 25% sobre el capital durante mucho tiempo, el tiempo juega a tu favor.",
+    "year": 1998,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/1998/05/04/morning-session---1998-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2000-cnbc-a",
+    "text": "Cada negocio que analizamos es un castillo económico.",
+    "year": 2000,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2000/04/29/morning-session---2000-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2000-cnbc-b",
+    "text": "Si no sabés lo suficiente de un negocio para decidir por tu cuenta si comprarlo, mejor descartalo.",
+    "year": 2000,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2000/04/29/afternoon-session---2000-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2002-cnbc-a",
+    "text": "No compramos cosas que suben y bajan en gráficos: compramos negocios.",
+    "year": 2002,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2002/05/04/morning-session---2002-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2002-cnbc-b",
+    "text": "Si dudás de que algo esté dentro de tu círculo de competencia, no lo está.",
+    "year": 2002,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2002/05/04/afternoon-session---2002-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2004-cnbc-a",
+    "text": "El temperamento es mucho más importante para invertir que el intelecto.",
+    "year": 2004,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2004/05/01/morning-session---2004-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2004-cnbc-b",
+    "text": "El temperamento, por sí solo, no alcanza.",
+    "year": 2004,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2004/05/01/afternoon-session---2004-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2005-cnbc-a",
+    "text": "En esta actividad no hay secretos reservados a una élite: todo está escrito en blanco y negro.",
+    "year": 2005,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2005/04/30/morning-session---2005-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2005-cnbc-b",
+    "text": "Invertimos donde creemos poder entender cómo será la economía del negocio dentro de cinco, diez o veinte años.",
+    "year": 2005,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2005/04/30/afternoon-session---2005-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2007-cnbc",
+    "text": "El riesgo también viene de no saber lo que estás haciendo.",
+    "year": 2007,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2007/05/05/afternoon-session---2007-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2009-cnbc-a",
+    "text": "No necesitás acertar entre miles de empresas: alcanza con mantenerte dentro de tu círculo de competencia.",
+    "year": 2009,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2009/05/02/morning-session---2009--berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2009-cnbc-b",
+    "text": "Elegir pisos no es nuestro juego; nuestro juego es poner precio.",
+    "year": 2009,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2009/05/02/afternoon-session---2009-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2010-cnbc",
+    "text": "Lo que cuenta es comprar un buen negocio a un precio razonable y olvidarse de él por mucho tiempo.",
+    "year": 2010,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2010/05/01/afternoon-session---2010-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2013-cnbc",
+    "text": "El libro de Graham me dio una filosofía sólida de inversión que tenía sentido.",
+    "year": 2013,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2013/05/04/afternoon-session---2013-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2014-cnbc",
+    "text": "Ser realista al evaluar tus propios talentos y limitaciones es fundamental.",
+    "year": 2014,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2014/05/03/afternoon-session---2014-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2016-cnbc",
+    "text": "No querés entrar en un juego absurdo solo porque está disponible.",
+    "year": 2016,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · respuesta a accionistas",
+    "url": "https://buffett.cnbc.com/video/2016/04/30/buffett-you-dont-want-to-get-into-a-stupid-game-just-because-its-available.html"
+  },
+  {
+    "id": "2017-cnbc",
+    "text": "Un negocio extraordinario es un castillo económico; necesitás un foso que lo proteja.",
+    "year": 2017,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2017/05/06/morning-session---2017-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2018-cnbc",
+    "text": "Lo que cuenta es tener una filosofía que entendés y a la que te mantenés fiel.",
+    "year": 2018,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión matutina",
+    "url": "https://buffett.cnbc.com/video/2018/05/05/morning-session--2018-berkshire-hathaway-annual-meeting.html"
+  },
+  {
+    "id": "2024-cnbc",
+    "text": "Hubo épocas en las que tenía tantas oportunidades que podría haber invertido todo antes del anochecer.",
+    "year": 2024,
+    "kind": "traducción",
+    "source": "Reunión anual · CNBC · sesión de la tarde",
+    "url": "https://buffett.cnbc.com/video/2024/05/06/afternoon-session---2024-meeting.html"
+  },
+  {
+    "id": "2025-cnbc",
+    "text": "Ser inversor es un lujo extraordinario.",
     "year": 2025,
     "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 10/11/2025",
-    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
+    "source": "Reunión anual · CNBC · entrevista",
+    "url": "https://buffett.cnbc.com/video/2025/05/05/an-extraordinary-luxury.html"
   },
   {
-    "id": "2025-11-d",
-    "text": "La persona que limpia merece la misma consideración humana que quien preside la compañía.",
-    "year": 2025,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 10/11/2025",
-    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
-  },
-  {
-    "id": "2026-09-d",
-    "text": "Buscamos accionistas que pensaran en décadas, no en trimestres.",
+    "id": "2026-cnbc",
+    "text": "Todavía es posible encontrar un negocio que sabés que tiene sentido.",
     "year": 2026,
     "kind": "traducción",
-    "source": "Carta de transición a accionistas · 18/09/2026",
-    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
+    "source": "Reunión anual · CNBC · entrevista",
+    "url": "https://buffett.cnbc.com/video/2026/05/04/buffett-i-understand-fewer-businesses-these-days.html"
   },
   {
-    "id": "2026-09-e",
-    "text": "El tiempo siempre gana. Sin embargo, ha sido generoso conmigo.",
-    "year": 2026,
+    "id": "2017-hbo",
+    "text": "El truco es esperar el lanzamiento que esté en tu zona ideal e ignorar a quienes te apuran para batear.",
+    "year": 2017,
     "kind": "traducción",
-    "source": "Carta de transición a accionistas · 18/09/2026",
-    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
-  },
-  {
-    "id": "2026-09-f",
-    "text": "No hay otra compañía más comprometida con sus accionistas que Berkshire.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Carta de transición a accionistas · 18/09/2026",
-    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
-  },
-  {
-    "id": "2026-11-d",
-    "text": "Mucha de mi buena fortuna llegó a través de personas que fueron amables conmigo sin esperar nada a cambio.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 16/11/2026",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
-  },
-  {
-    "id": "2026-11-e",
-    "text": "Este Día de Acción de Gracias, agradecé a una de esas personas desinteresadas de tu vida. Mejor aún, sé benefactor de alguien más.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 16/11/2026",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
-  },
-  {
-    "id": "2026-11-f",
-    "text": "Ambos recibimos beneficios incalculables de maestros como Ben Graham, Joe Rosenfield y Tom Murphy.",
-    "year": 2026,
-    "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias · 16/11/2026",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
-  },
-  {
-    "id": "2026-11-g",
-    "text": "La generosidad es un capital que se transmite: lo que alguien te dio sin esperar nada puede multiplicarse cuando lo compartís.",
-    "year": 2026,
-    "kind": "síntesis",
-    "source": "Mensaje de Acción de Gracias · 16/11/2026",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+    "source": "Documental Becoming Warren Buffett · HBO",
+    "url": "https://www.hbomax.com/movie/ba67620c-448a-4922-93e6-f397bf98fdb8"
   }
 ]

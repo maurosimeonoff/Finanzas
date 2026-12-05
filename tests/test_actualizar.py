@@ -2282,7 +2282,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("classList.add('view-enter')", source)
         self.assertNotIn("Traducción al español", source)
         citas = app.leer_citas_buffett()
-        self.assertGreaterEqual(len(citas), 75)
+        self.assertGreaterEqual(len(citas), 35)
         self.assertTrue(any(c["year"] == 2025 and "nov1025.pdf" in c["url"] for c in citas))
         self.assertTrue(any(c["year"] == 2026 and "sep1826.pdf" in c["url"] for c in citas))
         self.assertTrue(any(c["year"] == 2026 and "nov1626.pdf" in c["url"] for c in citas))
@@ -2399,6 +2399,17 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada."', source)
         self.assertIn('data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."', source)
 
+
+    def test_citas_buffett_solo_traducciones_con_fuentes_primarias(self):
+        citas = app.leer_citas_buffett()
+        self.assertGreaterEqual(len(citas), 35)
+        self.assertEqual(len({c["id"] for c in citas}), len(citas))
+        self.assertEqual({c["kind"] for c in citas}, {"traducción"})
+        hosts = {c["url"].split("/")[2] for c in citas}
+        self.assertTrue({"buffett.cnbc.com", "www.nytimes.com", "www.hbomax.com"}.issubset(hosts))
+        self.assertTrue(any("nov1025.pdf" in c["url"] for c in citas))
+        self.assertTrue(any("nov1626.pdf" in c["url"] for c in citas))
+        self.assertTrue(any("sep1826.pdf" in c["url"] for c in citas))
 
     def test_metodologia_cabe_en_una_pantalla_y_credita_solo_autor_y_fuente(self):
         source = open(app.__file__, encoding="utf-8").read()
