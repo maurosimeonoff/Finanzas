@@ -1490,9 +1490,34 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("netDividend:true", funcion)
         self.assertIn("RETENCION_DIVIDENDOS = 0.35", source)
         self.assertIn("FRACCION_DIVIDENDO_NETA = 1.0 - RETENCION_DIVIDENDOS", source)
-        self.assertIn("Yahoo Close (splits) + dividendos y distribuciones de capital", source)
-        self.assertIn("retención supuesta del 35%", source)
+        self.assertIn("Close (splits) + distribuciones netas reinvertidas en fecha ex", source)
+        self.assertIn("35% de retención supuesta", source)
         self.assertNotIn("No se descuenta una retención del 35%", source)
+
+
+    def test_audio_inicio_es_serializado_y_reinicia_desde_cero(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        inicio = source.index("// El desbloqueo silencioso y la reproducción audible")
+        fin = source.index("\\nlet finSplash=", inicio)
+        audio = source[inicio:fin]
+        self.assertIn("sonidoInicioDesbloqueo", audio)
+        self.assertIn("function gestionarGestoSonidoInicio()", audio)
+        self.assertIn("sonidoInicio.currentTime=0", audio)
+        self.assertIn("sonidoInicio.pause()", audio)
+        self.assertNotIn("reintentarSonidoInicio", audio)
+
+    def test_bienvenida_sin_scroll_y_metodologia_en_una_pantalla(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        self.assertIn("body:has(#w.app-preparing)", source)
+        self.assertIn("#w.app-preparing .fin-splash{overflow:hidden!important", source)
+        self.assertIn("grid-template-rows:repeat(2,minmax(0,1fr))!important", source)
+        html = app.renderizar_payload(app.leer_cache())
+        self.assertIn("01 · Exposición consolidada", html)
+        self.assertIn("02 · Fuentes y fechas", html)
+        self.assertIn("03 · Rendimiento y optimización", html)
+        self.assertIn("04 · S&amp;P 500 y controles", html)
+        self.assertNotIn("Síntesis editorial basada en", html)
+        self.assertIn("autor.textContent='Warren Buffett'", source)
 
     def test_metric_opt_admite_reglas_diarias_mensuales_y_sin_rebalanceo(self):
         source = open(app.__file__, encoding="utf-8").read()
