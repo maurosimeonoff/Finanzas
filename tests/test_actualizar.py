@@ -2234,7 +2234,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('role="tablist"', source)
         self.assertIn('role="tabpanel"', source)
         self.assertIn("Saltar al contenido", source)
-        self.assertIn('href="favicon.svg?v=20261203"', source)
+        self.assertIn('href="favicon.svg?v=20261205"', source)
         self.assertIn('class="fin-splash"', source)
         self.assertIn("INVERSIÓN RACIONAL", source)
         self.assertLess(source.index('<section id="p5"'), source.index('<section id="p3"'))
