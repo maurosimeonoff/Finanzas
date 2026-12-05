@@ -847,8 +847,7 @@ def proc_spy(b):
     if not fecha: raise RuntimeError("SPY: el archivo de State Street no informa una fecha de posiciones.")
     h = next((i for i in range(min(20, len(raw))) if "Ticker" in set(raw.iloc[i].astype(str).str.strip())), None)
     if h is None: raise RuntimeError("SPY: no se encontró el encabezado oficial de posiciones.")
-    df = raw.iloc[h + 1:].copy(); df.columns = raw.iloc[h].astype(str).str.strip()
-    requeridas = {"Ticker", "Name", "Weight"}
+    df = raw.iloc[h + 1:].copy(); df.columns = raw.iloc[h].astype(str).str.strip()    requeridas = {"Ticker", "Name", "Weight"}
     if not requeridas.issubset(df.columns): raise RuntimeError(f"SPY: faltan columnas oficiales: {sorted(requeridas - set(df.columns))}.")
     filas_vacias = df.apply(lambda c: c.isna() | c.astype(str).str.strip().eq("")).all(axis=1)
     if filas_vacias.any():
@@ -1519,6 +1518,17 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
   }
 }
 
+
+/* Metodología: lectura continua, sin tarjetas con scroll independiente. */
+#w #p3{overflow-y:auto;overscroll-behavior:contain}
+#w #p3 .method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;align-content:start;height:auto;gap:12px;padding-bottom:18px}
+#w #p3 .method-grid>.mt:first-child{grid-column:1/-1}
+#w #p3 .mt{overflow:visible;min-height:0;padding:16px 18px;font-size:14.5px;line-height:1.55}
+#w #p3 .mt h4{font-size:14px;line-height:1.35;margin:0 0 10px}
+#w #p3 .mt li{margin:7px 0}
+#w #p3 .mt table,#w #p3 .mt td,#w #p3 .mt th{font-size:13.5px!important;line-height:1.45}
+#w #p3 #objectiveText li{font-size:14px;line-height:1.5;margin:6px 0}
+@media(max-width:460px){#w #p3 .method-grid{grid-template-columns:1fr}#w #p3 .method-grid>.mt:first-child{grid-column:auto}}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -1697,7 +1707,6 @@ def bajar_precios(tks, nombres, extras):  # Close ajustado por splits + distribu
         M["BRK-A"]["v"] = round(va + vb, 0) if va is not None and vb is not None else None
     return {"f": [d.strftime("%Y-%m-%d") for d in cal], "a": A, "m": M,
             "retencion_dividendos": RETENCION_DIVIDENDOS}
-
 # ---------- salida ----------
 HTML_T = r'''
 <style>
@@ -2547,8 +2556,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6{height:auto;min-height:calc(100vh - 120px);overflow:visible;padding:0}
  #w #p6 .section-head{display:block}
  #w #p6 .spx-intro{display:block;white-space:normal}
- #w #p6 .spx-intro #spxCoverage{display:block;white-space:normal}
- #w #p6 .spx-revision{white-space:normal}
+ #w #p6 .spx-intro #spxCoverage{display:block;white-space:normal} #w #p6 .spx-revision{white-space:normal}
  #w #p6 .spx-controls{flex-wrap:wrap}
  #w #p6 .spx-grid{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
  #w #p6 .spx-card{min-height:260px}
@@ -2672,7 +2680,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <h1>Metodología</h1>
 <div class="method-grid">
  <div class="mt"><h4>Objetivo</h4><p>Herramienta analítica; no es asesoramiento financiero.</p><ol id="objectiveText" aria-live="polite"></ol></div>
- <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table><p>BRK dentro de SPY se descompone y suma a la exposición directa: cada posición se cuenta una sola vez.</p></div>
+ <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table><p>BRK dentro de SPY se descompone y suma a la exposición directa: cada posición se cuenta una sola vez. El residual BRK es una exposición implícita (capitalización menos acciones públicas y efectivo bruto), no una valuación de sus negocios privados.</p></div>
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp">__FECHAS__</table></div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4>__CRITERIOS__</div>
  <div class="mt"><h4>4 · Controles y salvedades</h4>__SALVEDADES__</div>
@@ -2817,7 +2825,7 @@ function render(){
   const sum=k=>c.all.reduce((s,r)=>s+r[k],0),eff=c.all.find(r=>r.l==='Efectivo'),prv=c.all.find(r=>r.l==='Privados BRK');
   $('kp').innerHTML='<tr><td>Asignación SPY / QQQ / BRK</td><td>'+w.S+'% / '+w.Q+'% / '+w.B+'%</td></tr><tr><td>BRK recibido vía SPY</td><td>'+p1(w.S*D.bs/100)+'</td></tr><tr><td>BRK descompuesto (directo + vía SPY)</td><td>'+p1(c.pb)+'</td></tr>'+
    '<tr><td>Aporte final de SPY / QQQ / BRK</td><td>'+p1(sum('S'))+' / '+p1(sum('Q'))+' / '+p1(sum('B'))+'</td></tr>'+
-   '<tr><td>Efectivo / Privados BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
+   '<tr><td>Efectivo / residual BRK</td><td>'+p1(eff?eff.T:0)+' / '+p1(prv?prv.T:0)+'</td></tr><tr><td><b>Total</b></td><td><b>'+p1(c.tot)+'</b></td></tr>';
   $('tableTitle').textContent='Detalle';
   $('tf').innerHTML='<tr><th>#</th><th>Símbolo</th><th>Empresa</th><th>Sector GICS</th><th>SPY</th><th>QQQ</th><th>BRK</th><th>Final</th><th>Fuentes</th></tr>'+
    c.all.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.t+'</td><td>'+r.n+'</td><td>'+(r.l==='Efectivo'?'Efectivo':r.l==='Privados BRK'?'Privados BRK':r.sector==='No aplica'?'No aplica':r.sector||'Sin clasificar')+'</td><td>'+p2(r.S)+'</td><td>'+p2(r.Q)+'</td><td>'+p2(r.B)+'</td><td><b>'+p2(r.T)+'</b></td><td>'+
@@ -3397,8 +3405,7 @@ function drawMarkowitz(a,b){
 function sincronizarAplicarOptimo(){
   const boton=$('applyOpt');if(!boton)return;
   const bloqueado=!!C.x;
-  boton.disabled=bloqueado;
-  boton.title=bloqueado
+  boton.disabled=bloqueado;  boton.title=bloqueado
     ?'La frontera incluye un ETF adicional; seleccioná «Ninguno» para aplicar un Óptimo comparable con la Cartera editable.'
     :'Aplica la mejor combinación histórica para SPY, QQQ y BRK';
 }
@@ -4247,8 +4254,7 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         context = text[anchor:anchor + 700] if anchor >= 0 else ""
         percent = re.search(rf"({SP500_NUM})%\s*(above|below).*?closing\s*price", context, re.I)
         if percent:
-            amount = float(percent.group(1).replace(",", ""))
-            price = target / (1 + amount / 100) if percent.group(2).lower() == "above" else target / (1 - amount / 100)
+            amount = float(percent.group(1).replace(",", ""))            price = target / (1 + amount / 100) if percent.group(2).lower() == "above" else target / (1 - amount / 100)
             stated_return = amount if percent.group(2).lower() == "above" else -amount
             price_source, target_source = "derived_target_pct", "target_sentence_derived"
     if price is None:
@@ -4893,7 +4899,7 @@ def metodologia_salvedades():
     return ("<ul>"
         "<li>SPY y QQQ deben cerrar cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li>"
         "<li>Las fuentes pueden tener fechas efectivas distintas; cada fecha se informa por separado.</li>"
-        "<li>Los datos de SPY provienen de State Street e Invesco informa las tenencias de QQQ; BRK se contrasta con CNBC y presentaciones 13F.</li>"
+        ""
         "<li>El último cierre se determina con feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li>"
         "<li>Si una fuente falla o no supera los controles, se conserva el último conjunto validado y no se inventan datos.</li>"
         "</ul>")
