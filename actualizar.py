@@ -1539,6 +1539,22 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w .archive-note{margin:5px 0 0;color:#A99EB4;font-size:10.5px;line-height:1.4}
 #w .archive-sources a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.25)}
 #w .archive-sources a:hover{color:#FFFFFF;border-color:#A100FF}
+/* Metodología: 1 bloque introductorio + 6 módulos, sin filas implícitas. */
+#w #p3 .method-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));height:calc(100% - 42px);gap:9px}
+#w #p3 .method-grid>.mt:first-child{grid-column:1/-1}
+#w #p3 .mt{min-height:0;overflow:auto;padding:10px 11px;font-size:12.5px;line-height:1.34}
+#w #p3 .mt h4{font-size:12px;line-height:1.3;margin:0 0 6px}
+#w #p3 .mt li{margin:3px 0}
+#w #p3 .archive-sources details{margin-top:5px}
+#w #p3 .archive-sources summary{color:#D5A9FF;font-size:11.5px;font-weight:700;cursor:pointer}
+#w #p3 .archive-sources p{margin:5px 0 0}
+@media(max-width:1250px){#w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+ #w .nav{position:sticky;top:0;z-index:100}
+ #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;height:auto}
+ #w #p3 .mt{overflow:visible}
+}
+@media(max-width:460px){#w #p3 .method-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#w .view.view-enter{animation:none!important}}
 </style></head><body>"""
             + frag + '</body></html>')
@@ -2694,15 +2710,16 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  <div class="mt"><h4>Objetivo</h4><p>Herramienta analítica; no es asesoramiento financiero.</p><ol id="objectiveText" aria-live="polite"></ol></div>
  <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table><p>BRK dentro de SPY se descompone y suma a la exposición directa: cada posición se cuenta una sola vez. El residual BRK es una exposición implícita (capitalización menos acciones públicas y efectivo bruto), no una valuación de sus negocios privados.</p></div>
  <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp">__FECHAS__</table>
-  <div class="archive-sources"><span class="archive-label">Archivo primario de Warren Buffett</span>
-   <a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener">Cartas a accionistas · 1977–2024</a> ·
+  <div class="archive-sources"><details>
+   <summary>Archivo primario de Warren Buffett · 1977–2026</summary>
+   <p><a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener">Cartas a accionistas · 1977–2024</a> ·
    <a href="https://www.berkshirehathaway.com/news/nov1025.pdf" target="_blank" rel="noopener">Mensaje · 10/11/2025</a> ·
    <a href="https://www.berkshirehathaway.com/news/sep1826.pdf" target="_blank" rel="noopener">Carta de transición · 18/09/2026</a> ·
    <a href="https://www.berkshirehathaway.com/news/nov1626.pdf" target="_blank" rel="noopener">Mensaje · 16/11/2026</a> ·
    <a href="https://www.berkshirehathaway.com/news/2026news.html" target="_blank" rel="noopener">Comunicados · 2026</a> ·
-   <a href="https://www.berkshirehathaway.com/news/dec0126.pdf" target="_blank" rel="noopener">Aviso oficial · 01/12/2026</a>
+   <a href="https://www.berkshirehathaway.com/news/dec0126.pdf" target="_blank" rel="noopener">Aviso oficial · 01/12/2026</a></p>
    <p class="archive-note">Archivo histórico: Berkshire informó el fallecimiento de Warren E. Buffett el 01/12/2026. Se conservan la fecha y el enlace originales de cada documento.</p>
-  </div>
+  </details></div>
  </div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4>__CRITERIOS__</div>
  <div class="mt"><h4>4 · Controles y salvedades</h4>__SALVEDADES__</div>
@@ -4294,7 +4311,8 @@ def _parsear_informe_sp500(pdf_bytes, url_date):
         context = text[anchor:anchor + 700] if anchor >= 0 else ""
         percent = re.search(rf"({SP500_NUM})%\s*(above|below).*?closing\s*price", context, re.I)
         if percent:
-            amount = float(percent.group(1).replace(",", ""))            price = target / (1 + amount / 100) if percent.group(2).lower() == "above" else target / (1 - amount / 100)
+            amount = float(percent.group(1).replace(",", ""))
+            price = target / (1 + amount / 100) if percent.group(2).lower() == "above" else target / (1 - amount / 100)
             stated_return = amount if percent.group(2).lower() == "above" else -amount
             price_source, target_source = "derived_target_pct", "target_sentence_derived"
     if price is None:
