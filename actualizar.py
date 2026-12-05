@@ -2615,6 +2615,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p3 .method-exposure #kp td:last-child{text-align:right;white-space:nowrap}
 #w #p3 .method-note{margin:5px 0 0;color:#A69DB4;font-size:10.5px;line-height:1.3}
 #w #p3 .method-quality ul+ul{margin-top:5px;padding-top:5px;border-top:1px solid rgba(166,157,180,.2)}
+/* Bloquear cualquier desplazamiento mientras se muestra la bienvenida. */
+html:has(#w.app-preparing),body:has(#w.app-preparing){
+ height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important
+}
+#w.app-preparing{height:100vh!important;min-height:0!important;overflow:hidden!important}
+#w.app-preparing .fin-splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}
 @media(max-height:850px) and (min-width:761px){
  #w #p3{gap:5px}
  #w #p3 .method-head{margin-bottom:2px}
@@ -4051,52 +4057,75 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
-// Sonido de bienvenida: se intenta al ingresar. Si el navegador bloquea autoplay,
- // queda pendiente y se reintenta en la primera interacción posterior del usuario.
+// El desbloqueo silencioso y la reproducción audible se serializan sobre un solo Audio.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
-let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false,sonidoInicioDesbloqueado=false,sonidoInicioDesbloqueando=false;
+let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false;
+let sonidoInicioDesbloqueado=false,sonidoInicioDesbloqueando=false;
+let sonidoInicioDesbloqueo=Promise.resolve(false);
+function restaurarAudioInicio(volumen){
+  sonidoInicio.muted=false;
+  sonidoInicio.volume=volumen;
+}
 function desbloquearSonidoInicio(){
-  if(sonidoInicioDesbloqueado||sonidoInicioDesbloqueando||sonidoInicioEmitido)return;
+  if(sonidoInicioEmitido||sonidoInicioDesbloqueado||sonidoInicioDesbloqueando||sonidoInicioPendiente)return;
   sonidoInicioDesbloqueando=true;
   const volumen=sonidoInicio.volume;
   try{
-    sonidoInicio.volume=0;
-    const promesa=sonidoInicio.play();
-    if(promesa&&typeof promesa.then==='function'){
-      promesa.then(()=>{
-        sonidoInicio.pause();sonidoInicio.currentTime=0;sonidoInicio.volume=volumen;
-        sonidoInicioDesbloqueado=true;
-      }).catch(()=>{sonidoInicio.volume=volumen;})
-        .finally(()=>{sonidoInicioDesbloqueando=false;});
-    }else{
-      sonidoInicio.pause();sonidoInicio.currentTime=0;sonidoInicio.volume=volumen;
-      sonidoInicioDesbloqueado=true;sonidoInicioDesbloqueando=false;
-    }
-  }catch(e){sonidoInicio.volume=volumen;sonidoInicioDesbloqueando=false;}
+    sonidoInicio.pause();
+    sonidoInicio.currentTime=0;
+    sonidoInicio.muted=true;
+    sonidoInicioDesbloqueo=Promise.resolve(sonidoInicio.play()).then(()=>{
+      sonidoInicio.pause();
+      sonidoInicio.currentTime=0;
+      restaurarAudioInicio(volumen);
+      sonidoInicioDesbloqueado=true;
+      return true;
+    }).catch(()=>{
+      restaurarAudioInicio(volumen);
+      return false;
+    }).finally(()=>{sonidoInicioDesbloqueando=false;});
+  }catch(e){
+    restaurarAudioInicio(volumen);
+    sonidoInicioDesbloqueando=false;
+    sonidoInicioDesbloqueo=Promise.resolve(false);
+  }
 }
-window.addEventListener('pointerdown',desbloquearSonidoInicio,{passive:true});
-window.addEventListener('keydown',desbloquearSonidoInicio);
 function reproducirSonidoInicio(){
   if(sonidoInicioEmitido||intentoSonidoInicio)return;
   intentoSonidoInicio=true;
-  try{
-    sonidoInicio.currentTime=0;
-    const promesa=sonidoInicio.play();
-    if(promesa&&typeof promesa.then==='function'){
-      promesa.then(()=>{sonidoInicioEmitido=true;sonidoInicioPendiente=false;})
-        .catch(()=>{
-          sonidoInicioPendiente=true;
-          window.addEventListener('pointerdown',reintentarSonidoInicio,{once:true,passive:true});
-          window.addEventListener('keydown',reintentarSonidoInicio,{once:true});
-        })
-        .finally(()=>{intentoSonidoInicio=false;});
-    }else{sonidoInicioEmitido=true;sonidoInicioPendiente=false;intentoSonidoInicio=false;}
-  }catch(e){sonidoInicioPendiente=true;intentoSonidoInicio=false;}
+  const iniciarDesdeCero=()=>{
+    try{
+      sonidoInicio.pause();
+      sonidoInicio.muted=false;
+      sonidoInicio.volume=.30;
+      sonidoInicio.currentTime=0;
+      Promise.resolve(sonidoInicio.play()).then(()=>{
+        sonidoInicioEmitido=true;
+        sonidoInicioPendiente=false;
+      }).catch(()=>{
+        sonidoInicioPendiente=true;
+      }).finally(()=>{intentoSonidoInicio=false;});
+    }catch(e){
+      sonidoInicioPendiente=true;
+      intentoSonidoInicio=false;
+    }
+  };
+  // Si el primer clic está terminando el desbloqueo mudo, esperar a que pause
+  // y reinicie el audio antes de iniciar la reproducción audible.
+  if(sonidoInicioDesbloqueando){
+    sonidoInicioDesbloqueo.then(iniciarDesdeCero,iniciarDesdeCero);
+  }else{
+    iniciarDesdeCero();
+  }
 }
-function reintentarSonidoInicio(){
-  if(sonidoInicioPendiente&&!sonidoInicioEmitido)reproducirSonidoInicio();
+function gestionarGestoSonidoInicio(){
+  if(sonidoInicioEmitido||intentoSonidoInicio)return;
+  if(sonidoInicioPendiente)reproducirSonidoInicio();
+  else desbloquearSonidoInicio();
 }
+window.addEventListener('pointerdown',gestionarGestoSonidoInicio,{passive:true});
+window.addEventListener('keydown',gestionarGestoSonidoInicio);
 let finSplash=document.getElementById('finSplash');
 let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
