@@ -2359,7 +2359,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-content{width:min(1080px,100%);margin:auto;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
 #w .fin-splash-content::before{content:"";position:absolute;z-index:-1;width:min(65vw,700px);height:min(65vw,700px);top:12%;right:10%;border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.18),rgba(255,80,160,.09) 48%,transparent 72%);filter:blur(22px);animation:fin-splash-glow 3.2s ease-in-out infinite alternate}
 #w .fin-splash-brand{color:#FFFFFF;font:700 13px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
-#w .fin-splash-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.78fr);align-items:center;gap:clamp(16px,4vw,58px);min-height:0}
+#w .fin-splash-main{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,58px);min-height:0}
 #w .fin-splash-copy{min-width:0;padding:clamp(14px,2.7vw,34px) 0}
 #w .fin-splash-kicker{margin-bottom:14px;color:#C5A9E3;font:600 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
 #w .fin-splash-quote{margin:0;color:#FFFFFF;font:italic 500 clamp(22px,3.1vw,36px)/1.32 "Source Serif 4",Georgia,serif;text-wrap:balance}
@@ -2369,7 +2369,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-portrait{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
 #w .fin-splash img{display:block;width:min(100%,440px);max-width:100%;max-height:61vh;height:auto;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
 #w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
-#w .fin-splash-pause{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-pause{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:188px;min-width:188px;flex:0 0 188px;box-sizing:border-box;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+#w #finSplashPauseLabel{display:inline-block;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap}
 #w .fin-splash-pause:hover{border-color:#A100FF}
 #w .fin-splash-count{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:conic-gradient(#C77DFF var(--progress,100%),#40344C 0);color:#FFFFFF;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;position:relative}
 #w .fin-splash-count::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#15111E}
@@ -2379,8 +2380,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .fin-splash-enter:hover{background:#8700D6;border-color:#8700D6}
 @keyframes fin-splash-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fin-splash-glow{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
-@media(max-width:760px){#w .fin-splash-main{grid-template-columns:minmax(0,1fr) minmax(125px,.56fr);gap:8px}#w .fin-splash img{width:100%;max-height:46vh}#w .fin-splash-copy{padding:5px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}#w .fin-splash-status{flex-basis:100%;text-align:center;order:3}#w .fin-splash-controls{gap:8px}}
-@media(max-width:420px){#w .fin-splash-main{grid-template-columns:minmax(0,1fr) 112px}#w .fin-splash img{max-height:40vh}#w .fin-splash-quote{font-size:19px}}
+@media(max-width:760px){#w .fin-splash-main{grid-template-columns:minmax(125px,.56fr) minmax(0,1fr);gap:8px}#w .fin-splash img{width:100%;max-height:46vh}#w .fin-splash-copy{padding:5px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}#w .fin-splash-status{flex-basis:100%;text-align:center;order:3}#w .fin-splash-controls{gap:8px}}
+@media(max-width:420px){#w .fin-splash-main{grid-template-columns:112px minmax(0,1fr)}#w .fin-splash img{max-height:40vh}#w .fin-splash-quote{font-size:19px}}
 @media(max-height:640px) and (min-width:761px){#w .fin-splash-content{gap:8px}#w .fin-splash img{max-height:48vh}#w .fin-splash-copy{padding:4px 0}#w .fin-splash-quote{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#w .fin-splash-content,#w .fin-splash-content::before{animation:none}#w .fin-splash{transition:none}}
 @media(max-width:1450px),(max-height:850px){
@@ -2559,12 +2560,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
   <div class="fin-splash-main">
+   <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async"></div>
    <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar</div>
-    <blockquote class="fin-splash-quote" id="finSplashQuote">La paciencia y la disciplina son parte del rendimiento.</blockquote>
-    <div class="fin-splash-source" id="finSplashSource">Inversión Racional</div>
+    <blockquote class="fin-splash-quote" id="finSplashQuote">“Intentamos ser temerosos cuando otros son codiciosos y codiciosos solo cuando otros tienen miedo.”</blockquote>
+    <div class="fin-splash-source" id="finSplashSource">Traducción al español · Carta a los accionistas · 1986</div>
    </div>
-   <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205" alt="Ilustración de Warren Buffett" fetchpriority="high"></div>
   </div>
   <div class="fin-splash-controls">
    <button class="fin-splash-pause" id="finSplashPause" type="button" aria-label="Pausar cuenta regresiva">
@@ -2699,7 +2700,7 @@ const CITA_BUFFETT_ACTUAL=(function(){
   try{localStorage.setItem(clave,JSON.stringify(vistos));}catch(e){}
   const cita=CITAS_BUFFETT[indice];
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
-  if(texto)texto.textContent='“'+cita.text+'”';
+  if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   if(fuente){
     const tipo=cita.kind==='traducción'?'Traducción al español':'Síntesis editorial';
     const a=document.createElement('a');a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
@@ -3945,7 +3946,28 @@ document.querySelector('.brand').addEventListener('click',()=>{if(location.pathn
  // queda pendiente y se reintenta en la primera interacción posterior del usuario.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
-let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false;
+let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false,sonidoInicioDesbloqueado=false,sonidoInicioDesbloqueando=false;
+function desbloquearSonidoInicio(){
+  if(sonidoInicioDesbloqueado||sonidoInicioDesbloqueando||sonidoInicioEmitido)return;
+  sonidoInicioDesbloqueando=true;
+  const volumen=sonidoInicio.volume;
+  try{
+    sonidoInicio.volume=0;
+    const promesa=sonidoInicio.play();
+    if(promesa&&typeof promesa.then==='function'){
+      promesa.then(()=>{
+        sonidoInicio.pause();sonidoInicio.currentTime=0;sonidoInicio.volume=volumen;
+        sonidoInicioDesbloqueado=true;
+      }).catch(()=>{sonidoInicio.volume=volumen;})
+        .finally(()=>{sonidoInicioDesbloqueando=false;});
+    }else{
+      sonidoInicio.pause();sonidoInicio.currentTime=0;sonidoInicio.volume=volumen;
+      sonidoInicioDesbloqueado=true;sonidoInicioDesbloqueando=false;
+    }
+  }catch(e){sonidoInicio.volume=volumen;sonidoInicioDesbloqueando=false;}
+}
+window.addEventListener('pointerdown',desbloquearSonidoInicio,{passive:true});
+window.addEventListener('keydown',desbloquearSonidoInicio);
 function reproducirSonidoInicio(){
   if(sonidoInicioEmitido||intentoSonidoInicio)return;
   intentoSonidoInicio=true;
@@ -4085,7 +4107,7 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     PX = objeto("PX", ",PX=", ",BF=")
     tiene_spx = ",SPX=" in fuente
     BRK_FIN = objeto("BF", ",BF=", ",SPX=" if tiene_spx else ",$=")
-    SPX = objeto("SPX", ",SPX=", ",$=") if tiene_spx else {}
+    SPX = objeto("SPX", ",SPX=", ",CITAS_BUFFETT=" if ",CITAS_BUFFETT=" in fuente[fuente.find(",SPX="):] else ",$=") if tiene_spx else {}
     if not isinstance(D, dict) or not all(k in D for k in ("t", "s", "q", "b")):
         raise RuntimeError("La página publicada no contiene una cartera válida.")
     if not isinstance(meta, dict) or not isinstance(PX, dict) or not isinstance(BRK_FIN, dict):
