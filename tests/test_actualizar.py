@@ -2370,6 +2370,21 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn('data-purpose="comparar retorno, riesgo y liquidez; explorar combinaciones históricas sin ventas cortas."', source)
 
 
+    def test_metodologia_cabe_en_una_pantalla_y_credita_solo_autor_y_fuente(self):
+        source = open(app.__file__, encoding="utf-8").read()
+        start = source.index('<section id="p3"')
+        end = source.index('</section>', start)
+        section = source[start:end]
+        self.assertEqual(section.count('class="mt '), 4)
+        self.assertIn('class="section-head method-head"', section)
+        self.assertIn('grid-template-rows:repeat(2,minmax(0,1fr))!important', source)
+        self.assertIn('#w #p3{display:flex!important;flex-direction:column', source)
+        self.assertIn('overflow:hidden!important', source[source.index('/* Metodología: cuatro módulos'):source.index('</style>')])
+        self.assertNotIn('archive-sources', section)
+        self.assertIn("autor.textContent='Warren Buffett'", source)
+        self.assertIn("a.textContent=titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year", source)
+        self.assertNotIn("Síntesis editorial basada en Warren Buffett", source)
+
     def test_metodologia_resume_fuentes_enlaza_una_vez_y_actualiza_antiguedad(self):
         fragmento = (
             "<table>"
