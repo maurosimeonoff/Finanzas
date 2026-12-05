@@ -2354,15 +2354,35 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div,#w .gr>div:hover{transform:none;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.13)}
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
-#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 44%,rgba(161,0,255,.11),transparent 44%),#08070D;pointer-events:none;opacity:1;animation:fin-splash-out .22s ease .48s forwards}
-#w .fin-splash-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:19px;animation:fin-splash-in .48s cubic-bezier(.2,.75,.25,1) both}
-#w .fin-splash-content::before{content:"";position:absolute;z-index:-1;width:clamp(340px,54vw,560px);height:clamp(340px,54vw,560px);top:-32px;border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.23),rgba(255,80,160,.12) 48%,transparent 72%);filter:blur(17px);animation:fin-splash-glow 2.4s ease-in-out infinite alternate}
-#w .fin-splash img{display:block;width:clamp(245px,34vw,380px);max-width:76vw;max-height:48vh;height:auto;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 15px rgba(161,0,255,.28)) drop-shadow(0 0 42px rgba(255,80,160,.2))}
-#w .fin-splash span{color:#FFFFFF;font:600 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.24em;text-align:center}
-@keyframes fin-splash-in{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes fin-splash-out{to{opacity:0;visibility:hidden}}
-@keyframes fin-splash-glow{from{opacity:.58;transform:scale(.93)}to{opacity:1;transform:scale(1.07)}}
-@media(max-width:760px){#w .fin-splash img{width:clamp(220px,66vw,315px);max-height:46vh}#w .fin-splash-content::before{width:clamp(270px,82vw,390px);height:clamp(270px,82vw,390px)}}
+#w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(16px,3vw,34px);background:radial-gradient(ellipse at 66% 48%,rgba(161,0,255,.13),transparent 44%),#08070D;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+#w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#w .fin-splash-content{width:min(1080px,100%);margin:auto;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
+#w .fin-splash-content::before{content:"";position:absolute;z-index:-1;width:min(65vw,700px);height:min(65vw,700px);top:12%;right:10%;border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.18),rgba(255,80,160,.09) 48%,transparent 72%);filter:blur(22px);animation:fin-splash-glow 3.2s ease-in-out infinite alternate}
+#w .fin-splash-brand{color:#FFFFFF;font:700 13px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;text-align:center}
+#w .fin-splash-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.78fr);align-items:center;gap:clamp(16px,4vw,58px);min-height:0}
+#w .fin-splash-copy{min-width:0;padding:clamp(14px,2.7vw,34px) 0}
+#w .fin-splash-kicker{margin-bottom:14px;color:#C5A9E3;font:600 10px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+#w .fin-splash-quote{margin:0;color:#FFFFFF;font:italic 500 clamp(22px,3.1vw,36px)/1.32 "Source Serif 4",Georgia,serif;text-wrap:balance}
+#w .fin-splash-source{margin-top:22px;color:#B5AABE;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;text-align:right}
+#w .fin-splash-source a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(197,169,227,.35)}
+#w .fin-splash-source a:hover{color:#FFFFFF;border-color:#A100FF}
+#w .fin-splash-portrait{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+#w .fin-splash img{display:block;width:min(100%,440px);max-width:100%;max-height:61vh;height:auto;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px rgba(161,0,255,.2)) drop-shadow(0 0 35px rgba(255,80,160,.14))}
+#w .fin-splash-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#w .fin-splash-pause{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #49395B;border-radius:999px;background:#15111E;color:#FFFFFF;cursor:pointer;font:500 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-pause:hover{border-color:#A100FF}
+#w .fin-splash-count{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:conic-gradient(#C77DFF var(--progress,100%),#40344C 0);color:#FFFFFF;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif;position:relative}
+#w .fin-splash-count::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#15111E}
+#w .fin-splash-count span{position:relative;z-index:1;letter-spacing:0;font:700 11px/1 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-status{color:#A2A2A0;font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif}
+#w .fin-splash-enter{border:1px solid #A100FF;border-radius:999px;background:#A100FF;color:#FFFFFF;padding:11px 18px;cursor:pointer;font:600 12px/1 Inter,ui-sans-serif,system-ui,sans-serif;transition:background .15s ease,border-color .15s ease}
+#w .fin-splash-enter:hover{background:#8700D6;border-color:#8700D6}
+@keyframes fin-splash-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fin-splash-glow{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+@media(max-width:760px){#w .fin-splash-main{grid-template-columns:minmax(0,1fr) minmax(125px,.56fr);gap:8px}#w .fin-splash img{width:100%;max-height:46vh}#w .fin-splash-copy{padding:5px 0}#w .fin-splash-quote{font-size:clamp(19px,5vw,27px)}#w .fin-splash-source{font-size:10px;margin-top:12px}#w .fin-splash-brand{font-size:11px}#w .fin-splash-status{flex-basis:100%;text-align:center;order:3}#w .fin-splash-controls{gap:8px}}
+@media(max-width:420px){#w .fin-splash-main{grid-template-columns:minmax(0,1fr) 112px}#w .fin-splash img{max-height:40vh}#w .fin-splash-quote{font-size:19px}}
+@media(max-height:640px) and (min-width:761px){#w .fin-splash-content{gap:8px}#w .fin-splash img{max-height:48vh}#w .fin-splash-copy{padding:4px 0}#w .fin-splash-quote{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#w .fin-splash-content,#w .fin-splash-content::before{animation:none}#w .fin-splash{transition:none}}
 @media(max-width:1450px),(max-height:850px){
   #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
   #w #p3 .mt{padding:9px 11px;font-size:13px;line-height:1.3}
@@ -2535,7 +2555,27 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-weekly,#w #p6 .spx-pe-card,#w #p6 .spx-distribution{height:280px}
 }</style>
 <div id="w">
-<div class="fin-splash" aria-hidden="true"><div class="fin-splash-content"><img src="favicon.svg?v=20261205" alt=""><span>INVERSIÓN RACIONAL</span></div></div>
+<div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
+ <div class="fin-splash-content">
+  <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
+  <div class="fin-splash-main">
+   <div class="fin-splash-copy">
+    <div class="fin-splash-kicker">Una idea para empezar</div>
+    <blockquote class="fin-splash-quote" id="finSplashQuote">La paciencia y la disciplina son parte del rendimiento.</blockquote>
+    <div class="fin-splash-source" id="finSplashSource">Inversión Racional</div>
+   </div>
+   <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205" alt="Ilustración de Warren Buffett" fetchpriority="high"></div>
+  </div>
+  <div class="fin-splash-controls">
+   <button class="fin-splash-pause" id="finSplashPause" type="button" aria-label="Pausar cuenta regresiva">
+    <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
+    <span id="finSplashPauseLabel">Pausar lectura</span>
+   </button>
+   <span class="fin-splash-status" id="finSplashStatus" aria-live="polite">Ingresando automáticamente al terminar la lectura</span>
+   <button class="fin-splash-enter" id="finSplashEnter" type="button">Ingresar ahora</button>
+  </div>
+ </div>
+</div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
 <aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional">
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261205" alt="" aria-hidden="true"><span>Inversión racional</span></button>
@@ -2646,7 +2686,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
 (function(){
-const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,$=id=>document.getElementById(id);
+const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,CITAS_BUFFETT=__BUFFETT_QUOTES__,$=id=>document.getElementById(id);
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
@@ -3879,10 +3919,11 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
-// Grabación real "Vintage cash register" de Tompalompa, Freesound, CC0 1.0.
+// Sonido de bienvenida: se intenta al ingresar. Si el navegador bloquea autoplay,
+ // queda pendiente y se reintenta en la primera interacción posterior del usuario.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
-sonidoInicio.preload='auto';sonidoInicio.volume=.30;
-let sonidoInicioEmitido=false,intentoSonidoInicio=false;
+sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
+let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false;
 function reproducirSonidoInicio(){
   if(sonidoInicioEmitido||intentoSonidoInicio)return;
   intentoSonidoInicio=true;
@@ -3890,13 +3931,70 @@ function reproducirSonidoInicio(){
     sonidoInicio.currentTime=0;
     const promesa=sonidoInicio.play();
     if(promesa&&typeof promesa.then==='function'){
-      promesa.then(()=>{sonidoInicioEmitido=true;}).catch(()=>{}).finally(()=>{intentoSonidoInicio=false;});
-    }else{sonidoInicioEmitido=true;intentoSonidoInicio=false;}
-  }catch(e){intentoSonidoInicio=false;}
+      promesa.then(()=>{sonidoInicioEmitido=true;sonidoInicioPendiente=false;})
+        .catch(()=>{sonidoInicioPendiente=true;})
+        .finally(()=>{intentoSonidoInicio=false;});
+    }else{sonidoInicioEmitido=true;sonidoInicioPendiente=false;intentoSonidoInicio=false;}
+  }catch(e){sonidoInicioPendiente=true;intentoSonidoInicio=false;}
 }
-window.addEventListener('pointerdown',reproducirSonidoInicio,{passive:true});
-window.addEventListener('keydown',reproducirSonidoInicio);
-setTimeout(reproducirSonidoInicio,180);
+function reintentarSonidoInicio(){
+  if(sonidoInicioPendiente&&!sonidoInicioEmitido)reproducirSonidoInicio();
+}
+let finSplash=document.getElementById('finSplash');
+let finSplashPausado=false,finSplashCerrado=false,finSplashRestante=12000,finSplashUltimoTick=0,finSplashFrame=0;
+const finSplashDuracion=12000;
+function pintarCuentaInicio(){
+  const segundos=Math.ceil(finSplashRestante/1000);
+  const numero=document.getElementById('finSplashSeconds');
+  const arco=document.getElementById('finSplashCount');
+  const pausa=document.getElementById('finSplashPause');
+  const etiqueta=document.getElementById('finSplashPauseLabel');
+  if(numero)numero.textContent=String(Math.max(0,segundos));
+  if(arco)arco.style.setProperty('--progress',Math.max(0,Math.min(100,finSplashRestante/finSplashDuracion*100))+'%');
+  if(etiqueta)etiqueta.textContent=finSplashPausado?'Reanudar lectura':'Pausar lectura';
+  if(pausa)pausa.setAttribute('aria-label',finSplashPausado?'Reanudar cuenta regresiva':'Pausar cuenta regresiva');
+}
+function cerrarBienvenida(){
+  if(finSplashCerrado)return;
+  finSplashCerrado=true;
+  if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
+  finSplashPausado=true;
+  pintarCuentaInicio();
+  reproducirSonidoInicio();
+  if(finSplash)finSplash.classList.add('is-hidden');
+  window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
+  if(sonidoInicioPendiente){
+    window.addEventListener('pointerdown',reintentarSonidoInicio,{once:true,passive:true});
+    window.addEventListener('keydown',reintentarSonidoInicio,{once:true});
+  }
+}
+function avanzarCuentaInicio(ahora){
+  if(finSplashCerrado||finSplashPausado)return;
+  if(finSplashUltimoTick)finSplashRestante-=Math.min(250,ahora-finSplashUltimoTick);
+  finSplashUltimoTick=ahora;
+  if(finSplashRestante<=0){finSplashRestante=0;pintarCuentaInicio();cerrarBienvenida();return;}
+  pintarCuentaInicio();
+  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
+}
+function iniciarCuentaInicio(){
+  finSplashUltimoTick=0;
+  finSplashFrame=requestAnimationFrame(avanzarCuentaInicio);
+}
+const finSplashPause=document.getElementById('finSplashPause');
+if(finSplashPause)finSplashPause.addEventListener('click',()=>{
+  if(finSplashCerrado)return;
+  finSplashPausado=!finSplashPausado;
+  finSplashUltimoTick=0;
+  pintarCuentaInicio();
+  const estado=document.getElementById('finSplashStatus');
+  if(estado)estado.textContent=finSplashPausado?'Lectura pausada. Reanudá cuando quieras.':'La página ingresará automáticamente al terminar la cuenta regresiva.';
+  if(!finSplashPausado)iniciarCuentaInicio();
+  else if(finSplashFrame)cancelAnimationFrame(finSplashFrame);
+});
+const finSplashEnter=document.getElementById('finSplashEnter');
+if(finSplashEnter)finSplashEnter.addEventListener('click',cerrarBienvenida);
+pintarCuentaInicio();
+window.setTimeout(iniciarCuentaInicio,180);
 function actualizarAntiguedad(){
   const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const p=Object.fromEntries(partes.map(x=>[x.type,x.value]));
@@ -4636,6 +4734,16 @@ def normalizar_directorio_html(fragmento):
     )
 
 
+def leer_citas_buffett():
+    # El banco se mantiene separado para facilitar su corrección y ampliación editorial.
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "buffett_citas.json")
+    with open(ruta, "r", encoding="utf-8") as archivo:
+        citas = json.load(archivo)
+    if not isinstance(citas, list) or len(citas) < 30:
+        raise RuntimeError("El banco de citas de Buffett debe contener al menos 30 entradas.")
+    return citas
+
+
 def renderizar_payload(payload):
     subs_html = normalizar_directorio_html(payload["subs"])
     meta_ui = dict(payload["meta"])
@@ -4648,7 +4756,7 @@ def renderizar_payload(payload):
     j = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return (HTML_T.replace("__DATA__", j(payload["D"])).replace("__META__", j(meta_ui))
             .replace("__PX__", j(payload["PX"])).replace("__BRK_FIN__", j(payload["BRK_FIN"]))
-            .replace("__SPX__", j(payload.get("SPX", {})))
+            .replace("__SPX__", j(payload.get("SPX", {}))).replace("__BUFFETT_QUOTES__", j(leer_citas_buffett()))
             .replace("__FECHAS__", metodologia_fechas(payload["fechas"])).replace("__CRITERIOS__", metodologia_criterios())
             .replace("__SALVEDADES__", metodologia_salvedades()).replace("__COMPARATIVA__", metodologia_comparativa())
             .replace("__SUBS__", subs_html).replace("__TITULO_PRIVADOS__", payload["titulo_privados"])

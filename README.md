@@ -30,6 +30,9 @@ El óptimo maximiza **CAGR / volatilidad negativa**: CAGR dividido por la volati
 | `data/sp500_forward_eps_full.csv` | Informes históricos FactSet, incluidas revisiones para auditoría |
 | `data/sp500_dias_chequeados.csv` | Auditoría de fechas consultadas y estado del parser |
 | `docs/index.html` | Página publicada (se genera sola) |
+| `docs/media/warren-buffett.webp` | Retrato de bienvenida (WebP sin pérdida visual, transparente) |
+| `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
+| `data/buffett_citas.json` | Banco editable de frases: traducciones y síntesis diferenciadas con enlaces a fuentes oficiales |
 
 ## Puesta en marcha (una sola vez)
 Settings → Pages → *Deploy from a branch* → `main`, carpeta `/docs`. Settings → Actions → General → *Read and write permissions*. Luego Actions → *Actualizar cartera global* → **Run workflow**.
