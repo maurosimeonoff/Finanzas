@@ -1510,6 +1510,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("body:has(#w.app-preparing)", source)
         self.assertIn("#w.app-preparing .fin-splash{overflow:hidden!important", source)
+        self.assertIn("#w .fin-splash{overflow:hidden!important", source)
         self.assertIn("grid-template-rows:repeat(2,minmax(0,1fr))!important", source)
         html = app.renderizar_payload(app.leer_cache())
         self.assertIn("01 · Exposición consolidada", html)
