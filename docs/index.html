@@ -951,7 +951,57 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-card{min-height:260px}
  #w #p6 .spx-evolution{height:390px}
  #w #p6 .spx-weekly,#w #p6 .spx-pe-card,#w #p6 .spx-distribution{height:280px}
-}</style>
+}
+/* Metodología: cuatro módulos legibles en una sola pantalla. */
+#w #p3{display:flex!important;flex-direction:column;gap:7px;min-height:0;height:100%;overflow:hidden!important;padding-bottom:0}
+#w #p3 .method-head{display:flex;flex:0 0 auto;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;min-height:0;margin:0 0 5px}
+#w #p3 .method-head h1{margin:0;white-space:nowrap}
+#w #p3 .method-head .sub{max-width:76%;margin:0;text-align:right;font-size:12px;line-height:1.3}
+#w #p3 .method-grid{display:grid!important;flex:1 1 auto;min-height:0;height:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;align-content:stretch;gap:9px;overflow:hidden;padding:0!important}
+#w #p3 .mt{min-width:0;min-height:0;overflow:hidden!important;padding:11px 13px!important;font:12.5px/1.34 var(--font-ui),sans-serif}
+#w #p3 .mt h4{margin:0 0 7px;font-size:11.5px;line-height:1.25;letter-spacing:.075em}
+#w #p3 .mt p{margin:0 0 6px;line-height:1.34}
+#w #p3 .mt ul{display:grid;gap:4px;margin:0;padding:0 0 0 16px}
+#w #p3 .mt li{margin:0;line-height:1.32}
+#w #p3 .mt table{width:100%;table-layout:auto;margin:0 0 6px}
+#w #p3 .mt th,#w #p3 .mt td{padding:3px 5px!important;font-size:10.5px!important;line-height:1.22}
+#w #p3 .method-sources td{overflow-wrap:anywhere}
+#w #p3 .method-exposure #kp td:first-child{width:66%}
+#w #p3 .method-exposure #kp td:last-child{text-align:right;white-space:nowrap}
+#w #p3 .method-note{margin:5px 0 0;color:#A69DB4;font-size:10.5px;line-height:1.3}
+#w #p3 .method-quality ul+ul{margin-top:5px;padding-top:5px;border-top:1px solid rgba(166,157,180,.2)}
+/* Bloquear cualquier desplazamiento mientras se muestra la bienvenida. */
+html:has(#w.app-preparing),body:has(#w.app-preparing),
+html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)){
+ height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important
+}
+#w.app-preparing{height:100vh!important;min-height:0!important;overflow:hidden!important}
+#w .fin-splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}
+@media(max-height:850px) and (min-width:761px){
+ #w #p3{gap:5px}
+ #w #p3 .method-head{margin-bottom:2px}
+ #w #p3 .method-head h1{font-size:27px}
+ #w #p3 .method-head .sub{font-size:11px}
+ #w #p3 .method-grid{gap:7px}
+ #w #p3 .mt{padding:8px 10px!important;font-size:11.5px;line-height:1.28}
+ #w #p3 .mt h4{margin-bottom:5px;font-size:11px}
+ #w #p3 .mt ul{gap:3px}
+ #w #p3 .mt li{line-height:1.27}
+ #w #p3 .mt th,#w #p3 .mt td{padding:2px 4px!important;font-size:10px!important}
+}
+@media(max-height:650px) and (min-width:761px){
+ #w #p3 .method-head .sub{display:none}
+ #w #p3 .mt{padding:6px 8px!important;font-size:10.5px;line-height:1.22}
+ #w #p3 .mt li{line-height:1.2}
+}
+@media(max-width:760px){
+ #w #p3{height:100%;overflow-y:auto!important;overscroll-behavior:contain}
+ #w #p3 .method-head{flex-wrap:wrap;align-items:flex-start}
+ #w #p3 .method-head .sub{max-width:100%;text-align:left}
+ #w #p3 .method-grid{flex:0 0 auto;height:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;overflow:visible;padding-bottom:8px!important}
+ #w #p3 .mt{overflow:visible!important}
+}
+</style>
 <div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
@@ -1066,26 +1116,31 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 
 </section>
 <section id="p3" class="view" role="tabpanel" aria-labelledby="nav3" tabindex="-1" style="display:none">
-<h1>Metodología</h1>
+<div class="section-head method-head">
+ <h1>Metodología</h1>
+ <div class="sub">Fuentes, supuestos y límites del modelo · Herramienta analítica, no asesoramiento financiero.</div>
+</div>
 <div class="method-grid">
- <div class="mt"><h4>Objetivo</h4><p>Herramienta analítica; no es asesoramiento financiero.</p><ol id="objectiveText" aria-live="polite"></ol></div>
- <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table><p>BRK dentro de SPY se descompone y suma a la exposición directa: cada posición se cuenta una sola vez. El residual BRK es una exposición implícita (capitalización menos acciones públicas y efectivo bruto), no una valuación de sus negocios privados.</p></div>
- <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp"><tr><td><a class="source-link" href="https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy" target="_blank" rel="noopener">SPY · State Street</a></td><td>03/12/26<span class="data-age" data-date="2026-12-03" data-threshold="4"> · 2 d</span></td><td>Posiciones diarias oficiales</td></tr><tr><td><a class="source-link" href="https://www.invesco.com/qqq-etf/en/home.html" target="_blank" rel="noopener">QQQ · Invesco</a></td><td>03/12/26<span class="data-age" data-date="2026-12-03" data-threshold="4"> · 2 d</span></td><td>Fecha efectiva informada por la fuente</td></tr><tr><td><a class="source-link" href="https://www.cnbc.com/berkshire-hathaway-portfolio/" target="_blank" rel="noopener">BRK · acciones</a></td><td>13F: 30/09/26 · presentado 16/11/26 · valuado 04/12/26</td><td><details><summary>10 excepciones con fecha propia</summary><small>Bending Spoons 14/10/26 · DaVita 27/10/26 · Itochu 27/02/26 · Lennar 02/10/26 · Marubeni 01/05/26 · Mitsubishi 30/04/26 · Mitsui 30/09/25 · Sirius XM Holdings 03/11/26 · Sumitomo 12/05/26 · Tokio Marine 23/03/26</small></details></td></tr><tr><td>BRK · efectivo bruto</td><td>30/09/26 <span class="data-age" data-date="2026-09-30" data-threshold="">· 66 d</span></td><td>US$ 377.4 mil millones · +3.3% vs. 30/06/26 · incluye Rail; usado en el desglose</td></tr><tr><td>BRK · efectivo neto</td><td>30/09/26</td><td>US$ 352.3 mil millones · -1.9% vs. 30/06/26 · excluye Rail y resta T-Bills a pagar</td></tr><tr><td>BRK · capitalización</td><td>04/12/26 (último cierre hábil)</td><td>US$ 1,236.5 mil millones</td></tr><tr><td>Precios de la comparativa</td><td>Yahoo Finance · ajustados</td><td>Descarga diaria completa; la fecha de consulta figura arriba</td></tr><tr><td><a class="source-link" href="https://www.factset.com/earningsinsight" target="_blank" rel="noopener">S&amp;P 500 · FactSet</a></td><td>04/12/26</td><td>Earnings Insight; verificación diaria, último chequeo 05/12/26</td></tr></table>
-  <div class="archive-sources"><details>
-   <summary>Archivo primario de Warren Buffett · 1977–2026</summary>
-   <p><a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener">Cartas a accionistas · 1977–2024</a> ·
-   <a href="https://www.berkshirehathaway.com/news/nov1025.pdf" target="_blank" rel="noopener">Mensaje · 10/11/2025</a> ·
-   <a href="https://www.berkshirehathaway.com/news/sep1826.pdf" target="_blank" rel="noopener">Carta de transición · 18/09/2026</a> ·
-   <a href="https://www.berkshirehathaway.com/news/nov1626.pdf" target="_blank" rel="noopener">Mensaje · 16/11/2026</a> ·
-   <a href="https://www.berkshirehathaway.com/news/2026news.html" target="_blank" rel="noopener">Comunicados · 2026</a> ·
-   <a href="https://www.berkshirehathaway.com/news/dec0126.pdf" target="_blank" rel="noopener">Aviso oficial · 01/12/2026</a></p>
-   <p class="archive-note">Archivo histórico: Berkshire informó el fallecimiento de Warren E. Buffett el 01/12/2026. Se conservan la fecha y el enlace originales de cada documento.</p>
-  </details></div>
+ <div class="mt method-exposure">
+  <h4>01 · Exposición consolidada</h4>
+  <p>SPY, QQQ y BRK se descomponen por tenencia. La exposición final consolida cada empresa una sola vez.</p>
+  <table class="kp" id="kp"></table>
+  <p class="method-note">Residual BRK = capitalización − acciones públicas − efectivo bruto. Es una exposición implícita, no una valuación de sus negocios privados.</p>
  </div>
- <div class="mt"><h4>3 · Criterios de cálculo</h4><ul><li>Exposición = peso en la fuente × asignación de SPY, QQQ o BRK.</li><li>Se consolidan clases del mismo emisor y se identifican por separado los activos sin ticker.</li><li>El residual de BRK = capitalización − acciones públicas − efectivo bruto; no es una valuación de privados.</li><li><b>S&amp;P 500 · Ganancias:</b> la ganancia por acción (GPA) esperada a 12 meses se calcula como nivel del índice / múltiplo precio/ganancias informado por FactSet. Representa expectativas del consenso, no ganancias realizadas. Las revisiones se resuelven por consistencia, completitud y versión del informe.</li><li>Las bandas de valuación usan una ventana móvil de cinco años; la distribución se calcula sobre toda la historia incluida en el período elegido. La proyección a doce meses pondera el crecimiento del año calendario restante.</li><li>Los pares de pronóstico comparan el retorno objetivo del informe con el retorno de precio observado aproximadamente 12 meses después; las ventanas se solapan y no son independientes.</li></ul></div>
- <div class="mt"><h4>4 · Controles y salvedades</h4><ul><li>SPY y QQQ deben cerrar cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li><li>Las fuentes pueden tener fechas efectivas distintas; cada fecha se informa por separado.</li><li>El último cierre se determina con feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios no programados requieren revisión.</li><li>Si una fuente falla o no supera los controles, se conserva el último conjunto validado y no se inventan datos.</li></ul></div>
- <div class="mt"><h4>5 · Comparativa cuantitativa</h4><ul><li><b>Precios:</b> Yahoo Close (splits) + dividendos y distribuciones de capital; se reinvierte el 65% neto (retención supuesta del 35%). Es un supuesto de simulación, no una determinación del impuesto efectivo de cada inversor.</li><li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% no se optimiza ni se reserva una muestra de prueba: se visualiza toda la historia disponible.</li><li><b>Rebalanceo y costos:</b> el Óptimo, la Cartera y la Equiponderada se simulan con rebalanceo anual fijo. La fricción del 0,1815% se aplica al volumen total transado en esos rebalanceos; no incluye el costo inicial de conformación ni otros gastos. La frecuencia no se optimiza.</li><li><b>Riesgo y objetivo:</b> maximizar la eficiencia (retorno/riesgo): rendimiento anual compuesto dividido por la volatilidad negativa anualizada, calculada con los retornos diarios inferiores a 0%.</li><li><b>Formato:</b> coma para separar miles y punto para decimales; fechas dd/mm/aa.</li><li><b>Universo Otro:</b> un ETF individual se agrega como cuarto activo; «Todos» incluye el catálogo vigente junto con SPY, QQQ y BRK. No incluye ETF deslistados, por lo que las comparaciones históricas tienen sesgo de supervivencia. GBTC reemplaza la referencia spot de Bitcoin.</li><li><b>Optimización:</b> ponderaciones long-only y búsqueda numérica continua con múltiples puntos de partida y refinamiento local; no utiliza incrementos obligatorios, pero no garantiza el óptimo global matemático.</li><li><b>Límite:</b> optimización long-only histórica; la selección dentro de muestra puede sobreajustarse y no predice rendimientos futuros.</li></ul></div>
- <div class="mt"><h4>6 · S&amp;P 500: ganancias esperadas y valuación</h4><div id="spxNotes" class="spx-method-notes"></div></div>
+ <div class="mt method-sources">
+  <h4>02 · Fuentes y fechas</h4>
+  <table class="kp"><tr><td><a class="source-link" href="https://www.ssga.com/us/en/individual/etfs/state-street-spdr-sp-500-etf-trust-spy" target="_blank" rel="noopener">SPY · State Street</a></td><td>03/12/26<span class="data-age" data-date="2026-12-03" data-threshold="4"> · 2 d</span></td><td>Posiciones diarias oficiales</td></tr><tr><td><a class="source-link" href="https://www.invesco.com/qqq-etf/en/home.html" target="_blank" rel="noopener">QQQ · Invesco</a></td><td>03/12/26<span class="data-age" data-date="2026-12-03" data-threshold="4"> · 2 d</span></td><td>Fecha efectiva informada por la fuente</td></tr><tr><td><a class="source-link" href="https://www.cnbc.com/berkshire-hathaway-portfolio/" target="_blank" rel="noopener">BRK · acciones</a></td><td>13F: 30/09/26 · presentado 16/11/26 · valuado 04/12/26</td><td><details><summary>10 excepciones con fecha propia</summary><small>Bending Spoons 14/10/26 · DaVita 27/10/26 · Itochu 27/02/26 · Lennar 02/10/26 · Marubeni 01/05/26 · Mitsubishi 30/04/26 · Mitsui 30/09/25 · Sirius XM Holdings 03/11/26 · Sumitomo 12/05/26 · Tokio Marine 23/03/26</small></details></td></tr><tr><td>BRK · efectivo bruto</td><td>30/09/26 <span class="data-age" data-date="2026-09-30" data-threshold="">· 66 d</span></td><td>US$ 377.4 mil millones · +3.3% vs. 30/06/26 · incluye Rail; usado en el desglose</td></tr><tr><td>BRK · efectivo neto</td><td>30/09/26</td><td>US$ 352.3 mil millones · -1.9% vs. 30/06/26 · excluye Rail y resta T-Bills a pagar</td></tr><tr><td>BRK · capitalización</td><td>04/12/26 (último cierre hábil)</td><td>US$ 1,236.5 mil millones</td></tr><tr><td>Precios de la comparativa</td><td>Yahoo Finance · ajustados</td><td>Descarga diaria completa; la fecha de consulta figura arriba</td></tr><tr><td><a class="source-link" href="https://www.factset.com/earningsinsight" target="_blank" rel="noopener">S&amp;P 500 · FactSet</a></td><td>04/12/26</td><td>Earnings Insight; verificación diaria, último chequeo 05/12/26</td></tr></table>
+  <p class="method-note">Cada fuente conserva su fecha efectiva. Las diferencias temporales se muestran; no se fuerzan fechas comunes.</p>
+ </div>
+ <div class="mt method-comparativa">
+  <h4>03 · Rendimiento y optimización</h4>
+  <ul><li><b>Retornos:</b> Yahoo Close (splits) + dividendos y distribuciones; se reinvierte el 65% neto (35% de retención supuesta).</li><li><b>Objetivo:</b> CAGR / volatilidad negativa anualizada, medida sobre retornos diarios inferiores a 0%; cartera long-only.</li><li><b>Muestra:</b> entrenamiento configurable en pasos de 10% (70% por defecto). Con 0% se usa toda la historia, sin optimización ni tramo de prueba.</li><li><b>Rebalanceo y costos:</b> rebalanceo anual fijo; fricción del 0,1815% sobre el volumen transado. No incluye el costo inicial de conformación; la frecuencia no se optimiza.</li><li><b>Universo:</b> catálogo de ETF vigentes, sin fondos deslistados (sesgo de supervivencia). La búsqueda numérica usa varios puntos de partida y refinamiento local; no garantiza el óptimo global ni predice resultados futuros.</li></ul>
+ </div>
+ <div class="mt method-quality">
+  <h4>04 · S&amp;P 500 y controles</h4>
+  <ul><li><b>Ganancia por acción forward:</b> nivel del S&amp;P 500 / múltiplo P/E de FactSet. Es una expectativa de consenso, no una ganancia realizada.</li><li><b>Valuación:</b> bandas P/E sobre ventana móvil de cinco años; la proyección a 12 meses pondera el crecimiento del año calendario restante.</li><li><b>Pronósticos:</b> el retorno objetivo se contrasta con el retorno observado aproximadamente 12 meses después; las ventanas se solapan y no son independientes.</li></ul>
+  <ul><li>SPY y QQQ se controlan cerca del 100%; las tenencias públicas de BRK se contrastan con CNBC y presentaciones 13F.</li><li>Ante una fuente ausente o inválida se conserva el último conjunto validado: no se inventan ni interpolan datos. El calendario contempla feriados recurrentes y cierres anticipados de NYSE; los cierres extraordinarios requieren revisión.</li></ul>
+ </div>
 </div>
 </section>
 </main>
@@ -1110,13 +1165,13 @@ const CITA_BUFFETT_ACTUAL=(function(){
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   if(fuente){
-    const tipo=cita.kind==='traducción'
-      ?'Warren Buffett · Fuente primaria'
-      :'Síntesis editorial basada en Warren Buffett · Fuente primaria';
+    const autor=document.createElement('span');
+    autor.textContent='Warren Buffett';
     const a=document.createElement('a');a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
-    a.textContent=tipo+' · '+cita.source+' · '+cita.year;
+    const titulo=String(cita.source||'Fuente primaria');
+    a.textContent=titulo.includes(String(cita.year))?titulo:titulo+' '+cita.year;
     a.title='Abrir el documento original de Berkshire Hathaway';
-    fuente.replaceChildren(a);
+    fuente.replaceChildren(autor,document.createTextNode(' · '),a);
   }
   const bienvenida=$('finSplash');
   if(bienvenida)bienvenida.classList.remove('is-loading');
@@ -2127,14 +2182,8 @@ botonesPestana.forEach(boton=>{
   });
 });
 function renderObjetivo(){
-  $('objectiveText').innerHTML=[
-    '<b>Cartera:</b> ajustá los pesos SPY, QQQ y BRK; los gráficos y la tabla muestran la exposición consolidada sin doble conteo.',
-    '<b>Comparativa:</b> contrastá historia, rendimiento, riesgo y diferencias. Con entrenamiento 0% se desactiva la optimización y se ve toda la historia.',
-    '<b>Resultados:</b> explorá ingresos, costos y resultado trimestral de Berkshire Hathaway.',
-    '<b>Privados:</b> consultá el directorio alfabético de negocios vinculados a Berkshire.',
-    '<b>S&amp;P 500 · Ganancias:</b> compará ganancias forward, valuación relativa y pronósticos de FactSet con los resultados observados.',
-    '<b>Metodología:</b> revisá fuentes, fechas, fórmulas, controles y limitaciones.'
-  ].map(texto=>'<li>'+texto+'</li>').join('');
+  const nodo=$('objectiveText');
+  if(nodo)nodo.textContent='';
 }
 function renderBrkFinanzas(){
   const box=$('brkFinNote');
@@ -2364,52 +2413,75 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFr
 });});
 
 document.querySelector('.brand').addEventListener('click',()=>{if(location.pathname===RUTA_BASE)window.location.reload();else window.location.href=RUTA_BASE;});
-// Sonido de bienvenida: se intenta al ingresar. Si el navegador bloquea autoplay,
- // queda pendiente y se reintenta en la primera interacción posterior del usuario.
+// El desbloqueo silencioso y la reproducción audible se serializan sobre un solo Audio.
 const sonidoInicio=new Audio('/InversionRacional/sounds/cash-register.mp3');
 sonidoInicio.preload='auto';sonidoInicio.volume=.30;sonidoInicio.load();
-let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false,sonidoInicioDesbloqueado=false,sonidoInicioDesbloqueando=false;
+let sonidoInicioEmitido=false,intentoSonidoInicio=false,sonidoInicioPendiente=false;
+let sonidoInicioDesbloqueado=false,sonidoInicioDesbloqueando=false;
+let sonidoInicioDesbloqueo=Promise.resolve(false);
+function restaurarAudioInicio(volumen){
+  sonidoInicio.muted=false;
+  sonidoInicio.volume=volumen;
+}
 function desbloquearSonidoInicio(){
-  if(sonidoInicioDesbloqueado||sonidoInicioDesbloqueando||sonidoInicioEmitido)return;
+  if(sonidoInicioEmitido||sonidoInicioDesbloqueado||sonidoInicioDesbloqueando||sonidoInicioPendiente)return;
   sonidoInicioDesbloqueando=true;
   const volumen=sonidoInicio.volume;
   try{
-    sonidoInicio.volume=0;
-    const promesa=sonidoInicio.play();
-    if(promesa&&typeof promesa.then==='function'){
-      promesa.then(()=>{
-        sonidoInicio.pause();sonidoInicio.currentTime=0;sonidoInicio.volume=volumen;
-        sonidoInicioDesbloqueado=true;
-      }).catch(()=>{sonidoInicio.volume=volumen;})
-        .finally(()=>{sonidoInicioDesbloqueando=false;});
-    }else{
-      sonidoInicio.pause();sonidoInicio.currentTime=0;sonidoInicio.volume=volumen;
-      sonidoInicioDesbloqueado=true;sonidoInicioDesbloqueando=false;
-    }
-  }catch(e){sonidoInicio.volume=volumen;sonidoInicioDesbloqueando=false;}
+    sonidoInicio.pause();
+    sonidoInicio.currentTime=0;
+    sonidoInicio.muted=true;
+    sonidoInicioDesbloqueo=Promise.resolve(sonidoInicio.play()).then(()=>{
+      sonidoInicio.pause();
+      sonidoInicio.currentTime=0;
+      restaurarAudioInicio(volumen);
+      sonidoInicioDesbloqueado=true;
+      return true;
+    }).catch(()=>{
+      restaurarAudioInicio(volumen);
+      return false;
+    }).finally(()=>{sonidoInicioDesbloqueando=false;});
+  }catch(e){
+    restaurarAudioInicio(volumen);
+    sonidoInicioDesbloqueando=false;
+    sonidoInicioDesbloqueo=Promise.resolve(false);
+  }
 }
-window.addEventListener('pointerdown',desbloquearSonidoInicio,{passive:true});
-window.addEventListener('keydown',desbloquearSonidoInicio);
 function reproducirSonidoInicio(){
   if(sonidoInicioEmitido||intentoSonidoInicio)return;
   intentoSonidoInicio=true;
-  try{
-    sonidoInicio.currentTime=0;
-    const promesa=sonidoInicio.play();
-    if(promesa&&typeof promesa.then==='function'){
-      promesa.then(()=>{sonidoInicioEmitido=true;sonidoInicioPendiente=false;})
-        .catch(()=>{
-          sonidoInicioPendiente=true;
-          window.addEventListener('pointerdown',reintentarSonidoInicio,{once:true,passive:true});
-          window.addEventListener('keydown',reintentarSonidoInicio,{once:true});
-        })
-        .finally(()=>{intentoSonidoInicio=false;});
-    }else{sonidoInicioEmitido=true;sonidoInicioPendiente=false;intentoSonidoInicio=false;}
-  }catch(e){sonidoInicioPendiente=true;intentoSonidoInicio=false;}
+  const iniciarDesdeCero=()=>{
+    try{
+      sonidoInicio.pause();
+      sonidoInicio.muted=false;
+      sonidoInicio.volume=.30;
+      sonidoInicio.currentTime=0;
+      Promise.resolve(sonidoInicio.play()).then(()=>{
+        sonidoInicioEmitido=true;
+        sonidoInicioPendiente=false;
+      }).catch(()=>{
+        sonidoInicioPendiente=true;
+      }).finally(()=>{intentoSonidoInicio=false;});
+    }catch(e){
+      sonidoInicioPendiente=true;
+      intentoSonidoInicio=false;
+    }
+  };
+  // Si el primer clic está terminando el desbloqueo mudo, esperar a que pause
+  // y reinicie el audio antes de iniciar la reproducción audible.
+  if(sonidoInicioDesbloqueando){
+    sonidoInicioDesbloqueo.then(iniciarDesdeCero,iniciarDesdeCero);
+  }else{
+    iniciarDesdeCero();
+  }
 }
-function reintentarSonidoInicio(){
-  if(sonidoInicioPendiente&&!sonidoInicioEmitido)reproducirSonidoInicio();
+function gestionarGestoSonidoInicio(){
+  if(sonidoInicioEmitido||intentoSonidoInicio)return;
+  if(sonidoInicioPendiente)reproducirSonidoInicio();
+  else desbloquearSonidoInicio();
 }
+window.addEventListener('pointerdown',gestionarGestoSonidoInicio,{passive:true});
+window.addEventListener('keydown',gestionarGestoSonidoInicio);
 let finSplash=document.getElementById('finSplash');
 let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
 const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
