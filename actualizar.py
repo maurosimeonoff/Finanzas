@@ -1559,8 +1559,9 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
  #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));height:calc(100% - 42px)}
 }
 @media(prefers-reduced-motion:reduce){#w .view.view-enter{animation:none!important}}
-/* La bienvenida ocupa una pantalla fija: no tiene overflow ni barras de desplazamiento. */
+/* La bienvenida ocupa una pantalla fija: sin scroll y sin mostrar la app detrás mientras se prepara la cita. */
 #w .fin-splash{overflow:hidden}
+#w.app-preparing>.nav,#w.app-preparing>.pages{visibility:hidden}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -2596,7 +2597,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-evolution{height:390px}
  #w #p6 .spx-weekly,#w #p6 .spx-pe-card,#w #p6 .spx-distribution{height:280px}
 }</style>
-<div id="w">
+<div id="w" class="app-preparing">
 <div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
@@ -2764,6 +2765,8 @@ const CITA_BUFFETT_ACTUAL=(function(){
   }
   const bienvenida=$('finSplash');
   if(bienvenida)bienvenida.classList.remove('is-loading');
+  const app=$('w');
+  if(app)app.classList.remove('app-preparing');
   return cita;
 })();
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
