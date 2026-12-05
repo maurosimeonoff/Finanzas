@@ -2616,11 +2616,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w #p3 .method-note{margin:5px 0 0;color:#A69DB4;font-size:10.5px;line-height:1.3}
 #w #p3 .method-quality ul+ul{margin-top:5px;padding-top:5px;border-top:1px solid rgba(166,157,180,.2)}
 /* Bloquear cualquier desplazamiento mientras se muestra la bienvenida. */
-html:has(#w.app-preparing),body:has(#w.app-preparing){
+html:has(#w.app-preparing),body:has(#w.app-preparing),
+html:has(#w .fin-splash:not(.is-hidden)),body:has(#w .fin-splash:not(.is-hidden)){
  height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important
 }
 #w.app-preparing{height:100vh!important;min-height:0!important;overflow:hidden!important}
-#w.app-preparing .fin-splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}
+#w .fin-splash{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}
 @media(max-height:850px) and (min-width:761px){
  #w #p3{gap:5px}
  #w #p3 .method-head{margin-bottom:2px}
