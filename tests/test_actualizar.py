@@ -1422,7 +1422,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("separators:'.,'", source)
         self.assertIn("%{y:,.2f}", source)
         self.assertIn("tickformat:',.1f'", source)
-        self.assertIn("coma para separar miles y punto para decimales", source)
+        self.assertIn("valor / 1e9:,.1f", source)
 
     def test_documento_tiene_idioma_y_metadatos_sociales(self):
         documento = app.pagina("<main>Finanzas</main>")
