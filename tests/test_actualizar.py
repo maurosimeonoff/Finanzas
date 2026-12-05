@@ -1460,7 +1460,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("clasesSector.push('Otros')", html)
         self.assertIn("'Otros':token('--gray-mid')", html)
         # La bienvenida debe estar dentro de #w para activar su overlay y animación.
-        self.assertLess(html.index('<div id="w">'), html.index('<div class="fin-splash is-loading"'))
+        self.assertLess(html.index('<div id="w" class="app-preparing">'), html.index('<div class="fin-splash is-loading"'))
         self.assertIn("#w .fin-splash{position:fixed", html)
         html_cache = app.construir_desde_cache()
         self.assertIn("feriados recurrentes y cierres anticipados de NYSE", html_cache)
