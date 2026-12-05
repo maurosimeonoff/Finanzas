@@ -1498,7 +1498,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_audio_inicio_es_serializado_y_reinicia_desde_cero(self):
         source = open(app.__file__, encoding="utf-8").read()
         inicio = source.index("// El desbloqueo silencioso y la reproducción audible")
-        fin = source.index("\\nlet finSplash=", inicio)
+        fin = source.index("let finSplash=document.getElementById", inicio)
         audio = source[inicio:fin]
         self.assertIn("sonidoInicioDesbloqueo", audio)
         self.assertIn("function gestionarGestoSonidoInicio()", audio)
