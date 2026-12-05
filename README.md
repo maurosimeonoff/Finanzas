@@ -15,6 +15,12 @@ La fecha de los datos corresponde al último proceso de actualización exitoso; 
 ## Interfaz
 La presentación utiliza una identidad editorial independiente inspirada en el lenguaje visual corporativo de Accenture: negro, blanco y violeta, con tipografía libre Inter. No existe afiliación con Accenture. Los números se presentan con coma para miles y punto para decimales; las fechas se muestran como `dd/mm/aaaa`.
 
+La bienvenida selecciona la frase aleatoria antes de hacerse visible: no muestra una cita de respaldo ni permite acceder a la navegación lateral mientras está abierta. El banco distingue traducciones de citas originales y síntesis editoriales, siempre enlazadas al documento primario de Berkshire.
+
+La navegación sigue una regla común: las vistas permanecen estables al desplazar el contenido; el scroll no cambia de sección ni activa efectos. Las secciones se abren mediante clic explícito en la navegación y reciben una transición breve y sutil. La preferencia del sistema por movimiento reducido se respeta.
+
+El archivo editorial de Warren Buffett enlaza las cartas oficiales a accionistas de 1977–2024 y amplía el corpus con el mensaje del 10/11/2025, la carta de transición del 18/09/2026 y el mensaje de Acción de Gracias del 16/11/2026. Las síntesis se identifican como tales y no se presentan como citas literales.
+
 La solapa Comparativa permite elegir entrenamiento entre 0% y 90% en pasos de 10%. Con 0% se desactiva la optimización y se muestra la historia completa disponible; los demás porcentajes mantienen la calibración y prueba fuera de muestra.
 
 El óptimo maximiza **CAGR / volatilidad negativa**: CAGR dividido por la volatilidad anualizada de los retornos diarios negativos (umbral 0%). No utiliza BIL ni un rendimiento objetivo distinto de 0%. El Óptimo, la Cartera y la Equiponderada se rebalancean anualmente, descontando una fricción del 0,1815% sobre el volumen total transado en los rebalanceos. No se carga el costo inicial de conformación. La frecuencia de rebalanceo es fija, no se optimiza. La frecuencia es fija; se optimizan las ponderaciones, no la frecuencia de rebalanceo. Con entrenamiento mayor a 0%, las ponderaciones se calculan con el tramo inicial y se evalúan fuera de muestra; con 0%, se utiliza toda la historia. La equiponderada (1/N) se evalúa sobre el mismo universo, tramo de prueba, rebalanceo y fricción. La búsqueda utiliza múltiples puntos de partida y refinamiento local; es una heurística y no garantiza el óptimo global matemático. El universo «Todos» usa ETF vigentes del catálogo, no incorpora fondos deslistados y tiene sesgo de supervivencia.
@@ -32,7 +38,7 @@ El óptimo maximiza **CAGR / volatilidad negativa**: CAGR dividido por la volati
 | `docs/index.html` | Página publicada (se genera sola) |
 | `docs/media/warren-buffett.webp` | Retrato de bienvenida (WebP sin pérdida visual, transparente) |
 | `docs/sounds/cash-register.mp3` | Sonido de bienvenida (CC0; origen y licencia en `docs/sounds/README.md`) |
-| `data/buffett_citas.json` | Banco editable de frases: traducciones y síntesis diferenciadas con enlaces a fuentes oficiales |
+| `data/buffett_citas.json` | Banco editorial de citas traducidas y síntesis, diferenciadas y vinculadas a documentos oficiales de Buffett (1977–2026) |
 
 ## Puesta en marcha (una sola vez)
 Settings → Pages → *Deploy from a branch* → `main`, carpeta `/docs`. Settings → Actions → General → *Read and write permissions*. Luego Actions → *Actualizar cartera global* → **Run workflow**.

@@ -488,12 +488,12 @@
     "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
   },
   {
-    "id": "2026-11-a",
+    "id": "2025-11-e",
     "text": "La bondad no cuesta nada, pero tiene un valor incalculable.",
-    "year": 2026,
+    "year": 2025,
     "kind": "traducción",
-    "source": "Mensaje de Acción de Gracias",
-    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+    "source": "Mensaje de Acción de Gracias · 10/11/2025",
+    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
   },
   {
     "id": "2026-11-b",
@@ -509,6 +509,94 @@
     "year": 2026,
     "kind": "síntesis",
     "source": "Mensaje de Acción de Gracias",
+    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+  },
+  {
+    "id": "2025-11-a",
+    "text": "No te castigues por errores pasados: aprendé al menos algo y seguí adelante. Nunca es tarde para mejorar.",
+    "year": 2025,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 10/11/2025",
+    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
+  },
+  {
+    "id": "2025-11-b",
+    "text": "Decidí qué te gustaría que dijera tu obituario y viví para merecerlo.",
+    "year": 2025,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 10/11/2025",
+    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
+  },
+  {
+    "id": "2025-11-c",
+    "text": "La grandeza no nace de acumular dinero, publicidad o poder político. Cuando ayudás a alguien, ayudás al mundo.",
+    "year": 2025,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 10/11/2025",
+    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
+  },
+  {
+    "id": "2025-11-d",
+    "text": "La persona que limpia merece la misma consideración humana que quien preside la compañía.",
+    "year": 2025,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 10/11/2025",
+    "url": "https://www.berkshirehathaway.com/news/nov1025.pdf"
+  },
+  {
+    "id": "2026-09-d",
+    "text": "Buscamos accionistas que pensaran en décadas, no en trimestres.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Carta de transición a accionistas · 18/09/2026",
+    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
+  },
+  {
+    "id": "2026-09-e",
+    "text": "El tiempo siempre gana. Sin embargo, ha sido generoso conmigo.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Carta de transición a accionistas · 18/09/2026",
+    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
+  },
+  {
+    "id": "2026-09-f",
+    "text": "No hay otra compañía más comprometida con sus accionistas que Berkshire.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Carta de transición a accionistas · 18/09/2026",
+    "url": "https://www.berkshirehathaway.com/news/sep1826.pdf"
+  },
+  {
+    "id": "2026-11-d",
+    "text": "Mucha de mi buena fortuna llegó a través de personas que fueron amables conmigo sin esperar nada a cambio.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 16/11/2026",
+    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+  },
+  {
+    "id": "2026-11-e",
+    "text": "Este Día de Acción de Gracias, agradecé a una de esas personas desinteresadas de tu vida. Mejor aún, sé benefactor de alguien más.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 16/11/2026",
+    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+  },
+  {
+    "id": "2026-11-f",
+    "text": "Ambos recibimos beneficios incalculables de maestros como Ben Graham, Joe Rosenfield y Tom Murphy.",
+    "year": 2026,
+    "kind": "traducción",
+    "source": "Mensaje de Acción de Gracias · 16/11/2026",
+    "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
+  },
+  {
+    "id": "2026-11-g",
+    "text": "La generosidad es un capital que se transmite: lo que alguien te dio sin esperar nada puede multiplicarse cuando lo compartís.",
+    "year": 2026,
+    "kind": "síntesis",
+    "source": "Mensaje de Acción de Gracias · 16/11/2026",
     "url": "https://www.berkshirehathaway.com/news/nov1626.pdf"
   }
 ]

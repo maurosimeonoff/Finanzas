@@ -1529,6 +1529,14 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
 #w #p3 .mt table,#w #p3 .mt td,#w #p3 .mt th{font-size:13.5px!important;line-height:1.45}
 #w #p3 #objectiveText li{font-size:14px;line-height:1.5;margin:6px 0}
 @media(max-width:460px){#w #p3 .method-grid{grid-template-columns:1fr}#w #p3 .method-grid>.mt:first-child{grid-column:auto}}
+/* Navegación: vistas estables; la transición se activa por selección explícita, nunca por scroll. */
+#w .view.view-enter{animation:ir-view-enter .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes ir-view-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#w .archive-sources{margin-top:8px;padding-top:7px;border-top:1px solid rgba(166,157,180,.22);color:#BFB4CC;font-size:11.5px;line-height:1.55}
+#w .archive-sources .archive-label{display:block;margin-bottom:3px;color:#E8D7F5;font-weight:750;letter-spacing:.025em}
+#w .archive-sources a{color:#D5A9FF;text-decoration:none;border-bottom:1px solid rgba(213,169,255,.25)}
+#w .archive-sources a:hover{color:#FFFFFF;border-color:#A100FF}
+@media(prefers-reduced-motion:reduce){#w .view.view-enter{animation:none!important}}
 </style></head><body>"""
             + frag + '</body></html>')
 
@@ -2364,6 +2372,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 #w .gr>div:hover{border-color:#3B2F4A}
 #w .range-controls button:hover{transform:none}
 #w .fin-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(16px,3vw,34px);background:radial-gradient(ellipse at 66% 48%,rgba(161,0,255,.13),transparent 44%),#08070D;pointer-events:auto;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+#w .fin-splash.is-loading{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 #w .fin-splash-content{width:min(1080px,100%);margin:auto;display:flex;flex-direction:column;gap:clamp(14px,2.6vh,24px);animation:fin-splash-in .55s cubic-bezier(.2,.75,.25,1) both}
 #w .fin-splash-content::before{content:"";position:absolute;z-index:-1;width:min(65vw,700px);height:min(65vw,700px);top:12%;right:10%;border-radius:50%;background:radial-gradient(circle,rgba(161,0,255,.18),rgba(255,80,160,.09) 48%,transparent 72%);filter:blur(22px);animation:fin-splash-glow 3.2s ease-in-out infinite alternate}
@@ -2564,19 +2573,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  #w #p6 .spx-weekly,#w #p6 .spx-pe-card,#w #p6 .spx-distribution{height:280px}
 }</style>
 <div id="w">
-<div class="fin-splash" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
+<div class="fin-splash is-loading" id="finSplash" role="dialog" aria-modal="true" aria-label="Bienvenida a Inversión Racional">
  <div class="fin-splash-content">
   <div class="fin-splash-brand">INVERSIÓN RACIONAL</div>
   <div class="fin-splash-main">
    <div class="fin-splash-portrait"><img src="media/warren-buffett.webp?v=20261205b" alt="Ilustración de Warren Buffett" fetchpriority="high" decoding="async"></div>
    <div class="fin-splash-copy">
     <div class="fin-splash-kicker">Una idea para empezar</div>
-    <blockquote class="fin-splash-quote" id="finSplashQuote">“Intentamos ser temerosos cuando otros son codiciosos y codiciosos solo cuando otros tienen miedo.”</blockquote>
-    <div class="fin-splash-source" id="finSplashSource">Traducción al español · Carta a los accionistas · 1986</div>
+    <blockquote class="fin-splash-quote" id="finSplashQuote"></blockquote>
+    <div class="fin-splash-source" id="finSplashSource"></div>
    </div>
   </div>
   <div class="fin-splash-controls">
-   <button class="fin-splash-pause" id="finSplashPause" type="button" aria-label="Pausar cuenta regresiva">
+   <button class="fin-splash-pause" id="finSplashPause" type="button" autofocus aria-label="Pausar cuenta regresiva">
     <span class="fin-splash-count" id="finSplashCount" style="--progress:100%"><span id="finSplashSeconds">12</span></span>
     <span id="finSplashPauseLabel">Pausar lectura</span>
    </button>
@@ -2586,7 +2595,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  </div>
 </div>
 <a class="skip-link" href="#p1">Saltar al contenido</a>
-<aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional">
+<aside class="nav" role="tablist" aria-label="Secciones de Inversión Racional" inert>
  <button class="brand" type="button" aria-label="Recargar Inversión racional" title="Volver a la pantalla de inicio"><img src="favicon.svg?v=20261205" alt="" aria-hidden="true"><span>Inversión racional</span></button>
  <div class="nav-group"><div class="nav-heading">Global</div>
   <button id="nav1" class="on" role="tab" aria-selected="true" aria-controls="p1" tabindex="0" data-purpose="ajustar la mezcla SPY/QQQ/BRK y ver su exposición consolidada."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v12h-17z"/><path d="M3.5 9.5h17M7 7.5V5h10v2.5M15.5 13.5h5"/></svg><span>Cartera</span></button>
@@ -2601,7 +2610,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
  </div>
  <div class="nav-group nav-bottom"><button id="nav3" role="tab" aria-selected="false" aria-controls="p3" tabindex="-1" data-purpose="explicar fuentes, fechas, premisas, cálculos y controles principales."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c3-1.5 5.7-1.2 8 1v13c-2.3-2.2-5-2.5-8-1zM20 5.5c-3-1.5-5.7-1.2-8 1v13c2.3-2.2 5-2.5 8-1z"/></svg><span>Metodología</span></button></div>
 </aside>
-<main class="pages">
+<main class="pages" inert>
 <section id="p1" class="view" role="tabpanel" aria-labelledby="nav1" tabindex="-1">
 <div class="section-head"><h1 id="tt"></h1><div class="sub" id="st"></div></div>
 <div class="ctl">
@@ -2681,7 +2690,15 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <div class="method-grid">
  <div class="mt"><h4>Objetivo</h4><p>Herramienta analítica; no es asesoramiento financiero.</p><ol id="objectiveText" aria-live="polite"></ol></div>
  <div class="mt"><h4>1 · Reconciliación</h4><table class="kp" id="kp"></table><p>BRK dentro de SPY se descompone y suma a la exposición directa: cada posición se cuenta una sola vez. El residual BRK es una exposición implícita (capitalización menos acciones públicas y efectivo bruto), no una valuación de sus negocios privados.</p></div>
- <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp">__FECHAS__</table></div>
+ <div class="mt"><h4>2 · Fuentes y fechas</h4><table class="kp">__FECHAS__</table>
+  <div class="archive-sources"><span class="archive-label">Archivo primario de Warren Buffett</span>
+   <a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener">Cartas a accionistas · 1977–2024</a> ·
+   <a href="https://www.berkshirehathaway.com/news/nov1025.pdf" target="_blank" rel="noopener">Mensaje · 10/11/2025</a> ·
+   <a href="https://www.berkshirehathaway.com/news/sep1826.pdf" target="_blank" rel="noopener">Carta de transición · 18/09/2026</a> ·
+   <a href="https://www.berkshirehathaway.com/news/nov1626.pdf" target="_blank" rel="noopener">Mensaje · 16/11/2026</a> ·
+   <a href="https://www.berkshirehathaway.com/news/2026news.html" target="_blank" rel="noopener">Comunicados · 2026</a>
+  </div>
+ </div>
  <div class="mt"><h4>3 · Criterios de cálculo</h4>__CRITERIOS__</div>
  <div class="mt"><h4>4 · Controles y salvedades</h4>__SALVEDADES__</div>
  <div class="mt"><h4>5 · Comparativa cuantitativa</h4>__COMPARATIVA__</div>
@@ -2710,12 +2727,16 @@ const CITA_BUFFETT_ACTUAL=(function(){
   const texto=$('finSplashQuote'),fuente=$('finSplashSource');
   if(texto)texto.textContent=cita.kind==='traducción'?'“'+cita.text+'”':cita.text;
   if(fuente){
-    const tipo=cita.kind==='traducción'?'Traducción al español':'Síntesis editorial';
+    const tipo=cita.kind==='traducción'
+      ?'Warren Buffett · Fuente primaria'
+      :'Síntesis editorial basada en Warren Buffett · Fuente primaria';
     const a=document.createElement('a');a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
     a.textContent=tipo+' · '+cita.source+' · '+cita.year;
-    a.title='Abrir la fuente oficial de Berkshire Hathaway';
+    a.title='Abrir el documento original de Berkshire Hathaway';
     fuente.replaceChildren(a);
   }
+  const bienvenida=$('finSplash');
+  if(bienvenida)bienvenida.classList.remove('is-loading');
   return cita;
 })();
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
@@ -3684,6 +3705,7 @@ const rutaPendiente=new URLSearchParams(location.search).get('__ruta');
 if(rutaPendiente){const destino=new URL(rutaPendiente,location.origin);history.replaceState(null,'',destino.pathname.startsWith(RUTA_BASE)?destino.pathname+destino.search+destino.hash:RUTA_BASE);}
 function rutaNumero(){const p=location.pathname.replace(/\/+$/,'');if(p==='/InversionRacional')return 1;for(const [n,slug] of Object.entries(RUTAS))if(p===RUTA_BASE+slug)return Number(n);history.replaceState(null,'',RUTA_BASE);return 1;}
 function actualizarRuta(n,reemplazar=false){const destino=n===1?RUTA_BASE:RUTA_BASE+RUTAS[n];if(location.pathname!==destino)history[reemplazar?'replaceState':'pushState']({seccion:n},'',destino);}
+let vistaInicializada=false;
 function show(n,actualizarUrl=true){
   if(actualizarUrl)actualizarRuta(n);
   tab=n;
@@ -3694,6 +3716,14 @@ function show(n,actualizarUrl=true){
     boton.setAttribute('aria-selected',activo?'true':'false');
     boton.tabIndex=activo?0:-1;
   }
+  // Transición breve solo al cambiar de vista mediante navegación explícita.
+  const vistaActiva=$('p'+n);
+  if(vistaInicializada&&vistaActiva){
+    vistaActiva.classList.remove('view-enter');
+    void vistaActiva.offsetWidth;
+    vistaActiva.classList.add('view-enter');
+  }
+  vistaInicializada=true;
   if(n===2){if(!cmpOK)initC();else drawC();setTimeout(()=>{try{Plotly.Plots.resize('cch')}catch(e){}},30);}
   else if(n===1){render();animarCartera();setTimeout(()=>['g1','g2','g3'].forEach(i=>{try{Plotly.Plots.resize(i)}catch(e){}}),30);}
   else if(n===3)renderObjetivo();
@@ -4018,6 +4048,11 @@ function cerrarBienvenida(){
   finSplashPausado=true;
   pintarCuentaInicio();
   reproducirSonidoInicio();
+  const nav=document.querySelector('.nav'),paginas=document.querySelector('.pages');
+  if(nav)nav.removeAttribute('inert');
+  if(paginas)paginas.removeAttribute('inert');
+  const pestanaActiva=document.querySelector('.nav [aria-selected="true"]');
+  if(pestanaActiva)pestanaActiva.focus({preventScroll:true});
   if(finSplash)finSplash.classList.add('is-hidden');
   window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
 }
@@ -4793,6 +4828,15 @@ def leer_citas_buffett():
         citas = json.load(archivo)
     if not isinstance(citas, list) or len(citas) < 30:
         raise RuntimeError("El banco de citas de Buffett debe contener al menos 30 entradas.")
+    ids = [c.get("id") for c in citas if isinstance(c, dict)]
+    if len(ids) != len(citas) or len(ids) != len(set(ids)):
+        raise RuntimeError("El banco de citas de Buffett contiene registros inválidos o identificadores repetidos.")
+    obligatorios = ("id", "text", "year", "kind", "source", "url")
+    for cita in citas:
+        if any(not cita.get(k) for k in obligatorios):
+            raise RuntimeError("Cada cita de Buffett debe tener texto, año, tipo y fuente primaria.")
+        if cita["kind"] not in ("traducción", "síntesis") or not str(cita["url"]).startswith("https://www.berkshirehathaway.com/"):
+            raise RuntimeError("El banco de citas solo admite traducciones/síntesis con enlaces oficiales de Berkshire Hathaway.")
     return citas
 
 
