@@ -4308,6 +4308,17 @@ def extraer_cache_pagina(ruta="docs/index.html"):
     p3, p4 = doc.get_element_by_id("p3"), doc.get_element_by_id("p4")
     bloques = p3.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " mt ")]')
 
+    def bloque_numero(numero):
+        # Admite títulos actuales con cero inicial (02) y la estructura previa sin él (2).
+        for nodo in bloques:
+            titulos = nodo.xpath("./h4")
+            if not titulos:
+                continue
+            m = re.match(r"\\s*0*(\\d+)\\s*[·.-]", titulos[0].text_content())
+            if m and int(m.group(1)) == numero:
+                return nodo
+        return None
+
     def bloque(prefijo):
         for nodo in bloques:
             titulos = nodo.xpath("./h4")
@@ -4315,12 +4326,27 @@ def extraer_cache_pagina(ruta="docs/index.html"):
                 return nodo
         raise RuntimeError(f"No se encontró en la página publicada la sección «{prefijo}».")
 
-    tabla_fechas = bloque("2 · Fuentes y fechas").xpath("./table")
+    bloque_fuentes = bloque_numero(2) or bloque("2 · Fuentes y fechas")
+    tabla_fechas = bloque_fuentes.xpath("./table")
     if not tabla_fechas:
         raise RuntimeError("La página publicada no contiene la tabla de fechas.")
-    criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
-    salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
-    comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
+
+    # Estructura actual: 03 = comparativa; 04 = GPA forward y controles.
+    bloque_comparativa = bloque_numero(3)
+    bloque_controles = bloque_numero(4)
+    if bloque_comparativa is not None and bloque_controles is not None:
+        from lxml import etree
+        listas_control = bloque_controles.xpath("./ul")
+        if len(listas_control) < 2:
+            raise RuntimeError("La metodología publicada no contiene los dos bloques de criterios y salvedades.")
+        criterios = etree.tostring(listas_control[0], encoding="unicode", method="html")
+        salvedades = etree.tostring(listas_control[1], encoding="unicode", method="html")
+        comparativa = _contenido_despues_del_titulo(bloque_comparativa)
+    else:
+        # Compatibilidad con páginas anteriores que separaban criterios y comparativa.
+        criterios = _contenido_despues_del_titulo(bloque("3 · Criterios de cálculo"))
+        salvedades = _contenido_despues_del_titulo(bloque("4 · Controles y salvedades"))
+        comparativa = _contenido_despues_del_titulo(bloque("5 · Comparativa cuantitativa"))
     directorio = p4.xpath('.//*[contains(concat(" ", normalize-space(@class), " "), " sb ")]')
     titulos_privados = p4.xpath('.//*[@id="privadosTitle"]')
     if not directorio or not titulos_privados:
@@ -5089,7 +5115,7 @@ def metodologia_fechas(fragmento):
     return "".join(etree.tostring(nodo, encoding="unicode", method="html") for nodo in raiz)
 def metodologia_criterios():
     return ("<ul>"
-        "<li><b>GPA forward:</b> S&amp;P 500 / P/E de consenso FactSet; es una expectativa, no una ganancia realizada.</li>"
+        "<li><b>Ganancia por acción forward:</b> S&amp;P 500 / P/E de consenso FactSet; es una expectativa, no una ganancia realizada.</li>"
         "<li><b>Valuación:</b> bandas P/E contra cinco años móviles; la proyección a 12 meses pondera el crecimiento del año restante.</li>"
         "<li><b>Control del pronóstico:</b> retorno objetivo frente al observado unos 12 meses después; las ventanas se solapan y no son independientes.</li>"
         "</ul>")
@@ -5107,7 +5133,7 @@ def metodologia_comparativa():
         "<li><b>Retornos:</b> Yahoo Close ajustado por splits + dividendos; se reinvierte el 65% neto (35% de retención supuesta).</li>"
         "<li><b>Objetivo:</b> maximizar CAGR / volatilidad negativa anualizada sobre retornos diarios inferiores a 0%; cartera long-only.</li>"
         "<li><b>Muestra:</b> entrenamiento configurable de 0% a 90%, en pasos de 10% (70% por defecto). Con 0% no hay optimización ni tramo de prueba.</li>"
-        "<li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li>"
+        "<li><b>Ejecución:</b> rebalanceo anual y fricción de 0,1815% sobre el volumen transado; sin costo inicial de conformación. Universo de ETF vigentes (sesgo de supervivencia); búsqueda multicomienzo y refinamiento local, sin garantía de óptimo global.</li>"
         "</ul>")
 
 
