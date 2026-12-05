@@ -1453,7 +1453,7 @@ class CacheYRiesgoTests(unittest.TestCase):
         self.assertIn("<li><a href=", html)
         self.assertNotIn("The Deflated Sharpe Ratio", html)
         self.assertNotIn("Referencia metodológica", html)
-        self.assertIn("5 · Comparativa cuantitativa", html)
+        self.assertIn("03 · Rendimiento y optimización", html)
         self.assertIn("no es asesoramiento financiero", html)
         self.assertIn("const infoSector=gruposSector.map(g=>'Aportes por origen: '+detalleOrigen(g));", html)
         self.assertNotIn("Activos: '+g.activos.join", html)
