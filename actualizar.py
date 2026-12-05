@@ -2687,6 +2687,28 @@ html,body{height:100%;margin:0;overflow:hidden;background:#09080F;color:#F5F1FA;
 <script>
 (function(){
 const D=__DATA__,M=__META__,PX=__PX__,BF=__BRK_FIN__,SPX=__SPX__,CITAS_BUFFETT=__BUFFETT_QUOTES__,$=id=>document.getElementById(id);
+const CITA_BUFFETT_ACTUAL=(function(){
+  const clave='ir_buffett_citas_v1',total=Array.isArray(CITAS_BUFFETT)?CITAS_BUFFETT.length:0;
+  if(!total)return null;
+  let vistos=[];
+  try{const guardado=JSON.parse(localStorage.getItem(clave)||'[]');if(Array.isArray(guardado))vistos=guardado.filter(i=>Number.isInteger(i)&&i>=0&&i<total);}catch(e){}
+  let disponibles=Array.from({length:total},(_,i)=>i).filter(i=>!vistos.includes(i));
+  if(!disponibles.length){vistos=[];disponibles=Array.from({length:total},(_,i)=>i);}
+  const indice=disponibles[Math.floor(Math.random()*disponibles.length)];
+  vistos.push(indice);
+  try{localStorage.setItem(clave,JSON.stringify(vistos));}catch(e){}
+  const cita=CITAS_BUFFETT[indice];
+  const texto=$('finSplashQuote'),fuente=$('finSplashSource');
+  if(texto)texto.textContent='“'+cita.text+'”';
+  if(fuente){
+    const tipo=cita.kind==='traducción'?'Traducción al español':'Síntesis editorial';
+    const a=document.createElement('a');a.href=cita.url;a.target='_blank';a.rel='noopener noreferrer';
+    a.textContent=tipo+' · '+cita.source+' · '+cita.year;
+    a.title='Abrir la fuente oficial de Berkshire Hathaway';
+    fuente.replaceChildren(a);
+  }
+  return cita;
+})();
 if($('spxNotes'))$('spxNotes').innerHTML=(SPX&&SPX.notes)||'';
 const errorVisible=e=>{const target=$('st')||$('cs');if(target)target.textContent='Error al inicializar la vista: '+((e&&e.message)||String(e||'desconocido'))+'. Revisá la consola del navegador.';};
 window.addEventListener('error',e=>errorVisible(e.error||e.message));
@@ -3932,7 +3954,11 @@ function reproducirSonidoInicio(){
     const promesa=sonidoInicio.play();
     if(promesa&&typeof promesa.then==='function'){
       promesa.then(()=>{sonidoInicioEmitido=true;sonidoInicioPendiente=false;})
-        .catch(()=>{sonidoInicioPendiente=true;})
+        .catch(()=>{
+          sonidoInicioPendiente=true;
+          window.addEventListener('pointerdown',reintentarSonidoInicio,{once:true,passive:true});
+          window.addEventListener('keydown',reintentarSonidoInicio,{once:true});
+        })
         .finally(()=>{intentoSonidoInicio=false;});
     }else{sonidoInicioEmitido=true;sonidoInicioPendiente=false;intentoSonidoInicio=false;}
   }catch(e){sonidoInicioPendiente=true;intentoSonidoInicio=false;}
@@ -3941,8 +3967,10 @@ function reintentarSonidoInicio(){
   if(sonidoInicioPendiente&&!sonidoInicioEmitido)reproducirSonidoInicio();
 }
 let finSplash=document.getElementById('finSplash');
-let finSplashPausado=false,finSplashCerrado=false,finSplashRestante=12000,finSplashUltimoTick=0,finSplashFrame=0;
-const finSplashDuracion=12000;
+let finSplashPausado=false,finSplashCerrado=false,finSplashUltimoTick=0,finSplashFrame=0;
+const palabrasCitaInicio=(CITA_BUFFETT_ACTUAL?.text||'').trim().split(/\s+/).filter(Boolean).length;
+const finSplashDuracion=Math.max(12000,Math.min(24000,Math.round(palabrasCitaInicio/3.3*1000)+6500));
+let finSplashRestante=finSplashDuracion;
 function pintarCuentaInicio(){
   const segundos=Math.ceil(finSplashRestante/1000);
   const numero=document.getElementById('finSplashSeconds');
@@ -3963,10 +3991,6 @@ function cerrarBienvenida(){
   reproducirSonidoInicio();
   if(finSplash)finSplash.classList.add('is-hidden');
   window.setTimeout(()=>{if(finSplash&&finSplash.parentNode)finSplash.remove();finSplash=null;},430);
-  if(sonidoInicioPendiente){
-    window.addEventListener('pointerdown',reintentarSonidoInicio,{once:true,passive:true});
-    window.addEventListener('keydown',reintentarSonidoInicio,{once:true});
-  }
 }
 function avanzarCuentaInicio(ahora){
   if(finSplashCerrado||finSplashPausado)return;
