@@ -1555,7 +1555,12 @@ def pagina(frag):  # envoltorio para publicar como página web independiente
  #w #p3 .mt{overflow:visible}
 }
 @media(max-width:460px){#w #p3 .method-grid{grid-template-columns:1fr}}
+@media(max-width:1450px),(max-height:850px){
+ #w #p3 .method-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));height:calc(100% - 42px)}
+}
 @media(prefers-reduced-motion:reduce){#w .view.view-enter{animation:none!important}}
+/* La bienvenida ocupa una pantalla fija: no tiene overflow ni barras de desplazamiento. */
+#w .fin-splash{overflow:hidden}
 </style></head><body>"""
             + frag + '</body></html>')
 
