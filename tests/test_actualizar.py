@@ -1509,7 +1509,7 @@ class CacheYRiesgoTests(unittest.TestCase):
     def test_bienvenida_sin_scroll_y_metodologia_en_una_pantalla(self):
         source = open(app.__file__, encoding="utf-8").read()
         self.assertIn("body:has(#w.app-preparing)", source)
-        self.assertIn("#w.app-preparing .fin-splash{overflow:hidden!important", source)
+        self.assertIn("html:has(#w .fin-splash:not(.is-hidden))", source)
         self.assertIn("#w .fin-splash{overflow:hidden!important", source)
         self.assertIn("grid-template-rows:repeat(2,minmax(0,1fr))!important", source)
         html = app.renderizar_payload(app.leer_cache())
